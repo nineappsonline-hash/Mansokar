@@ -45,7 +45,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
 }
-.page.page .hero h1 {
+.hero h1 {
   color: #fff;
   font-size: clamp(1.6rem, 2.5vw, 2.2rem);
   line-height: 1.45;

@@ -53,7 +53,7 @@ export function OrderConfirmation({
           <span className={styles.eyebrow}>
             {ar ? "طلبك عندنا" : "YOUR ORDER"}
           </span>
-          <h1>{ar ? "تفاصيل طلبك" : "Your order details"}</h1>
+          <h1 style={{ color: "#fff" }}>{ar ? "تفاصيل طلبك" : "Your order details"}</h1>
           <p>
             {ar
               ? "تابع حالة طلبك والدفع من هنا، واحتفظ بالرابط علشان ترجع له في أي وقت."
