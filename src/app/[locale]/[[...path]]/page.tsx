@@ -1,3 +1,4 @@
+import { OrderConfirmation } from "@/components/order-confirmation";
 import compactProduct from "@/components/product-page.module.css";
 import { productCardVehicles } from "@/lib/product-card-vehicles";
 import compatibilityStyles from "@/components/product-compatibility.module.css";
@@ -2125,28 +2126,7 @@ export default async function Page({ params, searchParams }: Props) {
       .select("snapshot,quantity")
       .eq("order_id", data.id);
     content = (
-      <div className="shell section narrow">
-        <span className="eyebrow">ORDER RECEIVED</span>
-        <h1>{locale === "ar" ? "حالة طلبك" : "Your order status"}</h1>
-        <h2>{data.order_number}</h2>
-        {orderItems?.map((item, i) => (
-          <p key={i}>
-            {item.snapshot.name[locale]} × {item.quantity} ·{" "}
-            {money(item.snapshot.price * item.quantity, locale)}
-          </p>
-        ))}
-        <p>
-          {locale === "ar" ? "التوصيل" : "Delivery"}:{" "}
-          {money(data.shipping_amount, locale)} ·{" "}
-          {locale === "ar" ? "الخصم" : "Discount"}:{" "}
-          {money(data.discount, locale)}
-        </p>
-        {data.tracking_number && (
-          <p>
-            {data.carrier} · {data.tracking_number}
-          </p>
-        )}
-        {data.demo && <p className="notice">DEMO ORDER / طلب تجريبي</p>}
+      <OrderConfirmation locale={locale} order={data} items={orderItems ?? []}>
         <PaymentStatus
           token={path[2]}
           locale={locale}
@@ -2154,13 +2134,7 @@ export default async function Page({ params, searchParams }: Props) {
           initialPaymentStatus={data.payment_status}
           method={data.payment_method}
         />
-        <p className="price">{money(data.total, locale)}</p>
-        <p>
-          {locale === "ar"
-            ? "احتفظ بهذا الرابط الخاص لمتابعة حالة الطلب. لا تشاركه مع الآخرين."
-            : "Keep this private link to check your order status. Do not share it."}
-        </p>
-      </div>
+      </OrderConfirmation>
     );
   } else if (route === "track-order")
     content = (

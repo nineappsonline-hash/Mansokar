@@ -1,0 +1,381 @@
+.page {
+  padding-block: 44px 64px;
+  color: #142b40;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-bottom: 32px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid #e1e6e9;
+}
+.check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  background: #e7f3ed;
+  color: #267252;
+  border: 1px solid #cde4d8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px #f2f8f4;
+}
+.eyebrow {
+  color: #96713b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.hero h1 {
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  line-height: 1.5;
+  margin: 5px 0 8px;
+  letter-spacing: 0;
+}
+.hero p {
+  margin: 0;
+  color: #657585;
+  font-size: 0.95rem;
+  max-width: 610px;
+  line-height: 1.9;
+}
+.orderNumber {
+  margin-inline-start: auto;
+  padding: 16px 22px;
+  border: 1px solid #e1e6e9;
+  border-radius: 12px;
+  background: white;
+  display: grid;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.orderNumber span {
+  color: #657585;
+  font-size: 0.85rem;
+}
+.orderNumber strong {
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  align-items: start;
+  gap: 26px;
+}
+.main,
+.sidebar {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.card {
+  border: 1px solid #e0e6ea;
+  border-radius: 18px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 5px 22px #142b4004;
+}
+.cardHeading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 23px 26px;
+  border-bottom: 1px solid #edf0f2;
+}
+.cardHeading h2,
+.help h2,
+.tracking h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.cardHeading p {
+  color: #75818b;
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+}
+.icon {
+  width: 43px;
+  height: 43px;
+  background: #f4f0e8;
+  border-radius: 12px;
+  color: #92713f;
+  display: grid;
+  place-items: center;
+}
+.payment {
+  padding: 22px 26px;
+}
+.payment > div {
+  gap: 14px;
+}
+.payment p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.9;
+}
+.payment > div > p:first-child {
+  background: #eef4f8;
+  border: 1px solid #dce7ef;
+  color: #214a68;
+  border-radius: 9px;
+  padding: 12px 16px;
+  font-weight: 700;
+}
+.payment :global(.notice) {
+  margin: 0;
+  background: #fcf8ef;
+  border: 1px solid #ecdfc4;
+  color: #6b552f;
+  border-radius: 12px;
+  padding: 17px;
+}
+.payment :global(.notice) p {
+  margin: 0 0 12px;
+}
+.payment :global(.notice) a {
+  margin-block: 10px 0;
+}
+.items {
+  list-style: none;
+  padding: 0 26px;
+  margin: 0;
+}
+.item {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 22px 0;
+}
+.item + .item {
+  border-top: 1px solid #edf0f2;
+}
+.partIcon {
+  width: 52px;
+  height: 58px;
+  flex-shrink: 0;
+  background: #f3f6f8;
+  color: #698094;
+  border: 1px solid #e7edf0;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+}
+.itemDetails {
+  min-width: 0;
+}
+.itemDetails h3 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.itemDetails span {
+  color: #72808c;
+  font-size: 0.85rem;
+}
+.itemPrice {
+  margin-inline-start: auto;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.summary {
+  border-top: 3px solid #ad8952;
+}
+.totals {
+  padding: 22px 24px 0;
+  margin: 0;
+}
+.totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 19px;
+  font-size: 0.9rem;
+}
+.totals dt {
+  color: #697986;
+}
+.totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+.totals > .total {
+  display: grid;
+  gap: 9px;
+  padding-top: 22px;
+  border-top: 1px dashed #dce2e6;
+  margin-top: 25px;
+}
+.total dt {
+  color: #142b40;
+  font-weight: 700;
+}
+.total dd {
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+.secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: #72808c;
+  margin: 0;
+  padding: 15px;
+  background: #f7f9fa;
+  border-top: 1px solid #edf0f2;
+}
+.help {
+  padding: 25px;
+  background: #102b40;
+  color: white;
+  border-radius: 16px;
+}
+.help > svg {
+  color: #d1b17e;
+  margin-bottom: 12px;
+}
+.help p {
+  color: #c4d0d9;
+  font-size: 0.9rem;
+  line-height: 1.9;
+  margin: 9px 0 20px;
+}
+.help a {
+  display: block;
+  text-align: center;
+  padding: 12px;
+  border: 1px solid #64798a;
+  border-radius: 9px;
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.help a:hover {
+  background: #234258;
+}
+.shop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+  padding: 13px;
+  border: 1px solid #dce3e8;
+  background: white;
+  border-radius: 10px;
+  color: #16364e;
+  font-weight: 700;
+}
+.shop:hover {
+  background: #edf3f7;
+}
+.privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 0.85rem;
+  color: #74808b;
+  margin: 30px 0 0;
+  line-height: 1.9;
+}
+.privacy svg {
+  flex-shrink: 0;
+}
+.tracking {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  background: #eef4f8;
+  padding: 22px 26px;
+  border-radius: 14px;
+}
+.tracking p {
+  margin: 6px 0 0;
+}
+.demo {
+  background: #fff1ce;
+  padding: 15px;
+  border-radius: 10px;
+}
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 305px;
+    gap: 20px;
+  }
+  .hero {
+    flex-wrap: wrap;
+  }
+  .orderNumber {
+    margin-inline-start: 94px;
+  }
+}
+@media (max-width: 720px) {
+  .page {
+    padding-block: 28px 40px;
+  }
+  .hero {
+    gap: 16px;
+    padding-bottom: 24px;
+    margin-bottom: 20px;
+  }
+  .check {
+    width: 52px;
+    height: 52px;
+  }
+  .hero > div:not(.orderNumber) {
+    flex: 1;
+    min-width: 210px;
+  }
+  .hero p {
+    font-size: 0.9rem;
+  }
+  .orderNumber {
+    margin-inline-start: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cardHeading {
+    padding: 18px;
+  }
+  .payment {
+    padding: 18px;
+  }
+  .items {
+    padding-inline: 18px;
+  }
+  .item {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .itemDetails {
+    flex: 1;
+    min-width: 150px;
+  }
+  .itemPrice {
+    margin-inline-start: 64px;
+  }
+  .total dd {
+    font-size: 1.7rem;
+  }
+  .privacy {
+    align-items: flex-start;
+    text-align: start;
+  }
+  .privacy svg {
+    margin-top: 5px;
+  }
+}
