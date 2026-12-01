@@ -1,19 +1,19 @@
 .status {
   display: grid;
-  gap: 18px;
+  gap: 10px;
 }
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 10px;
 }
 .cell {
   border: 1px solid #e3e9ec;
   border-radius: 12px;
-  padding: 17px 18px;
+  padding: 11px 13px;
   background: #fafcfd;
   display: grid;
-  gap: 9px;
+  gap: 5px;
 }
 .cell > span {
   color: #71808d;
@@ -26,7 +26,7 @@
 .method {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 5px;
   color: #75818c;
   font-size: 0.85rem;
 }
@@ -45,10 +45,17 @@
 }
 @media (max-width: 420px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
   }
   .cell {
-    padding: 13px 15px;
+    padding: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .cell strong {
+    font-size: 0.875rem;
+    line-height: 1.6;
   }
 }
