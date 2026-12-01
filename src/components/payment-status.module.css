@@ -1,0 +1,54 @@
+.status {
+  display: grid;
+  gap: 18px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.cell {
+  border: 1px solid #e3e9ec;
+  border-radius: 12px;
+  padding: 17px 18px;
+  background: #fafcfd;
+  display: grid;
+  gap: 9px;
+}
+.cell > span {
+  color: #71808d;
+  font-size: 0.8rem;
+}
+.cell strong {
+  color: #18374e;
+  font-size: 1rem;
+}
+.method {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #75818c;
+  font-size: 0.85rem;
+}
+.method b {
+  color: #354d60;
+  font-weight: 600;
+}
+.note {
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: #667986;
+  margin: 0;
+}
+.error {
+  color: #923c3c;
+}
+@media (max-width: 420px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .cell {
+    padding: 13px 15px;
+  }
+}

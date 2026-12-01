@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { InstaPayButton } from "./instapay-button";
+import styles from "./payment-status.module.css";
 import type { Locale } from "@/lib/catalog";
 import { statusLabel } from "@/lib/i18n";
 import {
-  WALLET_NUMBER,
   isManualPayment,
   paymentMethodLabel,
   type PaymentMethod,
@@ -56,54 +55,43 @@ export function PaymentStatus({
   }, [method, paymentStatus, token]);
 
   return (
-    <div className="stack">
-      <p>
-        {statusLabel(status, locale)} · {statusLabel(paymentStatus, locale)}
-      </p>
+    <div className={styles.status} aria-live="polite">
+      <div className={styles.grid}>
+        <div className={styles.cell}>
+          <span>{ar ? "حالة الطلب" : "Order status"}</span>
+          <strong>{statusLabel(status, locale)}</strong>
+        </div>
+        <div className={styles.cell}>
+          <span>{ar ? "حالة الدفع" : "Payment status"}</span>
+          <strong>{statusLabel(paymentStatus, locale)}</strong>
+        </div>
+      </div>
       {method && (
-        <p className="muted">
-          {ar ? "طريقة الدفع" : "Payment method"}:{" "}
-          {paymentMethodLabel(paymentMethod, locale)}
-        </p>
+        <div className={styles.method}>
+          <span>{ar ? "طريقة الدفع" : "Payment method"}</span>
+          <b>{paymentMethodLabel(paymentMethod, locale)}</b>
+        </div>
       )}
       {paymentMethod === "cod" && paymentStatus === "unpaid" && (
-        <p className="notice">
+        <p className={styles.note}>
           {ar
-            ? "جهّز قيمة الطلب كاش علشان تدفع وقت الاستلام."
-            : "Please prepare the order total in cash for delivery."}
+            ? "الدفع نقدًا عند استلام طلبك."
+            : "Pay in cash when your order arrives."}
         </p>
       )}
       {isManualPayment(paymentMethod as PaymentMethod) &&
         paymentStatus === "failed" && (
-          <p className="notice">
+          <p className={`${styles.note} ${styles.error}`}>
             {ar
-              ? "إيصال التحويل لسه ما اتأكدش. تواصل مع خدمة العملاء وابعثلنا رقم الطلب."
-              : "The transfer receipt was not confirmed. Please contact support with your order number."}
+              ? "لم يتم اعتماد إيصال التحويل."
+              : "The transfer receipt was not approved."}
           </p>
-        )}
-      {isManualPayment(paymentMethod as PaymentMethod) &&
-        paymentStatus === "pending" && (
-          <div className="notice">
-            <p>
-              {ar
-                ? "تم استلام طلبك وإيصال التحويل. هنراجع الدفع خلال 24 ساعة."
-                : "Your order and transfer receipt were received. Payment will be reviewed within 24 hours."}
-            </p>
-            {method === "instapay" ? (
-              <InstaPayButton locale={locale} />
-            ) : (
-              <p>
-                {ar ? "رقم المحفظة" : "Wallet number"}:{" "}
-                <strong dir="ltr">{WALLET_NUMBER}</strong>
-              </p>
-            )}
-          </div>
         )}
       {["card", "installments"].includes(method ?? "") &&
         paymentStatus === "pending" && (
-          <p className="muted" aria-live="polite">
+          <p className={styles.note}>
             {ar
-              ? "جارٍ التحقق من الدفع. سيتم تحديث الحالة تلقائياً."
+              ? "جارٍ التحقق من الدفع. سيتم تحديث الحالة تلقائيًا."
               : "Verifying payment. This status will update automatically."}
           </p>
         )}

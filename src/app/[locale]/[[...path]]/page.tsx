@@ -1,3 +1,4 @@
+import { orderItemVehicles } from "@/lib/order-item-details";
 import { OrderConfirmation } from "@/components/order-confirmation";
 import compactProduct from "@/components/product-page.module.css";
 import { productCardVehicles } from "@/lib/product-card-vehicles";
@@ -2121,12 +2122,39 @@ export default async function Page({ params, searchParams }: Props) {
       .eq("public_token", path[2])
       .maybeSingle();
     if (!data) notFound();
-    const { data: orderItems } = await service()
+    const { data: orderItems, error: itemsError } = await service()
       .from("order_items")
-      .select("snapshot,quantity")
+      .select("product_id,snapshot,quantity")
       .eq("order_id", data.id);
+    if (itemsError) throw itemsError;
+    const itemIds = [...new Set((orderItems ?? []).map((item) => item.product_id).filter((id): id is string => typeof id === "string" && id.length > 0))];
+    const [covers, itemProducts, legacyFitments] = await Promise.all([
+      firstProductImages(itemIds),
+      itemIds.length ? service().from("products").select("id,specs").in("id", itemIds) : Promise.resolve({ data: [], error: null }),
+      itemIds.length ? service().from("product_fitments").select("product_id,vehicle_configs(model_id,year)").in("product_id", itemIds) : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (itemProducts.error) throw itemProducts.error;
+    if (legacyFitments.error) throw legacyFitments.error;
+    const legacySpecs = new Map<string, Record<string, string>>();
+    for (const fitment of legacyFitments.data ?? []) {
+      const config = fitment.vehicle_configs as unknown as { model_id: string; year: number } | null;
+      if (!config) continue;
+      const specs = legacySpecs.get(fitment.product_id) ?? {};
+      const key = `car_years:${config.model_id}`;
+      specs[key] = specs[key] ? `${specs[key]},${config.year}` : String(config.year);
+      legacySpecs.set(fitment.product_id, specs);
+    }
+    const currentSpecs = new Map((itemProducts.data ?? []).map((product) => [product.id, product.specs]));
+    const detailedItems = (orderItems ?? []).map((item) => {
+      const specs = { ...legacySpecs.get(item.product_id), ...currentSpecs.get(item.product_id) };
+      return {
+        ...item,
+        photo: covers[item.product_id]?.url,
+        vehicles: orderItemVehicles(item.snapshot, specs, { brands: storedBrands, models: vehicleModels }, locale),
+      };
+    });
     content = (
-      <OrderConfirmation locale={locale} order={data} items={orderItems ?? []}>
+      <OrderConfirmation locale={locale} order={data} items={detailedItems}>
         <PaymentStatus
           token={path[2]}
           locale={locale}

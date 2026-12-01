@@ -2,15 +2,15 @@ import Link from "next/link";
 import {
   Check,
   CreditCard,
-  Headphones,
   LockKeyhole,
-  Package,
+  CarFront,
   ReceiptText,
   ShoppingBag,
   Truck,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { money, type Locale } from "@/lib/catalog";
+import type { OrderItemSnapshot } from "@/lib/order-item-details";
 import styles from "./order-confirmation.module.css";
 
 type Order = {
@@ -24,7 +24,9 @@ type Order = {
   tracking_number: string | null;
 };
 type Item = {
-  snapshot: { name: Record<Locale, string>; price: number };
+  snapshot: OrderItemSnapshot;
+  photo?: string;
+  vehicles: { id: string; name: string; years: string }[];
   quantity: number;
 };
 
@@ -51,11 +53,7 @@ export function OrderConfirmation({
           <span className={styles.eyebrow}>
             {ar ? "طلبك عندنا" : "YOUR ORDER"}
           </span>
-          <h1>
-            {ar
-              ? "كل تفاصيل طلبك، في مكان واحد"
-              : "Your order, all in one place"}
-          </h1>
+          <h1>{ar ? "تفاصيل طلبك" : "Your order details"}</h1>
           <p>
             {ar
               ? "تابع حالة طلبك والدفع من هنا، واحتفظ بالرابط علشان ترجع له في أي وقت."
@@ -101,7 +99,7 @@ export function OrderConfirmation({
               </span>
               <div>
                 <h2 id="order-items-heading">
-                  {ar ? "المنتجات اللي طلبتها" : "Your items"}
+                  {ar ? "تفاصيل المنتجات" : "Your items"}
                 </h2>
                 <p>
                   {ar
@@ -113,13 +111,39 @@ export function OrderConfirmation({
             <ul className={styles.items}>
               {items.map((item, index) => (
                 <li key={index} className={styles.item}>
-                  <span className={styles.partIcon}>
-                    <Package size={23} aria-hidden="true" />
-                  </span>
+                  <div className={styles.productPhoto}>
+                    <img
+                      src={item.photo ?? "/images/part-placeholder.svg"}
+                      alt={item.snapshot.name[locale]}
+                      width={112}
+                      height={112}
+                      loading="lazy"
+                    />
+                  </div>
                   <div className={styles.itemDetails}>
                     <h3>{item.snapshot.name[locale]}</h3>
-                    <span>
-                      {ar ? "الكمية" : "Quantity"}: {item.quantity}
+                    <div className={styles.vehicles}>
+                      {item.vehicles.length ? (
+                        item.vehicles.map((vehicle) => (
+                          <div className={styles.vehicle} key={vehicle.id}>
+                            <CarFront size={15} aria-hidden="true" />
+                            <span>{vehicle.name}</span>
+                            <bdi>
+                              {vehicle.years ||
+                                (ar ? "السنة غير محددة" : "Year unspecified")}
+                            </bdi>
+                          </div>
+                        ))
+                      ) : (
+                        <span>
+                          {ar
+                            ? "بيانات توافق العربية غير مسجلة"
+                            : "Vehicle compatibility not recorded"}
+                        </span>
+                      )}
+                    </div>
+                    <span className={styles.quantity}>
+                      {ar ? "الكمية" : "Qty"} <b>{item.quantity}</b>
                     </span>
                   </div>
                   <strong className={styles.itemPrice}>
@@ -179,18 +203,6 @@ export function OrderConfirmation({
                 ? "بيانات طلبك خاصة وآمنة"
                 : "Your order details are private and secure"}
             </p>
-          </section>
-          <section className={styles.help}>
-            <Headphones size={25} aria-hidden="true" />
-            <h2>{ar ? "محتاج مساعدة في طلبك؟" : "Need a hand?"}</h2>
-            <p>
-              {ar
-                ? "فريقنا موجود يساعدك. جهّز رقم الطلب علشان نقدر نخدمك أسرع."
-                : "Our team is here to help. Have your order number ready so we can help you faster."}
-            </p>
-            <Link href={`/${locale}/contact`}>
-              {ar ? "تواصل مع خدمة العملاء" : "Contact support"}
-            </Link>
           </section>
           <Link className={styles.shop} href={`/${locale}/catalog`}>
             <ShoppingBag size={18} aria-hidden="true" />
