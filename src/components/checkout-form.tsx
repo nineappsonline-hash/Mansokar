@@ -36,6 +36,52 @@ import {
   Truck,
   Upload,
 } from "lucide-react";
+function TransferReceiptInput({ locale }: { locale: Locale }) {
+  const [fileName, setFileName] = useState("");
+  return (
+    <label className="checkout-file">
+      <span className="checkout-file-icon">
+        {fileName ? (
+          <ShieldCheck size={16} strokeWidth={1.9} />
+        ) : (
+          <Upload size={16} strokeWidth={1.9} />
+        )}
+      </span>
+      <span className="checkout-file-text" aria-live="polite">
+        <strong>
+          {fileName
+            ? locale === "ar"
+              ? "تم اختيار الإيصال — اضغط لتغييره"
+              : "Receipt selected — click to change"
+            : locale === "ar"
+              ? "ارفع إيصال التحويل"
+              : "Attach transfer receipt"}
+        </strong>
+        {fileName && <small style={{ overflowWrap: "anywhere" }}>{fileName}</small>}
+        <small>
+          {fileName
+            ? locale === "ar"
+              ? "هيتم رفع الإيصال عند تأكيد الطلب."
+              : "The receipt will be uploaded when you confirm the order."
+            : locale === "ar"
+              ? "صورة بصيغة PNG أو JPG"
+              : "PNG or JPG image"}
+        </small>
+      </span>
+      <input
+        name="proof"
+        type="file"
+        accept="image/*"
+        required
+        aria-label={locale === "ar" ? "إيصال التحويل" : "Transfer receipt"}
+        onChange={(event) => {
+          setFileName(event.currentTarget.files?.[0]?.name ?? "");
+        }}
+      />
+    </label>
+  );
+}
+
 // Isolated checkout client island: preserve payment, shipping, and order logic.
 export function Checkout({
   locale,
@@ -705,29 +751,7 @@ export function Checkout({
                       {method === "instapay" && (
                         <div className="payment-method-details">
                           <InstaPayButton locale={locale} />
-                          <label className="checkout-file">
-                            <span className="checkout-file-icon">
-                              <Upload size={16} strokeWidth={1.9} />
-                            </span>
-                            <span className="checkout-file-text">
-                              <strong>
-                                {locale === "ar"
-                                  ? "ارفع إيصال التحويل"
-                                  : "Attach transfer receipt"}
-                              </strong>
-                              <small>
-                                {locale === "ar"
-                                  ? "صورة بصيغة PNG أو JPG"
-                                  : "PNG or JPG image"}
-                              </small>
-                            </span>
-                            <input
-                              name="proof"
-                              type="file"
-                              accept="image/*"
-                              required
-                            />
-                          </label>
+                          <TransferReceiptInput locale={locale} />
                         </div>
                       )}
                     </div>
@@ -773,29 +797,7 @@ export function Checkout({
                             {locale === "ar" ? "رقم المحفظة" : "Wallet number"}:{" "}
                             <strong dir="ltr">{WALLET_NUMBER}</strong>
                           </p>
-                          <label className="checkout-file">
-                            <span className="checkout-file-icon">
-                              <Upload size={16} strokeWidth={1.9} />
-                            </span>
-                            <span className="checkout-file-text">
-                              <strong>
-                                {locale === "ar"
-                                  ? "ارفع إيصال التحويل"
-                                  : "Attach transfer receipt"}
-                              </strong>
-                              <small>
-                                {locale === "ar"
-                                  ? "صورة بصيغة PNG أو JPG"
-                                  : "PNG or JPG image"}
-                              </small>
-                            </span>
-                            <input
-                              name="proof"
-                              type="file"
-                              accept="image/*"
-                              required
-                            />
-                          </label>
+                          <TransferReceiptInput locale={locale} />
                         </div>
                       )}
                     </div>
