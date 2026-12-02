@@ -1,0 +1,51 @@
+name: Cloudflare compatibility
+on:
+  push:
+    branches: ['cloudflare/staging']
+  workflow_dispatch:
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: write
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked project dependencies
+        run: npm ci
+      - name: Check Next.js compatibility
+        run: npx --yes vinext check
+      - name: Prepare isolated Cloudflare runtime
+        run: npx --yes vinext init --platform=cloudflare --name=mopc-staging --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Build Cloudflare Worker bundle
+        run: npm run build:vinext
+      - name: Persist generated vinext migration configuration on staging branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json vite.config.ts cloudflare.config.ts 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: persist vinext Cloudflare staging configuration"
+            git push origin HEAD:cloudflare/staging
+          fi
+      - name: Save generated deployment artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mopc-cloudflare-worker
+          path: |
+            .cloudflare/output/
+            vite.config.ts
+            cloudflare.config.ts
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
