@@ -37,6 +37,9 @@ export interface PaymentAdapter {
   refund(reference: string, amount: number): Promise<void>;
 }
 export function availablePayments(): PaymentMethod[] {
+  // Temporary launch mode: cash on delivery only, no external gateway.
+  if (process.env.PAYMENT_MODE === "cod_only")
+    return process.env.COD_ENABLED === "true" ? ["cod"] : [];
   const methods: PaymentMethod[] = [];
   if (process.env.EASYKASH_API_KEY) methods.push("card");
   methods.push("instapay", "wallet");
