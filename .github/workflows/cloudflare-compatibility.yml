@@ -3,6 +3,8 @@ on:
   push:
     branches: ['cloudflare/staging']
   workflow_dispatch:
+  pull_request:
+    branches: ['main']
 permissions:
   contents: read
 jobs:
@@ -20,7 +22,7 @@ jobs:
       - name: Check Next.js compatibility
         run: npx --yes vinext check
       - name: Prepare isolated Cloudflare runtime
-        run: npx --yes vinext init --platform=cloudflare --name=mopc-staging --cdn-cache=none --data-cache=none --image-optimization=none
+        run: npx --yes vinext init --platform=cloudflare --name=mopc-staging --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender
       - name: TypeScript check
         run: npm run typecheck
       - name: Build Cloudflare Worker bundle
