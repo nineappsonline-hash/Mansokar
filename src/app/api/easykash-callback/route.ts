@@ -5,6 +5,8 @@ import { mapEasyKashStatus, verifyEasyKashSignature } from "@/lib/easykash";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  if (process.env.PAYMENT_MODE === "cod_only")
+    return NextResponse.json({ error: "Online payments disabled" }, { status: 503 });
   try {
     if (!configured())
       return NextResponse.json({ error: "Not configured" }, { status: 503 });
