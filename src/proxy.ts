@@ -8,6 +8,22 @@ import {
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
+  // Keep the separate production Worker unavailable until its own
+  // server-side Supabase credential is configured. Readiness checks still work.
+  if (
+    request.nextUrl.hostname === "mopc-production.zaitandfilter.workers.dev" &&
+    !process.env.SUPABASE_SECRET_KEY &&
+    request.nextUrl.pathname !== "/api/health"
+  ) {
+    return new NextResponse("MOPC is being configured", {
+      status: 503,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Content-Type": "text/plain; charset=utf-8",
+      },
+    });
+  }
   // This migration preview is strictly read-only, even if production secrets
   // are later configured accidentally. Do not accept checkouts, callbacks,
   // uploads, or admin changes on the public workers.dev preview.
