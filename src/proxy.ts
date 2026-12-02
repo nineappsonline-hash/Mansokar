@@ -8,6 +8,24 @@ import {
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
+  // This migration preview is strictly read-only, even if production secrets
+  // are later configured accidentally. Do not accept checkouts, callbacks,
+  // uploads, or admin changes on the public workers.dev preview.
+  if (
+    request.nextUrl.hostname === "mopc-staging.zaitandfilter.workers.dev" &&
+    !["GET", "HEAD", "OPTIONS"].includes(request.method.toUpperCase())
+  ) {
+    return NextResponse.json(
+      { error: "Staging preview is read-only" },
+      {
+        status: 403,
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      },
+    );
+  }
   const canonicalRoot = rootLocaleRedirect(request.nextUrl);
   if (canonicalRoot) return NextResponse.redirect(canonicalRoot, 308);
   const migratedModel = legacyVehicleModelRedirect(request.nextUrl);
