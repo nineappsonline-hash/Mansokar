@@ -50,3 +50,13 @@
 - `luke.ns.cloudflare.com`
 
 Status is **not production ready** until the secret and end-to-end checks pass.
+
+## Verification update — 2026-12-02
+
+- Added public Supabase URL / publishable key as Cloudflare Worker text bindings and Workers Builds environment variables, without committing privileged credentials.
+- User-created `SUPABASE_SECRET_KEY` confirmed attached to `mopc-staging`; **GET /api/health?ready=1 now returns `ready`**.
+- Cloudflare build on commit `5c4ad78c` deployed successfully.
+- Read-only live-data smoke checks passed: published product API returned a real product from Supabase, and `/ar/catalog`, a product detail page, `/ar/cart`, `/ar/account`, `/admin` all rendered without visible server error.
+- POST requests to both `/api/easykash-webhook` and `/api/health` returned **403** on staging after the database connection was enabled. No production orders or payments were created.
+- **Still missing from `mopc-staging` Worker secret bindings:** `EASYKASH_API_KEY`, `EASYKASH_HMAC_SECRET`. Do not test live checkout until added to a separate controlled production environment.
+- Cloudflare DNS zone remains **pending and has 0 DNS records**; don't change nameservers yet. GoDaddy DNS record export/inventory required first.
