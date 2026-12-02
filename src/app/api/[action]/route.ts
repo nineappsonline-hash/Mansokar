@@ -44,6 +44,18 @@ export async function POST(
   { params }: { params: Promise<{ action: string }> },
 ) {
   const { action } = await params;
+  // Production checkout is available only on the verified customer domain,
+  // never on a public workers.dev preview before nameserver cutover.
+  if (
+    action === "checkout" &&
+    new URL(request.url).hostname !== "mopc.store" &&
+    new URL(request.url).hostname !== "www.mopc.store"
+  ) {
+    return NextResponse.json(
+      { error: "Checkout is available only on mopc.store" },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
   let responseLocale: "ar" | "en" = "en";
   try {
     const origin = request.headers.get("origin");
