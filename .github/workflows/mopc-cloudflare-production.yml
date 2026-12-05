@@ -4,6 +4,7 @@ on:
     branches: ['cloudflare/production-cod']
     paths:
       - 'src/components/shell.tsx'
+      - 'tests/seo-build.test.ts'
       - '.github/workflows/mopc-cloudflare-production.yml'
   workflow_dispatch:
 permissions:
