@@ -264,6 +264,7 @@ export async function Shell({
             © {new Date().getFullYear()} {locale === "ar" ? "MOPC" : "MOPC"}
           </span>
           <span>OPEL　/　MG　/　CHEVROLET　/　PEUGEOT　/　CITROËN</span>
+          <a href="https://nineapps.online" rel="nofollow" style={{ color: "inherit", fontSize: "inherit", textDecoration: "underline", textUnderlineOffset: "3px" }}>{locale === "ar" ? "تطوير Nine Apps" : "Developed by Nine Apps"} ↗</a>
         </div>
       </footer>
       <LazyChatWidget locale={locale} enabled={configured()} />
