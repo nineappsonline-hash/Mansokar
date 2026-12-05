@@ -1079,7 +1079,13 @@ test("measured mobile image and font bottlenecks are addressed without modifying
   assert.ok(logo.includes("unoptimized={!original}"));
   assert.ok(!logo.includes("width={2172}"));
   assert.ok(!css.includes('fonts.googleapis.com/css2?family=Almarai'));
-  assert.ok(css.includes('src: url(/fonts/ibm-plex-sans-arabic-arabic-400.woff2)'));
+  for (const subset of ['arabic', 'latin']) {
+    const file = `alexandria-${subset}-variable.woff2`;
+    assert.ok(css.includes(`src: url(/fonts/${file})`));
+    assert.equal(readFileSync(`public/fonts/${file}`).subarray(0, 4).toString(), 'wOF2');
+  }
+  assert.ok(css.includes('font-display: swap;'));
+  assert.ok(css.includes('--font-arabic: "Alexandria"'));
 });
 
 test("model year expansion does not require motion/react in client bundle", () => {
