@@ -55,6 +55,7 @@ import {
   ShieldCheck,
   Route,
   SlidersHorizontal,
+  CarFront,
   Truck,
   RotateCcw,
 } from "lucide-react";
