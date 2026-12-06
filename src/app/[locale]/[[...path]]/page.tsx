@@ -1024,7 +1024,6 @@ export default async function Page({ params, searchParams }: Props) {
                   ]
           }
         />
-        <span className="eyebrow">PRECISION / SELECTION</span>
         <h1>
           {listingBrand && listingModel
             ? locale === "ar"
@@ -1122,7 +1121,6 @@ export default async function Page({ params, searchParams }: Props) {
           <form className="catalog-filters panel premium-catalog-filters">
             <div className="premium-filter-header">
               <div>
-                <span>REFINE YOUR SEARCH</span>
                 <h2>{locale === "ar" ? "تصفية المنتجات" : "Refine products"}</h2>
               </div>
               <SlidersHorizontal size={22} aria-hidden="true" />
@@ -1647,7 +1645,6 @@ export default async function Page({ params, searchParams }: Props) {
           </summary>
           <section className="product-story">
             <header className="product-story-heading">
-              <span className="eyebrow">01 / THE DETAILS</span>
               <h2>
                 {locale === "ar"
                   ? "تفاصيل القطعة"
@@ -1753,9 +1750,6 @@ export default async function Page({ params, searchParams }: Props) {
           >
             <div className="section-heading">
               <div>
-                <span className="eyebrow">
-                  SAME FAMILY / DISTINCT MANUFACTURERS
-                </span>
                 <h2>
                   {locale === "ar"
                     ? "بدائل من شركات أخرى"
@@ -2268,9 +2262,6 @@ export default async function Page({ params, searchParams }: Props) {
               },
             ]}
           />
-          <span className="eyebrow">
-            {locale === "ar" ? "موبِك / معلومات" : "MOPC / INFORMATION"}
-          </span>
           <h1>
             {policyPage?.title[locale] ??
               {

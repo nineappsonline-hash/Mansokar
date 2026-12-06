@@ -67,13 +67,11 @@ export function BenefitsBanner({
       label={ar ? "مميزات التسوق مع موبك" : "Why shop with MOPC"}
     >
       <div className={styles.benefitsIntro}>
-        <span className={styles.eyebrow}>MOPC / {ar ? "وعدنا ليك" : "OUR PROMISE"}</span>
         <span className={styles.introAccent} aria-hidden="true" />
         <h2>{ar ? <><span className={styles.benefitsWhiteHeading}>تجربة شراء</span><br /><span>تستحق ثقتك.</span></> : <>A better way<br /><span>to buy parts.</span></>}</h2>
         <p>{ar
           ? "كل حاجة واضحة، من اختيار القطعة لحد ما توصلك."
           : "The right details, from selecting your part to delivery."}</p>
-        <span className={styles.introSignature}>MOPC <span>— AUTO PARTS</span></span>
       </div>
       <div className={styles.benefitGrid}>
         {benefits.map(({ icon: Icon, title, detail }) => (
