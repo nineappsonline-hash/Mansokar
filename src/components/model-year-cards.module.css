@@ -12,11 +12,11 @@
   align-items: center;
   gap: 12px;
   background: #fff;
-  border: 1px solid #dce4ee;
+  border: 1px solid #e1e6ea;
   border-radius: 20px;
   min-height: 56px;
   box-shadow: 0 4px 12px #001b3306;
-  color: #061632;
+  color: #142333;
   padding: 0 18px;
 }
 .search {
@@ -30,7 +30,7 @@
   background: transparent;
   box-shadow: none;
   outline: none;
-  color: #061632;
+  color: #142333;
   font: inherit;
   font-size: 17px;
   font-weight: 600;
@@ -38,7 +38,7 @@
 }
 .search:focus-within,
 .sort:focus-within {
-  outline: 2px solid #009ed1;
+  outline: 2px solid #bda987;
   outline-offset: 3px;
 }
 .search input::placeholder {
@@ -59,22 +59,22 @@
   overflow: hidden;
   min-width: 0;
   padding: 0;
-  border: 1px solid #dbe4ee;
+  border: 1px solid #e4e8ec;
   border-radius: 21px;
   background: #fff;
-  box-shadow: 0 10px 28px #001b330b;
+  box-shadow: 0 10px 28px #1423330b;
   transition:
     transform 0.3s,
     box-shadow 0.3s;
 }
 .grid.grid .card.card:hover {
   transform: translateY(-4px);
-  border-color: #a9d8ea;
-  box-shadow: 0 14px 30px #002a4016;
+  border-color: #c6b494;
+  box-shadow: 0 14px 30px #14233316;
 }
 .grid.grid .card.open {
-  border-color: #009ed1;
-  box-shadow: 0 14px 35px #00304a1b;
+  border-color: #bda987;
+  box-shadow: 0 14px 35px #1423331b;
 }
 .toggle {
   display: block;
@@ -82,12 +82,12 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #061632;
+  color: #142333;
   text-align: center;
   cursor: pointer;
 }
 .toggle:focus-visible {
-  outline: 3px solid #009ed1;
+  outline: 3px solid #bda987;
   outline-offset: -4px;
   border-radius: 20px;
 }
@@ -144,7 +144,7 @@
   margin: 0 0 10px;
   line-height: 1.4;
   font-weight: 900;
-  color: #061632;
+  color: #142333;
   letter-spacing: -0.025em;
 }
 .range {
@@ -155,7 +155,7 @@
   gap: 6px;
   min-height: 26px;
   margin: 0 0 16px;
-  color: #18303f;
+  color: #526576;
   font-size: 16px;
   font-weight: 600;
 }
@@ -170,8 +170,8 @@
   width: 100%;
   min-height: 50px;
   padding: 9px 16px;
-  background: linear-gradient(115deg, #00c9ec, #0079ad);
-  box-shadow: inset 0 1px 0 #9aefff; border: 1px solid #11c9ee;
+  background: linear-gradient(115deg, #304657, #142333);
+  box-shadow: inset 0 1px 0 #c6b494; border: 1px solid #526779;
   border-radius: 13px;
   color: #fff;
   font-size: 19px;
@@ -216,7 +216,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #0079ad;
+  color: #142333;
   font-size: 13px;
   font-weight: 800;
 }
@@ -248,8 +248,8 @@
 }
 .year:hover,
 .year:focus-visible {
-  background: #0079ad;
-  border-color: #0079ad;
+  background: #142333;
+  border-color: #142333;
   color: #fff;
   outline-offset: 2px;
 }
@@ -270,7 +270,7 @@
   border: 1px solid #d7e8f2;
   border-radius: 10px;
   background: #fff;
-  color: #0079ad;
+  color: #142333;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -295,7 +295,7 @@
   border: 0;
   border-radius: 10px;
   color: white;
-  background: #0079ad;
+  background: #142333;
   cursor: pointer;
 }
 @media (max-width: 1000px) {
@@ -367,3 +367,14 @@
 .year:hover,.year:focus-visible { background: #233b4a; border-color: #233b4a; color: #fff; }
 .browseAll { color: #2e5b63; border-color: #dfe8e8; }
 .noResults button { background: #233b4a; }
+
+/* Premium card interactions: precise, restrained motion */
+.grid.grid .card.card {border-radius:17px;box-shadow:0 7px 24px #1423330a;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .25s ease;}
+.grid.grid .card.card:hover {transform:translateY(-3px);box-shadow:0 15px 31px #14233315;}
+.grid .card .photo {background:#e9edf0;}
+.prompt {background:#142333;border:1px solid #142333;box-shadow:none;border-radius:11px;font-size:16px;font-weight:700;transition:transform .2s ease,background-color .2s ease;}
+.prompt:hover {background:#2a4053;transform:translateY(-1px)}
+.prompt:active{transform:scale(.985)}
+.search:focus-within,.sort:focus-within{outline-color:#c6b494}
+@media(hover:none){.grid.grid .card.card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.grid.grid .card.card,.prompt,.chevron{transition:none!important}}
