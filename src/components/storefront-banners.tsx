@@ -76,11 +76,8 @@ export function BenefitsBanner({
         <span className={styles.introSignature}>MOPC <span>— AUTO PARTS</span></span>
       </div>
       <div className={styles.benefitGrid}>
-        {benefits.map(({ icon: Icon, title, detail }, index) => (
+        {benefits.map(({ icon: Icon, title, detail }) => (
           <div className={styles.benefit} key={title}>
-            <span className={styles.featureNumber} aria-hidden="true">
-              {String(index + 1).padStart(2, "0")}
-            </span>
             <span className={styles.iconScene} aria-hidden="true">
               <Icon size={23} strokeWidth={1.55} />
             </span>
