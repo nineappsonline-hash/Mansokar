@@ -203,121 +203,50 @@ export const targetBrands: TargetBrand[] = [
     ],
   },
   {
-    slug: "renault",
-    name: "Renault",
-    ar: "رينو",
-    models: [
-      {
-        slug: "logan",
-        name: note("لوجان", "Logan"),
-        note: note(
-          "قطع رينو لوجان بتختلف حسب الجيل وسنة الصنع ونسخة المحرك. طابق رقم القطعة ومكان تركيبها، وما تفترضش إن قطع نيو لوجان مطابقة تلقائيًا.",
-          "Renault Logan parts vary by generation, year and engine. Match the part number and installation position; do not assume New Logan parts interchange.",
-        ),
-      },
-      {
-        slug: "new-logan",
-        name: note("نيو لوجان", "New Logan"),
-        note: note(
-          "قبل شراء قطع نيو لوجان، حدد سنة الصنع والموتور وقارن رقم القطعة. تشابه الاسم مع لوجان الأقدم لا يثبت توافق القطع.",
-          "For New Logan, check model year, engine and part number. A shared Logan name does not establish fitment with earlier generations.",
-        ),
-      },
-      {
-        slug: "sandero",
-        name: note("سانديرو", "Sandero"),
-        note: note(
-          "حدد جيل رينو سانديرو والمحرك ومكان تركيب القطعة، وراجع رقم القطعة؛ ما تعتبرش التوافق مع لوجان أو ستيب واي تلقائيًا.",
-          "For Renault Sandero, verify the generation, engine, mounting position and part number. Do not assume compatibility with Logan or Stepway.",
-        ),
-      },
-      {
-        slug: "stepway",
-        name: note("سانديرو ستيب واي", "Sandero Stepway"),
-        note: note(
-          "في قطع سانديرو ستيب واي، راجع جيل العربية والموتور واختلافات العفشة والهيكل قبل اختيار أي بديل.",
-          "For Sandero Stepway, verify generation, engine and relevant suspension or body differences before selecting an alternative part.",
-        ),
-      },
-      {
-        slug: "duster",
-        name: note("داستر", "Duster"),
-        note: note(
-          "داستر ليها أجيال وتجهيزات مختلفة. راجع سنة الصنع والموتور ونظام الدفع ومكان القطعة قبل تأكيد التوافق.",
-          "Duster has different generations and configurations. Check year, engine, drivetrain and fitting position before confirming fitment.",
-        ),
-      },
-      {
-        slug: "megane",
-        name: note("ميجان", "Megane"),
-        note: note(
-          "اسم ميجان لوحده مش كفاية. حدد الجيل والموتور وسنة الصنع، وبعدها طابق رقم القطعة بدل الاعتماد على التشابه في الشكل.",
-          "Megane alone is not enough. Identify the generation, engine and year, then match the part number instead of relying on appearance.",
-        ),
-      },
-      {
-        slug: "megane-2",
-        name: note("ميجان 2", "Megane II"),
-        note: note(
-          "قطع ميجان 2 مش بالضرورة تركب ميجان 3. راجع الموتور والفتيس والسنة ورقم القطعة لكل منتج.",
-          "Megane II parts are not automatically interchangeable with Megane III. Check engine, gearbox, year and recorded part number.",
-        ),
-      },
-      {
-        slug: "megane-3",
-        name: note("ميجان 3", "Megane III"),
-        note: note(
-          "في ميجان 3 حدد الموتور ونسخة الهيكل وسنة الصنع، وراجع رقم القطعة خصوصًا للأجزاء الكهربائية والميكانيكية.",
-          "For Megane III, verify engine, body variant and year, especially for electrical and mechanical parts.",
-        ),
-      },
-      {
-        slug: "megane-4",
-        name: note("ميجان 4", "Megane IV"),
-        note: note(
-          "اختلاف نسخ ميجان 4 ممكن يغيّر بعض القطع. استخدم رقم القطعة والموتور وبيانات النسخة قبل الطلب.",
-          "Megane IV trim and powertrain differences can change part fitment. Match the part number, engine and configuration before ordering.",
-        ),
-      },
-      {
-        slug: "fluence",
-        name: note("فلوانس", "Fluence"),
-        note: note(
-          "في فلوانس راجع سنة الصنع والموتور وموضع تركيب القطعة. التشابه مع ميجان مش دليل كافي على توافق المنتج.",
-          "For Fluence, verify year, engine and fitting position. Similarities to Megane do not prove part interchangeability.",
-        ),
-      },
-      {
-        slug: "clio",
-        name: note("كليو", "Clio"),
-        note: note(
-          "حدد جيل كليو وسنة الصنع والمحرك قبل اختيار القطعة؛ أسماء الموديلات المشتركة لا تكفي لتأكيد التوافق.",
-          "Identify Clio generation, year and engine before choosing parts; the shared model name alone does not confirm fitment.",
-        ),
-      },
-      {
-        slug: "captur",
-        name: note("كابتشر", "Captur"),
-        note: note(
-          "راجع جيل كابتشر والموتور والفتيس ونسخة العربية عند مطابقة قطع الصيانة أو الكهرباء.",
-          "Verify Captur generation, engine, transmission and configuration for service or electrical parts.",
-        ),
-      },
-      {
-        slug: "kadjar",
-        name: note("كادجار", "Kadjar"),
-        note: note(
-          "في رينو كادجار راجع سنة الصنع والموتور ورقم القطعة، خصوصًا لو فيه أكثر من نسخة من نفس المكون.",
-          "For Kadjar, confirm year, engine and part number, particularly when multiple versions of the same component exist.",
-        ),
-      },
-    ],
-  },
-  {
     slug: "peugeot",
     name: "Peugeot",
     ar: "بيجو",
     models: [
+      {
+        slug: "206",
+        name: note("206", "206"),
+        note: note("راجع سنة تصنيع بيجو 206 ونوع المحرك ورقم القطعة ومكان تركيبها؛ اختلاف النسخ قد يغيّر التوافق.", "Check Peugeot 206 year, engine, part number and mounting location; variants can differ in fitment."),
+      },
+      {
+        slug: "207",
+        name: note("207", "207"),
+        note: note("حدد سنة بيجو 207 والمحرك ونسخة الهيكل قبل اختيار القطع، ولا تفترض توافقها مع 206.", "Identify Peugeot 207 year, engine and body version; do not assume interchangeability with 206."),
+      },
+      {
+        slug: "301",
+        name: note("301", "301"),
+        note: note("راجع سنة تصنيع بيجو 301 ومواصفات المحرك والفتيس ورقم القطعة قبل الطلب.", "Verify Peugeot 301 year, engine, transmission and part number before ordering."),
+      },
+      {
+        slug: "307",
+        name: note("307", "307"),
+        note: note("بيجو 307 لها نسخ ومحركات مختلفة؛ طابق مواصفات العربية مع رقم القطعة المسجل.", "Peugeot 307 has several versions and engines; match vehicle specifications to the recorded part number."),
+      },
+      {
+        slug: "308",
+        name: note("308", "308"),
+        note: note("حدد جيل بيجو 308 وسنة الصنع والموتور؛ الاسم المشترك بين الأجيال لا يؤكد توافق القطع.", "Specify Peugeot 308 generation, year and engine; a common model name does not confirm parts interchange."),
+      },
+      {
+        slug: "408",
+        name: note("408", "408"),
+        note: note("قطع بيجو 408 تختلف بحسب الجيل والمحرك والسوق؛ راجع رقم القطعة قبل الشراء.", "Peugeot 408 parts may vary by generation, engine and market; confirm the part number before purchase."),
+      },
+      {
+        slug: "508",
+        name: note("508", "508"),
+        note: note("في بيجو 508 راجع جيل العربية ومواصفات المحرك والفتيس ورقم القطعة خصوصًا للأجزاء الإلكترونية.", "For Peugeot 508, check generation, engine, gearbox and part number, especially for electronic components."),
+      },
+      {
+        slug: "5008",
+        name: note("5008", "5008"),
+        note: note("حدد جيل بيجو 5008 وسنة الصنع والمحرك ونسخة العربية قبل اختيار قطع الغيار.", "Identify Peugeot 5008 generation, year, engine and configuration before choosing spare parts."),
+      },
       {
         slug: "2008",
         name: note("2008", "2008"),

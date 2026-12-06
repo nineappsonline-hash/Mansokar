@@ -128,7 +128,7 @@ const modelSitemapUrls = [...new Set(
     }),
 )];
 // Visibility baseline: only count make/model pages actually published in the live sitemap.
-const priorityBrands = ["chevrolet", "opel", "renault", "mg"];
+const priorityBrands = ["chevrolet", "opel", "peugeot", "mg"];
 const sitemapVehicleUrls = [...sitemapVehicles.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map((match) => match[1].replaceAll("&amp;", "&"))
   .filter((url) => { try { return new URL(url).origin === origin; } catch { return false; } });

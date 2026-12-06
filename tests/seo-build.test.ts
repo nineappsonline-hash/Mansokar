@@ -1467,33 +1467,31 @@ test("Googlebot sitemap fetches use bounded shared edge caching without blocking
 });
 
 
-test("Renault editorial SEO covers high-intent models without inventing a catalog listing", () => {
-  for (const slug of ["logan", "new-logan", "sandero", "stepway", "duster", "megane-2", "megane-3", "megane-4", "fluence", "clio", "captur", "kadjar"]) {
-    const model = targetModel("renault", slug);
-    assert.ok(model, `missing Renault editorial note for ${slug}`);
-    assert.ok(model!.note.ar.length >= 65);
-    assert.ok(model!.note.en.length >= 65);
+test("Peugeot SEO covers high-intent models without manufacturing a catalog listing", () => {
+  for (const slug of ["206", "207", "301", "307", "308", "408", "508", "5008", "2008", "3008"]) {
+    const model = targetModel("peugeot", slug);
+    assert.ok(model, `missing Peugeot editorial note for ${slug}`);
+    assert.ok(model!.note.ar.length >= 50);
+    assert.ok(model!.note.en.length >= 60);
   }
-  // Editorial targets may enrich existing catalogue records, but must never
-  // create make/model URLs without inventory and a saved model identity.
-  const matching = brandModelBuyingNotes("renault", [
-    { slug: "logan", name: { ar: "لوجان", en: "Logan" } },
-    { slug: "unknown", name: { ar: "غير موجود", en: "Unknown" } },
+  const matched = brandModelBuyingNotes("peugeot", [
+    { slug: "301", name: { ar: "301", en: "301" } },
+    { slug: "unknown", name: { ar: "غير مسجل", en: "Unknown" } },
   ]);
-  assert.deepEqual(matching.map((model) => model.slug), ["logan"]);
+  assert.deepEqual(matched.map((m) => m.slug), ["301"]);
   const pages = collectSearchPages({
-    brands: [{ slug: "renault", name: "Renault", ar: "رينو", models: ["logan", "duster"] }],
+    brands: [{ slug: "peugeot", name: "Peugeot", ar: "بيجو", models: ["301", "308"] }],
     modelNames: [
-      { brand: "renault", slug: "logan", name: { ar: "لوجان", en: "Logan" } },
-      { brand: "renault", slug: "duster", name: { ar: "داستر", en: "Duster" } },
+      { brand: "peugeot", slug: "301", name: { ar: "301", en: "301" } },
+      { brand: "peugeot", slug: "308", name: { ar: "308", en: "308" } },
     ],
     categories, cms: [], guides: [], products: [],
-    modelCounts: { "renault/logan": 2, "renault/duster": 0 },
-    modelCategoryCounts: { "renault/logan/filters": 2 },
+    modelCounts: { "peugeot/301": 2, "peugeot/308": 0 },
+    modelCategoryCounts: { "peugeot/301/filters": 2 },
   });
-  assert.ok(pages.some((page) => page.path === "/brands/renault/logan"));
-  assert.ok(!pages.some((page) => page.path === "/brands/renault/duster"));
-  assert.ok(!pages.some((page) => page.path === "/brands/renault/logan/filters")); // duplicate of entire model inventory
+  assert.ok(pages.some((page) => page.path === "/brands/peugeot/301"));
+  assert.ok(!pages.some((page) => page.path === "/brands/peugeot/308"));
+  assert.ok(!pages.some((page) => page.path === "/brands/peugeot/301/filters"));
 });
 
 test("priority Chevrolet Opel and MG editorial copy never asserts unverified interchangeability", () => {

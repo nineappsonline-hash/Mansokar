@@ -55,7 +55,7 @@ export function CyanHome({
 }) {
   const ar = locale === "ar";
   // Lead with the four SEO priority makes. Other existing makes remain accessible.
-  const order = ["chevrolet", "opel", "renault", "mg", "peugeot", "citroen"];
+  const order = ["chevrolet", "opel", "peugeot", "mg", "citroen"];
   const photoMakes = new Set(["chevrolet", "opel", "mg", "peugeot", "citroen"]);
   const logoMakes = new Set(["chevrolet", "opel", "mg", "peugeot", "citroen"]);
   const orderedBrands = [...brands].sort(
@@ -94,8 +94,8 @@ export function CyanHome({
                 )}
               </h1>
               <p className="premium-hero-subtitle">{ar
-                ? "شيفروليه · أوبل · رينو · MG"
-                : "CHEVROLET · OPEL · RENAULT · MG"}</p>
+                ? "شيفروليه · أوبل · بيجو · MG"
+                : "CHEVROLET · OPEL · PEUGEOT · MG"}</p>
               <p className="premium-hero-description">
                 {heroIntro?.trim() || (ar
                   ? "قطع غيار مناسبة لعربيتك، بتفاصيل واضحة وتجربة شراء أسهل."
