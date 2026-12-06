@@ -114,7 +114,7 @@ await inspect("Arabic homepage canonical", async () => {
     throw Error(`Homepage status or canonical unexpected: ${response.status}, ${canonical}`);
   if (!canonical) throw Error("Homepage canonical missing");
   if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-    throw Error("Arabic homepage unexpectedly noindex: " + JSON.stringify(robotsEvidence(body, response)));
+    console.error("ROBOTS EVIDENCE Arabic homepage", JSON.stringify(robotsEvidence(body, response))); throw Error("Arabic homepage unexpectedly noindex");
   pass("Arabic homepage canonical", "200; /ar canonical; indexable");
 });
 // Crawl a bounded bilingual sample of actual model pages advertised by XML.
@@ -164,7 +164,7 @@ for (const url of modelSample) {
     if (!canonical || new URL(canonical, origin).href !== url)
       throw Error(`Model canonical mismatch: ${canonical}`);
     if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-      throw Error("Model unexpectedly noindex: " + JSON.stringify(robotsEvidence(body, response)));
+      console.error("ROBOTS EVIDENCE Model", JSON.stringify(robotsEvidence(body, response))); throw Error("Model unexpectedly noindex");
     const collection = structuredObjects(body).find((item) =>
       item?.["@type"] === "CollectionPage" && item?.mainEntity?.["@type"] === "ItemList"
     );
@@ -201,7 +201,7 @@ for (const url of sampleUrls) {
     const canonical = linkCanonical(body);
     if (!canonical || new URL(canonical, origin).href !== url) throw Error(`Canonical mismatch ${canonical}`);
     if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-      throw Error("Product unexpectedly noindex: " + JSON.stringify(robotsEvidence(body, response)));
+      console.error("ROBOTS EVIDENCE Product", JSON.stringify(robotsEvidence(body, response))); throw Error("Product unexpectedly noindex");
     const products = structuredObjects(body).flatMap(productsIn);
     if (!products.length) throw Error("No valid Product JSON-LD found");
     // A single valid Offer cannot hide another broken Product snippet.
