@@ -362,57 +362,12 @@
   }
 }
 @media (max-width: 1150px) {
-  .benefits.benefits {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .benefitsIntro {
-    border: 0;
-    padding: 0;
-  }
-  .benefitsIntro h2 {
-    font-size: 23px;
-    margin: 4px 0 10px;
-  }
   .payments.payments {
     padding: 36px;
     gap: 24px;
   }
 }
 @media (max-width: 700px) {
-  .benefits.benefits {
-    padding: 24px 18px;
-    margin-top: 20px;
-    border-radius: 16px;
-  }
-  .benefitGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px 12px;
-  }
-  .benefit {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .benefitCopy h3 {
-    font-size: 13px;
-  }
-  .benefitCopy p {
-    font-size: 11px;
-  }
-  .iconScene {
-    width: 60px;
-    height: 60px;
-  }
-  .iconPlate {
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
-  }
-  .iconPlate svg {
-    width: 27px;
-    height: 27px;
-  }
   .payments.payments {
     grid-template-columns: minmax(0, 1fr);
     padding: 28px 24px 24px;
