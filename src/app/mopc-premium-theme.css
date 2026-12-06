@@ -13,7 +13,7 @@
   --bg: #f8f9fa;
   --surface: #ffffff;
   --elevated: #f0f2f4;
-  --light: #142333;
+  --light: #f8f9fa;
   --muted: #74838f;
   --border: #e6e9ed;
 }
@@ -22,6 +22,12 @@ body { font-family: "Alexandria", Tahoma, sans-serif; background: var(--mopc-ivo
 [dir="rtl"], [lang="ar"] { font-family: "Alexandria", Tahoma, sans-serif; }
 :focus-visible { outline-color: var(--mopc-champagne); }
 a:hover { color: var(--mopc-midnight-hover); }
+/* Navigation keeps strong contrast against its dark background. */
+.header { background: #142333f5; border-bottom-color: #ffffff1b; color: #f8f9fa; }
+.header a, .header button, .header .logo, .header .desktop-nav { color: #f8f9fa; }
+.header a:hover, .header button:hover { color: #d9c7a8; }
+.header :focus-visible { outline-color: #c6b494; }
+
 .button, button, a, input, select, textarea {
   transition: background-color .22s ease, color .22s ease,
     border-color .22s ease, box-shadow .24s ease,
