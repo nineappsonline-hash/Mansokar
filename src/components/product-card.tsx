@@ -206,7 +206,14 @@ export async function ProductCard({
                       {make && (
                         <span>{locale === "ar" ? make.ar : make.name}</span>
                       )}
-                      <strong>{model?.name[locale] ?? row.name}</strong>
+                      <div className={styles.vehicleModelRow}>
+                        <strong>{model?.name[locale] ?? row.name}</strong>
+                        {row.years && (
+                          <bdi className={styles.vehicleYears} dir="ltr">
+                            {row.years}
+                          </bdi>
+                        )}
+                      </div>
                     </div>
                     <span className={styles.vehicleMark} aria-hidden="true">
                       {logo ? (
@@ -222,11 +229,6 @@ export async function ProductCard({
                       )}
                     </span>
                     </div>
-                    {row.years && (
-                      <bdi className={styles.vehicleYears} dir="ltr">
-                        {row.years}
-                      </bdi>
-                    )}
                   </div>
                 );
               })}

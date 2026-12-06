@@ -716,3 +716,57 @@
   .vehicleIdentity .vehicleMark{width:20px;height:20px;flex-basis:20px}
   .vehicleIdentity .vehicleMark img{max-width:20px;max-height:20px}
 }
+
+/* Keep compatibility year directly beside model text, never at far card edge. */
+.vehicleApplication {
+  display:flex;
+  flex-direction:row;
+  justify-content:flex-start;
+  align-items:center;
+  width:100%;
+  direction:rtl;
+}
+.vehicleIdentity {
+  width:auto;
+  max-width:100%;
+  flex:0 1 auto;
+}
+.vehicleIdentity .vehicleName {min-width:0;flex:0 1 auto;}
+.vehicleModelRow {
+  display:flex;
+  flex-direction:row;
+  direction:rtl;
+  justify-content:flex-start;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  min-width:0;
+  width:max-content;
+  max-width:100%;
+}
+.vehicleModelRow strong {
+  font-size:12px;
+  font-weight:700;
+  color:#142333;
+  line-height:1.5;
+  text-align:right;
+}
+.vehicleModelRow .vehicleYears {
+  display:inline-flex;
+  align-items:center;
+  flex:0 0 auto;
+  order:initial;
+  grid-column:auto;
+  justify-self:auto;
+  margin:0;
+  padding:1px 5px;
+  font-size:9px;
+  line-height:1.5;
+  direction:ltr;
+  unicode-bidi:isolate;
+}
+@media(max-width:700px){
+  .vehicleModelRow {gap:4px;}
+  .vehicleModelRow strong {font-size:11px;}
+  .vehicleModelRow .vehicleYears {font-size:9px;padding:1px 4px;}
+}
