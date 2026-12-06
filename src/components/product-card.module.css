@@ -400,3 +400,83 @@
     margin-inline-start: auto;
   }
 }
+
+/* Midnight Navy + Champagne: real-data catalog cards, using original media. */
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card {
+  border:1px solid #e5e9ed;
+  border-radius:16px;
+  box-shadow:0 6px 20px #1423330b;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),border-color .25s ease,box-shadow .28s ease;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card:hover {
+  transform:translateY(-4px);
+  border-color:#c6b494;
+  box-shadow:0 16px 36px #14233318;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .photo {background:#f0f2f4;}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .photo>img {
+  transform:none;
+  object-fit:contain;
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card:hover .photo>img {transform:scale(1.045);}
+.vehicles {
+  background:none;
+  border:none;
+  border-top:1px solid #e8edf0;
+  border-radius:0;
+  padding:9px 0 2px;
+}
+.vehicleMark {border:0;background:transparent;width:28px;height:28px;}
+.vehicleMark img {max-width:24px;max-height:24px;}
+.vehicleYears {
+  border:1px solid #dce3e8;
+  background:#fff;
+  border-radius:6px;
+  padding:2px 7px;
+  color:#586b79;
+  font-size:10px;
+  unicode-bidi:isolate;
+  white-space:nowrap;
+}
+.vehicleName>span {color:#667d8d;font-size:11px;}
+.vehicleName>strong {color:#142333;font-size:14px;}
+.price {color:#142333;}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buy) {
+  border-color:#b6c4cc;
+  border-radius:10px;
+  background:#fff;
+  color:#142333;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buy:hover) {
+  background:#142333;
+  color:#fff;
+  border-color:#142333;
+}
+@media(max-width:540px){
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto 1fr auto;
+    grid-template-areas:"photo" "details" "footer";
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .photo {
+    height:145px;
+    max-height:145px;
+    min-height:145px;
+    padding:9px 12px;
+  }
+  .details {padding:9px 12px 10px;gap:5px;}
+  .vehicleApplication {flex-wrap:wrap;gap:5px;}
+  .vehicleName {min-width:45px;}
+  .vehicleYears {font-size:9px;margin-inline-start:0;}
+  .footer {margin-inline:12px;}
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(:is(.purchase-add,.purchase-buy)) {font-size:10px;min-height:39px;padding:7px;}
+}
+@media(hover:none){
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card:hover {transform:none;}
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card:hover .photo>img {transform:none;}
+}
+@media(prefers-reduced-motion:reduce){
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card,
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .photo>img {transition:none;}
+}
