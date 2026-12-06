@@ -60,7 +60,7 @@ export function peugeotInventoryAudit(input: {
   const linkedPeugeot = eligible.filter((product) =>
     [...(modelKeysByProduct.get(product.id) ?? [])].some((key) => key.startsWith("peugeot/")));
   // Names are only evidence for a manual data review, never fitment proof.
-  const unlinkedCandidates = input.products.filter((product) => {
+  const allUnlinkedCandidates = input.products.filter((product) => {
     if (modelKeysByProduct.get(product.id)?.size && [...modelKeysByProduct.get(product.id)!]
       .some((key) => key.startsWith("peugeot/"))) return false;
     const text = [product.name?.ar, product.name?.en, product.description?.ar,
@@ -70,7 +70,8 @@ export function peugeotInventoryAudit(input: {
     id: product.id, sku: product.sku, name: product.name,
     status: product.status, seoEligible: eligibleProduct(product),
     issue: "brand_mentioned_without_confirmed_peugeot_application",
-  })).slice(0, 200);
+  }));
+  const unlinkedCandidates = allUnlinkedCandidates.slice(0, 200);
   return {
     brandRegistered: input.brands.some((brand) => brand.slug === "peugeot"),
     modelCount: models.length,
@@ -78,10 +79,39 @@ export function peugeotInventoryAudit(input: {
     modelPagesReady: coverage.filter((model) => model.expectedModelSitemap).length,
     modelCategoryPagesReady: coverage.flatMap((model) =>
       model.categories.filter((cat) => cat.distinctIndexable)).length,
+    unlinkedCandidateTotal: allUnlinkedCandidates.length,
+    unlinkedEligibleCount: allUnlinkedCandidates.filter((p) => p.seoEligible).length,
     unlinkedCandidateCountSampled: unlinkedCandidates.length,
     candidateSampleLimit: 200,
     models: coverage,
     unlinkedCandidates,
+    // Only for authenticated, on-demand CSV review; not part of default JSON.
+    // Export records are not used to assert fitment or build SEO URLs.
+    reviewCandidates: allUnlinkedCandidates,
     notice: "Product text is NOT proof of fitment. Do not create or modify product applications without supplier/OEM verification.",
   };
+}
+
+/** Spreadsheet-safe CSV for the authenticated admin only. Data fields may come
+ * from supplier imports: prefix formula-leading cells to prevent CSV injection. */
+function csvCell(value: unknown) {
+  const normalized = String(value ?? "").replace(/\r?\n/g, " ").trim();
+  const safe = /^[=+@\-\t\r]/.test(normalized) ? "'" + normalized : normalized;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+export function peugeotReviewCsv(
+  audit: ReturnType<typeof peugeotInventoryAudit>
+) {
+  const header = ["product_id", "sku", "name_ar", "name_en", "published_status", "seo_eligible", "review_reason", "review_url"];
+  const rows = audit.reviewCandidates.map((candidate) => [
+    candidate.id,
+    candidate.sku,
+    candidate.name.ar,
+    candidate.name.en,
+    candidate.status,
+    candidate.seoEligible ? "yes" : "no",
+    candidate.issue,
+    "/admin?module=products&id=" + encodeURIComponent(candidate.id) + "&tab=vehicles",
+  ]);
+  return "\uFEFF" + [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

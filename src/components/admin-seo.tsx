@@ -60,7 +60,7 @@ async function AdminPeugeotCoverage() {
           </table>
         </div>
         <h3>منتجات بتذكر بيجو بدون ربط توافق مؤكد</h3>
-        <p>العينة المعروضة {audit.unlinkedCandidateCountSampled} منتج (حد أقصى {audit.candidateSampleLimit}). دي قائمة مراجعة فقط، مش دليل إن القطعة مناسبة لبيجو.</p>
+        <p>إجمالي المنتجات المرشحة: {audit.unlinkedCandidateTotal} (منها {audit.unlinkedEligibleCount} مؤهلة SEO). ظاهر أول {audit.unlinkedCandidateCountSampled} منتج في الجدول، ويمكن تنزيل كل المرشحين CSV للمراجعة. الأسماء مش إثبات توافق.</p>
         {audit.unlinkedCandidates.length ? (
           <div style={{overflowX:"auto"}}>
             <table>
@@ -79,6 +79,7 @@ async function AdminPeugeotCoverage() {
         ) : <p>مفيش منتجات مرشحة للمراجعة في العينة الحالية.</p>}
         <div className="admin-nav">
           <Link href="/admin?module=vehicles">إدارة السيارات والموديلات</Link>
+          <a href="/api/admin/peugeot-seo-audit?format=csv">تنزيل كل منتجات بيجو المحتاجة مراجعة (CSV)</a>
           <a href="/api/admin/peugeot-seo-audit" target="_blank" rel="noopener noreferrer">عرض بيانات التدقيق JSON</a>
           <a href="/sitemaps/vehicles.xml" target="_blank" rel="noopener noreferrer">فحص Sitemap الموديلات</a>
         </div>

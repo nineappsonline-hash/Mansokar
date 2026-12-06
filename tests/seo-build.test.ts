@@ -8,7 +8,7 @@ import { rootLocaleRedirect, legacyVehicleModelRedirect } from "../src/lib/site-
 import { sitemapIndex, sitemapXml, sitemapGroups } from "../src/lib/sitemap-xml";
 import { collectSearchPages, cmsTranslatedLocales, vehicleLandingLocales, searchPagesForLocale, duplicateModelCategory } from "../src/lib/seo-inventory";
 import { sitemapFitmentCounts } from "../src/lib/seo-fitment-counts";
-import { peugeotInventoryAudit } from "../src/lib/peugeot-inventory-audit";
+import { peugeotInventoryAudit, peugeotReviewCsv } from "../src/lib/peugeot-inventory-audit";
 import { buyingGuides } from "../src/lib/buying-guides";
 import { demoProducts } from "../src/lib/catalog";
 import { brandModelBuyingNotes, targetModel } from "../src/lib/vehicle-coverage";
@@ -1551,4 +1551,25 @@ test("Peugeot buying guides provide original bilingual advice without unverified
   const script = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
   assert.ok(script.includes("priorityBrands.flatMap"));
   assert.ok(script.includes("const modelSample = ["));
+});
+
+test("Peugeot review CSV includes every candidate and escapes spreadsheet formulas", () => {
+  const sample = { ...demoProducts[0], id: "review-1", sku: "=1+2", demo: false, orderable: true,
+    status: "published", price: 10000, name: { ar: "بيجو 301", en: "Peugeot 301" },
+    description: { ar: "بيجو", en: "Peugeot" }, specs: {} };
+  const many = Array.from({ length: 205 }, (_, i) => ({ ...sample, id: "review-" + i }));
+  const output = peugeotInventoryAudit({
+    brands: [{ slug: "peugeot", models: ["301"] }], models: [],
+    vehicles: [], products: many, fitments: [],
+  });
+  assert.equal(output.unlinkedCandidateTotal, 205);
+  assert.equal(output.unlinkedCandidateCountSampled, 200);
+  assert.equal(output.reviewCandidates.length, 205);
+  const csv = peugeotReviewCsv(output);
+  assert.ok(csv.startsWith("\uFEFF"));
+  assert.equal(csv.match(/\breview-\d+\b/g)?.length, 205);
+  assert.ok(csv.includes("'=1+2"));
+  const route = readFileSync("src/app/api/admin/peugeot-seo-audit/route.ts", "utf8");
+  assert.ok(route.indexOf("await requireAdmin()") < route.indexOf('format") === "csv"'));
+  assert.ok(route.includes("private, no-store"));
 });
