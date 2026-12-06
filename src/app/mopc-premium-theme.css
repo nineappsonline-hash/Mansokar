@@ -1,0 +1,169 @@
+/* MOPC Midnight Navy + Champagne — storefront presentation layer.
+   No product content, image URLs, logos, cart state or checkout logic are changed.
+   Kept separate from legacy CSS to make rollback and staged review simple. */
+:root {
+  --mopc-midnight: #142333;
+  --mopc-midnight-hover: #293f52;
+  --mopc-champagne: #c6b494;
+  --mopc-ivory: #f8f9fa;
+  --mopc-silver: #e6e9ed;
+  --mopc-ink: #172a3b;
+  --mopc-muted: #74838f;
+  --amber: #c6b494;
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --elevated: #f0f2f4;
+  --light: #142333;
+  --muted: #74838f;
+  --border: #e6e9ed;
+}
+html { scroll-padding-top: 96px; }
+body { font-family: "Alexandria", Tahoma, sans-serif; background: var(--mopc-ivory); color: var(--mopc-ink); }
+[dir="rtl"], [lang="ar"] { font-family: "Alexandria", Tahoma, sans-serif; }
+:focus-visible { outline-color: var(--mopc-champagne); }
+a:hover { color: var(--mopc-midnight-hover); }
+.button, button, a, input, select, textarea {
+  transition: background-color .22s ease, color .22s ease,
+    border-color .22s ease, box-shadow .24s ease,
+    transform .24s cubic-bezier(.22,1,.36,1);
+}
+.button:not(:disabled):active, button:not(:disabled):active { transform: scale(.975); }
+.button:not(:disabled):hover {
+  background: var(--mopc-midnight-hover);
+  color: #fff;
+  box-shadow: 0 8px 20px #1423331b;
+}
+.button, .button:hover { border-radius: 11px; }
+.button:not(.secondary) { background: var(--mopc-midnight); color: #fff; }
+.secondary { border-color: #bac6ce; background: #fff; color: var(--mopc-midnight); }
+.secondary:hover { border-color: var(--mopc-midnight); color: var(--mopc-midnight); background: #f2f4f6; }
+input, select, textarea {
+  background: #f8f9fa;
+  border-color: #dfe4e8;
+  color: var(--mopc-ink);
+  border-radius: 10px;
+}
+select option { background: #fff; color: var(--mopc-ink); }
+label { color: #526474; }
+/* Keep genuine uploaded images uncropped and their existing source URLs intact. */
+.mopc-cyan .premium-product-card,
+.mopc-cyan .product-card-reference {
+  border: 1px solid var(--mopc-silver) !important;
+  background: #fff !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #14233309 !important;
+  transition: transform .3s cubic-bezier(.22,1,.36,1),
+    border-color .24s ease, box-shadow .3s ease !important;
+}
+.mopc-cyan .premium-product-card:hover,
+.mopc-cyan .premium-product-card:focus-within,
+.mopc-cyan .product-card-reference:hover,
+.mopc-cyan .product-card-reference:focus-within {
+  transform: translateY(-4px) !important;
+  border-color: #c6b494 !important;
+  box-shadow: 0 17px 36px #14233318 !important;
+}
+.mopc-cyan .premium-product-card .product-art,
+.mopc-cyan .product-card-reference .product-art {
+  background: #f1f3f5 !important;
+  overflow: hidden !important;
+}
+.mopc-cyan .premium-product-card .product-art img,
+.mopc-cyan .product-card-reference .product-art img {
+  object-fit: contain !important;
+  transition: transform .45s cubic-bezier(.22,1,.36,1) !important;
+}
+.mopc-cyan .premium-product-card:hover .product-art img,
+.mopc-cyan .product-card-reference:hover .product-art img {
+  transform: scale(1.045) !important;
+}
+.mopc-cyan .premium-product-card .purchase-buy,
+.mopc-cyan .product-card-reference .purchase-buy {
+  background: #fff !important;
+  border: 1px solid #aebdc8 !important;
+  color: #142333 !important;
+  border-radius: 10px !important;
+  font-weight: 700;
+}
+.mopc-cyan .premium-product-card .purchase-buy:hover,
+.mopc-cyan .product-card-reference .purchase-buy:hover {
+  background: #142333 !important;
+  border-color: #142333 !important;
+  color: #fff !important;
+}
+.mopc-cyan .premium-product-card .purchase-add,
+.mopc-cyan .product-card-reference .purchase-add {
+  background: #142333 !important;
+  color: white !important;
+  border-radius: 10px !important;
+}
+.mopc-cyan .premium-product-card .purchase-add:hover,
+.mopc-cyan .product-card-reference .purchase-add:hover { background: #2a4155 !important; }
+/* Replace the old heavy compatibility tile with slim editorial metadata. */
+.mopc-cyan .premium-product-card [class*="vehicles"],
+.mopc-cyan .product-card-reference [class*="vehicles"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid #e8edf0 !important;
+  border-radius: 0 !important;
+  padding: 9px 0 2px !important;
+  box-shadow: none !important;
+}
+.mopc-cyan .premium-product-card [class*="vehicleApplication"],
+.mopc-cyan .product-card-reference [class*="vehicleApplication"] {
+  background: transparent !important;
+  border: 0 !important;
+  gap: 8px !important;
+}
+.mopc-cyan .premium-product-card [class*="vehicleMark"],
+.mopc-cyan .product-card-reference [class*="vehicleMark"] {
+  background: transparent !important;
+  border: 0 !important;
+  width: 28px !important;
+  height: 28px !important;
+}
+.mopc-cyan .premium-product-card [class*="vehicleYears"],
+.mopc-cyan .product-card-reference [class*="vehicleYears"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  background: #fff !important;
+  color: #586b7b !important;
+  border: 1px solid #dbe3e9 !important;
+  border-radius: 6px !important;
+  padding: 2px 7px !important;
+  font-size: 10px !important;
+}
+.mopc-cyan .premium-product-card [class*="vehicleName"] strong,
+.mopc-cyan .product-card-reference [class*="vehicleName"] strong { color: #142333 !important; }
+.mopc-cyan .premium-product-card [class*="more"],
+.mopc-cyan .product-card-reference [class*="more"] { color: #657989 !important; }
+/* Buttons, filter surfaces and form controls across browse + checkout. */
+.mopc-cyan :is(aside, section, main) :is(input, select, textarea) {
+  border-radius: 10px;
+}
+.mopc-cyan .product-grid { align-items: stretch; }
+.mopc-cyan .eyebrow, .mopc-cyan .section-heading .eyebrow { color: #947f61; }
+@media (min-width: 1024px) {
+  .mopc-cyan .product-grid { gap: 19px !important; }
+}
+@media (max-width: 700px) {
+  .mopc-cyan .premium-product-card .product-art img,
+  .mopc-cyan .product-card-reference .product-art img { transform: none !important; }
+  .mopc-cyan .premium-product-card [class*="vehicleYears"],
+  .mopc-cyan .product-card-reference [class*="vehicleYears"] { font-size: 9px !important; }
+}
+@media (hover:none) {
+  .mopc-cyan .premium-product-card:hover,
+  .mopc-cyan .product-card-reference:hover { transform: none !important; }
+  .mopc-cyan .premium-product-card:hover .product-art img,
+  .mopc-cyan .product-card-reference:hover .product-art img { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mopc-cyan *, .mopc-cyan *::before, .mopc-cyan *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
