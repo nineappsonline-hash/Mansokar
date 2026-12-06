@@ -1567,7 +1567,7 @@ test("Peugeot review CSV includes every candidate and escapes spreadsheet formul
   assert.equal(output.reviewCandidates.length, 205);
   const csv = peugeotReviewCsv(output);
   assert.ok(csv.startsWith("\uFEFF"));
-  assert.equal(csv.split("\r\n").filter((row) => row.startsWith(\'"review-\')).length, 205);
+  assert.equal(csv.split("\r\n").filter((row) => row.startsWith('"review-')).length, 205);
   assert.ok(csv.includes("'=1+2"));
   const route = readFileSync("src/app/api/admin/peugeot-seo-audit/route.ts", "utf8");
   assert.ok(route.indexOf("await requireAdmin()") < route.indexOf('format") === "csv"'));
