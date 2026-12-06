@@ -647,3 +647,72 @@
     transform:none!important;
   }
 }
+
+/* Vehicle fitment: anchor brand name to the RIGHT content edge, not after an empty logo slot. */
+.vehicleApplications { width:100%; direction:rtl; text-align:right; }
+.vehicleApplication {
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  direction:rtl;
+  text-align:right;
+}
+.vehicleIdentity {
+  display:flex;
+  flex-direction:row;
+  justify-content:flex-start;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  width:100%;
+  direction:rtl;
+  text-align:right;
+}
+.vehicleIdentity .vehicleName {
+  order:0;
+  display:flex;
+  flex-direction:column;
+  flex:0 1 auto;
+  align-items:flex-start;
+  min-width:0;
+  margin:0;
+  gap:2px;
+  text-align:right;
+}
+.vehicleIdentity .vehicleName > span,
+.vehicleIdentity .vehicleName > strong {
+  display:block;
+  margin:0;
+  text-align:right;
+  width:100%;
+}
+.vehicleIdentity .vehicleMark {
+  order:1;
+  display:flex;
+  flex:0 0 24px;
+  width:24px;
+  height:24px;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  background:transparent;
+  border:0;
+  margin:0;
+}
+.vehicleIdentity .vehicleMark img {max-width:24px;max-height:24px;width:auto;height:auto;object-fit:contain;}
+.vehicleApplication .vehicleYears {
+  grid-column:2;
+  order:0;
+  justify-self:end;
+  margin:0;
+  direction:ltr;
+  unicode-bidi:isolate;
+}
+@media(max-width:540px){
+  .vehicleApplication{gap:5px}
+  .vehicleIdentity{gap:3px}
+  .vehicleIdentity .vehicleMark{width:20px;height:20px;flex-basis:20px}
+  .vehicleIdentity .vehicleMark img{max-width:20px;max-height:20px}
+}
