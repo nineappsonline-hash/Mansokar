@@ -69,7 +69,6 @@ export function CyanHome({
         >
           <div className="shell cyan-hero-content">
             <div className="cyan-hero-copy">
-              <span className="premium-hero-eyebrow">MOPC — AUTO PARTS</span>
               <h1>
                 {heroTitle?.trim() ? (
                   heroTitle
@@ -128,7 +127,6 @@ export function CyanHome({
         </HeroSlideshow>
       </section>
       <section className="shell cyan-brands" id="brands">
-        <span className="premium-section-eyebrow">FIND YOUR VEHICLE</span>
         <h2 className="cyan-section-title">
           {ar ? "تصفح حسب الماركة" : "Shop by car make"}
         </h2>
@@ -207,9 +205,6 @@ export function CyanHome({
           <Search size={64} strokeWidth={1} />
         </div>
         <div>
-          <span className="showroom-eyebrow">
-            {ar ? "مساعدة في اختيار القطعة" : "Expert assistance"}
-          </span>
           <h2 id="request-heading">
             {ar
               ? "مش لاقي القطعة اللي محتاجها؟"
