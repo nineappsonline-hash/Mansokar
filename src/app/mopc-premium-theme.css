@@ -1,7 +1,7 @@
 /* MOPC Midnight Navy + Champagne — storefront presentation layer.
    No product content, image URLs, logos, cart state or checkout logic are changed.
    Kept separate from legacy CSS to make rollback and staged review simple. */
-:root {
+.mopc-cyan {
   --mopc-midnight: #142333;
   --mopc-midnight-hover: #293f52;
   --mopc-champagne: #c6b494;
@@ -18,39 +18,39 @@
   --border: #e6e9ed;
 }
 html { scroll-padding-top: 96px; }
-body { font-family: "Alexandria", Tahoma, sans-serif; background: var(--mopc-ivory); color: var(--mopc-ink); }
-[dir="rtl"], [lang="ar"] { font-family: "Alexandria", Tahoma, sans-serif; }
-:focus-visible { outline-color: var(--mopc-champagne); }
-a:hover { color: var(--mopc-midnight-hover); }
+ .mopc-cyan { font-family: "Alexandria", Tahoma, sans-serif; background: var(--mopc-ivory); color: var(--mopc-ink); }
+.mopc-cyan[dir="rtl"], .mopc-cyan[lang="ar"] { font-family: "Alexandria", Tahoma, sans-serif; }
+.mopc-cyan :focus-visible { outline-color: var(--mopc-champagne); }
+.mopc-cyan a:hover { color: var(--mopc-midnight-hover); }
 /* Navigation keeps strong contrast against its dark background. */
-.header { background: #142333f5; border-bottom-color: #ffffff1b; color: #f8f9fa; }
-.header a, .header button, .header .logo, .header .desktop-nav { color: #f8f9fa; }
-.header a:hover, .header button:hover { color: #d9c7a8; }
-.header :focus-visible { outline-color: #c6b494; }
+.mopc-cyan .header { background: #142333f5; border-bottom-color: #ffffff1b; color: #f8f9fa; }
+.mopc-cyan .header a, .mopc-cyan .header button, .mopc-cyan .header .logo, .mopc-cyan .header .desktop-nav { color: #f8f9fa; }
+.mopc-cyan .header a:hover, .mopc-cyan .header button:hover { color: #d9c7a8; }
+.mopc-cyan .header :focus-visible { outline-color: #c6b494; }
 
-.button, button, a, input, select, textarea {
+.mopc-cyan :is(.button, button, a, input, select, textarea) {
   transition: background-color .22s ease, color .22s ease,
     border-color .22s ease, box-shadow .24s ease,
     transform .24s cubic-bezier(.22,1,.36,1);
 }
-.button:not(:disabled):active, button:not(:disabled):active { transform: scale(.975); }
-.button:not(:disabled):hover {
+.mopc-cyan .button:not(:disabled):active, .mopc-cyan button:not(:disabled):active { transform: scale(.975); }
+.mopc-cyan .button:not(:disabled):hover {
   background: var(--mopc-midnight-hover);
   color: #fff;
   box-shadow: 0 8px 20px #1423331b;
 }
-.button, .button:hover { border-radius: 11px; }
-.button:not(.secondary) { background: var(--mopc-midnight); color: #fff; }
-.secondary { border-color: #bac6ce; background: #fff; color: var(--mopc-midnight); }
-.secondary:hover { border-color: var(--mopc-midnight); color: var(--mopc-midnight); background: #f2f4f6; }
-input, select, textarea {
+.mopc-cyan .button, .mopc-cyan .button:hover { border-radius: 11px; }
+.mopc-cyan .button:not(.secondary) { background: var(--mopc-midnight); color: #fff; }
+.mopc-cyan .secondary { border-color: #bac6ce; background: #fff; color: var(--mopc-midnight); }
+.mopc-cyan .secondary:hover { border-color: var(--mopc-midnight); color: var(--mopc-midnight); background: #f2f4f6; }
+.mopc-cyan :is(input, select, textarea) {
   background: #f8f9fa;
   border-color: #dfe4e8;
   color: var(--mopc-ink);
   border-radius: 10px;
 }
-select option { background: #fff; color: var(--mopc-ink); }
-label { color: #526474; }
+.mopc-cyan select option { background: #fff; color: var(--mopc-ink); }
+.mopc-cyan label { color: #526474; }
 /* Keep genuine uploaded images uncropped and their existing source URLs intact. */
 .mopc-cyan .premium-product-card,
 .mopc-cyan .product-card-reference {
