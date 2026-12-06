@@ -148,10 +148,16 @@ const brandCoverage = Object.fromEntries(priorityBrands.map((make) => {
 }));
 for (const [make, coverage] of Object.entries(brandCoverage))
   console.log("PRIORITY BRAND " + make + ": " + JSON.stringify(coverage));
+// Check each priority make in Arabic and English, not just the first Chevrolet pages.
 const modelSample = [
-  ...modelSitemapUrls.filter((url) => new URL(url).pathname.startsWith("/ar/")).slice(0, 3),
-  ...modelSitemapUrls.filter((url) => new URL(url).pathname.startsWith("/en/")).slice(0, 3),
-];
+  ...new Set(priorityBrands.flatMap((make) =>
+    (["ar", "en"]).flatMap((locale) =>
+      modelSitemapUrls.filter((url) =>
+        new URL(url).pathname.startsWith(`/${locale}/brands/${make}/`)
+      ).slice(0, 1),
+    ),
+  )),
+].slice(0, sampleSize);
 if (sitemapVehicles && !modelSample.length)
   fail("vehicle samples", "Vehicle sitemap contains no model landing pages");
 let modelPagesPassed = 0;

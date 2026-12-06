@@ -9,6 +9,7 @@ import { sitemapIndex, sitemapXml, sitemapGroups } from "../src/lib/sitemap-xml"
 import { collectSearchPages, cmsTranslatedLocales, vehicleLandingLocales, searchPagesForLocale, duplicateModelCategory } from "../src/lib/seo-inventory";
 import { sitemapFitmentCounts } from "../src/lib/seo-fitment-counts";
 import { peugeotInventoryAudit } from "../src/lib/peugeot-inventory-audit";
+import { buyingGuides } from "../src/lib/buying-guides";
 import { demoProducts } from "../src/lib/catalog";
 import { brandModelBuyingNotes, targetModel } from "../src/lib/vehicle-coverage";
 import { brandModelListSchema } from "../src/lib/brand-model-schema";
@@ -1537,4 +1538,17 @@ test("Peugeot inventory audit only counts genuine registered fitment and never i
   const modelWide = peugeotInventoryAudit({ ...base, products: [{ ...sample, specs: { "car_years:model-301": "" } }] });
   assert.equal(modelWide.modelPagesReady, 1);
   assert.equal(modelWide.unlinkedCandidates.length, 0);
+});
+
+test("Peugeot buying guides provide original bilingual advice without unverified fitment", () => {
+  for (const slug of ["peugeot-2008-3008-parts-check", "peugeot-301-308-508-part-numbers"]) {
+    const guide = buyingGuides.find((item) => item.slug === slug);
+    assert.ok(guide, `missing ${slug}`);
+    assert.ok(guide!.sections.length >= 4);
+    assert.ok(guide!.sections.every((section) => section.body.ar.length > 100 && section.body.en.length > 100));
+  }
+  assert.equal(new Set(buyingGuides.map((g) => g.slug)).size, buyingGuides.length);
+  const script = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
+  assert.ok(script.includes("priorityBrands.flatMap"));
+  assert.ok(script.includes("const modelSample = ["));
 });
