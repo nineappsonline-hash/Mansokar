@@ -480,3 +480,76 @@
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card,
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .photo>img {transition:none;}
 }
+
+/* Photo-corner Add to Cart and an independent full-width Buy Now action. */
+.media {
+  position:relative;
+  grid-area:photo;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .media .photo {
+  display:flex;
+  width:100%;
+  height:156px;
+  align-items:center;
+  justify-content:center;
+}
+.quickAdd {position:absolute;z-index:4;bottom:11px;inset-inline-end:11px;}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .quickAdd :global(.purchase-buttons) {
+  display:block;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .quickAdd :global(.purchase-add) {
+  width:38px;
+  height:38px;
+  min-width:38px;
+  min-height:38px;
+  padding:0;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  background:#142333;
+  border:1px solid #142333;
+  box-shadow:0 4px 12px #14233323;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .quickAdd :global(.purchase-add span) {
+  position:absolute;
+  width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .quickAdd :global(.purchase-add:hover) {
+  background:#2b4356;border-color:#2b4356;transform:translateY(-2px);
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .quickAdd :global(.purchase-error) {
+  position:absolute;
+  bottom:calc(100% + 5px);
+  inset-inline-end:0;
+  background:#fff;
+  color:#842d2d;
+  border:1px solid #edc2c2;
+  border-radius:7px;
+  padding:6px;
+  width:170px;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buttons) {
+  grid-template-columns:minmax(0,1fr);
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buy) {
+  min-height:42px;
+  font-size:12px;
+  width:100%;
+}
+@media(max-width:540px){
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .media .photo{
+    height:145px;min-height:145px;max-height:145px;
+  }
+  .quickAdd{bottom:8px;inset-inline-end:8px}
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .quickAdd :global(.purchase-add){
+    width:33px;height:33px;min-width:33px;min-height:33px;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buttons){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
