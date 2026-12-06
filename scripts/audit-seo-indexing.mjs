@@ -44,6 +44,14 @@ const linkCanonical = (html) => {
 };
 const hasNoindex = (html) => /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)
   || /<meta\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html);
+const robotsEvidence = (html, response) => ({
+  header: response.headers.get("x-robots-tag"),
+  metas: (html.match(/<meta\\b[^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi) || [])
+    .slice(0, 5).map((tag) => tag.slice(0, 220)),
+  otherMetaOrder: (html.match(/<meta\\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi) || [])
+    .slice(0, 5).map((tag) => tag.slice(0, 220)),
+});
+
 const structuredObjects = (html) => {
   const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
   return scripts.filter((value) => /\btype=["']application\/ld\+json["']/i.test(value))
@@ -106,7 +114,7 @@ await inspect("Arabic homepage canonical", async () => {
     throw Error(`Homepage status or canonical unexpected: ${response.status}, ${canonical}`);
   if (!canonical) throw Error("Homepage canonical missing");
   if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-    throw Error("Arabic homepage unexpectedly noindex");
+    throw Error("Arabic homepage unexpectedly noindex: " + JSON.stringify(robotsEvidence(body, response)));
   pass("Arabic homepage canonical", "200; /ar canonical; indexable");
 });
 // Crawl a bounded bilingual sample of actual model pages advertised by XML.
@@ -156,7 +164,7 @@ for (const url of modelSample) {
     if (!canonical || new URL(canonical, origin).href !== url)
       throw Error(`Model canonical mismatch: ${canonical}`);
     if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-      throw Error("Model unexpectedly noindex");
+      throw Error("Model unexpectedly noindex: " + JSON.stringify(robotsEvidence(body, response)));
     const collection = structuredObjects(body).find((item) =>
       item?.["@type"] === "CollectionPage" && item?.mainEntity?.["@type"] === "ItemList"
     );
@@ -193,7 +201,7 @@ for (const url of sampleUrls) {
     const canonical = linkCanonical(body);
     if (!canonical || new URL(canonical, origin).href !== url) throw Error(`Canonical mismatch ${canonical}`);
     if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-      throw Error("Product unexpectedly noindex");
+      throw Error("Product unexpectedly noindex: " + JSON.stringify(robotsEvidence(body, response)));
     const products = structuredObjects(body).flatMap(productsIn);
     if (!products.length) throw Error("No valid Product JSON-LD found");
     // A single valid Offer cannot hide another broken Product snippet.
