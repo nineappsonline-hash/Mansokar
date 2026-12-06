@@ -420,3 +420,6 @@
 }
 
 /* End of editorial benefits theme. */
+
+/* Keep the first line of the benefits headline solid white on navy. */
+.benefitsIntro h2 .benefitsWhiteHeading { color:#ffffff!important; }
