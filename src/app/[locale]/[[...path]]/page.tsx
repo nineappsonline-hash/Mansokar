@@ -730,7 +730,8 @@ export default async function Page({ params, searchParams }: Props) {
         : isCatalog
           ? await catalog()
           : []);
-  const productIds = products.map((p) => p.id);
+  // Include offer-only products so their car-fitment indicators resolve correctly.
+  const productIds = [...new Set([...products, ...homeOffers].map((p) => p.id))];
   // A catalog page renders multiple cards. Fetch their covers in one bounded
   // query instead of issuing one image request for every card.
   const [flags, catalogCovers] = await Promise.all([

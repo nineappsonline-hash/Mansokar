@@ -307,7 +307,6 @@ async function DiscountedProducts({
     Number.isFinite(p.price) && p.price > p.sale &&
     (!vehicle || fitments[p.id] === true)
   ).slice(0, 4);
-  if (!eligible.length) return null;
   const covers = await firstProductImages(eligible.map(p => p.id)).catch(
     () => ({} as Awaited<ReturnType<typeof firstProductImages>>)
   );
@@ -325,14 +324,21 @@ async function DiscountedProducts({
           {ar ? "شوف كل الخصومات" : "View all offers"} <ArrowUpRight size={18} />
         </Link>
       </div>
-      <div className="product-grid">
+      {eligible.length === 0 ? (
+        <div className="mopc-offers-empty" role="status">
+          <p>{ar ? "مفيش منتجات عليها خصومات حاليًا. تابع القسم ده للعروض الجديدة." : "There are no discounted products right now. Check back for new offers."}</p>
+          <Link href={`/${locale}/catalog`} className="mopc-offers-browse">
+            {ar ? "تصفح كل المنتجات" : "Browse all products"} <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : <div className="product-grid">
         {eligible.map(p => (
           <ProductCard
             key={p.id} product={p} carCatalog={{brands,models}} cover={covers[p.id]}
             mediaResolved locale={locale} vehicle={vehicle} confirmed={fitments[p.id]}
           />
         ))}
-      </div>
+      </div>}
     </section>
   );
 }
