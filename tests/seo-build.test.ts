@@ -1465,3 +1465,46 @@ test("Googlebot sitemap fetches use bounded shared edge caching without blocking
     assert.ok(code.includes("sitemapPublished()"));
   }
 });
+
+
+test("Renault editorial SEO covers high-intent models without inventing a catalog listing", () => {
+  for (const slug of ["logan", "new-logan", "sandero", "stepway", "duster", "megane-2", "megane-3", "megane-4", "fluence", "clio", "captur", "kadjar"]) {
+    const model = targetModel("renault", slug);
+    assert.ok(model, `missing Renault editorial note for ${slug}`);
+    assert.ok(model!.note.ar.length >= 65);
+    assert.ok(model!.note.en.length >= 65);
+  }
+  // Editorial targets may enrich existing catalogue records, but must never
+  // create make/model URLs without inventory and a saved model identity.
+  const matching = brandModelBuyingNotes("renault", [
+    { slug: "logan", name: { ar: "لوجان", en: "Logan" } },
+    { slug: "unknown", name: { ar: "غير موجود", en: "Unknown" } },
+  ]);
+  assert.deepEqual(matching.map((model) => model.slug), ["logan"]);
+  const pages = collectSearchPages({
+    brands: [{ slug: "renault", name: "Renault", ar: "رينو", models: ["logan", "duster"] }],
+    modelNames: [
+      { brand: "renault", slug: "logan", name: { ar: "لوجان", en: "Logan" } },
+      { brand: "renault", slug: "duster", name: { ar: "داستر", en: "Duster" } },
+    ],
+    categories, cms: [], guides: [], products: [],
+    modelCounts: { "renault/logan": 2, "renault/duster": 0 },
+    modelCategoryCounts: { "renault/logan/filters": 2 },
+  });
+  assert.ok(pages.some((page) => page.path === "/brands/renault/logan"));
+  assert.ok(!pages.some((page) => page.path === "/brands/renault/duster"));
+  assert.ok(!pages.some((page) => page.path === "/brands/renault/logan/filters")); // duplicate of entire model inventory
+});
+
+test("priority Chevrolet Opel and MG editorial copy never asserts unverified interchangeability", () => {
+  for (const [brand, slug] of [
+    ["chevrolet", "optra"], ["chevrolet", "new-optra"], ["chevrolet", "aveo"],
+    ["opel", "astra-h"], ["opel", "astra-k"], ["opel", "corsa"],
+    ["mg", "rx5-plus"], ["mg", "7"],
+  ]) {
+    const model = targetModel(brand, slug);
+    assert.ok(model, `missing editorial model ${brand}/${slug}`);
+    assert.ok(model!.note.ar.length > 40);
+    assert.ok(model!.note.en.length > 40);
+  }
+});

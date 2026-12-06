@@ -119,6 +119,157 @@ const modelSitemapUrls = [...new Set(
         /^\/(?:ar|en)\/brands\/[^/]+\/[^/]+$/.test(pathname);
     }),
 )];
+// Report inventory-backed coverage of the four commercial priority brands.
+// Missing brands are reported as gaps, not silently counted as published URLs.
+const priorityBrands = ["chevrolet", "opel", "renault", "mg"];
+const brandCoverage = Object.fromEntries(priorityBrands.map((make) => {
+  const urls = [...sitemapVehicles.matchAll(/<loc>(https?:\\/\\/[^<]+)<\\/loc>/g)]
+    .map((match) => match[1].replaceAll("&amp;", "&"))
+    .filter((url) => {
+      try { return new URL(url).origin === origin; }
+      catch { return false; }
+    });
+  const ar = urls.map((url) => new URL(url).pathname)
+    .filter((path) => path === `/ar/brands/${make}` ||
+      path.startsWith(`/ar/brands/${make}/`));
+  const en = urls.map((url) => new URL(url).pathname)
+    .filter((path) => path === `/en/brands/${make}` ||
+      path.startsWith(`/en/brands/${make}/`));
+  const exactModels = (paths, locale) => paths.filter((path) =>
+    new RegExp(`^/${locale}/brands/${make}/[^/]+/**
+ * Read-only SEO smoke audit against the currently deployed storefront.
+ * Ensures search crawlers can discover the sitemap and that indexable product
+ * pages contain a canonical and purchasable Offer structured data.
+ *
+ * npm run seo:live-audit
+ * SEO_BASE_URL=https://mopc.store SEO_REPORT_PATH=reports/seo-live.json npm run seo:live-audit
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
+const origin = new URL(process.env.SEO_BASE_URL || "https://mopc.store").origin;
+const output = process.env.SEO_REPORT_PATH || "reports/seo-live.json";
+const checks = [];
+const sampleSize = 8;
+// Known Google-indexed SKUs are checked while they remain in the live sitemap.
+// An intentionally retired listing must not trigger a false monitoring error.
+const indexedProductIds = [
+  "c4c0ce8c-7060-4591-9e4e-64650dfc7f15",
+  "dd33f9e5-f912-4b77-b474-5114fb4c4192",
+  "1f840aa9-ea09-4d10-b996-2282152fb18a",
+  "c1c18d2f-fd78-4f94-aca8-42d55e132175",
+];
+const timeoutMs = 20000;
+const fail = (label, reason) => checks.push({ label, status: "FAIL", reason });
+const pass = (label, note) => checks.push({ label, status: "PASS", note });
+const fetchPage = async (path, redirect = "follow") => {
+  const response = await fetch(new URL(path, origin), {
+    redirect,
+    headers: { "User-Agent": "MOPC-SEO-Audit/1.0" },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const body = await response.text();
+  return { response, body };
+};
+const inspect = async (label, run) => {
+  try { await run(); }
+  catch (error) { fail(label, String(error)); }
+};
+const linkCanonical = (html) => {
+  const tags = html.match(/<link\b[^>]*>/gi) || [];
+  const tag = tags.find((value) => /\brel=["']canonical["']/i.test(value));
+  return tag?.match(/\bhref=["']([^"']+)/i)?.[1] || null;
+};
+const hasNoindex = (html) => /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)
+  || /<meta\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html);
+const structuredObjects = (html) => {
+  const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
+  return scripts.filter((value) => /\btype=["']application\/ld\+json["']/i.test(value))
+    .flatMap((script) => {
+      const text = script.replace(/^<script\b[^>]*>/i, "").replace(/<\/script>$/i, "");
+      try { const obj = JSON.parse(text); return Array.isArray(obj) ? obj : [obj]; }
+      catch { return []; }
+    });
+};
+const productsIn = (obj) => {
+  if (!obj || typeof obj !== "object") return [];
+  if (Array.isArray(obj)) return obj.flatMap(productsIn);
+  const product = obj["@type"] === "Product" || (Array.isArray(obj["@type"]) && obj["@type"].includes("Product"));
+  return [...(product ? [obj] : []), ...productsIn(obj["@graph"] || [])];
+};
+
+await inspect("root redirect", async () => {
+  const { response } = await fetchPage("/", "manual");
+  const location = response.headers.get("location");
+  if (![301, 308].includes(response.status) || !location || new URL(location, origin).href !== origin + "/ar")
+    throw Error(`Expected permanent redirect to /ar, received ${response.status} ${location || ""}`);
+  pass("root redirect", "Permanent redirect / -> /ar");
+});
+await inspect("robots.txt", async () => {
+  const { response, body } = await fetchPage("/robots.txt");
+  if (response.status !== 200 || !body.includes("Sitemap:") || !body.includes("/sitemap.xml"))
+    throw Error(`robots.txt unexpected: HTTP ${response.status}; sitemap reference missing`);
+  if (!/Disallow:\s*\/admin/i.test(body))
+    throw Error("Administrative area not disallowed in robots.txt");
+  if (/User-agent:\s*\*[^]*?Disallow:\s*\/\s*(?:\r?\n|$)/i.test(body.split(/User-agent:\s*(?:GPTBot|Google-Extended)/i)[0]))
+    throw Error("All-user-agents rule appears to block the entire storefront");
+  pass("robots.txt", "200; sitemap advertised; admin disallowed; public crawl allowed");
+});
+let sitemapProducts = "";
+let sitemapVehicles = "";
+await inspect("sitemap index", async () => {
+  const { response, body } = await fetchPage("/sitemap.xml");
+  if (response.status !== 200 || !body.includes("<sitemapindex") || !body.includes("/sitemaps/products.xml"))
+    throw Error(`Missing sitemap index or product sitemap: HTTP ${response.status}`);
+  pass("sitemap index", "200; index references product sitemap");
+});
+await inspect("vehicle sitemap", async () => {
+  const { response, body } = await fetchPage("/sitemaps/vehicles.xml");
+  if (response.status !== 200 || !body.includes("<urlset") || !body.includes("/brands/"))
+    throw Error(`Vehicle sitemap missing or empty: HTTP ${response.status}`);
+  sitemapVehicles = body;
+  pass("vehicle sitemap", "200; model URLs discoverable in XML");
+});
+await inspect("product sitemap", async () => {
+  const { response, body } = await fetchPage("/sitemaps/products.xml");
+  if (response.status !== 200 || !body.includes("<urlset") || !body.includes("/ar/products/"))
+    throw Error(`Missing Arabic product URLs: HTTP ${response.status}`);
+  sitemapProducts = body;
+  pass("product sitemap", "200; Arabic product URLs available");
+});
+await inspect("Arabic homepage canonical", async () => {
+  const { response, body } = await fetchPage("/ar");
+  const canonical = linkCanonical(body);
+  if (response.status !== 200 || (canonical && new URL(canonical, origin).href !== origin + "/ar"))
+    throw Error(`Homepage status or canonical unexpected: ${response.status}, ${canonical}`);
+  if (!canonical) throw Error("Homepage canonical missing");
+  if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
+    throw Error("Arabic homepage unexpectedly noindex");
+  pass("Arabic homepage canonical", "200; /ar canonical; indexable");
+});
+// Crawl a bounded bilingual sample of actual model pages advertised by XML.
+const modelSitemapUrls = [...new Set(
+  [...sitemapVehicles.matchAll(/<loc>(https?:\/\/[^<]*\/(?:ar|en)\/brands\/[^<]+)<\/loc>/g)]
+    .map((match) => match[1].replaceAll("&amp;", "&"))
+    .filter((url) => {
+      const pathname = new URL(url).pathname;
+      return new URL(url).origin === origin &&
+        /^\/(?:ar|en)\/brands\/[^/]+\/[^/]+$/.test(pathname);
+    }),
+)];
+).test(path));
+  return [make, {
+    brandLandingAr: ar.includes(`/ar/brands/${make}`),
+    brandLandingEn: en.includes(`/en/brands/${make}`),
+    modelsAr: exactModels(ar, "ar").length,
+    modelsEn: exactModels(en, "en").length,
+    modelCategoryPagesAr: ar.filter((path) => path.split("/").length === 6).length,
+    modelCategoryPagesEn: en.filter((path) => path.split("/").length === 6).length,
+  }];
+}));
+for (const [make, coverage] of Object.entries(brandCoverage)) {
+  console.log(`PRIORITY BRAND ${make}: ${JSON.stringify(coverage)}`);
+}
 const modelSample = [
   ...modelSitemapUrls.filter((url) => new URL(url).pathname.startsWith("/ar/")).slice(0, 3),
   ...modelSitemapUrls.filter((url) => new URL(url).pathname.startsWith("/en/")).slice(0, 3),
@@ -194,6 +345,7 @@ if (!matches.length) fail("product samples", "No Arabic products in sitemap to s
 const report = {
   measuredAt: new Date().toISOString(), origin,
   note: "Read-only HTTP checks. Google URL Inspection is separate, and indexed snapshots can lag the live website.",
+  brandCoverage,
   modelPagesPassed, modelPagesAttempted: modelSample.length,
   eligibleProductSamplesPassed: sampled, eligibleProductSamplesAttempted: sampleUrls.length,
   checks,
