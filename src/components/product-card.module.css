@@ -413,7 +413,7 @@
   border-color:#c6b494;
   box-shadow:0 16px 36px #14233318;
 }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .photo {background:#f0f2f4;}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .photo {background:#ffffff;}
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .photo>img {
   transform:none;
   object-fit:contain;
@@ -587,7 +587,7 @@
   padding: 0 !important;
   width: 100%;
   overflow: hidden;
-  background: #fff;
+  background: #ffffff !important;
 }
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .media .photo > img {
   display:block;
