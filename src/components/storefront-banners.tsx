@@ -1,11 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { BannerMotion } from "./banner-motion";
-import type { CSSProperties } from "react";
 import {
   ArrowUpRight,
   CarFront,
-  Check,
   Coins,
   CreditCard,
   Headset,
@@ -73,36 +71,23 @@ export function BenefitsBanner({
       label={ar ? "مميزات التسوق مع موبك" : "Why shop with MOPC"}
     >
       <div className={styles.benefitsIntro}>
-        <span className={styles.eyebrow}>
-          MOPC / {ar ? "راحة بالك" : "PEACE OF MIND"}
-        </span>
-        <h2>{ar ? "كل تفصيلة، لراحة بالك." : "Confidence in every detail."}</h2>
-        <span className={styles.introLine} aria-hidden="true" />
+        <span className={styles.eyebrow}>MOPC / {ar ? "وعدنا ليك" : "OUR PROMISE"}</span>
+        <span className={styles.introAccent} aria-hidden="true" />
+        <h2>{ar ? <>تجربة شراء<br /><span>تستحق ثقتك.</span></> : <>A better way<br /><span>to buy parts.</span></>}</h2>
+        <p>{ar
+          ? "كل حاجة واضحة، من اختيار القطعة لحد ما توصلك."
+          : "The right details, from selecting your part to delivery."}</p>
+        <span className={styles.introSignature}>MOPC <span>— AUTO PARTS</span></span>
       </div>
       <div className={styles.benefitGrid}>
-        {benefits.map(({ icon: Icon, title, detail, motif }, index) => (
-          <div
-            className={styles.benefit}
-            key={motif}
-            style={{ "--benefit-index": index } as CSSProperties}
-          >
-            <div
-              className={`${styles.iconScene} ${styles[motif]}`}
-              aria-hidden="true"
-            >
-              <span className={styles.orbit} />
-              <span className={styles.satellite} />
-              <span className={styles.iconPlate}>
-                <Icon size={30} strokeWidth={1.6} />
-              </span>
-              <span className={styles.iconDetail}>
-                {motif === "shield" || motif === "car" ? (
-                  <Check size={11} strokeWidth={3} />
-                ) : (
-                  <span />
-                )}
-              </span>
-            </div>
+        {benefits.map(({ icon: Icon, title, detail }, index) => (
+          <div className={styles.benefit} key={title}>
+            <span className={styles.featureNumber} aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className={styles.iconScene} aria-hidden="true">
+              <Icon size={23} strokeWidth={1.55} />
+            </span>
             <div className={styles.benefitCopy}>
               <h3>{title}</h3>
               <p>{detail}</p>
