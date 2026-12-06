@@ -44,12 +44,8 @@ export function BenefitsBanner({
       icon: CreditCard,
       title: ar ? "ادفع بطريقتك" : "Pay your way",
       detail: ar
-        ? cardPayments
-          ? "كروت وطرق دفع مرنة"
-          : "إنستاباي ومحافظ إلكترونية"
-        : cardPayments
-          ? "Cards & flexible payments"
-          : "InstaPay & mobile wallets",
+        ? "إنستاباي، محافظ إلكترونية، فيزا وشركات تقسيط"
+        : "InstaPay, mobile wallets, Visa & installments",
       motif: "payment",
     },
     {
@@ -73,7 +69,7 @@ export function BenefitsBanner({
       <div className={styles.benefitsIntro}>
         <span className={styles.eyebrow}>MOPC / {ar ? "وعدنا ليك" : "OUR PROMISE"}</span>
         <span className={styles.introAccent} aria-hidden="true" />
-        <h2>{ar ? <>تجربة شراء<br /><span>تستحق ثقتك.</span></> : <>A better way<br /><span>to buy parts.</span></>}</h2>
+        <h2>{ar ? <><span className={styles.benefitsWhiteHeading}>تجربة شراء</span><br /><span>تستحق ثقتك.</span></> : <>A better way<br /><span>to buy parts.</span></>}</h2>
         <p>{ar
           ? "كل حاجة واضحة، من اختيار القطعة لحد ما توصلك."
           : "The right details, from selecting your part to delivery."}</p>
