@@ -579,3 +579,71 @@
  .price{font-size:16px}
  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buy){font-size:10px;min-height:38px}
 }
+
+/* Edge-to-edge real product photography and right-aligned vehicle make/model. */
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .media,
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .media .photo {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .media .photo > img {
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:0;
+  object-fit:cover !important;
+  object-position:center;
+  transform:none !important;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card:hover .media .photo > img {
+  transform:scale(1.035) !important;
+}
+.vehicleApplications {
+  direction:rtl;
+  text-align:right;
+}
+.vehicleApplication {
+  direction:rtl;
+  justify-content:flex-start;
+  align-items:center;
+  text-align:right;
+  gap:7px;
+}
+.vehicleMark {order:0;flex:0 0 28px;}
+.vehicleName {
+  order:1;
+  flex:0 1 auto;
+  min-width:0;
+  margin:0;
+  text-align:right;
+  align-items:flex-start;
+}
+.vehicleName > span,
+.vehicleName > strong {
+  text-align:right;
+}
+.vehicleYears {
+  order:2;
+  margin-inline-start:auto;
+  flex-shrink:0;
+}
+@media(max-width:540px){
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .media .photo {
+    height:145px;
+    min-height:145px;
+    max-height:145px;
+    padding:0!important;
+  }
+  .vehicleApplication{gap:5px}
+}
+@media(hover:none),(prefers-reduced-motion:reduce){
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card:hover .media .photo > img{
+    transform:none!important;
+  }
+}
