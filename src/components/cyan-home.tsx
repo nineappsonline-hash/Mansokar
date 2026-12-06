@@ -54,7 +54,10 @@ export function CyanHome({
   campaigns?: React.ReactNode;
 }) {
   const ar = locale === "ar";
-  const order = ["opel", "peugeot", "citroen", "mg", "chevrolet"];
+  // Lead with the four SEO priority makes. Other existing makes remain accessible.
+  const order = ["chevrolet", "opel", "renault", "mg", "peugeot", "citroen"];
+  const photoMakes = new Set(["chevrolet", "opel", "mg", "peugeot", "citroen"]);
+  const logoMakes = new Set(["chevrolet", "opel", "mg", "peugeot", "citroen"]);
   const orderedBrands = [...brands].sort(
     (a, b) =>
       (order.includes(a.slug) ? order.indexOf(a.slug) : 99) -
@@ -145,7 +148,7 @@ export function CyanHome({
               <Image
                 src={
                   b.photo ||
-                  (order.includes(b.slug)
+                  (photoMakes.has(b.slug)
                     ? `/images/cyan/${b.slug}.webp`
                     : "/images/cyan/hero-blue.webp")
                 }
@@ -157,7 +160,7 @@ export function CyanHome({
                   : "(max-width:640px) 50vw, (max-width:1180px) 33vw, 20vw"}
               />
               <span className="cyan-brand-logo">
-                {b.logo || order.includes(b.slug) ? (
+                {b.logo || logoMakes.has(b.slug) ? (
                   <Image
                     src={
                       b.logo ||

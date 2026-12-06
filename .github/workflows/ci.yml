@@ -58,6 +58,21 @@ jobs:
           curl -fsSL --retry 2 --max-time 30 'https://mopc.store/api/health?ready=1' -o "$RUNNER_TEMP/mopc-health.json"
           jq -e . "$RUNNER_TEMP/mopc-health.json" >/dev/null
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and (["SUPABASE_SECRET_KEY","PAYMENT_MODE","COD_ENABLED"] - [.result.bindings[].name] | length == 0)'
+      - name: Audit live MOPC SEO coverage after successful deployment
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          SEO_BASE_URL: https://mopc.store
+          SEO_REPORT_PATH: reports/seo-live.json
+        run: npm run seo:live-audit
+      - name: Preserve live SEO report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mopc-seo-coverage-production
+          path: reports/seo-live.json
+          retention-days: 30
+          if-no-files-found: warn
       - name: Roll back to the last working production version if verification fails
         if: failure() && steps.deploy.outcome != 'skipped'
         run: |
