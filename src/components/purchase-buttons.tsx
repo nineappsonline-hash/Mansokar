@@ -14,12 +14,14 @@ export function PurchaseButtons({
   vehicle,
   context,
   compact = false,
+  showAdd = true,
 }: {
   product: Pick<Product, "id" | "orderable"> & Partial<Pick<Product, "name">>;
   locale: Locale;
   label?: string;
   quantity?: number;
   compact?: boolean;
+  showAdd?: boolean;
   vehicle?: { make?: string; model?: string; year?: number };
   context?: CarContext;
 }) {
@@ -52,7 +54,7 @@ export function PurchaseButtons({
   return (
     <div className="purchase-controls">
       <div className="purchase-buttons">
-        <button
+        {showAdd && <button
           type="button"
           className="button purchase-add"
           disabled={!product.orderable || buying}
@@ -67,7 +69,7 @@ export function PurchaseButtons({
             <ShoppingCart size={18} aria-hidden="true" />
           )}
           <span>{added ? w.addedToCart : w.add}</span>
-        </button>
+        </button>}
         {!compact && (
           <button
             type="button"
