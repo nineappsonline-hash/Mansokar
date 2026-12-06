@@ -1508,3 +1508,12 @@ test("priority Chevrolet Opel and MG editorial copy never asserts unverified int
     assert.ok(model!.note.en.length > 40);
   }
 });
+
+test("production Next config cannot stamp build-time global noindex headers", () => {
+  const config = readFileSync("next.config.ts", "utf8");
+  const proxy = readFileSync("src/proxy.ts", "utf8");
+  assert.ok(!config.includes('key: "X-Robots-Tag"'));
+  assert.ok(proxy.includes('response.headers.set("X-Robots-Tag", "noindex, follow")'));
+  assert.ok(proxy.includes("!indexingApproved()"));
+  assert.ok(proxy.includes('request.nextUrl.hostname !== new URL(siteOrigin()).hostname'));
+});

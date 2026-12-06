@@ -21,9 +21,9 @@ const config: NextConfig = {
       {
         source: "/(.*)",
         headers: [
-          ...(process.env.STORE_LAUNCH_APPROVED === "true"
-            ? []
-            : [{ key: "X-Robots-Tag", value: "noindex, follow" }]),
+          // Index eligibility is determined at request time by src/proxy.ts
+          // and route metadata. Build-time CI env must never stamp a global
+          // noindex header onto a public Cloudflare production deployment.
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
