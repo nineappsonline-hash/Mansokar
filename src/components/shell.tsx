@@ -64,7 +64,6 @@ export async function Shell({
       {process.env.ANALYTICS_ENABLED === "true" && (
         <Analytics locale={locale} enabled />
       )}
-      <WebVitalsReporter locale={locale} showConsentUI={process.env.ANALYTICS_ENABLED !== "true"} />
       <a href="#main" className="skip">
         {locale === "ar" ? "انتقل للمحتوى" : "Skip to content"}
       </a>
@@ -274,6 +273,7 @@ export async function Shell({
           </span>
           <span>OPEL　/　MG　/　CHEVROLET　/　PEUGEOT　/　CITROËN</span>
           <a href="https://nineapps.online" rel="nofollow" style={{ color: "inherit", fontSize: "inherit", textDecoration: "underline", textUnderlineOffset: "3px" }}>{locale === "ar" ? "تطوير Nine Apps" : "Developed by Nine Apps"} ↗</a>
+          <WebVitalsReporter locale={locale} showConsentUI={process.env.ANALYTICS_ENABLED !== "true"} />
         </div>
       </footer>
       <LazyChatWidget locale={locale} enabled={configured()} />
