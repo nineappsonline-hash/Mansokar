@@ -67,6 +67,16 @@ export async function Shell({
       <a href="#main" className="skip">
         {locale === "ar" ? "انتقل للمحتوى" : "Skip to content"}
       </a>
+      <div className="premium-announcement" aria-label={locale === "ar" ? "مميزات المتجر" : "Store highlights"}>
+        <div className="premium-announcement-track">
+          <span>{locale === "ar" ? "توصيل لجميع محافظات مصر" : "Delivery across Egypt"}</span>
+          <span>{locale === "ar" ? "تسوق قطع الغيار حسب عربيتك" : "Find parts for your vehicle"}</span>
+          <span>{locale === "ar" ? "شيفروليه · أوبل · رينو · MG" : "Chevrolet · Opel · Renault · MG"}</span>
+          <span>{locale === "ar" ? "دعم في اختيار القطعة المناسبة" : "Expert parts assistance"}</span>
+          <span aria-hidden="true">{locale === "ar" ? "توصيل لجميع محافظات مصر" : "Delivery across Egypt"}</span>
+          <span aria-hidden="true">{locale === "ar" ? "تسوق قطع الغيار حسب عربيتك" : "Find parts for your vehicle"}</span>
+        </div>
+      </div>
       <header className="header">
         <div className="shell header-inner">
           <Link
@@ -123,10 +133,9 @@ export async function Shell({
             <Language locale={locale} />
             <MobileNavigation locale={locale} brands={navBrands} />
           </div>
-        </div>
         <div className="cyan-subnav">
           <nav
-            className="shell"
+            className="premium-desktop-nav"
             aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}
           >
             <Link className={home ? "nav-active" : ""} href={`/${locale}`}>
@@ -158,6 +167,7 @@ export async function Shell({
               {w.catalog}
             </Link>
           </nav>
+        </div>
         </div>
       </header>
       {vehicle && (
