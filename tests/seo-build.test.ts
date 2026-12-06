@@ -1578,7 +1578,7 @@ test("Peugeot review CSV includes every candidate and escapes spreadsheet formul
 test("Peugeot guides link only to recorded model applications and include model-wide fits", () => {
   const peugeotModel = { id: "peugeot-301", brand: "peugeot" };
   const chevroletModel = { id: "chevrolet-optra", brand: "chevrolet" };
-  const products = [
+  const products: (typeof demoProducts)[number][] = [
     { ...demoProducts[0], id: "peugeot-wide", specs: { "car_years:peugeot-301": "" } },
     { ...demoProducts[0], id: "chevy-year", specs: { "car_years:chevrolet-optra": "2020" } },
     { ...demoProducts[0], id: "named-only", specs: {}, name: { ar: "بيجو 301", en: "Peugeot 301" } },
