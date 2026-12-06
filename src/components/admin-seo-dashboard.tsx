@@ -50,6 +50,9 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         <a className="button secondary" href="/api/admin-seo-report">
           Export SEO audit CSV
         </a>
+        <a className="button secondary" href="/api/admin/peugeot-seo-audit" target="_blank" rel="noopener noreferrer">
+          Peugeot model and product fitment audit
+        </a>
       </div>
       <p>
         {filtered.length} matching products ·{" "}

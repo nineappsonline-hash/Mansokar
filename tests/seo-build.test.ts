@@ -8,6 +8,7 @@ import { rootLocaleRedirect, legacyVehicleModelRedirect } from "../src/lib/site-
 import { sitemapIndex, sitemapXml, sitemapGroups } from "../src/lib/sitemap-xml";
 import { collectSearchPages, cmsTranslatedLocales, vehicleLandingLocales, searchPagesForLocale, duplicateModelCategory } from "../src/lib/seo-inventory";
 import { sitemapFitmentCounts } from "../src/lib/seo-fitment-counts";
+import { peugeotInventoryAudit } from "../src/lib/peugeot-inventory-audit";
 import { demoProducts } from "../src/lib/catalog";
 import { brandModelBuyingNotes, targetModel } from "../src/lib/vehicle-coverage";
 import { brandModelListSchema } from "../src/lib/brand-model-schema";
@@ -1514,4 +1515,26 @@ test("production Next config cannot stamp build-time global noindex headers", ()
   assert.ok(proxy.includes('response.headers.set("X-Robots-Tag", "noindex, follow")'));
   assert.ok(proxy.includes("!indexingApproved()"));
   assert.ok(proxy.includes('request.nextUrl.hostname !== new URL(siteOrigin()).hostname'));
+});
+
+test("Peugeot inventory audit only counts genuine registered fitment and never infers from product names", () => {
+  const registered = { id: "model-301", brand: "peugeot", slug: "301", name: { ar: "301", en: "301" } };
+  const sample = { ...demoProducts[0], id: "part-1", sku: "P1", demo: false, orderable: true, status: "published", price: 10000,
+    name: { ar: "طقم فلتر بيجو 301", en: "Peugeot 301 filter" },
+    description: { ar: "فلتر بيجو", en: "Peugeot filter" }, specs: {} };
+  const base = { brands: [{ slug: "peugeot", models: ["301"] }],
+    models: [registered], vehicles: [{ id: "car-301", brand: "peugeot", model: "301" }],
+    products: [sample], fitments: [] as { product_id: string; vehicle_config_id: string }[] };
+  const notLinked = peugeotInventoryAudit(base);
+  assert.equal(notLinked.modelPagesReady, 0);
+  assert.equal(notLinked.eligibleProductsWithConfirmedPeugeotModel, 0);
+  assert.equal(notLinked.unlinkedCandidates.length, 1);
+  const linked = peugeotInventoryAudit({ ...base, fitments: [{ product_id: "part-1", vehicle_config_id: "car-301" }] });
+  assert.equal(linked.modelPagesReady, 1);
+  assert.equal(linked.eligibleProductsWithConfirmedPeugeotModel, 1);
+  assert.equal(linked.modelCategoryPagesReady, 0); // one category is identical to full model landing
+  assert.equal(linked.unlinkedCandidates.length, 0);
+  const modelWide = peugeotInventoryAudit({ ...base, products: [{ ...sample, specs: { "car_years:model-301": "" } }] });
+  assert.equal(modelWide.modelPagesReady, 1);
+  assert.equal(modelWide.unlinkedCandidates.length, 0);
 });
