@@ -102,6 +102,7 @@ export async function ProductCard({
       aria-label={p.name[locale]}
     >
       <FavoriteButton id={p.id} locale={locale} />
+      <div className={styles.media}>
       <Link
         href={href}
         prefetch={false}
@@ -142,6 +143,21 @@ export async function ProductCard({
           </b>
         )}
       </Link>
+      <div className={styles.quickAdd}>
+        <PurchaseButtons
+          showAdd={false}
+          product={{ id: p.id, orderable: p.orderable }}
+          label={p.name[locale]}
+          locale={locale}
+          compact
+          vehicle={vehicle
+            ? { make: vehicle.brand, model: vehicle.model, year: vehicle.year }
+            : context
+              ? { make: context.make, model: context.model, year: context.year }
+              : undefined}
+        />
+      </div>
+      </div>
       <div className={styles.details}>
         <div className={styles.identity}>
           <strong dir="auto">{p.manufacturer}</strong>
