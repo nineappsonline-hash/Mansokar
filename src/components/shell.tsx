@@ -134,7 +134,6 @@ export async function Shell({
             <Language locale={locale} />
             <MobileNavigation locale={locale} brands={navBrands} />
           </div>
-        <div className="cyan-subnav">
           <nav
             className="premium-desktop-nav"
             aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}
@@ -168,7 +167,6 @@ export async function Shell({
               {w.catalog}
             </Link>
           </nav>
-        </div>
         </div>
       </header>
       {vehicle && (
