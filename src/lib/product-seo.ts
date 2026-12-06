@@ -58,12 +58,12 @@ export function productSerpTitle(
 /** Avoid cutting generated search snippets in the middle of a part reference
  * or word. Merchant-authored SEO descriptions are never rewritten. */
 export function conciseSearchSnippet(value: string, limit = 155) {
-  const normalized = value.replace(/\\s+/g, " ").trim();
+  const normalized = value.replace(/\s+/g, " ").trim();
   if (normalized.length <= limit) return normalized;
   const beforeLimit = normalized.slice(0, limit);
   const lastSpace = beforeLimit.lastIndexOf(" ");
   return (lastSpace >= limit - 22 ? beforeLimit.slice(0, lastSpace) : beforeLimit)
-    .replace(/[\\s.,،;:؛-]+$/g, "")
+    .replace(/[\s.,،;:؛-]+$/g, "")
     .trimEnd();
 }
 
