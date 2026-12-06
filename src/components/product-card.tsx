@@ -201,6 +201,13 @@ export async function ProductCard({
                 const logo = vehicleBrandLogo(make?.slug);
                 return (
                   <div key={row.id} className={styles.vehicleApplication}>
+                    <div className={styles.vehicleIdentity}>
+                    <div className={styles.vehicleName}>
+                      {make && (
+                        <span>{locale === "ar" ? make.ar : make.name}</span>
+                      )}
+                      <strong>{model?.name[locale] ?? row.name}</strong>
+                    </div>
                     <span className={styles.vehicleMark} aria-hidden="true">
                       {logo ? (
                         <img
@@ -214,11 +221,6 @@ export async function ProductCard({
                         <CarFront size={23} />
                       )}
                     </span>
-                    <div className={styles.vehicleName}>
-                      {make && (
-                        <span>{locale === "ar" ? make.ar : make.name}</span>
-                      )}
-                      <strong>{model?.name[locale] ?? row.name}</strong>
                     </div>
                     {row.years && (
                       <bdi className={styles.vehicleYears} dir="ltr">
