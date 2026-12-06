@@ -888,7 +888,8 @@ test("buying guides use bounded published product candidates rather than full in
   assert.ok(guide.includes("catalog({ limit: 96 })"));
   assert.ok(guide.includes("unstable_cache("));
   assert.ok(guide.includes("revalidate: 120"));
-  assert.ok(guide.includes("modelIdsWithYears"));
+  assert.ok(guide.includes("modelIdsWithApplications"));
+  assert.ok(guide.includes("guideVerifiedProductIds"));
   assert.ok(!guide.includes("catalog({ all: true })"));
 });
 
