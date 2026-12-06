@@ -795,6 +795,7 @@ export default async function Page({ params, searchParams }: Props) {
         vehicle={vehicle}
         fitments={flags}
         products={products}
+        offers={homeOffers}
         slides={slideshow.slides}
         heroTitle={settings!.heroTitle?.[locale]}
         heroIntro={settings!.heroIntro?.[locale]}

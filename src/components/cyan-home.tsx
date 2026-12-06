@@ -15,6 +15,7 @@ export function CyanHome({
   brands,
   models,
   products,
+  offers,
   vehicle,
   fitments,
   slides,
@@ -41,6 +42,7 @@ export function CyanHome({
     years: number[];
   }[];
   products: Product[];
+  offers: Product[];
   vehicle?: Vehicle;
   fitments: Record<string, boolean>;
   slides: HeroSlide[];
@@ -198,6 +200,9 @@ export function CyanHome({
         />
       </Suspense>
       <BenefitsBanner locale={locale} cardPayments={cardPayments} />
+      <Suspense fallback={<OffersSkeleton locale={locale} />}>
+        <DiscountedProducts locale={locale} products={offers} brands={brands} models={models} vehicle={vehicle} fitments={fitments} />
+      </Suspense>
       {cardPayments && <PaymentBanner locale={locale} />}
       <section
         className="shell showroom-request"
@@ -283,4 +288,57 @@ function FeaturedProductsSkeleton({locale}: {locale: Locale}) {
       <div className="product-grid" style={{minHeight:300}} />
     </section>
   );
+}
+
+/** Only genuine, published, orderable markdowns are advertised. */
+async function DiscountedProducts({
+  locale, products, brands, models, vehicle, fitments,
+}: {
+  locale: Locale;
+  products: Product[];
+  brands: {slug:string;name:string;ar:string;photo?:string;logo?:string}[];
+  models: {id:string;brand:string;slug:string;name:Text;years:number[]}[];
+  vehicle?: Vehicle;
+  fitments: Record<string, boolean>;
+}) {
+  const eligible = products.filter(p =>
+    !p.demo && p.status === "published" && p.orderable &&
+    p.sale !== null && Number.isFinite(p.sale) && p.sale >= 0 &&
+    Number.isFinite(p.price) && p.price > p.sale &&
+    (!vehicle || fitments[p.id] === true)
+  ).slice(0, 4);
+  if (!eligible.length) return null;
+  const covers = await firstProductImages(eligible.map(p => p.id)).catch(
+    () => ({} as Awaited<ReturnType<typeof firstProductImages>>)
+  );
+  const ar = locale === "ar";
+  return (
+    <section className="shell mopc-offers" aria-labelledby="mopc-offers-title">
+      <div className="section-heading">
+        <div>
+          <span className="mopc-offers-kicker">{ar ? "وفر في قطع غيار عربيتك" : "Save on car parts"}</span>
+          <h2 className="cyan-section-title" id="mopc-offers-title">
+            {ar ? "منتجات عليها خصومات" : "Special offers"}
+          </h2>
+        </div>
+        <Link className="cyan-all-products" href={`/${locale}/catalog?offers=true`}>
+          {ar ? "شوف كل الخصومات" : "View all offers"} <ArrowUpRight size={18} />
+        </Link>
+      </div>
+      <div className="product-grid">
+        {eligible.map(p => (
+          <ProductCard
+            key={p.id} product={p} carCatalog={{brands,models}} cover={covers[p.id]}
+            mediaResolved locale={locale} vehicle={vehicle} confirmed={fitments[p.id]}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+function OffersSkeleton({locale}: {locale:Locale}) {
+  return <section className="shell mopc-offers" aria-busy="true">
+    <h2 className="cyan-section-title">{locale === "ar" ? "منتجات عليها خصومات" : "Special offers"}</h2>
+    <div className="product-grid" style={{minHeight:220}} />
+  </section>;
 }
