@@ -264,7 +264,7 @@
 @media (max-width: 760px) {
   .launcherWrap {
     inset-inline-end: 16px;
-    bottom: calc(98px + env(safe-area-inset-bottom));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
   .launcher {

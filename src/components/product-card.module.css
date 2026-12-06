@@ -597,12 +597,13 @@
   max-height:none;
   margin:0;
   padding:0;
-  object-fit:cover !important;
+  /* Preserve the entire spare-part image without cropping or enlarging it. */
+  object-fit:contain !important;
   object-position:center;
   transform:none !important;
 }
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card:hover .media .photo > img {
-  transform:scale(1.035) !important;
+  transform:none !important;
 }
 .vehicleApplications {
   direction:rtl;
