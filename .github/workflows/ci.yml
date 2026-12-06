@@ -63,3 +63,5 @@ jobs:
         run: |
           VERSION=$(cat "$RUNNER_TEMP/previous-worker-version")
           jq -n --arg v "$VERSION" '{strategy:"percentage",versions:[{version_id:$v,percentage:100}]}' | curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data-binary @- "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/deployments" | jq -e '.success'
+
+# Production refresh: card image/fitment layout verified in PR #65.
