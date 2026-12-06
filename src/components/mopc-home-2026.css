@@ -107,3 +107,37 @@
 .cyan-home .mopc-offers-browse { display:inline-flex;align-items:center;gap:8px;color:#13283b;font-weight:750;white-space:nowrap; }
 .cyan-home .mopc-offers-browse:hover { color:#766143; }
 @media(max-width:640px) { .cyan-home .mopc-offers-empty { flex-direction:column;align-items:flex-start; } }
+
+/* The Arabic offers section follows the storefront's right-to-left reading order. */
+.cyan-home .mopc-offers[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+.cyan-home .mopc-offers[dir="rtl"] .section-heading {
+  direction: rtl;
+  flex-direction: row;
+  text-align: right;
+  width: 100%;
+}
+.cyan-home .mopc-offers[dir="rtl"] .section-heading > div {
+  text-align: right;
+  margin-inline-end: auto;
+}
+.cyan-home .mopc-offers[dir="rtl"] .cyan-all-products {
+  margin-inline-start: auto;
+  text-align: right;
+}
+.cyan-home .mopc-offers[dir="rtl"] .mopc-offers-empty {
+  direction: rtl;
+  text-align: right;
+  flex-direction: row;
+}
+.cyan-home .mopc-offers[dir="rtl"] .mopc-offers-empty p {
+  text-align: right;
+}
+@media (max-width: 640px) {
+  .cyan-home .mopc-offers[dir="rtl"] .mopc-offers-empty {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

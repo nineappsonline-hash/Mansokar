@@ -312,7 +312,7 @@ async function DiscountedProducts({
   );
   const ar = locale === "ar";
   return (
-    <section className="shell mopc-offers" aria-labelledby="mopc-offers-title">
+    <section className="shell mopc-offers" dir={ar ? "rtl" : "ltr"} aria-labelledby="mopc-offers-title">
       <div className="section-heading">
         <div>
           <span className="mopc-offers-kicker">{ar ? "وفر في قطع غيار عربيتك" : "Save on car parts"}</span>
@@ -343,7 +343,7 @@ async function DiscountedProducts({
   );
 }
 function OffersSkeleton({locale}: {locale:Locale}) {
-  return <section className="shell mopc-offers" aria-busy="true">
+  return <section className="shell mopc-offers" dir={locale === "ar" ? "rtl" : "ltr"} aria-busy="true">
     <h2 className="cyan-section-title">{locale === "ar" ? "منتجات عليها خصومات" : "Special offers"}</h2>
     <div className="product-grid" style={{minHeight:220}} />
   </section>;
