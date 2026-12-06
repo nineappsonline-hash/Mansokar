@@ -1,6 +1,8 @@
 import { siteOrigin } from "@/lib/site-url";
 import { brandModelListSchema } from "@/lib/brand-model-schema";
 import { brandModelBuyingNotes } from "@/lib/vehicle-coverage";
+import { buyingGuides } from "@/lib/buying-guides";
+import { guideMake } from "@/lib/guide-related-links";
 import Image from "next/image";
 import Link from "next/link";
 import { CarFront } from "lucide-react";
@@ -131,6 +133,25 @@ export function CarModelPage({
           initialQuery={query}
           initialSort={sort}
         />
+        {buyingGuides.some((guide) => guideMake(guide.slug) === brand.slug) && (
+          <section className="panel stack" aria-labelledby="brand-related-guides">
+            <h2 id="brand-related-guides">
+              {ar ? `أدلة اختيار قطع غيار ${brand.ar}` : `${brand.name} spare-parts guides`}
+            </h2>
+            <p>
+              {ar
+                ? "راجع دليل اختيار القطعة قبل الشراء، خصوصًا اختلاف الأجيال والموتور وأرقام القطع."
+                : "Check model generations, engines and part numbers before buying."}
+            </p>
+            <nav className="admin-nav" aria-label={ar ? "أدلة مرتبطة بالماركة" : "Make-specific guides"}>
+              {buyingGuides.filter((guide) => guideMake(guide.slug) === brand.slug).map((guide) => (
+                <Link href={`/${locale}/guides/${guide.slug}`} key={guide.slug}>
+                  {guide.title[locale]}
+                </Link>
+              ))}
+            </nav>
+          </section>
+        )}
         {buyingNotes.length > 0 && (
           <section className="panel stack" aria-labelledby="model-buying-notes-heading">
             <h2 id="model-buying-notes-heading">

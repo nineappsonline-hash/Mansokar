@@ -10,6 +10,7 @@ import { collectSearchPages, cmsTranslatedLocales, vehicleLandingLocales, search
 import { sitemapFitmentCounts } from "../src/lib/seo-fitment-counts";
 import { peugeotInventoryAudit, peugeotReviewCsv } from "../src/lib/peugeot-inventory-audit";
 import { buyingGuides } from "../src/lib/buying-guides";
+import { guideMake, guideVerifiedProductIds } from "../src/lib/guide-related-links";
 import { demoProducts } from "../src/lib/catalog";
 import { brandModelBuyingNotes, targetModel } from "../src/lib/vehicle-coverage";
 import { brandModelListSchema } from "../src/lib/brand-model-schema";
@@ -1572,4 +1573,24 @@ test("Peugeot review CSV includes every candidate and escapes spreadsheet formul
   const route = readFileSync("src/app/api/admin/peugeot-seo-audit/route.ts", "utf8");
   assert.ok(route.indexOf("await requireAdmin()") < route.indexOf('format") === "csv"'));
   assert.ok(route.includes("private, no-store"));
+});
+
+test("Peugeot guides link only to recorded model applications and include model-wide fits", () => {
+  const peugeotModel = { id: "peugeot-301", brand: "peugeot" };
+  const chevroletModel = { id: "chevrolet-optra", brand: "chevrolet" };
+  const products = [
+    { ...demoProducts[0], id: "peugeot-wide", specs: { "car_years:peugeot-301": "" } },
+    { ...demoProducts[0], id: "chevy-year", specs: { "car_years:chevrolet-optra": "2020" } },
+    { ...demoProducts[0], id: "named-only", specs: {}, name: { ar: "بيجو 301", en: "Peugeot 301" } },
+  ];
+  assert.equal(guideMake("peugeot-2008-3008-parts-check"), "peugeot");
+  assert.equal(guideMake("check-part-compatibility"), undefined);
+  assert.deepEqual(
+    [...guideVerifiedProductIds(products, [peugeotModel, chevroletModel], "peugeot")],
+    ["peugeot-wide"],
+  );
+  const guideSource = readFileSync("src/components/buying-guide.tsx", "utf8");
+  assert.ok(guideSource.includes("linkedProducts.slice(0, 4)"));
+  assert.ok(guideSource.includes("model.brand === focusedMake"));
+  assert.ok(guideSource.includes("guideVerifiedProductIds"));
 });

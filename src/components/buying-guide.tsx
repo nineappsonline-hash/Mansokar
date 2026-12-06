@@ -7,6 +7,7 @@ import { unstable_cache } from "next/cache";
 import { eligibleProduct } from "@/lib/seo-policy";
 import { publicProduct } from "@/lib/public-product";
 import { readApplications } from "@/lib/product-applications";
+import { guideMake, guideVerifiedProductIds } from "@/lib/guide-related-links";
 // Guides show at most four SKU links and eight model links. Avoid scanning
 // the complete inventory on every article request; refresh published candidates
 // regularly so links remain representative of the live catalog.
@@ -27,14 +28,24 @@ export async function BuyingGuide({
     vehicleCatalog(),
   ]);
   const eligible = products.filter((p) => eligibleProduct(p, locale));
-  const modelIdsWithYears = new Set(
-    eligible.flatMap((p) =>
-      readApplications(p.specs)
-        .filter((application) => application.years.length > 0)
-        .map((application) => application.model_id),
+  const focusedMake = guideMake(guide.slug);
+  // Numeric vehicle model names and model-wide applications are valid.
+  // Never infer compatibility from a marketing title.
+  const verifiedIds = focusedMake
+    ? guideVerifiedProductIds(eligible, models, focusedMake)
+    : undefined;
+  const linkedProducts = focusedMake
+    ? eligible.filter((p) => verifiedIds?.has(p.id))
+    : eligible;
+  const modelIdsWithApplications = new Set(
+    linkedProducts.flatMap((p) =>
+      readApplications(p.specs).map((application) => application.model_id),
     ),
   );
-  const related = models.filter((model) => modelIdsWithYears.has(model.id));
+  const related = models.filter((model) =>
+    modelIdsWithApplications.has(model.id) &&
+    (!focusedMake || model.brand === focusedMake),
+  );
   return (
     <article className="shell section narrow stack">
       <script
@@ -116,7 +127,7 @@ export async function BuyingGuide({
             locale === "ar" ? "أرقام قطع مسجلة" : "Recorded part numbers"
           }
         >
-          {eligible.slice(0, 4).map((raw) => {
+          {linkedProducts.slice(0, 4).map((raw) => {
             const p = publicProduct(raw);
             return (
               <Link key={p.id} href={`/${locale}/products/${p.slug}`}>
@@ -125,6 +136,17 @@ export async function BuyingGuide({
             );
           })}
         </nav>
+        {focusedMake && related.length === 0 && linkedProducts.length === 0 && (
+          <p role="status">
+            {locale === "ar"
+              ? "مفيش روابط قطع بموديلات بيجو مؤكدة في العينة الحالية. ابعت بيانات عربيتك ورقم القطعة عشان نراجع التوافق قبل الطلب."
+              : "No confirmed Peugeot model/part links were found in the current sample. Send your vehicle details and part reference for a compatibility review."}
+            {" "}
+            <Link href={`/${locale}/request-part`}>
+              {locale === "ar" ? "اطلب مراجعة القطعة" : "Request a part review"}
+            </Link>
+          </p>
+        )}
       </section>
       <nav
         className="stack"
