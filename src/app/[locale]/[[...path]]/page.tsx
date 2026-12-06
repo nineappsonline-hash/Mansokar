@@ -55,6 +55,7 @@ import {
   ShieldCheck,
   Route,
   SlidersHorizontal,
+  CarFront,
   Truck,
   RotateCcw,
 } from "lucide-react";
@@ -1118,7 +1119,16 @@ export default async function Page({ params, searchParams }: Props) {
               ? "بحث وتصفية المنتجات"
               : "Search & filter products"}
           </summary>
-          <form className="catalog-filters panel">
+          <form className="catalog-filters panel premium-catalog-filters">
+            <div className="premium-filter-header">
+              <div>
+                <span>REFINE YOUR SEARCH</span>
+                <h2>{locale === "ar" ? "تصفية المنتجات" : "Refine products"}</h2>
+              </div>
+              <SlidersHorizontal size={22} aria-hidden="true" />
+            </div>
+            <div className="premium-filter-vehicle">
+              <h3><CarFront size={18} aria-hidden="true" />{locale === "ar" ? "اختار عربيتك" : "Your vehicle"}</h3>
             <CatalogCarFilters
               key={`${q.make ?? vehicle?.brand ?? ""}/${q.model ?? vehicle?.model ?? ""}/${q.year ?? vehicle?.year ?? ""}`}
               locale={locale}
@@ -1130,6 +1140,7 @@ export default async function Page({ params, searchParams }: Props) {
                 year: q.year ?? (vehicle ? String(vehicle.year) : undefined),
               }}
             />
+            </div>
             <label className="search-label">
               <Search size={18} />
               <input
