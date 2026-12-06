@@ -7,6 +7,7 @@ import {
   productSerpTitle,
   productStructuredData,
   recordedPartReferences,
+  conciseSearchSnippet,
 } from "../src/lib/product-seo";
 
 const p = {
@@ -954,4 +955,32 @@ test("EGP piaster-priced merchant offers match user-visible prices", async () =>
     merchantFeed([{ product: item, images: ["/part.jpg"] }], "ar", "https://mopc.store")
       .includes("<g:price>509.98 EGP</g:price>"),
   );
+});
+
+test("generated product descriptions avoid partial trailing words without changing manual SEO", () => {
+  assert.equal(conciseSearchSnippet("Front brake pads Opel Astra J in Egypt", 28), "Front brake pads Opel Astra");
+  assert.equal(conciseSearchSnippet("رقم القطعة 12345 ومناسب للمراجعة", 19), "رقم القطعة 12345");
+  const manual = "Specialized product description written by the catalog editor and retained verbatim.";
+  assert.equal(productSearchCopy({ ...p, seo: { description: { ar: manual, en: manual } } }, "en").description, manual);
+  assert.ok(productSearchCopy({ ...p, description: { ar: "تفاصيل إضافية ".repeat(25), en: "More details ".repeat(25) } }, "ar").description.length <= 155);
+});
+
+test("product SEO guides require actual recorded target make model IDs", async () => {
+  const { relatedGuideSlugsForModels } = await import("../src/lib/guide-related-links");
+  const models = [
+    { id: "peugeot301id", brand: "peugeot" },
+    { id: "chevroletoptraid", brand: "chevrolet" },
+  ];
+  const guides = [
+    { slug: "peugeot-2008-3008-parts-check" },
+    { slug: "peugeot-301-308-508-part-numbers" },
+    { slug: "check-part-compatibility" },
+  ];
+  assert.deepEqual(relatedGuideSlugsForModels(models, ["peugeot301id"], guides),
+    ["peugeot-2008-3008-parts-check", "peugeot-301-308-508-part-numbers"]);
+  assert.deepEqual(relatedGuideSlugsForModels(models, ["chevroletoptraid"], guides), []);
+  assert.deepEqual(relatedGuideSlugsForModels(models, ["missing"], guides), []);
+  const source = (await import("node:fs")).readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  assert.ok(source.includes("relatedGuideSlugsForModels("));
+  assert.ok(source.includes('compatibleCars.filter((car) => Boolean(car.href))'));
 });

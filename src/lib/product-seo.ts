@@ -55,17 +55,27 @@ export function productSerpTitle(
   return base.length < titled.length ? base : titled;
 }
 
+/** Avoid cutting generated search snippets in the middle of a part reference
+ * or word. Merchant-authored SEO descriptions are never rewritten. */
+export function conciseSearchSnippet(value: string, limit = 155) {
+  const normalized = value.replace(/\\s+/g, " ").trim();
+  if (normalized.length <= limit) return normalized;
+  const beforeLimit = normalized.slice(0, limit);
+  const lastSpace = beforeLimit.lastIndexOf(" ");
+  return (lastSpace >= limit - 22 ? beforeLimit.slice(0, lastSpace) : beforeLimit)
+    .replace(/[\\s.,،;:؛-]+$/g, "")
+    .trimEnd();
+}
+
 export function productSearchCopy(p: Product, locale: Locale) {
+  const merchantDescription = p.seo?.description?.[locale]?.trim();
+  const generatedDescription = locale === "ar"
+    ? `${p.name.ar} من ${p.manufacturer}، رقم القطعة ${p.partNumber}. السعر ${money(p.sale ?? p.price, locale)}. راجع سنة الصنع والموتور والتوافق قبل الطلب. ${p.description.ar}`
+    : `${p.name.en} by ${p.manufacturer}, part ${p.partNumber}. ${money(p.sale ?? p.price, locale)}. Check vehicle year, engine and compatibility before ordering. ${p.description.en}`;
   return {
-    title:
-      p.seo?.title?.[locale]?.trim() ||
+    title: p.seo?.title?.[locale]?.trim() ||
       `${p.name[locale]} | ${p.manufacturer} | ${p.partNumber}`,
-    description:
-      p.seo?.description?.[locale]?.trim() ||
-      (locale === "ar"
-        ? `${p.name.ar} من ${p.manufacturer}، رقم القطعة ${p.partNumber}. السعر ${money(p.sale ?? p.price, locale)}. راجع سنة الصنع والموتور والتوافق قبل الطلب. ${p.description.ar}`
-        : `${p.name.en} by ${p.manufacturer}, part ${p.partNumber}. ${money(p.sale ?? p.price, locale)}. Check vehicle year, engine and compatibility before ordering. ${p.description.en}`
-      ).slice(0, 155).trimEnd(),
+    description: merchantDescription || conciseSearchSnippet(generatedDescription),
   };
 }
 

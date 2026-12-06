@@ -20,3 +20,20 @@ export function guideVerifiedProductIds(
     readApplications(p.specs).some((a) => modelIds.has(a.model_id)),
   ).map((p) => p.id));
 }
+
+/** Links from product pages to editorial guides require real registered
+ * product applications; a model mentioned in the title is not sufficient. */
+export function relatedGuideSlugsForModels(
+  models: { id: string; brand: string }[],
+  recordedModelIds: string[],
+  guides: { slug: string }[],
+) {
+  const byId = new Map(models.map((model) => [model.id, model.brand]));
+  const verifiedMakes = new Set(recordedModelIds.map((id) => byId.get(id)).filter(Boolean));
+  return guides
+    .filter((guide) => {
+      const make = guideMake(guide.slug);
+      return make !== undefined && verifiedMakes.has(make);
+    })
+    .map((guide) => guide.slug);
+}

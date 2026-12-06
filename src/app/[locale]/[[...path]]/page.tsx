@@ -34,6 +34,7 @@ import { modelCategorySearchCopy } from "@/lib/vehicle-landing-seo";
 import { ContactForm } from "@/components/contact-form";
 import { coveredBrands, targetModel } from "@/lib/vehicle-coverage";
 import { buyingGuides } from "@/lib/buying-guides";
+import { relatedGuideSlugsForModels } from "@/lib/guide-related-links";
 import { BuyingGuide } from "@/components/buying-guide";
 import { InstallmentsGuide } from "@/components/installments-guide";
 import { productSearchCopy, productSerpTitle, productStructuredData, recordedPartReferences } from "@/lib/product-seo";
@@ -1717,6 +1718,23 @@ export default async function Page({ params, searchParams }: Props) {
               {locale === "ar" ? "قطع غيار " : "Parts for "}{car.make} {car.model || car.name}
             </Link>
           ))}
+          {relatedGuideSlugsForModels(
+            vehicleModels,
+            compatibleCars.filter((car) => Boolean(car.href)).map((car) => car.id),
+            buyingGuides,
+          ).length > 0 && (
+            <div className="stack">
+              <h3>{locale === "ar" ? "أدلة اختيار القطعة للموديلات المسجلة" : "Guides for the recorded vehicle models"}</h3>
+              {relatedGuideSlugsForModels(
+                vehicleModels,
+                compatibleCars.filter((car) => Boolean(car.href)).map((car) => car.id),
+                buyingGuides,
+              ).map((slug) => {
+                const guide = buyingGuides.find((item) => item.slug === slug)!;
+                return <Link key={slug} href={`/${locale}/guides/${slug}`}>{guide.title[locale]}</Link>;
+              })}
+            </div>
+          )}
           <p>
             {locale === "ar"
               ? "روابط الموديلات دي مبنية على التوافق المسجل للمنتج. راجع رقم القطعة وسنة الصنع والموتور قبل الشراء."
