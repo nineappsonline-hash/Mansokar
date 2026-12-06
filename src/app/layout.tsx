@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { catalogBySlug, vehicleCatalog } from "@/lib/db";
 import { storefrontSettings } from "@/lib/db";
 import "./globals.css";
+import "./mopc-premium-theme.css";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
