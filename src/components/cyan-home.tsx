@@ -60,8 +60,6 @@ export function CyanHome({
   );
   return (
     <div className="cyan-home">
-      {/* Loaded only for the homepage, not products/catalog/checkout/admin. */}
-      <link rel="stylesheet" href="/styles/home-legacy-theme.css" precedence="default" />
       <section className="cyan-hero">
         <HeroSlideshow
           slides={slides}
@@ -71,6 +69,7 @@ export function CyanHome({
         >
           <div className="shell cyan-hero-content">
             <div className="cyan-hero-copy">
+              <span className="premium-hero-eyebrow">MOPC — AUTO PARTS</span>
               <h1>
                 {heroTitle?.trim() ? (
                   heroTitle
@@ -89,12 +88,14 @@ export function CyanHome({
                   </>
                 )}
               </h1>
-              {!ar && (
-                <p className="mopc-v2-hero-description">
-                  {heroIntro?.trim() ||
-                    "Parts for your car, with clear details and a simpler choice. Search by part number or select your vehicle."}
-                </p>
-              )}
+              <p className="premium-hero-subtitle">{ar
+                ? "شيفروليه · أوبل · رينو · MG"
+                : "CHEVROLET · OPEL · RENAULT · MG"}</p>
+              <p className="premium-hero-description">
+                {heroIntro?.trim() || (ar
+                  ? "قطع غيار مناسبة لعربيتك، بتفاصيل واضحة وتجربة شراء أسهل."
+                  : "Choose compatible parts with clear details and a simpler shopping experience.")}
+              </p>
               <div className="cyan-hero-actions">
                 <a className="button cyan-hero-primary" href="#vehicle-finder">
                   {ar ? "اختار عربيتك" : "Find your car"} <CarFront size={20} />
@@ -126,8 +127,8 @@ export function CyanHome({
           </div>
         </HeroSlideshow>
       </section>
-      <BenefitsBanner locale={locale} cardPayments={cardPayments} />
       <section className="shell cyan-brands" id="brands">
+        <span className="premium-section-eyebrow">FIND YOUR VEHICLE</span>
         <h2 className="cyan-section-title">
           {ar ? "تصفح حسب الماركة" : "Shop by car make"}
         </h2>
@@ -196,6 +197,7 @@ export function CyanHome({
           fitments={fitments}
         />
       </Suspense>
+      <BenefitsBanner locale={locale} cardPayments={cardPayments} />
       {cardPayments && <PaymentBanner locale={locale} />}
       <section
         className="shell showroom-request"
