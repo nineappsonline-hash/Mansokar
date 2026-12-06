@@ -72,7 +72,6 @@ export function BenefitsBanner({
         <p>{ar
           ? "كل حاجة واضحة، من اختيار القطعة لحد ما توصلك."
           : "The right details, from selecting your part to delivery."}</p>
-        <span className={styles.introSignature}>MOPC <span>— AUTO PARTS</span></span>
       </div>
       <div className={styles.benefitGrid}>
         {benefits.map(({ icon: Icon, title, detail }) => (
