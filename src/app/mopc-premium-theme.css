@@ -1,0 +1,336 @@
+/* MOPC Midnight Navy + Champagne — storefront presentation layer.
+   No product content, image URLs, logos, cart state or checkout logic are changed.
+   Kept separate from legacy CSS to make rollback and staged review simple. */
+.mopc-cyan {
+  --mopc-midnight: #142333;
+  --mopc-midnight-hover: #293f52;
+  --mopc-champagne: #c6b494;
+  --mopc-ivory: #f8f9fa;
+  --mopc-silver: #e6e9ed;
+  --mopc-ink: #172a3b;
+  --mopc-muted: #74838f;
+  --amber: #c6b494;
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --elevated: #f0f2f4;
+  --light: #f8f9fa;
+  --muted: #74838f;
+  --border: #e6e9ed;
+}
+html { scroll-padding-top: 96px; }
+ .mopc-cyan { font-family: "Alexandria", Tahoma, sans-serif; background: var(--mopc-ivory); color: var(--mopc-ink); }
+.mopc-cyan[dir="rtl"], .mopc-cyan[lang="ar"] { font-family: "Alexandria", Tahoma, sans-serif; }
+.mopc-cyan :focus-visible { outline-color: var(--mopc-champagne); }
+.mopc-cyan a:hover { color: var(--mopc-midnight-hover); }
+/* Navigation keeps strong contrast against its dark background. */
+.mopc-cyan .header { background: #142333f5; border-bottom-color: #ffffff1b; color: #f8f9fa; }
+.mopc-cyan .header a, .mopc-cyan .header button, .mopc-cyan .header .logo, .mopc-cyan .header .desktop-nav { color: #f8f9fa; }
+.mopc-cyan .header a:hover, .mopc-cyan .header button:hover { color: #d9c7a8; }
+.mopc-cyan .header :focus-visible { outline-color: #c6b494; }
+
+.mopc-cyan :is(.button, button, a, input, select, textarea) {
+  transition: background-color .22s ease, color .22s ease,
+    border-color .22s ease, box-shadow .24s ease,
+    transform .24s cubic-bezier(.22,1,.36,1);
+}
+.mopc-cyan .button:not(:disabled):active, .mopc-cyan button:not(:disabled):active { transform: scale(.975); }
+.mopc-cyan .button:not(:disabled):hover {
+  background: var(--mopc-midnight-hover);
+  color: #fff;
+  box-shadow: 0 8px 20px #1423331b;
+}
+.mopc-cyan .button, .mopc-cyan .button:hover { border-radius: 11px; }
+.mopc-cyan .button:not(.secondary) { background: var(--mopc-midnight); color: #fff; }
+.mopc-cyan .secondary { border-color: #bac6ce; background: #fff; color: var(--mopc-midnight); }
+.mopc-cyan .secondary:hover { border-color: var(--mopc-midnight); color: var(--mopc-midnight); background: #f2f4f6; }
+.mopc-cyan :is(input, select, textarea) {
+  background: #f8f9fa;
+  border-color: #dfe4e8;
+  color: var(--mopc-ink);
+  border-radius: 10px;
+}
+.mopc-cyan select option { background: #fff; color: var(--mopc-ink); }
+.mopc-cyan label { color: #526474; }
+/* Keep genuine uploaded images uncropped and their existing source URLs intact. */
+.mopc-cyan .premium-product-card,
+.mopc-cyan .product-card-reference {
+  border: 1px solid var(--mopc-silver) !important;
+  background: #fff !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #14233309 !important;
+  transition: transform .3s cubic-bezier(.22,1,.36,1),
+    border-color .24s ease, box-shadow .3s ease !important;
+}
+.mopc-cyan .premium-product-card:hover,
+.mopc-cyan .premium-product-card:focus-within,
+.mopc-cyan .product-card-reference:hover,
+.mopc-cyan .product-card-reference:focus-within {
+  transform: translateY(-4px) !important;
+  border-color: #c6b494 !important;
+  box-shadow: 0 17px 36px #14233318 !important;
+}
+.mopc-cyan .premium-product-card .product-art,
+.mopc-cyan .product-card-reference .product-art {
+  background: #f1f3f5 !important;
+  overflow: hidden !important;
+}
+.mopc-cyan .premium-product-card .product-art img,
+.mopc-cyan .product-card-reference .product-art img {
+  object-fit: contain !important;
+  transition: transform .45s cubic-bezier(.22,1,.36,1) !important;
+}
+.mopc-cyan .premium-product-card:hover .product-art img,
+.mopc-cyan .product-card-reference:hover .product-art img {
+  transform: scale(1.045) !important;
+}
+.mopc-cyan .premium-product-card .purchase-buy,
+.mopc-cyan .product-card-reference .purchase-buy {
+  background: #fff !important;
+  border: 1px solid #aebdc8 !important;
+  color: #142333 !important;
+  border-radius: 10px !important;
+  font-weight: 700;
+}
+.mopc-cyan .premium-product-card .purchase-buy:hover,
+.mopc-cyan .product-card-reference .purchase-buy:hover {
+  background: #142333 !important;
+  border-color: #142333 !important;
+  color: #fff !important;
+}
+.mopc-cyan .premium-product-card .purchase-add,
+.mopc-cyan .product-card-reference .purchase-add {
+  background: #142333 !important;
+  color: white !important;
+  border-radius: 10px !important;
+}
+.mopc-cyan .premium-product-card .purchase-add:hover,
+.mopc-cyan .product-card-reference .purchase-add:hover { background: #2a4155 !important; }
+/* Replace the old heavy compatibility tile with slim editorial metadata. */
+.mopc-cyan .premium-product-card [class*="vehicles"],
+.mopc-cyan .product-card-reference [class*="vehicles"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid #e8edf0 !important;
+  border-radius: 0 !important;
+  padding: 9px 0 2px !important;
+  box-shadow: none !important;
+}
+.mopc-cyan .premium-product-card [class*="vehicleApplication"],
+.mopc-cyan .product-card-reference [class*="vehicleApplication"] {
+  background: transparent !important;
+  border: 0 !important;
+  gap: 8px !important;
+}
+.mopc-cyan .premium-product-card [class*="vehicleMark"],
+.mopc-cyan .product-card-reference [class*="vehicleMark"] {
+  background: transparent !important;
+  border: 0 !important;
+  width: 28px !important;
+  height: 28px !important;
+}
+.mopc-cyan .premium-product-card [class*="vehicleYears"],
+.mopc-cyan .product-card-reference [class*="vehicleYears"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  background: #fff !important;
+  color: #586b7b !important;
+  border: 1px solid #dbe3e9 !important;
+  border-radius: 6px !important;
+  padding: 2px 7px !important;
+  font-size: 10px !important;
+}
+.mopc-cyan .premium-product-card [class*="vehicleName"] strong,
+.mopc-cyan .product-card-reference [class*="vehicleName"] strong { color: #142333 !important; }
+.mopc-cyan .premium-product-card [class*="more"],
+.mopc-cyan .product-card-reference [class*="more"] { color: #657989 !important; }
+/* Buttons, filter surfaces and form controls across browse + checkout. */
+.mopc-cyan :is(aside, section, main) :is(input, select, textarea) {
+  border-radius: 10px;
+}
+.mopc-cyan .product-grid { align-items: stretch; }
+.mopc-cyan .eyebrow, .mopc-cyan .section-heading .eyebrow { color: #947f61; }
+@media (min-width: 1024px) {
+  .mopc-cyan .product-grid { gap: 19px !important; }
+}
+@media (max-width: 700px) {
+  .mopc-cyan .premium-product-card .product-art img,
+  .mopc-cyan .product-card-reference .product-art img { transform: none !important; }
+  .mopc-cyan .premium-product-card [class*="vehicleYears"],
+  .mopc-cyan .product-card-reference [class*="vehicleYears"] { font-size: 9px !important; }
+}
+@media (hover:none) {
+  .mopc-cyan .premium-product-card:hover,
+  .mopc-cyan .product-card-reference:hover { transform: none !important; }
+  .mopc-cyan .premium-product-card:hover .product-art img,
+  .mopc-cyan .product-card-reference:hover .product-art img { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mopc-cyan *, .mopc-cyan *::before, .mopc-cyan *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Real homepage: preserve uploaded slide imagery and real brand logos. */
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home {
+  --mopc-ink:#142333;
+  --mopc-navy:#142333;
+  --mopc-hero:#142333;
+  --mopc-lime:#c6b494;
+  --mopc-canvas:#f8f9fa;
+  --mopc-soft:#f2f3f5;
+  background:#f8f9fa;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero {
+  background:#142333;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before {
+  background:linear-gradient(270deg,#142333 7%,#142333ed 35%,#14233388 65%,#14233322 94%);
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-copy h1 {
+  color:#fff;
+  font-weight:700;
+  line-height:1.32;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-copy h1 em {color:#c6b494;}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-copy h1::after {background:#c6b494;}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-primary,
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-secondary {
+  border-radius:11px;
+  transition:transform .24s ease,background-color .24s ease,border-color .24s ease;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-primary {
+  background:#c6b494; color:#142333; border:1px solid #c6b494;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-primary:hover {
+  background:#d8c7aa;color:#142333;transform:translateY(-2px);
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-finder-region {
+  border:1px solid #e4e8ec;border-radius:18px;
+  box-shadow:0 16px 42px #1423331b;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-vehicle-finder label {
+  background:#f7f8f9;border-color:#dde4e9;border-radius:11px;color:#46596a;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-tile {
+  border:1px solid #e1e6ea;border-radius:17px;
+  box-shadow:0 7px 22px #14233310;
+  transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-tile:hover {
+  transform:translateY(-3px);border-color:#c6b494;box-shadow:0 16px 32px #1423331c;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-cta {color:#e4d0b0;}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-featured {background:transparent;}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-section-title {
+  color:#142333;font-weight:700;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-all-products {color:#506779;}
+.mopc-cyan.mopc-cyan.mopc-cyan .header {
+  background:#142333;color:white;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .header :is(a,button) {color:#f6f7f9;}
+.mopc-cyan.mopc-cyan.mopc-cyan .header .header-tool:hover,
+.mopc-cyan.mopc-cyan.mopc-cyan .header a:hover {color:#c6b494;}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav {
+  background:#f8f9fa;border-bottom:1px solid #e5e9ed;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav a {color:#142333;}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav .nav-active {
+  background:#142333;color:white;box-shadow:none;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .header .cart-count {
+  background:#c6b494;color:#142333;border-color:#c6b494;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero .hero-slideshow-images img {
+  object-fit:cover;
+}
+@media(max-width:768px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before {
+    background:linear-gradient(0deg,#142333f5 0%,#142333bc 52%,#14233340 100%);
+  }
+}
+@media (hover:none){
+  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-tile:hover{transform:none}
+}
+
+/* Real catalog sidebar: product filters grouped into editorial premium panel. */
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters {
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  padding:0 0 20px;
+  background:#fff;
+  border:1px solid #e3e8ec;
+  border-radius:17px;
+  overflow:hidden;
+  box-shadow:0 11px 32px #1423330e;
+  color:#142333;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:22px 20px;
+  background:linear-gradient(115deg,#142333,#293f52);
+  color:#fff;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-header>div>span {
+  display:block;font:700 10px Arial,sans-serif;letter-spacing:2px;color:#c6b494;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-header h2 {
+  color:#fff;font-size:19px;line-height:1.55;margin:6px 0 0;font-weight:700;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-header svg {color:#c6b494;flex-shrink:0}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-vehicle {
+  display:grid;gap:14px;padding:6px 19px 18px;border-bottom:1px solid #e7eaed;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-vehicle h3 {
+  display:flex;align-items:center;gap:9px;margin:0;font-size:15px;font-weight:700;color:#142333;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-vehicle h3 svg {color:#a48d68}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>label {
+  margin:0 19px;
+  font-size:12px;
+  color:#485d6c;
+  font-weight:600;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-vehicle label {
+  color:#485d6c;font-size:12px;font-weight:600;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters :is(input,select) {
+  background:#f7f8fa;
+  color:#142333;
+  border:1px solid #dce3e8;
+  border-radius:10px;
+  font-size:13px;
+  min-height:45px;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters :is(input,select):focus-visible{
+  outline:2px solid #c6b494;outline-offset:2px;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>button.button {
+  margin:6px 19px 0;
+  width:calc(100% - 38px);
+  min-height:46px;
+  border-radius:10px;
+  background:#142333;
+  color:#fff;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>.text-link {
+  align-self:center;
+  color:#627788;
+  font-size:12px;
+  margin:0 0 2px;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>.text-link:hover{color:#142333}
+@media(max-width:700px){
+  .mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-header {padding:17px 16px}
+  .mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-vehicle {padding-inline:16px}
+  .mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>label {margin-inline:16px}
+  .mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>button.button {margin-inline:16px;width:calc(100% - 32px)}
+}
