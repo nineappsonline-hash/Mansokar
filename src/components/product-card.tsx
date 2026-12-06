@@ -145,7 +145,6 @@ export async function ProductCard({
       </Link>
       <div className={styles.quickAdd}>
         <PurchaseButtons
-          showAdd={false}
           product={{ id: p.id, orderable: p.orderable }}
           label={p.name[locale]}
           locale={locale}
@@ -253,6 +252,7 @@ export async function ProductCard({
           {p.sale !== null && <del>{money(p.price, locale)}</del>}
         </div>
         <PurchaseButtons
+          showAdd={false}
           product={{ id: p.id, orderable: p.orderable }}
           label={p.name[locale]}
           locale={locale}
