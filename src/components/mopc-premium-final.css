@@ -291,3 +291,6 @@
  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-copy h1 {font-size:clamp(29px,7vw,36px)}
  .mopc-cyan.mopc-cyan.mopc-cyan .premium-hero-subtitle {font-size:11px!important}
 }
+
+/* Keep the vehicle finder clean: no decorative English micro-heading. */
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-finder-region::before { content:none!important;display:none!important; }
