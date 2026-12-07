@@ -5,6 +5,7 @@ import {
   siteOrigin,
   indexingApproved,
 } from "@/lib/site-url";
+import { duplicateProductRedirectPath } from "@/lib/duplicate-product-aliases";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
@@ -48,6 +49,14 @@ export async function proxy(request: NextRequest) {
   if (migratedModel) return NextResponse.redirect(migratedModel, 308);
   const redirect = migrationRedirect(request.nextUrl);
   if (redirect) return NextResponse.redirect(redirect, 308);
+  // Preserve legacy product links while consolidating SEO onto one stable
+  // published page. Underlying rows remain untouched for carts and orders.
+  const duplicatePath = duplicateProductRedirectPath(request.nextUrl.pathname);
+  if (duplicatePath) {
+    const canonical = request.nextUrl.clone();
+    canonical.pathname = duplicatePath;
+    return NextResponse.redirect(canonical, 308);
+  }
   const headers = new Headers(request.headers);
   headers.set("x-mopc-pathname", request.nextUrl.pathname);
   headers.set(
