@@ -1,0 +1,50 @@
+name: MOPC merchant shipping markup live smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-merchant-shipping-live.yml"
+permissions:
+  contents: read
+jobs:
+  verify-shipping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify real merchant shipping JSON-LD on production
+        run: |
+          node --input-type=module <<'EOF'
+          const origin = "https://mopc.store";
+          const slug = "air-cleaner-housing-gm-p-abf9e341-ab0e-48b3-af5c-f46309736ff3";
+          for (const locale of ["ar","en"]) {
+            const url = `${origin}/${locale}/products/${slug}`;
+            const res = await fetch(url,{signal:AbortSignal.timeout(25000)});
+            if(res.status!==200) throw Error("Product HTTP "+res.status);
+            const html = await res.text();
+            const scripts = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+              .flatMap(m=>{try{return [JSON.parse(m[1])]}catch{return []}});
+            const product = scripts.find(x=>x["@type"]==="Product");
+            if(!product?.offers)throw Error("Missing product offer for "+locale);
+            const shipping=product.offers.shippingDetails;
+            console.log(JSON.stringify({locale,url,shipping}));
+            if(!Array.isArray(shipping)||shipping.length!==2)throw Error("Expected 2 shipping options for "+locale);
+            const [standard,express]=shipping;
+            const check = x => x["@type"]==="OfferShippingDetails" &&
+              x.shippingDestination?.addressCountry==="EG" &&
+              x.shippingDestination?.addressRegion===undefined;
+            if(!shipping.every(check))throw Error("Invalid countrywide shipping destinations");
+            if(standard.shippingRate?.minValue!=="90.00" ||
+              standard.shippingRate?.maxValue!=="150.00" ||
+              standard.shippingRate?.currency!=="EGP" ||
+              standard.deliveryTime?.transitTime?.maxValue!==5)
+              throw Error("Incorrect standard shipping bounds: "+locale);
+            if(express.shippingRate?.value!=="150.00" ||
+              express.shippingRate?.currency!=="EGP" ||
+              express.deliveryTime?.transitTime?.maxValue!==2)
+              throw Error("Incorrect express shipping: "+locale);
+          }
+          EOF
