@@ -994,7 +994,7 @@
 }
 
 
-/* MOPC compact checkout v3: reduce vertical footprint without hiding required fields. */
+/* MOPC compact checkout v3: production release of responsive compact checkout. */
 .checkout.checkout { max-width: 1180px; }
 .checkout.checkout :global(.checkout-header) {
   margin-bottom: 16px;
