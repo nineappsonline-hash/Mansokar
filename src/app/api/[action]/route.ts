@@ -901,7 +901,6 @@ export async function POST(
                 model_id: z.string().min(1).max(100),
                 years: z
                   .array(z.number().int().min(1950).max(2100))
-                  .min(1)
                   .max(151),
               }),
             )
@@ -915,6 +914,15 @@ export async function POST(
           const applicationNames = applications?.flatMap((a) => {
             const m = models.find((m) => m.id === a.model_id)!;
             const brand = brands.find((b) => b.slug === m.brand);
+            // Empty years explicitly means every model year, including years
+            // not yet in the vehicle configuration catalog.
+            if (!a.years.length)
+              return [{
+                name: {
+                  ar: `${brand?.ar || m.brand} ${m.name.ar} (كل السنين)`,
+                  en: `${brand?.name || m.brand} ${m.name.en} (all years)`,
+                },
+              }];
             return [...new Set(a.years)]
               .sort((a, b) => a - b)
               .map((year) => ({
