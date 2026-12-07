@@ -482,8 +482,8 @@ test("SEO health flags identical published search titles, not shared generic par
   const distinct = audit([a, b]);
   assert.ok(distinct.every((r) => !r.issues.includes("duplicate_title")),
     "Different maker/part identifiers distinguish real product search titles");
-  const manualA = { ...a, seo: { title: { ar: "فلتر زيت سيارة", en: "Oil filter for car" } } };
-  const manualB = { ...b, seo: { title: { ar: "  فلتر   زيت سيارة ", en: "Oil filter for car" } } };
+  const manualA = { ...a, seo: { manual: true, title: { ar: "فلتر زيت سيارة", en: "Oil filter for car" } } };
+  const manualB = { ...b, seo: { manual: true, title: { ar: "  فلتر   زيت سيارة ", en: "Oil filter for car" } } };
   const collisions = seoHealthRows(
     [manualA, manualB], [], [], [], "https://mopc.store",
   );
