@@ -1470,6 +1470,23 @@ test("weekly sitemap integrity audit exists on production and reports honest par
   assert.ok(liveWorkflow.includes('SEO_SWEEP_SIZE: "90"'));
 });
 
+test("daily SEO audit rotates all merged SKU aliases, never advertises retired IDs", () => {
+  const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
+  const source = readFileSync("src/lib/duplicate-product-aliases.ts", "utf8");
+  assert.ok(audit.includes('readFileSync(new URL("../src/lib/duplicate-product-aliases.ts", import.meta.url)'));
+  const parsed = source.match(/export const DUPLICATE_PRODUCT_ALIASES:[\\s\\S]*?Object\\.freeze\\(\\{([\\s\\S]*?)\\}\\);/);
+  assert.ok(parsed, "verified alias map exists");
+  const aliases = [...parsed![1].matchAll(/"([0-9a-f-]{36})": "([-a-z0-9]+)"/g)];
+  assert.equal(aliases.length, 119, "current consolidation contains 119 retired product IDs");
+  assert.ok(audit.includes('const rotationSize = 12'));
+  assert.ok(audit.includes('const dayIndex = Math.floor(Date.now() / 86400000)'));
+  assert.ok(audit.includes('sitemapProducts.includes(`-p-${id}</loc>`)'));
+  assert.ok(audit.includes('legacyProductRedirects.push([locale, `retired-product-p-${id}`, target])'));
+  assert.ok(audit.includes('response.status !== 308'));
+  assert.ok(audit.includes('target.status !== 200'));
+  assert.ok(audit.includes('products.every((product) => product.url === origin + currentPath)'));
+});
+
 test("GSC-priority product metadata is continuously checked on canonical live pages", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
   for (const id of [
