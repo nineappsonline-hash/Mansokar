@@ -8,6 +8,7 @@ import {
   type ProductApplication,
 } from "@/lib/product-applications";
 import { ApiForm } from "./forms";
+import { ManufacturerCombobox } from "./manufacturer-combobox";
 import { prepareCatalogImage, catalogUploadResponse } from "@/lib/catalog-photo-client";
 import type { Vehicle } from "@/lib/catalog";
 export function SimpleProductEditor({
@@ -63,7 +64,6 @@ export function SimpleProductEditor({
     return [...groups].map(([model_id, years]) => ({ model_id, years }));
   });
   const [months, setMonths] = useState(initial.specs?.warranty_months ?? "");
-  const availableMakers = manufacturers;
   const [newImages, setNewImages] = useState<{ path: string; url: string; name: string }[]>([]);
   const [imageBusy, setImageBusy] = useState(false);
   const [imageDragging, setImageDragging] = useState(false);
@@ -172,27 +172,11 @@ export function SimpleProductEditor({
                 />
               </label>
             ))}
-            <label>
-              الشركة المصنعة — ابحث أو اختار
-              <input
-                required
-                list="item-brands"
-                maxLength={100}
-                value={value.manufacturer}
-                onChange={(e) => {
-                  setValue({ ...value, manufacturer: e.target.value });
-                }}
-              />
-              <datalist id="item-brands">
-                {availableMakers.map((m) => (
-                  <option key={m} value={m} />
-                ))}
-              </datalist>
-            </label>
-            {value.manufacturer.trim() &&
-              !availableMakers.includes(value.manufacturer.trim()) && (
-                <small className="muted">الشركة الجديدة «{value.manufacturer.trim()}» هتتضاف تلقائيًا عند حفظ المنتج.</small>
-              )}
+            <ManufacturerCombobox
+              value={value.manufacturer}
+              manufacturers={manufacturers}
+              onChange={(manufacturer) => setValue((current: any) => ({ ...current, manufacturer }))}
+            />
             <label>
               فئة القطعة
               <select
