@@ -1,0 +1,112 @@
+import type { Text } from "./catalog";
+
+export type ModelBuyingQuestion = {
+  question: Text;
+  answer: Text;
+};
+
+type ModelEditorial = {
+  intro: Text;
+  reviewSteps: Text[];
+  questions: ModelBuyingQuestion[];
+};
+
+const text = (ar: string, en: string): Text => ({ ar, en });
+
+/** Editorial explanations only for catalogued target models.
+ * These do NOT assert that every engine/trim is compatible.
+ * Live inventory, prices and part references always come from the catalog.
+ */
+const editorial: Record<string, ModelEditorial> = {
+  "opel/astra-j": {
+    intro: text(
+      "لو بتدور على قطع غيار أوبل أسترا J في مصر، ابدأ برقم القطعة الأصلي وبيانات الموتور والفتيس قبل مقارنة الأسعار. كتالوج الموديل بيعرض القطع المسجلة له، مش ضمان توافق مع كل سنة أو فئة.",
+      "Shopping for Opel Astra J parts in Egypt? Start with the manufacturer's part reference, engine and gearbox before comparing prices. Model-linked listings do not guarantee a fit for every year or trim."
+    ),
+    reviewSteps: [
+      text("راجع إن العربية أسترا J تحديدًا، مش أسترا H أو K.", "Confirm the car is Astra J, not Astra H or K."),
+      text("راجع سنة الإنتاج والموتور ونوع ناقل الحركة، خصوصًا للقطع الميكانيكية.", "Verify model year, engine and transmission, especially for mechanical parts."),
+      text("قارن رقم القطعة والجهة ومكان التركيب قبل الدفع.", "Match the part number, side and installation position before paying."),
+    ],
+    questions: [
+      { question: text("هل كل قطع أسترا J تنفع لكل الموتورات؟", "Do all Astra J parts fit every engine?"),
+        answer: text("لأ. ممكن نفس الموديل يكون ليه أكتر من موتور أو فتيس. التوافق لازم يتأكد من رقم القطعة ومواصفات العربية، مش اسم أسترا J وحده.", "No. Different engines and gearboxes can require different parts. Confirm the precise reference and vehicle specification rather than relying on the Astra J name.") },
+      { question: text("إزاي أقارن أسعار قطع غيار أسترا J؟", "How should I compare Astra J parts prices?"),
+        answer: text("قارن رقم المصنع وماركة القطعة وحالة المنتج والعدد في العبوة، وبعدها السعر المعروض بالجنيه والشحن. ما تقارنش طقم بقطعة مفردة.", "Compare manufacturer reference, brand, condition and pack quantity first, then the listed EGP price and delivery. Do not compare a full kit with a single item.") },
+      { question: text("أعمل إيه لو رقم قطعة أسترا J مش ظاهر؟", "What if my Astra J part number is missing?"),
+        answer: text("ابعت رقم القطعة القديمة وبيانات سنة العربية والموتور لفريق MOPC للمراجعة؛ مش هنفترض إن قطعة من جيل أسترا تاني تنفع تلقائيًا.", "Send the old part number, year and engine details to MOPC for review. A similar part from another Astra generation is not automatically compatible.") },
+    ],
+  },
+  "opel/insignia-a": {
+    intro: text("قطع غيار أوبل إنسيجنيا A لازم تتراجع حسب الجيل والموتور ونوع الفتيس. استخدم روابط فئات الكتالوج وأرقام القطع المتاحة للموديل، وراجع تفاصيل التركيب قبل الطلب.",
+      "For Opel Insignia A spare parts, verify generation, engine and transmission. Use model-specific category links and recorded part references, then check fitting details before ordering."),
+    reviewSteps: [
+      text("أكد إن الجيل إنسيجنيا A وليس إنسيجنيا بجيل مختلف.", "Confirm Insignia A rather than a different Insignia generation."),
+      text("راجع الموتور وناقل الحركة ومكان القطعة، خصوصًا يمين أو شمال.", "Check engine, gearbox and fitting position, including left versus right."),
+      text("طابق رقم الجزء وماركته وحالة العبوة مع طلبك.", "Match the part number, item maker and package condition to your order."),
+    ],
+    questions: [
+      { question: text("هل قطع إنسيجنيا A مناسبة لكل سنوات الموديل؟", "Do Insignia A parts fit every model year?"),
+        answer: text("مش بالضرورة. التوافق المسجل مرتبط بالموديل، لكن بعض القطع تختلف حسب سنة الصنع والموتور أو تجهيزات العربية. طابق رقم القطعة أولًا.", "Not necessarily. A model-linked listing can vary by year, engine or equipment. Match the exact part number first.") },
+      { question: text("إزاي ألاقي قطعة إنسيجنيا A بالرقم؟", "How do I find an Insignia A part by reference number?"),
+        answer: text("استخدم رقم القطعة الموجود على القطعة الأصلية، وبعدها راجع ماركة القطعة والوصف والتوافق في صفحة المنتج.", "Search the part number printed on the old item, then verify the manufacturer, description and recorded fitment on the product page.") },
+      { question: text("أراجع إيه قبل طلب قطع الفتيس أو الموتور؟", "What should I check before buying engine or transmission parts?"),
+        answer: text("أكد كود الموتور والفتيس وسنة الصنع ومكان التركيب. لو البيانات ناقصة، اطلب مراجعة من المتجر قبل الدفع.", "Confirm engine and transmission codes, model year and fitting position. Request a review before payment if those details are missing.") },
+    ],
+  },
+  "opel/grandland-x": {
+    intro: text("في أوبل جراند لاند X، اسم الموديل لوحده مش كفاية لمطابقة قطعة الغيار. راجع الجيل وسنة الإنتاج والموتور ورقم القطعة؛ كتالوج MOPC بيعرض المنتجات المرتبطة بالموديل فقط.",
+      "For Opel Grandland X parts, the model name alone is insufficient. Check generation, model year, engine and reference number. MOPC shows only catalogued model-linked products."),
+    reviewSteps: [
+      text("أكد إن العربية Grandland X ولا Grandland بدون X.", "Check whether your vehicle is Grandland X or Grandland without the X designation."),
+      text("راجع سنة الموديل والموتور والفتيس قبل اختيار القطع.", "Check model year, engine and gearbox before choosing parts."),
+      text("طابق رقم القطعة على العبوة أو القطعة القديمة مع المعروض.", "Match the reference on the item or packaging against the listing."),
+    ],
+    questions: [
+      { question: text("هل قطع جراند لاند X تنفع لجراند لاند العادية؟", "Are Grandland X parts interchangeable with Grandland?"),
+        answer: text("مش بالاسم بس. لازم تطابق رقم القطعة ونسخة العربية؛ اختلاف التسمية أو الجيل ممكن يغيّر التوافق.", "Do not assume so from the name. Verify part numbers and the exact vehicle version; trim and generation can matter.") },
+      { question: text("هل توافر القطعة على صفحة جراند لاند X يثبت التوافق؟", "Does a Grandland X listing guarantee fitment?"),
+        answer: text("المنتج مسجل للموديل في الكتالوج، لكن ده مش تأكيد لكل موتور أو سنة. طابق رقم القطعة ومواصفات عربيتك قبل الشراء.", "It means the item is recorded against the model, not that it fits every engine or year. Confirm the reference and vehicle configuration.") },
+      { question: text("إزاي أطلب قطعة مش موجودة بالرقم؟", "How can I request a part that is not listed?"),
+        answer: text("استخدم طلب مراجعة قطعة، وابعت رقمها وسنة العربية والموتور. ما تختارش قطعة قريبة في الاسم بدل ما تتأكد.", "Use the part request form and include the reference, year and engine. Do not substitute a similarly named item without verification.") },
+    ],
+  },
+  "chevrolet/cruze": {
+    intro: text("صفحة قطع غيار شيفروليه كروز بتجمع القطع المسجلة للموديل في MOPC. قبل مقارنة أسعار الصيانة أو القطع الميكانيكية، راجع سنة التصنيع والموتور ورقم القطعة ومكان التركيب.",
+      "The Chevrolet Cruze page groups parts registered to this model in MOPC. Before comparing maintenance or mechanical items, verify model year, engine, reference number and fitting position."),
+    reviewSteps: [
+      text("حدد سنة شيفروليه كروز والموتور ونوع ناقل الحركة.", "Identify your Cruze model year, engine and transmission."),
+      text("راجع مكان تركيب القطعة: قدام أو ورا، يمين أو شمال.", "Confirm front or rear and left or right fitting position."),
+      text("قارن رقم القطعة وعبوتها قبل مقارنة السعر النهائي مع الشحن.", "Compare reference and package details before the EGP price and shipping."),
+    ],
+    questions: [
+      { question: text("هل كل قطع شيفروليه كروز نفس رقم القطعة لكل سنة؟", "Do all Cruze model years use the same part numbers?"),
+        answer: text("لأ. ممكن تختلف القطعة حسب السنة والموتور أو موضع التركيب. ابحث برقم القطعة القديمة وتأكد من التوافق.", "No. Parts can vary by year, engine or position. Use the old part reference and confirm fitment.") },
+      { question: text("إزاي أختار قطع فرامل أو عفشة كروز؟", "How should I choose Cruze brake or suspension parts?"),
+        answer: text("راجع الجهة ومكان التركيب ومحتويات الطقم، ورقم القطعة ومواصفات الموتور أو الفئة لو مؤثرة. ما تعتمدش على صورة مشابهة.", "Verify fitting side, location, package quantity, part number and relevant trim or engine. A similar-looking image is not fitment proof.") },
+      { question: text("ألاقي أسعار قطع غيار كروز فين؟", "Where can I check Cruze spare parts prices?"),
+        answer: text("الأسعار الحالية بالجنيه المصري موجودة على كروت المنتجات المنشورة؛ أضف تكلفة الشحن حسب محافظتك عند إتمام الطلب.", "Current EGP prices appear on published product cards; check governorate-based delivery fees during checkout.") },
+    ],
+  },
+  "chevrolet/captiva": {
+    intro: text("لو بتدوّر على قطع غيار شيفروليه كابتيفا، راجع جيل العربية وسنة الصنع والموتور الأول؛ موديلات كابتيفا المختلفة مش شرط تشترك في نفس أرقام القطع. الصفحة تعرض القطع المسجلة في كتالوج MOPC.",
+      "When shopping for Chevrolet Captiva parts, identify generation, year and engine first. Captiva versions do not necessarily share part numbers; this page shows MOPC's model-linked catalog."),
+    reviewSteps: [
+      text("حدد جيل كابتيفا وسنة العربية من بياناتها الرسمية.", "Identify the Captiva generation and model year from its documentation."),
+      text("راجع الموتور وناقل الحركة قبل شراء القطع الميكانيكية.", "Check engine and transmission before buying mechanical components."),
+      text("طابق رقم القطعة وموضعها، واطلب مراجعة عند أي اختلاف.", "Match the reference and fitting location; request a review for mismatches."),
+    ],
+    questions: [
+      { question: text("هل قطع كابتيفا بتناسب كل أجيال العربية؟", "Do Captiva parts fit all generations?"),
+        answer: text("مش بالضرورة. الأجيال والموتورات ممكن تختلف، ولازم التوافق يتأكد برقم القطعة وبيانات السيارة.", "Not necessarily. Generations and engines may differ, so confirm the part reference and vehicle details.") },
+      { question: text("إزاي أطلب قطعة كابتيفا برقم المصنع؟", "How can I order a Captiva part by manufacturer number?"),
+        answer: text("قارن الرقم على القطعة القديمة أو العبوة مع الرقم المعروض، وراجع الموديل وسنة الصنع قبل الطلب.", "Compare the number on the old item or packaging to the listing and verify model and year before ordering.") },
+      { question: text("إيه اللي أعمله لو قطعة كابتيفا مش متوفرة في النتائج؟", "What if a Captiva part is missing from the catalog?"),
+        answer: text("ابعت طلب مراجعة برقم القطعة ومواصفات العربية؛ عدم وجود المنتج في النتائج مش معناه إن قطعة تانية بتناسبه.", "Submit a part request with the reference and car specifications. A missing result does not mean a different part fits.") },
+    ],
+  },
+};
+
+export function modelBuyingEditorial(make: string, model: string): ModelEditorial | undefined {
+  return editorial[`${make}/${model}`];
+}
