@@ -28,6 +28,11 @@ function Toolbar({ view, value, placeholder }: { view: View; value: string; plac
     {value && <Link className="button secondary" href={`/admin?module=${view}`}>مسح البحث</Link>}
   </form>;
 }
+function DownloadReport({ view }: { view: View }) {
+  return <a className="mopc-ops-download" href={`/api/admin-operations-export?view=${view}`} download>
+    تنزيل CSV للتقرير
+  </a>;
+}
 function Head({ title, detail }: { title: string; detail: string }) {
   return <div className="mopc-ops-head"><h2>{title}</h2><p>{detail}</p></div>;
 }
@@ -92,6 +97,7 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
       </div>
       <section className="panel">
         <Head title="مركز المدفوعات" detail="معاملات فعلية من التحويلات اليدوية وبوابة الدفع. حالات عدم التطابق تحتاج مراجعة يدوية؛ هذه الصفحة لا تنفذ تسوية بنكية ولا تعتمد إيصالات تلقائيًا." />
+        <DownloadReport view="payments" />
         <Toolbar view="payments" value={search} placeholder="ابحث برقم الطلب أو الطريقة أو الحالة" />
         <div className="mopc-ops-scroll"><table><thead><tr>
           <th>التاريخ</th><th>الطلب</th><th>الطريقة</th><th>المبلغ</th>
@@ -143,6 +149,7 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
       </div>
       <section className="panel">
         <Head title="إدارة المخزون الفعلي" detail="أدخل الكمية اللي اتأكدت منها، وحد التنبيه لكل منتج. الكمية الفاضية معناها لم يتم جرد المنتج. عند تأكيد الطلب يتم خصم الكمية المجرودة مرة واحدة، وعند الإلغاء يتم إرجاعها. المرتجعات تتطلب فحصًا وجردًا يدويًا، ولا يوجد خصم عند إنشاء الطلب." />
+        <DownloadReport view="inventory" />
         <Toolbar view="inventory" value={search} placeholder="SKU أو اسم القطعة أو البراند" />
         <div className="mopc-ops-scroll"><table><thead><tr>
           <th>SKU</th><th>القطعة</th><th>البراند</th><th>السعر</th><th>الحالة</th>
@@ -188,6 +195,7 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
       .join(" ").toLocaleLowerCase("ar").includes(needle));
   return <section className="panel mopc-ops">
     <Head title="سجل عمليات الإدارة" detail="عمليات الإدارة المسجلة فعليًا مع البحث في جميع السجلات. لا توجد إمكانية حذف العمليات من هذه الشاشة." />
+        <DownloadReport view="audit" />
     <Toolbar view="audit" value={search} placeholder="بحث بنوع العملية أو مرجعها" />
     <div className="mopc-ops-scroll"><table><thead><tr>
       <th>الوقت</th><th>العملية</th><th>المدير</th><th>التفاصيل</th>
