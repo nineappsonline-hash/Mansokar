@@ -931,48 +931,92 @@
 }
 
 
-/* Separate discount and wishlist into opposite physical corners in both locales.
-   Explicit left/right avoids direction-dependent inline offsets from older styles. */
+/* Physical positioning independent of RTL: previous logical right/left rules
+   conflicted and pinned both controls to the same (left) corner. */
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card :global(.favorite-toggle) {
-  position: absolute;
-  top: 10px;
-  right: 10px !important;
-  left: auto !important;
+  position: absolute !important;
   inset-inline-start: auto !important;
-  inset-inline-end: 10px !important;
-  z-index: 5;
+  inset-inline-end: auto !important;
+  left: auto !important;
+  right: 10px !important;
+  top: 10px !important;
+  z-index: 6;
 }
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount {
-  position: absolute;
-  top: 10px;
-  left: 10px !important;
-  right: auto !important;
-  inset-inline-start: 10px !important;
+  position: absolute !important;
+  inset-inline-start: auto !important;
   inset-inline-end: auto !important;
+  right: auto !important;
+  left: 10px !important;
+  top: 10px !important;
   z-index: 4;
+  display: inline-flex !important;
+  direction: ltr;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content !important;
+  max-width: calc(100% - 65px);
+  height: auto !important;
+  min-height: 30px;
+  padding: 6px 10px !important;
+  color: #fff !important;
+  background: linear-gradient(115deg, #a21f2a 0%, #dc3c39 58%, #a8212c 100%) !important;
+  border: 1px solid #e75a4b;
+  border-radius: 8px !important;
+  box-shadow: 0 3px 9px rgba(139, 31, 35, 0.21), inset 0 1px rgba(255,255,255,.24);
   font-size: 15px !important;
-  font-weight: 800;
-  line-height: 1.3;
-  padding: 5px 9px;
-  border-radius: 7px;
-  white-space: nowrap;
+  font-weight: 850 !important;
+  letter-spacing: .01em;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: visible;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: 2px;
+  background: #ffdb8c;
+  border-radius: 3px;
+  opacity: .95;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: #ffdf9a;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount span {
+  display: inline;
+  font: inherit;
 }
 @media (max-width: 540px) {
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card :global(.favorite-toggle) {
-    top: 8px;
-    right: 8px !important;
+    top: 7px !important;
+    right: 7px !important;
     left: auto !important;
-    inset-inline-end: 8px !important;
     inset-inline-start: auto !important;
+    inset-inline-end: auto !important;
   }
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount {
-    top: 8px;
-    left: 8px !important;
+    top: 7px !important;
+    left: 7px !important;
     right: auto !important;
-    inset-inline-start: 8px !important;
+    inset-inline-start: auto !important;
     inset-inline-end: auto !important;
-    font-size: 13px !important;
-    padding: 4px 7px;
+    min-height: 27px;
+    gap: 3px;
+    font-size: 12px !important;
+    padding: 5px 6px !important;
+    max-width: calc(100% - 45px);
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount svg {
+    width: 13px;
+    height: 13px;
   }
 }
