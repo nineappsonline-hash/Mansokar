@@ -14,7 +14,6 @@ import { readCanonicalCart } from "@/lib/cart";
 import { trackCommerceEvent } from "./commerce-funnel-tracker";
 import { t } from "@/lib/i18n";
 import {
-  InstallmentProviders,
   WALLET_NUMBER,
   isManualPayment,
   type PaymentMethod,
@@ -799,7 +798,6 @@ export function Checkout({
                           <span className="payment-method-sub">
                             {locale === "ar" ? "اختار خطة التقسيط المتاحة عند الانتقال لبوابة الدفع." : "Choose an available installment plan in the payment gateway."}
                           </span>
-                          <span className="payment-method-details-inline">{InstallmentProviders.join(" · ")}</span>
                         </span>
                       </label>
                     </div>
