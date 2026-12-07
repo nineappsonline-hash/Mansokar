@@ -56,10 +56,32 @@ export async function startEasyKashPayment(input: StartPaymentInput) {
       ? (data.data as Record<string, unknown>)
       : null;
   const redirectUrl =
-    data.redirectUrl ?? data.url ?? data.paymentUrl ?? nested?.redirectUrl;
-  if (typeof redirectUrl !== "string" || !redirectUrl.startsWith("http"))
-    throw Error("Payment provider did not return a payment link");
-  return redirectUrl;
+    data.redirectUrl ?? nested?.redirectUrl ?? data.paymentUrl ?? data.url;
+  if (typeof redirectUrl !== "string") {
+    throw Error("EasyKash did not return a customer payment link. Please check Direct Payment activation.");
+  }
+  let checkoutUrl: URL;
+  try {
+    checkoutUrl = new URL(redirectUrl);
+  } catch {
+    throw Error("EasyKash returned an invalid customer payment link.");
+  }
+  // EasyKash's documented hosted payment URL is /DirectPayV1/{reference}.
+  // Reject merchant login, dashboards and arbitrary redirects on the server.
+  const isEasyKashCheckout =
+    checkoutUrl.protocol === "https:" &&
+    ["easykash.net", "www.easykash.net"].includes(checkoutUrl.hostname.toLowerCase()) &&
+    /^\\/DirectPayV1\\/[a-zA-Z0-9_-]+\\/?$/.test(checkoutUrl.pathname) &&
+    !checkoutUrl.username &&
+    !checkoutUrl.password;
+  if (!isEasyKashCheckout) {
+    console.error("EasyKash rejected non-checkout redirect", {
+      host: checkoutUrl.hostname,
+      pathRoot: checkoutUrl.pathname.split("/").filter(Boolean)[0] ?? "",
+    });
+    throw Error("EasyKash returned a login or non-payment page. Confirm Direct Payment is enabled on your merchant account and the live API key is configured.");
+  }
+  return checkoutUrl.toString();
 }
 
 export function verifyEasyKashSignature(
