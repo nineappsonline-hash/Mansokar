@@ -12,6 +12,9 @@ import {
   Tags,
   Car,
   ShoppingBag,
+  CreditCard,
+  Boxes,
+  ClipboardList,
   MessageSquare,
   Inbox,
   Truck,
@@ -41,6 +44,7 @@ const navigation: { title: string; items: [string, string, LucideIcon][] }[] = [
     items: [
       ["overview", "نظرة عامة", LayoutDashboard],
       ["orders", "الطلبات", ShoppingBag],
+      ["payments", "مركز المدفوعات", CreditCard],
       ["messages", "رسائل العملاء", Inbox],
       ["inquiries", "طلبات قطع الغيار", MessageSquare],
       ["customers", "العملاء", Users],
@@ -50,6 +54,7 @@ const navigation: { title: string; items: [string, string, LucideIcon][] }[] = [
     title: "المنتجات والسيارات",
     items: [
       ["products", "المنتجات", Package],
+      ["inventory", "توافر المنتجات", Boxes],
       ["vehicles", "السيارات والتوافق", Car],
       ["recommendations", "المنتجات المرتبطة", Layers],
     ],
@@ -72,6 +77,7 @@ const navigation: { title: string; items: [string, string, LucideIcon][] }[] = [
       ["seo", "تحسين الظهور في البحث", Search],
       ["shipping", "أسعار التوصيل", Truck],
       ["settings", "إعدادات المتجر", Settings],
+      ["audit", "سجل العمليات", ClipboardList],
     ],
   },
 ];
@@ -79,6 +85,9 @@ const descriptions: Record<string, string> = {
   overview: "تابع الطلبات والمدفوعات واستفسارات العملاء في مكان واحد.",
   products: "إدارة قطع الغيار والأسعار والتوافق مع السيارات.",
   orders: "متابعة الطلبات وحالات الدفع والشحن.",
+  payments: "مراجعة تحويلات العملاء والمدفوعات المسجلة من بيانات حقيقية.",
+  inventory: "متابعة حالة نشر المنتجات وإتاحتها للشراء.",
+  audit: "متابعة تغييرات المديرين المسجلة في نظام الإدارة.",
   messages: "قراءة رسائل العملاء وتحديث حالتها.",
   inquiries: "متابعة طلبات قطع الغيار واستفسارات العملاء.",
   shipping: "تحديد أسعار وخيارات التوصيل.",
