@@ -1439,6 +1439,19 @@ test("live Product Offer smoke prioritizes canonical Google-demand SKUs and veri
   assert.ok(!audit.includes('method: "POST"'));
 });
 
+test("weekly sitemap integrity audit exists on production and reports honest partial coverage", () => {
+  const audit = readFileSync("scripts/audit-sitemap-integrity.mjs", "utf8");
+  const liveWorkflow = readFileSync(".github/workflows/mopc-seo-crawl-audit.yml", "utf8");
+  assert.ok(audit.includes('uniqueSitemapUrls: seen.size'));
+  assert.ok(audit.includes('completeHttpCrawl: records.length === seen.size'));
+  assert.ok(audit.includes('Number.isSafeInteger(requestedMaxUrls)'));
+  assert.ok(audit.includes('const rotationStart ='));
+  assert.ok(audit.includes('weekIndex * maxUrls'));
+  assert.ok(audit.includes('response.url === page'));
+  assert.ok(audit.includes('if (errors.length) process.exitCode = 1'));
+  assert.ok(liveWorkflow.includes('SEO_SWEEP_SIZE: "90"'));
+});
+
 test("daily SEO monitor rotates product schema samples without extending deployment smoke", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
   const workflow = readFileSync(".github/workflows/mopc-seo-crawl-audit.yml", "utf8");
