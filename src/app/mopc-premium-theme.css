@@ -1378,3 +1378,41 @@ html { scroll-padding-top: 96px; }
     height: 12px;
   }
 }
+
+
+/* Catalog: title first, smaller manufacturer and originality badge immediately beneath it. */
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="details"] > [class*="title"] {
+  order: 1;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="details"] > [class*="identity"] {
+  order: 2;
+  gap: 4px 7px !important;
+  margin: 0 !important;
+  align-items: center;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="details"] > [class*="partNumber"] {
+  order: 3;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="details"] > [class*="vehicles"] {
+  order: 4;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="details"] > [class*="fitment"],
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="details"] > [class*="unlisted"] {
+  order: 5;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > strong {
+  font-size: 14px !important;
+  font-weight: 750 !important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > :is(span, [class*="original"]) {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+@media (max-width: 760px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > strong {
+    font-size: 12px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > :is(span, [class*="original"]) {
+    font-size: 10px !important;
+  }
+}
