@@ -70,8 +70,11 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
             <option value="P3">P3 · باقي المنتجات</option>
           </select>
         </label>
-        <a className="button secondary" href="/api/admin-seo-report">
-          Export SEO audit CSV
+        <a
+          className="button secondary"
+          href={`/api/admin-seo-report?make=${encodeURIComponent(make)}&priority=${encodeURIComponent(priority || "all")}`}
+        >
+          تصدير المنتجات المطابقة للفلتر CSV
         </a>
         <a className="button secondary" href="/api/admin/peugeot-seo-audit" target="_blank" rel="noopener noreferrer">
           Peugeot model and product fitment audit
@@ -81,6 +84,11 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         {filtered.length} matching products ·{" "}
         {rows.filter((r) => r.eligibleAr).length} Arabic-eligible ·{" "}
         {rows.filter((r) => r.eligibleEn).length} English-eligible
+      </p>
+      <p dir="rtl" aria-live="polite">
+        الأولويات في النتائج: P1 ({filtered.filter((r) => r.priority === "P1").length})
+        {" · "}P2 ({filtered.filter((r) => r.priority === "P2").length})
+        {" · "}P3 ({filtered.filter((r) => r.priority === "P3").length})
       </p>
       <p dir="rtl">أكثر المشاكل: {frequentIssues.slice(0, 5).map(({name,count}) => `${name.replaceAll("_", " ")} (${count})`).join(" · ") || "لا توجد"}</p>
       {ordered.slice((page - 1) * 25, page * 25).map((r) => (
