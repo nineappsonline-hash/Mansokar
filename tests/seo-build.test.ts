@@ -2011,6 +2011,27 @@ test("Search Console part demand only reorders genuine model results and expires
   assert.equal(modelPartLinks([], "ar", 6, new Date("2026-12-07T00:00:00Z")).length, 0);
 });
 
+test("commerce funnel instrumentation is private, non-blocking and uses accepted orders only", () => {
+  const tracker = readFileSync("src/components/commerce-funnel-tracker.tsx", "utf8");
+  const layout = readFileSync("src/app/layout.tsx", "utf8");
+  const purchase = readFileSync("src/components/purchase-buttons.tsx", "utf8");
+  const actions = readFileSync("src/components/product-detail-controls.tsx", "utf8");
+  const checkout = readFileSync("src/components/checkout-form.tsx", "utf8");
+  const model = readFileSync("src/components/model-search-content.tsx", "utf8");
+  for (const event of ["view_model", "view_item", "select_item", "add_to_cart", "begin_checkout", "order_submitted"])
+    assert.ok(tracker.includes(event));
+  assert.ok(tracker.includes("window.zaraz.track"));
+  assert.ok(tracker.includes("window.gtag"));
+  assert.ok(tracker.includes("window.dataLayer.push"));
+  assert.ok(layout.includes("<CommerceFunnelTracker />"));
+  assert.ok(model.includes('data-analytics="model_to_product"'));
+  assert.ok(purchase.includes('trackCommerceEvent("add_to_cart"'));
+  assert.ok(actions.includes('trackCommerceEvent("add_to_cart"'));
+  assert.ok(checkout.indexOf('if (!response.ok) throw Error(data.error)') <
+    checkout.indexOf('trackCommerceEvent("order_submitted")'));
+  assert.ok(!tracker.includes("localStorage.setItem"));
+});
+
 test("broken ecommerce images render a neutral placeholder without replacing product records", () => {
   const card = readFileSync("src/components/product-card.tsx", "utf8");
   const picture = readFileSync("src/components/product-card-image.tsx", "utf8");
