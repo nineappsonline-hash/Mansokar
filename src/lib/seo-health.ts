@@ -15,24 +15,65 @@ export function seoRemediationPriority(input: {
   if (input.demo || input.status !== "published") return "P3" as const;
   const blocking = new Set(["missing_arabic_name", "missing_mpn", "invalid_price", "missing_photos", "unknown_compatibility"]);
   if (!input.eligibleAr || input.issues.some((issue) => blocking.has(issue))) return "P1" as const;
-  const improve = new Set(["missing_english_translation", "missing_arabic_description", "missing_english_description", "duplicate_title", "mpn_collision_review", "unknown_stock"]);
+  const improve = new Set(["missing_english_translation", "missing_arabic_description", "missing_english_description", "duplicate_title", "mpn_collision_review", "unknown_stock", "invalid_image_reference", "missing_image_alt_ar", "missing_image_alt_en"]);
   if (input.issues.some((issue) => improve.has(issue))) return "P2" as const;
   return "P3" as const;
 }
+export type SeoImageRecord = {
+  product_id: string;
+  path?: string | null;
+  alt?: { ar?: string | null; en?: string | null } | null;
+};
+
+/** Validates stored references, not whether a remote image returns HTTP 200. */
+export function usableImageReference(path: string | null | undefined) {
+  if (typeof path !== "string" || !path.trim()) return false;
+  const value = path.trim();
+  if (/^https?:/i.test(value)) {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && Boolean(url.hostname);
+    } catch {
+      return false;
+    }
+  }
+  // Relative paths are storage keys; reject protocols and traversal.
+  return !/^[a-z][a-z0-9+.-]*:/i.test(value) &&
+    !value.startsWith("/") && !value.includes("..") &&
+    !/[\\\\\s]/.test(value);
+}
+
 export function seoHealthRows(
   products: Product[],
-  images: { product_id: string }[],
+  images: SeoImageRecord[],
   fitments: { product_id: string; vehicle_config_id?: string }[],
   modelIds: string[],
   base: string,
   cars?: { models: { id: string; brand: string }[]; vehicles: { id: string; brand: string }[] },
 ) {
   const photoCounts = new Map<string, number>();
+  const imageIssues = new Map<string, Set<string>>();
   const linkedFitments = new Map<string, Set<string>>();
   const modelBrands = new Map((cars?.models ?? []).map((m) => [m.id, m.brand]));
   const vehicleBrands = new Map((cars?.vehicles ?? []).map((v) => [v.id, v.brand]));
   const knownModels = new Set(modelIds);
-  for (const photo of images) photoCounts.set(photo.product_id, (photoCounts.get(photo.product_id) ?? 0) + 1);
+  for (const photo of images) {
+    // Legacy tests provide product_id alone, so only validate path/alt when
+    // those fields have actually been selected from product_images.
+    const hasPath = Object.prototype.hasOwnProperty.call(photo, "path");
+    const hasAlt = Object.prototype.hasOwnProperty.call(photo, "alt");
+    const issues = imageIssues.get(photo.product_id) ?? new Set<string>();
+    if (hasPath && !usableImageReference(photo.path)) {
+      issues.add("invalid_image_reference");
+    } else {
+      photoCounts.set(photo.product_id, (photoCounts.get(photo.product_id) ?? 0) + 1);
+    }
+    if (hasAlt) {
+      if (!photo.alt?.ar?.trim()) issues.add("missing_image_alt_ar");
+      if (!photo.alt?.en?.trim()) issues.add("missing_image_alt_en");
+    }
+    imageIssues.set(photo.product_id, issues);
+  }
   for (const fitment of fitments) {
     const makes = linkedFitments.get(fitment.product_id) ?? new Set<string>();
     const make = fitment.vehicle_config_id ? vehicleBrands.get(fitment.vehicle_config_id) : undefined;
@@ -68,6 +109,7 @@ export function seoHealthRows(
     const priorityMakes = SEO_PRIORITY_MAKES.filter((make) => makes.has(make));
     const issues = [
       ...productQualityIssues(p, photoCount, linked),
+      ...(imageIssues.get(p.id) ?? []),
       ...(!p.description?.ar?.trim() ? ["missing_arabic_description"] : []),
       ...(!p.description?.en?.trim() ? ["missing_english_description"] : []),
       ...(!countryOfOrigin(p.specs.country_of_origin)
