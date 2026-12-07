@@ -1482,6 +1482,9 @@ test("sitemap integrity audit checks canonical and noindex on bounded determinis
   const workflow = readFileSync(".github/workflows/mopc-seo-crawl-audit.yml", "utf8");
   assert.ok(audit.includes("const allUrls = [...seen].sort()"));
   assert.ok(audit.includes("No indexable URLs found in any sitemap group"));
+  assert.ok(audit.includes("oem-and-manufacturer-part-numbers"));
+  assert.ok(audit.includes("choose-brake-pads"));
+  assert.ok(audit.includes("missing guide in sitemap: "));
   assert.ok(audit.includes("completeHttpCrawl: records.length === seen.size"));
   assert.ok(audit.includes("actual === page && !metaNoindex"));
   assert.ok(audit.includes("Promise.all(Array.from({ length: 3 }, worker))"));
