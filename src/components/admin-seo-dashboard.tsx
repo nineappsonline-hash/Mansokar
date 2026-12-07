@@ -6,6 +6,7 @@ const issueLabels: Record<string, string> = {
   generic_product_name: "اسم منتج عام وغير وصفي",
   missing_arabic_name: "اسم عربي ناقص أو غير مترجم",
   missing_english_translation: "ترجمة إنجليزية ناقصة",
+  missing_manufacturer: "الشركة المصنعة غير مسجلة — تمنع فهرسة المنتج",
   missing_mpn: "رقم القطعة ناقص",
   missing_photos: "بدون صور صالحة",
   invalid_image_reference: "مسار صورة غير صالح",
