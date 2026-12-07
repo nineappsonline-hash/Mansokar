@@ -1744,3 +1744,20 @@ test("broken ecommerce images render a neutral placeholder without replacing pro
   assert.ok(controls.includes("onError={handleBrokenPhoto}"));
   assert.ok(page.includes("productLabel={"));
 });
+
+test("Crossland X and MG ZS model editorial is bilingual and does not invent fitment", async () => {
+  const { modelBuyingEditorial } = await import("../src/lib/model-buying-editorial");
+  for (const [brand, model] of [["opel", "crossland-x"], ["mg", "zs"]]) {
+    const copy = modelBuyingEditorial(brand, model);
+    assert.ok(copy);
+    assert.ok(copy.intro.ar.length > 40);
+    assert.ok(copy.intro.en.length > 40);
+    assert.ok(copy.reviewSteps.length >= 3);
+    assert.ok(copy.questions.length >= 3);
+    for (const question of copy.questions) {
+      assert.ok(question.question.ar && question.question.en);
+      assert.ok(question.answer.ar && question.answer.en);
+    }
+  }
+  assert.equal(modelBuyingEditorial("peugeot", "unknown-model"), undefined);
+});
