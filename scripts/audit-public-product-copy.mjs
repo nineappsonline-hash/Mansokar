@@ -5,7 +5,7 @@ import { dirname } from "node:path";
 const origin = new URL(process.env.SEO_BASE_URL || "https://mopc.store").origin;
 const output = process.env.SEO_PRODUCT_COPY_REPORT || "reports/product-copy-review.json";
 const csvOutput = process.env.SEO_PRODUCT_COPY_CSV || "reports/product-copy-review.csv";
-const limit = Math.max(1, Math.min(500, Number(process.env.SEO_PRODUCT_COPY_SAMPLE || 150)));
+const limit = Math.max(1, Math.min(2000, Number(process.env.SEO_PRODUCT_COPY_SAMPLE || 150)));
 const get = async (url) => {
   const response = await fetch(url, { signal: AbortSignal.timeout(15000),
     headers: { "User-Agent": "MOPC-Public-SEO-Copy-Audit/1.0" } });
