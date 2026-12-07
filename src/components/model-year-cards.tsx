@@ -26,7 +26,7 @@ export function ModelYearCards({
   brand: { slug: string; name: string; ar: string };
   initialQuery?: string;
   initialSort?: string;
-  models: { slug: string; name: Text; photo?: string; years: number[] }[];
+  models: { slug: string; name: Text; photo?: string; years: number[]; publishedProductCount?: number }[];
 }) {
   const [active, setActive] = useState<string | null>(null);
   const [query, setQuery] = useState(initialQuery);
@@ -164,6 +164,17 @@ export function ModelYearCards({
                       </span>
                     )}
                   </p>
+                  {typeof model.publishedProductCount === "number" && (
+                    <p className={styles.range} data-model-inventory>
+                      {model.publishedProductCount > 0
+                        ? (ar
+                          ? `${model.publishedProductCount.toLocaleString("ar-EG")} قطعة منشورة في الكتالوج`
+                          : `${model.publishedProductCount.toLocaleString("en-US")} listed spare parts`)
+                        : (ar
+                          ? "لا توجد قطع منشورة للموديل حاليًا"
+                          : "No parts currently listed for this model")}
+                    </p>
+                  )}
                   <span className={styles.prompt}>
                     <span>{ar ? "عرض قطع الغيار" : "View spare parts"}</span>
                     <ChevronDown
