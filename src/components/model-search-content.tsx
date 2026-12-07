@@ -165,6 +165,21 @@ export function ModelSearchContent({
             {ar ? "دليل أرقام قطع كابتيفا والأجيال" : "Captiva part numbers and generations"}
           </Link>
         )}
+        {make === "opel" && model === "astra-j" && (
+          <Link href={`/${locale}/guides/opel-astra-j-parts-check`}>
+            {ar ? "دليل قطع غيار أسترا J والأسعار" : "Astra J spare-parts guide and prices"}
+          </Link>
+        )}
+        {make === "opel" && model === "insignia-a" && (
+          <Link href={`/${locale}/guides/opel-insignia-a-parts-check`}>
+            {ar ? "دليل أرقام قطع إنسيجنيا A" : "Insignia A part references guide"}
+          </Link>
+        )}
+        {make === "chevrolet" && model === "cruze" && (
+          <Link href={`/${locale}/guides/chevrolet-cruze-parts-check`}>
+            {ar ? "دليل اختيار قطع غيار كروز" : "Cruze parts buying guide"}
+          </Link>
+        )}
         <Link href={`/${locale}/guides/check-part-compatibility`}>
           {ar ? "دليل التوافق" : "Fitment guide"}
         </Link>
