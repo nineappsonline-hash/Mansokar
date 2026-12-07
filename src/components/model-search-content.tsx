@@ -5,6 +5,8 @@ import type { modelBuyingEditorial } from "@/lib/model-buying-editorial";
 import styles from "./seo-content.module.css";
 export function ModelSearchContent({
   locale,
+  make,
+  model,
   name,
   total,
   years,
@@ -15,6 +17,8 @@ export function ModelSearchContent({
   editorial,
 }: {
   locale: Locale;
+  make: string;
+  model: string;
   name: string;
   total: number;
   years: number[];
@@ -149,6 +153,16 @@ export function ModelSearchContent({
         {categoryName && /فرامل|brake/i.test(categoryName) && (
           <Link href={`/${locale}/guides/choose-brake-pads`}>
             {ar ? "دليل اختيار تيل الفرامل" : "Choosing brake pads"}
+          </Link>
+        )}
+        {make === "opel" && ["grandland-x", "crossland-x"].includes(model) && (
+          <Link href={`/${locale}/guides/opel-grandland-crossland-parts-prices`}>
+            {ar ? "مقارنة أسعار وأرقام قطع جراند لاند وكروسلاند" : "Grandland and Crossland parts and prices"}
+          </Link>
+        )}
+        {make === "chevrolet" && model === "captiva" && (
+          <Link href={`/${locale}/guides/chevrolet-captiva-part-number-check`}>
+            {ar ? "دليل أرقام قطع كابتيفا والأجيال" : "Captiva part numbers and generations"}
           </Link>
         )}
         <Link href={`/${locale}/guides/check-part-compatibility`}>
