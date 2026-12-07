@@ -590,7 +590,7 @@ test("private duplicate-product review never merges records and detects catalog 
 
   const route = readFileSync("src/app/api/admin/duplicate-product-review/route.ts", "utf8");
   assert.ok(route.includes("await requireAdmin()"));
-  assert.ok(route.indexOf("await requireAdmin()") < route.indexOf("allRows<Product>"));
+  assert.ok(route.indexOf("await requireAdmin()") < route.indexOf("allRows<Product &"));
   assert.ok(route.includes('"Cache-Control": "private, no-store"'));
   assert.ok(route.includes('allRows<DuplicateOrderReference>("order_items", "product_id")'));
   assert.ok(route.includes('allRows<DuplicateSavedCart>("member_carts", "items")'));
