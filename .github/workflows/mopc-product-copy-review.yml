@@ -34,5 +34,6 @@ jobs:
           path: |
             reports/product-copy-review.json
             reports/product-copy-review.csv
+            reports/product-duplicate-pairs.csv
           retention-days: 30
           if-no-files-found: warn
