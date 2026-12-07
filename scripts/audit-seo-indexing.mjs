@@ -120,8 +120,21 @@ await inspect("guide sitemap", async () => {
   sitemapGuides = body;
   pass("guide sitemap", "200; OEM and Peugeot guides listed in XML");
 });
-for (const slug of ["oem-and-manufacturer-part-numbers", "peugeot-2008-3008-parts-check"]) {
-  const path = `/ar/guides/${slug}`;
+const recentlyPublishedGuideSlugs = [
+  "opel-grandland-crossland-parts-prices",
+  "chevrolet-captiva-part-number-check",
+  "opel-astra-j-parts-check",
+  "opel-insignia-a-parts-check",
+  "chevrolet-cruze-parts-check",
+];
+const guidePaths = [
+  "/ar/guides/oem-and-manufacturer-part-numbers",
+  "/ar/guides/peugeot-2008-3008-parts-check",
+  ...recentlyPublishedGuideSlugs.flatMap((slug) => ["ar", "en"].map((locale) =>
+    `/${locale}/guides/${slug}`)),
+];
+for (const path of guidePaths) {
+  const slug = path.split("/").at(-1);
   await inspect(`guide indexability ${slug}`, async () => {
     const { response, body } = await fetchPage(path);
     if (response.status !== 200) throw Error(`Guide HTTP ${response.status}`);
