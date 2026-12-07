@@ -3,7 +3,7 @@ export const SEO_PRIORITY_MAKES = ["chevrolet", "opel", "peugeot", "mg"] as cons
 import { readApplications } from "./product-applications";
 import { publicProduct, publicProductSlug } from "./public-product";
 import { productSearchCopy } from "./product-seo";
-import { eligibleProduct, productQualityIssues } from "./seo-policy";
+import { eligibleProduct, productQualityIssues, productIndexingBlockers } from "./seo-policy";
 import { countryOfOrigin } from "./product-specifications";
 /** Data-quality fix order, not a search-ranking or traffic estimate. */
 export function seoRemediationPriority(input: {
@@ -161,6 +161,8 @@ export function seoHealthRows(
       canonical: `${base}/ar/products/${publicProductSlug(p)}`,
       eligibleAr,
       eligibleEn,
+      indexingBlockersAr: productIndexingBlockers(p, "ar"),
+      indexingBlockersEn: productIndexingBlockers(p, "en"),
       priority,
       status: p.status,
       demo: p.demo,
