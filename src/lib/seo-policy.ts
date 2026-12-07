@@ -86,7 +86,7 @@ export function verifiedCondition(p: Product) {
 export function merchantPriceReady(p: Pick<Product, "price" | "sale">) {
   return (
     Number.isSafeInteger(p.sale ?? p.price) &&
-    (p.sale ?? p.price) >= 0
+    (p.sale ?? p.price) > 0
   );
 }
 export function productQualityIssues(
