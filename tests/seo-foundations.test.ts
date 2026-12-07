@@ -525,7 +525,7 @@ test("SEO health flags identical published search titles, not shared generic par
 test("MPN collision warnings only compare indexable published products", () => {
   const a = { ...product, id: "mpn-a", sku: "MPN-A", manufacturer: "GM", partNumber: "12345", price: 10000 };
   const b = { ...a, id: "mpn-b", sku: "MPN-B", name: { ar: "قطعة مختلفة", en: "Different part" } };
-  const review = (items: typeof a[]) => seoHealthRows(items, [], [], [], "https://mopc.store");
+  const review = (items: Parameters<typeof seoHealthRows>[0]) => seoHealthRows(items, [], [], [], "https://mopc.store");
   const draft = review([a, { ...b, status: "draft" as const }]);
   assert.ok(!draft[0].issues.includes("mpn_collision_review"));
   const demo = review([a, { ...b, demo: true }]);
