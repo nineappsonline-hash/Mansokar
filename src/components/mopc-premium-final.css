@@ -441,3 +441,22 @@
     scrollbar-width: none;
   }
 }
+
+
+/* Pin the FIRST5 ticker and navigation as one visual stack while scrolling.
+   Match the header offset to the ticker's actual responsive height. */
+.mopc-cyan .premium-announcement.premium-first-order {
+  position: sticky;
+  top: 0;
+  z-index: 101;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .header {
+  position: sticky;
+  top: 46px;
+  z-index: 100;
+}
+@media (max-width: 700px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .header {
+    top: 40px;
+  }
+}
