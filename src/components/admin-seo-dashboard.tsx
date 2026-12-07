@@ -82,8 +82,8 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
       </div>
       <p>
         {filtered.length} matching products ·{" "}
-        {rows.filter((r) => r.eligibleAr).length} Arabic-eligible ·{" "}
-        {rows.filter((r) => r.eligibleEn).length} English-eligible
+        {filtered.filter((r) => r.eligibleAr).length} Arabic-eligible ·{" "}
+        {filtered.filter((r) => r.eligibleEn).length} English-eligible
       </p>
       <p dir="rtl" aria-live="polite">
         الأولويات في النتائج: P1 ({filtered.filter((r) => r.priority === "P1").length})
