@@ -74,6 +74,7 @@ export async function allRows<T = Record<string, unknown>>(
           profiles: "user_id",
           member_carts: "user_id",
           product_fitments: "product_id",
+          product_inventory: "product_id",
           product_relations: "product_id",
           site_media: "slot",
         }[table] ?? "id",
