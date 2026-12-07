@@ -24,7 +24,7 @@ import {
 } from "../src/lib/merchant-feed";
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
 import { publicProductSlug } from "../src/lib/public-product";
-import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows } from "../src/lib/seo-health";
+import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
   demo: false,
@@ -505,4 +505,47 @@ test("SEO remediation CSV prioritizes linked Chevrolet/Opel/Peugeot/MG over unas
   const sorted = sortedSeoRemediationRows(source);
   assert.deepEqual(sorted.map((row) => row.sku), ["FOCUS-1", "FOCUS-2", "OTHER"]);
   assert.equal(source[0].sku, "OTHER", "Export ordering must not mutate dashboard data");
+});
+
+test("SEO image audit distinguishes invalid saved references from missing images and locale alt", () => {
+  assert.equal(usableImageReference("https://i.postimg.cc/photo.webp"), true);
+  assert.equal(usableImageReference("product-photos/a.webp"), true);
+  for (const value of ["", "   ", "https://", "http://example.com/image.jpg", "javascript:alert(1)", "../private/file", "/absolute/file"]) {
+    assert.equal(usableImageReference(value), false, value);
+  }
+  const raw = {
+    ...product,
+    id: "99999999-9999-4999-8999-999999999999",
+    price: 10000,
+    manufacturer: "GM",
+    partNumber: "23753349",
+  };
+  const report = (images: Parameters<typeof seoHealthRows>[1]) =>
+    seoHealthRows([raw], images, [], [], "https://mopc.store")[0];
+  const broken = report([{ product_id: raw.id, path: "", alt: { ar: "", en: "" } }]);
+  assert.equal(broken.photoCount, 0);
+  assert.ok(broken.issues.includes("missing_photos"));
+  assert.ok(broken.issues.includes("invalid_image_reference"));
+  assert.equal(broken.priority, "P1");
+  const partial = report([
+    { product_id: raw.id, path: "https://i.postimg.cc/photo.webp", alt: { ar: "قطعة غيار", en: "" } },
+    { product_id: raw.id, path: "javascript:invalid", alt: { ar: "قطعة غيار", en: "Spare part" } },
+  ]);
+  assert.equal(partial.photoCount, 1);
+  assert.ok(!partial.issues.includes("missing_photos"));
+  assert.ok(partial.issues.includes("invalid_image_reference"));
+  assert.ok(partial.issues.includes("missing_image_alt_en"));
+  assert.ok(!partial.issues.includes("missing_image_alt_ar"));
+  const complete = report([{ product_id: raw.id, path: "part.webp", alt: { ar: "قطعة غيار", en: "Spare part" } }]);
+  assert.equal(complete.photoCount, 1);
+  assert.ok(!complete.issues.some(issue => issue.startsWith("missing_image") || issue === "invalid_image_reference"));
+  // Previous callers that only supplied product_id don't imply an invalid path.
+  const legacy = report([{ product_id: raw.id }]);
+  assert.equal(legacy.photoCount, 1);
+  assert.ok(!legacy.issues.includes("invalid_image_reference"));
+  const malformed = report([{ product_id: raw.id, path: "part.webp", alt: { ar: 4 as unknown as string, en: null } }]);
+  assert.ok(malformed.issues.includes("missing_image_alt_ar"));
+  assert.ok(malformed.issues.includes("missing_image_alt_en"));
+  const source = readFileSync("src/lib/seo-health-data.ts", "utf8");
+  assert.ok(source.includes('"product_id,path,alt"'));
 });
