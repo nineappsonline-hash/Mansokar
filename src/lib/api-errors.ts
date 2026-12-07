@@ -124,7 +124,9 @@ export function apiError(
       )
       .join(" ");
   }
-  const message = error instanceof Error ? error.message : "";
+  const objectMessage = error && typeof error === "object" && "message" in error
+    && typeof error.message === "string" ? error.message : "";
+  const message = error instanceof Error ? error.message : objectMessage;
   if (messages[message]) return messages[message][locale];
   if (message.includes("Too many"))
     return locale === "ar"
