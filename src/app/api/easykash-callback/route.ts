@@ -68,9 +68,7 @@ export async function POST(request: Request) {
       duplicate: accepted === false,
     });
   } catch (error) {
-    return NextResponse.json({
-      received: true,
-      error: error instanceof Error ? error.message : "Callback failed",
-    });
+    console.error("EasyKash callback failed", error instanceof Error ? error.message : "Unknown failure");
+    return NextResponse.json({ error: "Callback processing failed" }, { status: 500 });
   }
 }
