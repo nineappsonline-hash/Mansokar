@@ -113,7 +113,7 @@ export function Checkout({
   const deliveryOptions =
     governorateOptions.find((g) => g.value === governorate)?.areas ?? [];
   const selectedShipping = areas.find((item) => item.id === area);
-  const [method, setMethod] = useState<PaymentMethod>(methods[0] ?? "cod");
+  const [method, setMethod] = useState<PaymentMethod>(methods[0] ?? "instapay");
   const [quote, setQuote] = useState<{
     items: {
       id: string;
@@ -677,16 +677,13 @@ export function Checkout({
                         <span className="payment-method-info">
                           <span className="payment-method-title">
                             {locale === "ar"
-                              ? "بطاقة ائتمان أو تقسيط"
-                              : "Credit card or installments"}
+                              ? "بطاقات فيزا وماستركارد"
+                              : "Visa / Mastercard"}
                           </span>
                           <span className="payment-method-sub">
                             {locale === "ar"
-                              ? "دفع آمن عبر البطاقة أو أنظمة التقسيط"
-                              : "Secure card payment or installment plans"}
-                          </span>
-                          <span className="payment-method-details-inline">
-                            {InstallmentProviders.join(" · ")}
+                              ? "ادفع بالبطاقة البنكية من خلال بوابة الدفع"
+                              : "Pay securely with a bank card"}
                           </span>
                         </span>
                       </label>
@@ -781,41 +778,28 @@ export function Checkout({
                       )}
                     </div>
                   )}
-                  {methods.includes("cod") && (
-                    <div
-                      className={`payment-method-card${method === "cod" ? " selected" : ""}`}
-                    >
+                  {methods.includes("installments") && (
+                    <div className={`payment-method-card${method === "installments" ? " selected" : ""}`}>
                       <label className="payment-method-choice">
                         <input
                           className="payment-radio"
                           type="radio"
                           name="method"
-                          value="cod"
+                          value="installments"
                           required
-                          checked={method === "cod"}
+                          checked={method === "installments"}
                           onChange={() => {
-                            setMethod("cod");
-                            window.dispatchEvent(
-                              new CustomEvent("analytics-event", {
-                                detail: { event: "add_payment_info" },
-                              }),
-                            );
+                            setMethod("installments");
+                            window.dispatchEvent(new CustomEvent("analytics-event", { detail: { event: "add_payment_info" } }));
                           }}
                         />
-                        <span className="payment-method-icon">
-                          <Truck size={20} strokeWidth={1.8} />
-                        </span>
+                        <span className="payment-method-icon"><CreditCard size={20} strokeWidth={1.8} /></span>
                         <span className="payment-method-info">
-                          <span className="payment-method-title">
-                            {locale === "ar"
-                              ? "الدفع عند الاستلام"
-                              : "Cash on delivery"}
-                          </span>
+                          <span className="payment-method-title">{locale === "ar" ? "شركات التقسيط" : "Installment plans"}</span>
                           <span className="payment-method-sub">
-                            {locale === "ar"
-                              ? "ادفع عند استلام الشحنة"
-                              : "Pay when you receive your order"}
+                            {locale === "ar" ? "اختار خطة التقسيط المتاحة عند الانتقال لبوابة الدفع." : "Choose an available installment plan in the payment gateway."}
                           </span>
+                          <span className="payment-method-details-inline">{InstallmentProviders.join(" · ")}</span>
                         </span>
                       </label>
                     </div>
