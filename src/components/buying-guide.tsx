@@ -48,6 +48,14 @@ export async function BuyingGuide({
     (!focusedMake || model.brand === focusedMake) &&
     (!targetModelSlugs || targetModelSlugs.has(model.slug)),
   );
+  // Editorial model navigation must not depend on the first 96 product
+  // candidates. These are links to registered model pages, NOT assertions
+  // that a given product fits the model. Product links remain fitment-gated.
+  const guideModels = targetModelSlugs && focusedMake
+    ? models.filter((model) =>
+        model.brand === focusedMake && targetModelSlugs.has(model.slug),
+      )
+    : related;
   return (
     <article className="shell section narrow stack">
       <script
@@ -117,7 +125,7 @@ export async function BuyingGuide({
           className="admin-nav"
           aria-label={locale === "ar" ? "موديلات مسجلة" : "Saved models"}
         >
-          {related.slice(0, 8).map((m) => (
+          {guideModels.slice(0, 8).map((m) => (
             <Link key={m.id} href={`/${locale}/brands/${m.brand}/${m.slug}`}>
               {brands.find((b) => b.slug === m.brand)?.name} {m.name[locale]}
             </Link>
@@ -138,7 +146,7 @@ export async function BuyingGuide({
             );
           })}
         </nav>
-        {focusedMake && related.length === 0 && linkedProducts.length === 0 && (
+        {focusedMake && linkedProducts.length === 0 && (
           <p role="status">
             {locale === "ar"
               ? "مفيش روابط قطع مؤكدة مرتبطة بموديلات الدليل في العينة الحالية. ابعت بيانات عربيتك ورقم القطعة عشان نراجع التوافق قبل الطلب."
