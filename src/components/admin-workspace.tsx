@@ -121,7 +121,7 @@ export function AdminSignIn({ children }: { children: React.ReactNode }) {
         <div>
           <span className={styles.eyebrow}>أهلًا بك في لوحة الإدارة</span>
           <h1>
-            إدارة متجرك\n            <br />\n            <span>في مكان واحد.</span>
+            إدارة متجرك            <br />            <span>في مكان واحد.</span>
           </h1>
           <p>
             تابع منتجاتك وطلباتك ومدفوعاتك من لوحة إدارة منظمة وسهلة الاستخدام.
