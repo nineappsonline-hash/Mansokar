@@ -544,6 +544,17 @@ test("MPN collision warnings only compare indexable published products", () => {
   assert.ok(live.every((row) => row.issues.includes("mpn_collision_review")));
 });
 
+test("missing manufacturer explains product index exclusion and is P1", () => {
+  const withoutMaker = { ...product, manufacturer: "" };
+  const row = seoHealthRows([withoutMaker], [], [], [], "https://mopc.store")[0];
+  assert.equal(row.eligibleAr, false);
+  assert.equal(row.eligibleEn, false);
+  assert.ok(row.issues.includes("missing_manufacturer"));
+  assert.equal(row.priority, "P1");
+  const valid = seoHealthRows([product], [], [], [], "https://mopc.store")[0];
+  assert.ok(!valid.issues.includes("missing_manufacturer"));
+});
+
 test("SEO audit flags vague product names but never invents replacements", () => {
   assert.equal(genericCatalogName(" genuine parts "), true);
   assert.equal(genericCatalogName("قطع غيار أصلية"), true);
