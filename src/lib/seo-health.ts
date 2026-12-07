@@ -13,7 +13,7 @@ export function seoRemediationPriority(input: {
   issues: string[];
 }) {
   if (input.demo || input.status !== "published") return "P3" as const;
-  const blocking = new Set(["missing_arabic_name", "missing_mpn", "invalid_price", "missing_photos", "unknown_compatibility"]);
+  const blocking = new Set(["missing_arabic_name", "missing_manufacturer", "missing_mpn", "invalid_price", "missing_photos", "unknown_compatibility"]);
   if (!input.eligibleAr || input.issues.some((issue) => blocking.has(issue))) return "P1" as const;
   const improve = new Set(["missing_english_translation", "missing_arabic_description", "missing_english_description", "duplicate_title", "mpn_collision_review", "unknown_stock", "invalid_image_reference", "missing_image_alt_ar", "missing_image_alt_en", "generic_product_name"]);
   if (input.issues.some((issue) => improve.has(issue))) return "P2" as const;
