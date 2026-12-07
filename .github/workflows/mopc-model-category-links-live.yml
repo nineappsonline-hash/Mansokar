@@ -1,0 +1,44 @@
+name: MOPC model category internal link live audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-model-category-links-live.yml"
+permissions:
+  contents: read
+jobs:
+  audit-model-category-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check crawlable inventory-based links and target HTTP status
+        run: |
+          node --input-type=module <<'EOF'
+          const root="https://mopc.store";
+          const pages=["/ar/brands/opel","/en/brands/opel","/ar/brands/chevrolet","/en/brands/chevrolet"];
+          const all=[];
+          for(const path of pages) {
+            const res=await fetch(root+path,{signal:AbortSignal.timeout(25000)});
+            if(res.status!==200)throw Error("HTTP "+res.status+" for "+path);
+            const html=await res.text();
+            const start=html.indexOf('id="brand-model-catalog-links"');
+            if(start<0)throw Error("Missing new internal link hub on "+path);
+            const relevant=html.slice(start,html.indexOf("</section>",start));
+            const hrefs=[...relevant.matchAll(/href="([^"]+)"/g)]
+              .map(m=>m[1].replaceAll("&amp;","&")).filter(h=>h.includes("/brands/"));
+            const categories=hrefs.filter(h=>/^\/(ar|en)\/brands\/[^/]+\/[^/]+\/[^/?]+$/.test(h));
+            const unique=[...new Set(categories)];
+            console.log(JSON.stringify({path,totalCategoryLinks:categories.length,uniqueCategoryLinks:unique.length,samples:unique.slice(0,7)}));
+            if(!unique.length)throw Error("Empty verified model-category hub "+path);
+            all.push(...unique.slice(0,3));
+          }
+          for(const link of [...new Set(all)]) {
+            const res=await fetch(root+link,{redirect:"manual",signal:AbortSignal.timeout(25000)});
+            console.log(JSON.stringify({href:link,status:res.status}));
+            if(res.status!==200)throw Error("Bad internal model-category link "+link+" status "+res.status);
+          }
+          EOF
