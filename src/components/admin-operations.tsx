@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { service } from "@/lib/db";
+import { allRows, service } from "@/lib/db";
 import { money } from "@/lib/catalog";
 import { AdminInventoryEditor } from "./admin-inventory-editor";
 
@@ -32,21 +32,33 @@ function Head({ title, detail }: { title: string; detail: string }) {
   return <div className="mopc-ops-head"><h2>{title}</h2><p>{detail}</p></div>;
 }
 function Empty({ text }: { text: string }) { return <p className="notice">{text}</p>; }
-export async function AdminOperations({ view, search = "" }: { view: View; search?: string }) {
+const PAGE_SIZE = 50;
+function Pagination({ view, search, current, total }: { view: View; search: string; current: number; total: number }) {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (pages < 2) return null;
+  const url = (p: number) => "/admin?" + new URLSearchParams({
+    module: view, ...(search ? { q: search } : {}), page: String(p),
+  }).toString();
+  return <nav className="mopc-ops-pagination" aria-label="صفحات النتائج">
+    <span>صفحة {current} من {pages} · {total.toLocaleString("en-EG")} نتيجة</span>
+    {current > 1 ? <Link href={url(current - 1)}>السابق</Link> : <span aria-disabled="true">السابق</span>}
+    {current < pages ? <Link href={url(current + 1)}>التالي</Link> : <span aria-disabled="true">التالي</span>}
+  </nav>;
+}
+export async function AdminOperations({ view, search = "", page = "1" }: { view: View; search?: string; page?: string }) {
   const db = service();
   const needle = search.trim().toLocaleLowerCase("ar").slice(0, 80);
+  const requestedPage = Number(page);
+  const current = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
+  const paged = <T,>(rows: T[]) => rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   if (view === "payments") {
-    const [{ data: transfers, error: transferError },
-      { data: payments, error: paymentsError }] = await Promise.all([
-      db.from("manual_transfers")
-        .select("id,order_id,method,amount,status,proof_path,created_at")
-        .order("created_at", { ascending: false }).limit(100),
-      db.from("payments")
-        .select("id,order_id,provider,reference,amount,status,created_at")
-        .order("created_at", { ascending: false }).limit(100),
+    const [transfers, payments] = await Promise.all([
+      allRows<{ id: string; order_id: string; method: string; amount: number; status: string; proof_path: string | null; created_at: string }>(
+        "manual_transfers", "id,order_id,method,amount,status,proof_path,created_at"),
+      allRows<{ id: string; order_id: string; provider: string; reference: string | null; amount: number; status: string; created_at: string }>(
+        "payments", "id,order_id,provider,reference,amount,status,created_at"),
     ]);
-    if (transferError || paymentsError) throw transferError || paymentsError;
-    const ids = [...new Set([...(transfers ?? []), ...(payments ?? [])].map(row => row.order_id))];
+    const ids = [...new Set([...transfers, ...payments].map(row => row.order_id))];
     const { data: orders, error: ordersError } = ids.length
       ? await db.from("orders").select("id,order_number,payment_status,demo").in("id", ids)
       : { data: [], error: null };
@@ -84,7 +96,7 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
         <div className="mopc-ops-scroll"><table><thead><tr>
           <th>التاريخ</th><th>الطلب</th><th>الطريقة</th><th>المبلغ</th>
           <th>حالة المعاملة</th><th>حالة الطلب</th><th>المراجعة</th><th>الإيصال</th><th>الإجراء</th>
-        </tr></thead><tbody>{all.map(row => {
+        </tr></thead><tbody>{paged(all).map(row => {
           const order = orderMap.get(row.order_id);
           return <tr key={row.key}>
             <td>{dateLabel(row.created_at)}</td>
@@ -99,20 +111,21 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
             <td><Link href={`/admin?module=orders&id=${encodeURIComponent(row.order_id)}`}>مراجعة الطلب ←</Link></td>
           </tr>;
         })}</tbody></table></div>
-        {!all.length && <Empty text="مفيش معاملات مطابقة. النتائج مقتصرة على أحدث 100 تحويل و100 حركة دفع." />}
+        {!all.length && <Empty text="مفيش معاملات مطابقة للبحث." />}
+        <Pagination view="payments" search={search} current={current} total={all.length} />
       </section>
     </div>;
   }
   if (view === "inventory") {
-    const [{ data: products, error }, { data: quantities, error: stockError }, { count: reservations, error: reservationError }] = await Promise.all([
-      db.from("products").select("id,sku,name,manufacturer,price,status,orderable,demo")
-        .eq("demo", false).order("created_at", { ascending: false }).limit(500),
-      db.from("product_inventory").select("product_id,quantity,low_stock_threshold").limit(5000),
+    const [products, quantities, { count: reservations, error: reservationError }, { data: movements, error: movementsError }] = await Promise.all([
+      allRows<{id:string;sku:string;name:{ar?:string;en?:string};manufacturer:string;price:number;status:string;orderable:boolean;demo:boolean}>("products", "id,sku,name,manufacturer,price,status,orderable,demo", {demo: false}),
+      allRows<{product_id:string;quantity:number|null;low_stock_threshold:number}>("product_inventory", "product_id,quantity,low_stock_threshold"),
       db.from("order_inventory_reservations").select("*", { count: "exact", head: true }).is("released_at", null),
+      db.from("order_inventory_reservations").select("order_id,product_id,quantity,reserved_at,released_at").order("reserved_at", { ascending: false }).limit(15),
     ]);
-    if (error || stockError || reservationError) throw error || stockError || reservationError;
-    const qtyMap = new Map((quantities ?? []).map(row => [row.product_id, row]));
-    const rows = (products ?? []).filter(p =>
+    if (reservationError || movementsError) throw reservationError || movementsError;
+    const qtyMap = new Map(quantities.map(row => [row.product_id, row]));
+    const rows = products.filter(p =>
       [p.sku, p.manufacturer, p.name?.ar, p.name?.en, p.status]
         .join(" ").toLocaleLowerCase("ar").includes(needle));
     const counts = rows.map(p => qtyMap.get(p.id)?.quantity ?? null);
@@ -134,7 +147,7 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
         <div className="mopc-ops-scroll"><table><thead><tr>
           <th>SKU</th><th>القطعة</th><th>البراند</th><th>السعر</th><th>الحالة</th>
           <th>الكمية</th><th>حد التنبيه</th><th>حفظ المخزون</th><th>المنتج</th>
-        </tr></thead><tbody>{rows.map(p => {
+        </tr></thead><tbody>{paged(rows).map(p => {
           const stock = qtyMap.get(p.id);
           const quantity = stock?.quantity ?? null;
           const threshold = stock?.low_stock_threshold ?? 5;
@@ -151,28 +164,40 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
             <td><Link href={`/admin?module=products&id=${encodeURIComponent(p.id)}`}>تعديل ←</Link></td>
           </tr>;
         })}</tbody></table></div>
-        {!rows.length && <Empty text="لا توجد منتجات مطابقة في أحدث 500 منتج. ابحث أو افتح صفحة المنتجات." />}
+        {!rows.length && <Empty text="لا توجد منتجات مطابقة للبحث." />}
+        <Pagination view="inventory" search={search} current={current} total={rows.length} />
+      </section>
+      <section className="panel">
+        <Head title="حركة حجوزات المخزون" detail="آخر 15 حركة حجز مؤكدة. علامة «أُعيد» تعني أن الطلب أُلغي وأُعيدت كميته، والمرتجع لا يعود تلقائيًا قبل الفحص." />
+        <div className="mopc-ops-scroll"><table><thead><tr><th>الطلب</th><th>SKU المنتج</th><th>الكمية</th><th>تاريخ الحجز</th><th>الحالة</th></tr></thead><tbody>
+          {(movements ?? []).map(m => <tr key={m.order_id + m.product_id}>
+            <td><Link href={`/admin?module=orders&id=${m.order_id}`}>فتح الطلب ←</Link></td>
+            <td dir="ltr">{m.product_id}</td><td>{m.quantity}</td>
+            <td>{dateLabel(m.reserved_at)}</td>
+            <td><span className={`mopc-ops-pill ${m.released_at ? "" : "is-ok"}`}>{m.released_at ? "أُعيد بعد الإلغاء" : "محجوز / مخصوم"}</span></td>
+          </tr>)}
+        </tbody></table></div>
+        {!movements?.length && <Empty text="لا توجد حركات حجز حتى الآن." />}
       </section>
     </div>;
   }
-  const { data: audit, error } = await db.from("admin_audit_logs")
-    .select("id,user_id,action,details,created_at")
-    .order("created_at", { ascending: false }).limit(150);
-  if (error) throw error;
-  const events = (audit ?? []).filter(entry =>
+  const audit = await allRows<{id:string;user_id:string|null;action:string;details:Record<string,unknown>;created_at:string}>(
+    "admin_audit_logs", "id,user_id,action,details,created_at");
+  const events = audit.filter(entry =>
     [entry.action, JSON.stringify(entry.details ?? {})]
       .join(" ").toLocaleLowerCase("ar").includes(needle));
   return <section className="panel mopc-ops">
-    <Head title="سجل عمليات الإدارة" detail="أحدث 150 عملية إدارية مسجلة فعليًا، للمتابعة والمراجعة. العرض للمديرين فقط؛ لا توجد إمكانية حذف السجلات من هذه الصفحة." />
+    <Head title="سجل عمليات الإدارة" detail="عمليات الإدارة المسجلة فعليًا مع البحث في جميع السجلات. لا توجد إمكانية حذف العمليات من هذه الشاشة." />
     <Toolbar view="audit" value={search} placeholder="بحث بنوع العملية أو مرجعها" />
     <div className="mopc-ops-scroll"><table><thead><tr>
       <th>الوقت</th><th>العملية</th><th>المدير</th><th>التفاصيل</th>
-    </tr></thead><tbody>{events.map(event => <tr key={event.id}>
+    </tr></thead><tbody>{paged(events).map(event => <tr key={event.id}>
       <td>{dateLabel(event.created_at)}</td>
       <td><strong>{cut(event.action, 55)}</strong></td>
       <td><span dir="ltr">{cut(event.user_id, 8)}…</span></td>
       <td className="mopc-ops-details">{cut(JSON.stringify(event.details ?? {}), 180)}</td>
     </tr>)}</tbody></table></div>
-    {!events.length && <Empty text="لا توجد عمليات مطابقة في أحدث 150 سجل." />}
+    {!events.length && <Empty text="لا توجد عمليات مطابقة للبحث." />}
+    <Pagination view="audit" search={search} current={current} total={events.length} />
   </section>;
 }
