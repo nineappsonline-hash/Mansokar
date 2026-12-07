@@ -951,15 +951,18 @@ export async function POST(
             .min(1)
             .max(100)
             .parse(parsed.manufacturer);
-          if (parsed.addBrand === true) {
-            const { error } = await db
-              .from("manufacturers")
-              .upsert(
-                { name: manufacturer },
-                { onConflict: "name", ignoreDuplicates: true },
-              );
-            if (error) throw error;
-          }
+          // Every name entered in the editor must have a manufacturer row
+          // before admin_commit inserts/updates the product (FK constraint).
+          // upsert is idempotent for existing manufacturers and works when
+          // the admin types a new brand without pressing a separate button.
+          const { error: manufacturerError } = await db
+            .from("manufacturers")
+            .upsert(
+              { name: manufacturer },
+              { onConflict: "name", ignoreDuplicates: true },
+            );
+          if (manufacturerError)
+            throw Error(`تعذر إضافة الشركة المصنعة "${manufacturer}": ${manufacturerError.message}`);
           const manualSeo = parsed.seo?.manual
             ? parsed.seo
             : existing?.data?.seo?.manual && parsed.seo?.manual !== false
