@@ -25,7 +25,7 @@ jobs:
         run: node scripts/audit-public-product-copy.mjs
         env:
           SEO_BASE_URL: https://mopc.store
-          SEO_PRODUCT_COPY_SAMPLE: "200"
+          SEO_PRODUCT_COPY_SAMPLE: "400"
       - name: Upload private review artifacts
         if: always()
         uses: actions/upload-artifact@v4
