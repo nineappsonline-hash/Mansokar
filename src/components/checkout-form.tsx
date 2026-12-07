@@ -179,6 +179,7 @@ export function Checkout({
   }, [locale, cartVersion]);
   const [reviewed, setReviewed] = useState(false);
   const checkoutFormRef = useRef<HTMLFormElement>(null);
+  const submitLockRef = useRef(false);
   const [quoteInput, setQuoteInput] = useState({ phone: "", coupon: "" });
   const [quoteBusy, setQuoteBusy] = useState(false);
   const router = useRouter();
@@ -222,12 +223,6 @@ export function Checkout({
       controller.abort();
     };
   }, [area, quoteInput.phone, quoteInput.coupon, cartVersion]);
-  const step = reviewed ? 3 : area ? 2 : 1;
-  const steps = [
-    locale === "ar" ? "التوصيل" : "Delivery",
-    locale === "ar" ? "الدفع" : "Payment",
-    locale === "ar" ? "التأكيد" : "Confirm",
-  ];
   return (
     <div className={`${commerce.commerce} ${commerce.checkout} checkout-page`}>
       <a className={commerce.backLink} href={`/${locale}/cart`}>
@@ -242,8 +237,8 @@ export function Checkout({
         <h1>{locale === "ar" ? "كمّل طلبك" : "Complete your order"}</h1>
         <p>
           {locale === "ar"
-            ? "اكتب بيانات التوصيل واختار طريقة الدفع علشان تكمّل طلبك."
-            : "Fill in delivery details and choose a payment method to place your order."}
+            ? "اكتب بيانات التوصيل، اختار طريقة الدفع، وراجع إجمالي طلبك في نفس الصفحة."
+            : "Enter delivery details, select payment, and review your total on this page."}
         </p>
         <div className="checkout-header-meta">
           <span>
@@ -261,29 +256,6 @@ export function Checkout({
         </div>
       </header>
 
-      <ol
-        className="checkout-stepper"
-        data-step={step}
-        aria-label={locale === "ar" ? "مراحل إتمام الطلب" : "Checkout progress"}
-      >
-        {steps.map((label, index) => {
-          const number = index + 1;
-          const completed = number < step;
-          const active = number === step;
-          return (
-            <li
-              key={label}
-              className={`checkout-step${completed ? " completed" : ""}${active ? " active" : ""}`}
-              aria-current={active ? "step" : undefined}
-            >
-              <span className="checkout-step-number">
-                {completed ? "✓" : number}
-              </span>
-              <span className="checkout-step-label">{label}</span>
-            </li>
-          );
-        })}
-      </ol>
 
       <form
         className="checkout-layout"
@@ -301,6 +273,8 @@ export function Checkout({
         }}
         onSubmit={async (e) => {
           e.preventDefault();
+          if (submitLockRef.current) return;
+          submitLockRef.current = true;
           setBusy(true);
           try {
             const form = e.currentTarget;
@@ -378,6 +352,7 @@ export function Checkout({
               error instanceof Error ? error.message : "Checkout failed",
             );
           } finally {
+            submitLockRef.current = false;
             setBusy(false);
           }
         }}
@@ -390,7 +365,7 @@ export function Checkout({
               </span>
               <div>
                 <span className="checkout-panel-kicker">
-                  {locale === "ar" ? "الخطوة ١" : "Step 1"}
+                  {locale === "ar" ? "عنوان وبيانات الاستلام" : "Delivery information"}
                 </span>
                 <h2 className="checkout-panel-title">
                   {locale === "ar" ? "بيانات التوصيل" : "Delivery details"}
@@ -659,7 +634,7 @@ export function Checkout({
               </span>
               <div>
                 <span className="checkout-panel-kicker">
-                  {locale === "ar" ? "الخطوة ٢" : "Step 2"}
+                  {locale === "ar" ? "اختيار وسيلة الدفع" : "Select a payment method"}
                 </span>
                 <h2 className="checkout-panel-title">
                   {locale === "ar" ? "طريقة الدفع" : "Payment method"}
@@ -862,7 +837,7 @@ export function Checkout({
             <div className="checkout-summary-head">
               <div>
                 <span className="checkout-panel-kicker">
-                  {locale === "ar" ? "الخطوة ٣" : "Step 3"}
+                  {locale === "ar" ? "راجع مشترياتك" : "Review your items"}
                 </span>
                 <h2>{locale === "ar" ? "ملخص الطلب" : "Order summary"}</h2>
               </div>
