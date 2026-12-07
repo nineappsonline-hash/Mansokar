@@ -24,7 +24,7 @@ import {
 } from "../src/lib/merchant-feed";
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
 import { publicProductSlug } from "../src/lib/public-product";
-import { csvReport, seoHealthRows } from "../src/lib/seo-health";
+import { csvReport, seoHealthRows, seoRemediationPriority } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
   demo: false,
@@ -456,4 +456,30 @@ test("SEO health counts photo records and model fitments without double-counting
   assert.ok(rows[1].issues.includes("missing_photos"));
   assert.ok(rows[0].issues.every((issue) => issue !== "missing_photos"));
   assert.equal(rows.length, 2);
+});
+
+test("SEO admin remediation prioritizes published product gaps without inventing fitment", () => {
+  assert.equal(seoRemediationPriority({
+    status: "published", demo: false, eligibleAr: true,
+    issues: ["missing_photos"],
+  }), "P1");
+  assert.equal(seoRemediationPriority({
+    status: "published", demo: false, eligibleAr: false,
+    issues: ["missing_english_translation"],
+  }), "P1");
+  assert.equal(seoRemediationPriority({
+    status: "published", demo: false, eligibleAr: true,
+    issues: ["duplicate_title"],
+  }), "P2");
+  assert.equal(seoRemediationPriority({
+    status: "draft", demo: false, eligibleAr: false,
+    issues: ["missing_photos"],
+  }), "P3");
+  assert.equal(seoRemediationPriority({
+    status: "published", demo: true, eligibleAr: false,
+    issues: ["unknown_compatibility"],
+  }), "P3");
+  const record = seoHealthRows([product], [], [], [], "https://mopc.store")[0];
+  assert.equal(record.priority, "P1");
+  assert.ok(csvReport([record]).includes('"priority"'));
 });
