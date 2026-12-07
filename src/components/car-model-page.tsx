@@ -30,6 +30,13 @@ export function CarModelPage({
 }) {
   const ar = locale === "ar";
   const buyingNotes = brandModelBuyingNotes(brand.slug, models);
+  // Existing editorial guides, never generated/empty guide destinations.
+  const coreGuideSlugs = new Set([
+    "check-part-compatibility",
+    "oem-and-manufacturer-part-numbers",
+    "identify-vehicle-configuration",
+  ]);
+  const coreGuides = buyingGuides.filter((guide) => coreGuideSlugs.has(guide.slug));
   const known = ["opel", "mg", "chevrolet", "peugeot", "citroen"].includes(
     brand.slug,
   );
@@ -186,6 +193,25 @@ export function CarModelPage({
             <nav className="admin-nav" aria-label={ar ? "أدلة مرتبطة بالماركة" : "Make-specific guides"}>
               {buyingGuides.filter((guide) => guideMake(guide.slug) === brand.slug).map((guide) => (
                 <Link href={`/${locale}/guides/${guide.slug}`} key={guide.slug}>
+                  {guide.title[locale]}
+                </Link>
+              ))}
+            </nav>
+          </section>
+        )}
+        {coreGuides.length > 0 && (
+          <section className="panel stack" aria-labelledby="brand-general-buying-guides">
+            <h2 id="brand-general-buying-guides">
+              {ar ? `أدلة شراء قطع غيار ${brand.ar}` : `${brand.name} spare-parts buying guides`}
+            </h2>
+            <p>
+              {ar
+                ? "ابدأ بدليل التوافق ورقم القطعة وبيانات العربية. الأدلة دي عامة، ومش شهادة إن قطعة معينة تناسب كل موديلات الماركة."
+                : "Start with fitment, manufacturer reference numbers and vehicle configuration. These general guides do not guarantee fitment for every model."}
+            </p>
+            <nav className="admin-nav" aria-label={ar ? "أدلة اختيار ومطابقة قطع الغيار" : "Part selection and fitment guides"}>
+              {coreGuides.map((guide) => (
+                <Link key={guide.slug} href={`/${locale}/guides/${guide.slug}`}>
                   {guide.title[locale]}
                 </Link>
               ))}
