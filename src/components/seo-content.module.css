@@ -53,3 +53,84 @@
     font-size: 15px;
   }
 }
+
+/* Crawlable commercial links use the same recorded catalog references and
+ * displayed EGP prices as product cards, without introducing any new fitment. */
+.partGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+  margin-block: 20px;
+}
+.partGrid > h3,
+.partDisclaimer {
+  grid-column: 1 / -1;
+}
+.partCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #dce4ee;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: #173247;
+  text-decoration: none;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+.partCard:hover,
+.partCard:focus-visible {
+  border-color: #227e9d;
+  background: #eff8fb;
+  transform: translateY(-2px);
+}
+.partCard:focus-visible {
+  outline: 3px solid #90d7e9;
+  outline-offset: 3px;
+}
+.partName {
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.partMeta {
+  color: #536b7b;
+  font-size: 13px;
+  direction: auto;
+  unicode-bidi: plaintext;
+}
+.partPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 750;
+  color: #12607b;
+}
+.partOriginalPrice {
+  font-size: 13px;
+  font-weight: 400;
+  color: #7b8c98;
+}
+.partAction {
+  margin-top: auto;
+  color: #08658b;
+  font-size: 14px;
+  font-weight: 700;
+}
+.partDisclaimer {
+  font-size: 13px !important;
+  color: #566b79;
+  margin-block: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .partCard {
+    transition: none;
+  }
+  .partCard:hover {
+    transform: none;
+  }
+}
