@@ -68,7 +68,12 @@ export function PurchaseButtons({
           {added ? (
             <Check size={18} aria-hidden="true" />
           ) : (
-            compact ? <Plus size={20} strokeWidth={2.6} aria-hidden="true" /> : <ShoppingCart size={18} aria-hidden="true" />
+            compact ? (
+              <span className="cart-plus-icon" aria-hidden="true">
+                <ShoppingCart size={20} strokeWidth={2.1} />
+                <Plus className="cart-plus-sign" size={11} strokeWidth={3.3} />
+              </span>
+            ) : <ShoppingCart size={18} aria-hidden="true" />
           )}
           <span>{added ? w.addedToCart : w.add}</span>
         </button>}
