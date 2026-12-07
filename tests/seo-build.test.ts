@@ -855,9 +855,12 @@ test("homepage cards use batched first-image lookup with no redundant per-produc
   assert.ok(!home.includes("products.map(async (product)"));
   assert.ok(home.includes("mediaResolved"));
   assert.ok(card.includes("mediaResolved ? cover :"));
-  assert.ok(card.includes('decoding="async"'));
-  assert.ok(card.includes("width={320}"));
-  assert.ok(card.includes("height={240}"));
+  const picture = readFileSync("src/components/product-card-image.tsx", "utf8");
+  assert.ok(card.includes("<ProductCardImage"));
+  assert.ok(picture.includes('decoding="async"'));
+  assert.ok(picture.includes("width={320}"));
+  assert.ok(picture.includes("height={240}"));
+  assert.ok(picture.includes("onError={onError}"));
 });
 
 test("image loading priorities protect hero and main product LCP without eager thumbnails", () => {
@@ -1694,4 +1697,22 @@ test("Search Console part demand only reorders genuine model results and expires
     ["UNOBSERVED", "23632160", "23762061"], "Stale GSC snapshots must stop steering links");
   assert.equal(modelPartLinks([unobserved], "ar", 6, new Date("2026-12-07T00:00:00Z")).length, 1);
   assert.equal(modelPartLinks([], "ar", 6, new Date("2026-12-07T00:00:00Z")).length, 0);
+});
+
+test("broken ecommerce images render a neutral placeholder without replacing product records", () => {
+  const card = readFileSync("src/components/product-card.tsx", "utf8");
+  const picture = readFileSync("src/components/product-card-image.tsx", "utf8");
+  const controls = readFileSync("src/components/product-detail-controls.tsx", "utf8");
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  assert.ok(picture.includes('"/images/part-placeholder.svg"'));
+  assert.ok(picture.includes("setFailedSrc(src)"));
+  assert.ok(picture.includes("const imageAlt = broken ? missingAlt : alt"));
+  assert.ok(picture.includes("onError={onError}"));
+  assert.ok(card.includes("media.alt?.[locale]?.trim()"));
+  assert.ok(card.includes("missingAlt={missingAlt}"));
+  assert.ok(controls.includes("const handleBrokenPhoto ="));
+  assert.ok(controls.includes('img.removeAttribute("srcset")'));
+  assert.ok(controls.includes('img.src = "/images/part-placeholder.svg"'));
+  assert.ok(controls.includes("onError={handleBrokenPhoto}"));
+  assert.ok(page.includes("productLabel={"));
 });
