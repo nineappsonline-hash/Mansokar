@@ -39,6 +39,8 @@ jobs:
           grep -q 'name: "mopc-production"' cloudflare.config.ts
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "SUPABASE_SECRET_KEY", "PAYMENT_MODE", "COD_ENABLED" ] - [.result.bindings[].name] | length == 0)'
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/deployments" | jq -er '.result.deployments[0].versions[0].version_id' > "$RUNNER_TEMP/previous-worker-version"
+      - name: Log source revision being deployed
+        run: echo "MOPC source revision=$GITHUB_SHA worker=mopc-production"
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
