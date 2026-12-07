@@ -386,6 +386,46 @@ export async function generateMetadata({
         en: "Learn how to check part numbers, compatibility, item brand and country of origin, and compare prices before buying.",
       },
     };
+  // Independent HTML sitemap pages have different link sets and canonicals.
+  // Give each paginated page its own search metadata rather than duplicating page 1.
+  const sitemapPage = slug === "site-map" ? Number(filters.page) : 1;
+  if (slug === "site-map" && Number.isSafeInteger(sitemapPage) && sitemapPage > 1 && sitemapPage <= 10000 && pageMeta) {
+    pageMeta = {
+      ...pageMeta,
+      title: {
+        ar: `${pageMeta.title?.ar} – صفحة ${sitemapPage}`,
+        en: `${pageMeta.title?.en} – Page ${sitemapPage}`,
+      },
+      description: {
+        ar: `روابط خريطة موقع موبِك – الصفحة ${sitemapPage}. تصفح قطع الغيار وصفحات الماركات والموديلات وأدلة الشراء باللغة العربية.`,
+        en: `MOPC site map page ${sitemapPage}: browse links to spare parts, vehicle makes and models, and buying guides in English.`,
+      },
+    };
+  }
+  if (!pageMeta && slug === "about")
+    pageMeta = {
+      title: { ar: "عن متجر موبِك لقطع غيار السيارات", en: "About MOPC car spare parts" },
+      description: {
+        ar: "تعرف على متجر موبِك لقطع غيار السيارات في مصر، وإزاي تبحث برقم القطعة أو موديل العربية وتراجع التوافق قبل الطلب.",
+        en: "Learn about MOPC car spare parts in Egypt and how to search by part number or vehicle model and check compatibility before ordering.",
+      },
+    };
+  if (!pageMeta && slug === "offers")
+    pageMeta = {
+      title: { ar: "عروض قطع غيار السيارات في مصر", en: "Car spare parts offers in Egypt" },
+      description: {
+        ar: "شوف العروض الحالية على قطع غيار السيارات في موبِك، وقارن السعر وماركة القطعة وتوافقها مع عربيتك قبل الطلب.",
+        en: "Browse current spare parts offers at MOPC Egypt. Compare prices, manufacturers and verified vehicle fitment before ordering.",
+      },
+    };
+  if (!pageMeta && slug === "request-part")
+    pageMeta = {
+      title: { ar: "اطلب مساعدة في تحديد قطعة غيار عربيتك", en: "Request help finding a car spare part" },
+      description: {
+        ar: "مش لاقي قطعة الغيار المناسبة؟ ابعت بيانات عربيتك ورقم القطعة إن وجد لفريق موبِك لمراجعة التوافق قبل الطلب.",
+        en: "Can't find a spare part? Send your vehicle details and any recorded part number to MOPC for a compatibility review before ordering.",
+      },
+    };
   const l: Locale = locale === "ar" ? "ar" : "en";
   const labels = t(l);
   const routeTitles: Record<string, string> = {
