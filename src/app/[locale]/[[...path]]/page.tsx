@@ -1108,7 +1108,7 @@ export default async function Page({ params, searchParams }: Props) {
           })()
         : null;
     content = (
-      <div className="shell section">
+      <div className="shell section mopc-catalog-listing">
         {publicModelCollection && (
           <script
             type="application/ld+json"
@@ -1288,6 +1288,13 @@ export default async function Page({ params, searchParams }: Props) {
                 maxLength={100}
               />
             </label>
+            <details className="premium-filter-more"{...(q.category || q.manufacturer || q.type || q.sort ? { open: true } : {})}>
+              <summary>
+                <SlidersHorizontal size={17} aria-hidden="true" />
+                {locale === "ar" ? "فلاتر إضافية" : "More filters"}
+                <ChevronDown size={17} aria-hidden="true" />
+              </summary>
+              <div className="premium-filter-more-fields">
             {path[0] !== "categories" && (
               <label>
                 {locale === "ar" ? "فئة القطعة" : "Part category"}
@@ -1337,6 +1344,8 @@ export default async function Page({ params, searchParams }: Props) {
                 </option>
               </select>
             </label>
+              </div>
+            </details>
             <button className="button">
               <SlidersHorizontal size={18} />
               {locale === "ar" ? "تطبيق" : "Apply"}
