@@ -5,7 +5,7 @@ import {
 import styles from "./product-card.module.css";
 import { FavoriteButton } from "./favorite-button";
 import Link from "next/link";
-import Image from "next/image";
+import { ProductCardImage } from "./product-card-image";
 import { BadgeCheck, CarFront } from "lucide-react";
 import { vehicleBrandLogo } from "@/lib/vehicle-brand-logo";
 import { productImages } from "@/lib/db";
@@ -87,15 +87,17 @@ export async function ProductCard({
   // optimizer. Leave other remote hosts untouched to preserve their own
   // transforms and avoid additional quota/cost for already-compressed WebP.
   const optimizeRemotePng = /^https:\/\/i\.postimg\.cc\/[^?#]+\.png(?:[?#]|$)/i.test(photo);
-  const photoAlt =
-    media?.alt[locale] ??
-    (p.demo
+  const missingAlt = locale === "ar"
+    ? "صورة توضيحية عامة؛ صورة المنتج غير متاحة"
+    : "Generic placeholder; product photo unavailable";
+  const photoAlt = media
+    ? (media.alt?.[locale]?.trim() ||
+        `${p.name[locale]} · ${p.manufacturer} · ${p.partNumber}`)
+    : p.demo
       ? locale === "ar"
         ? "رسم توضيحي لمنتج تجريبي"
         : "Demo product illustration"
-      : locale === "ar"
-        ? "صورة توضيحية عامة؛ صورة المنتج غير متاحة"
-        : "Generic placeholder; product photo unavailable");
+      : missingAlt;
   return (
     <article
       className={`product-card premium-product-card ${styles.card}`}
@@ -110,28 +112,12 @@ export async function ProductCard({
         data-analytics="select_item"
         data-productid={p.id}
       >
-        {optimizeRemotePng ? (
-          <Image
-            src={photo}
-            alt={photoAlt}
-            loading="lazy"
-            width={320}
-            height={240}
-            sizes="(max-width: 540px) 108px, 320px"
-            quality={75}
-            className="product-card-image"
-          />
-        ) : (
-          <img
-            src={photo}
-            alt={photoAlt}
-            loading="lazy"
-            decoding="async"
-            width={320}
-            height={240}
-            className="product-card-image"
-          />
-        )}
+        <ProductCardImage
+          src={photo}
+          alt={photoAlt}
+          optimizeRemotePng={optimizeRemotePng}
+          missingAlt={missingAlt}
+        />
         {p.demo && <span className={styles.demo}>{w.demoProduct}</span>}
         {p.sale !== null && p.price > 0 && (
           <b className={styles.discount}>
