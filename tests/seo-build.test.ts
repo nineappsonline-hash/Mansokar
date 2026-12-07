@@ -1675,3 +1675,23 @@ test("model-to-product part-number links use only published translated catalog m
   assert.ok(page.includes("page === 1 && !q.q && !q.year"));
   assert.ok(page.includes("modelPartLinks(filtered, locale, 6)"));
 });
+
+test("Search Console part demand only reorders genuine model results and expires", () => {
+  const product = {
+    ...demoProducts[0],
+    demo: false, status: "published" as const, price: 15000,
+    name: { ar: "قطعة اختبار", en: "Test part" }, manufacturer: "GM",
+  };
+  const unobserved = { ...product, id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", partNumber: "UNOBSERVED" };
+  const observed = { ...product, id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", partNumber: "23762061" };
+  const other = { ...product, id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", partNumber: "23632160" };
+  const catalog = [unobserved, other, observed];
+  const initial = modelPartLinks(catalog, "ar", 3, new Date("2026-12-07T00:00:00Z"));
+  assert.deepEqual(initial.map(p => p.number), ["23762061", "23632160", "UNOBSERVED"]);
+  assert.deepEqual(catalog.map(p => p.partNumber), ["UNOBSERVED", "23632160", "23762061"],
+    "Model search order must remain unchanged");
+  assert.deepEqual(modelPartLinks(catalog, "ar", 3, new Date("2027-01-08T00:00:00Z")).map(p => p.number),
+    ["UNOBSERVED", "23632160", "23762061"], "Stale GSC snapshots must stop steering links");
+  assert.equal(modelPartLinks([unobserved], "ar", 6, new Date("2026-12-07T00:00:00Z")).length, 1);
+  assert.equal(modelPartLinks([], "ar", 6, new Date("2026-12-07T00:00:00Z")).length, 0);
+});
