@@ -53,7 +53,7 @@ let next = 0;
 await Promise.all(Array.from({ length: Math.min(3, selected.length) }, async () => {
   while (next < selected.length) {
     const url = selected[next++];
-    const row = { url, status: 0, name: "", brand: "", mpn: "", sku: "", issues: [] };
+    const row = { url, status: 0, name: "", brand: "", mpn: "", sku: "", title: "", description: "", issues: [] };
     try {
       const { response, html } = await get(url);
       row.status = response.status;
@@ -63,7 +63,9 @@ await Promise.all(Array.from({ length: Math.min(3, selected.length) }, async () 
       row.mpn = typeof p?.mpn === "string" ? p.mpn : "";
       row.sku = typeof p?.sku === "string" ? p.sku : "";
       const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || "";
-      const description = attr(meta(html, "description") || "", "content");
+      const description = attr(meta(html, "description") || "", "content") || "";
+      row.title = title;
+      row.description = description;
       const canonical = tags(html, "link").find((tag) => attr(tag, "rel")?.toLowerCase() === "canonical");
       if (response.status !== 200) row.issues.push("http_" + response.status);
       if (!title) row.issues.push("missing_title");
@@ -73,10 +75,28 @@ await Promise.all(Array.from({ length: Math.min(3, selected.length) }, async () 
       if (p && !row.name) row.issues.push("missing_schema_name");
       if (p && !row.mpn) row.issues.push("missing_schema_mpn");
       if (row.name && generic.has(normalize(row.name))) row.issues.push("generic_product_name");
+      if (row.name && !/[\u0600-\u06ff]/u.test(row.name)) row.issues.push("arabic_schema_name_untranslated");
+      if (description && description.length < 65) row.issues.push("thin_meta_description");
     } catch (error) { row.issues.push("fetch_inconclusive"); row.note = String(error); }
     result.push(row);
   }
 }));
+// Detect exact metadata duplication among successful pages in the same
+// sample. These are review flags, not automatic claims of duplicate products.
+for (const field of ["title", "description"]) {
+  const counts = new Map();
+  for (const row of result) {
+    if (row.status !== 200 || !row[field]) continue;
+    const normalized = normalize(row[field]);
+    if (normalized.length < 15) continue;
+    counts.set(normalized, (counts.get(normalized) || 0) + 1);
+  }
+  for (const row of result) {
+    if (row.status !== 200 || !row[field]) continue;
+    if ((counts.get(normalize(row[field])) || 0) > 1)
+      row.issues.push(field === "title" ? "duplicate_meta_title" : "duplicate_meta_description");
+  }
+}
 const issues = result.flatMap((r) => r.issues);
 const counts = Object.fromEntries([...new Set(issues)].sort()
   .map((issue) => [issue, issues.filter((s) => s === issue).length]));
@@ -91,8 +111,8 @@ mkdirSync(dirname(output), { recursive:true });
 mkdirSync(dirname(csvOutput), { recursive:true });
 writeFileSync(output, JSON.stringify(report, null, 2));
 const cell = (v) => '"' + String(v ?? "").replaceAll('"', '""').replace(/^[=+@-]/, "'$&") + '"';
-const table = [["url","name","brand","mpn","sku","http_status","issues","note"],
-  ...review.map((r) => [r.url,r.name,r.brand,r.mpn,r.sku,r.status,r.issues.join(" | "),r.note || ""])];
+const table = [["url","name","brand","mpn","sku","title","description","http_status","issues","note"],
+  ...review.map((r) => [r.url,r.name,r.brand,r.mpn,r.sku,r.title,r.description,r.status,r.issues.join(" | "),r.note || ""])];
 writeFileSync(csvOutput, "\ufeff" + table.map((row) => row.map(cell).join(",")).join("\r\n"));
 console.log(JSON.stringify({ checkedAt:report.checkedAt, totalArabicProducts:urls.length,
   sampled:selected.length, prioritizedGenericSlugs:priority.length, reviewRows:review.length, counts,
