@@ -30,6 +30,7 @@ import { DUPLICATE_PRODUCT_ALIASES, LEGACY_DUPLICATE_PRODUCT_SLUGS, duplicatePro
 import { canonicalCartItems } from "../src/lib/cart";
 import { targetModel, brandModelBuyingNotes } from "../src/lib/vehicle-coverage";
 import { brandModelCategoryLinks } from "../src/lib/brand-model-category-links";
+import { modelBuyingEditorial } from "../src/lib/model-buying-editorial";
 import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName, filterSeoRemediationRows } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
@@ -38,6 +39,42 @@ const product = {
   specs: {},
   name: { ar: "فلتر زيت", en: "Oil filter" },
 };
+test("five target model pages have unique bilingual advice and SEO metadata without unverified fitment", () => {
+  const targets = [
+    ["opel", "astra-j"], ["opel", "insignia-a"],
+    ["opel", "grandland-x"], ["chevrolet", "cruze"],
+    ["chevrolet", "captiva"],
+  ] as const;
+  const intros = new Set<string>();
+  for (const [make, model] of targets) {
+    const editorial = modelBuyingEditorial(make, model);
+    assert.ok(editorial?.intro.ar.length && editorial.intro.en.length);
+    assert.equal(editorial.reviewSteps.length, 3);
+    assert.equal(editorial.questions.length, 3);
+    for (const question of editorial.questions) {
+      assert.ok(question.question.ar.length > 12);
+      assert.ok(question.question.en.length > 12);
+      assert.ok(question.answer.ar.length > 25);
+      assert.ok(question.answer.en.length > 25);
+    }
+    intros.add(editorial.intro.ar);
+    assert.ok(!/guaranteed compatibility|ينفع لكل القطع|fits every engine/i.test(
+      JSON.stringify(editorial),
+    ));
+  }
+  assert.equal(intros.size, 5, "Each model should have original editorial copy");
+  assert.equal(modelBuyingEditorial("opel", "unknown-model"), undefined);
+  assert.equal(modelBuyingEditorial("peugeot", "3008"), undefined);
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  const component = readFileSync("src/components/model-search-content.tsx", "utf8");
+  assert.ok(page.includes('path.length === 3 && page === 1'));
+  assert.ok(page.includes("focusedEditorial?.intro.ar"));
+  assert.ok(page.includes("focusedEditorial?.intro.en"));
+  assert.ok(page.includes("modelBuyingEditorial(listingBrand.slug, listingModel.slug)"));
+  assert.ok(component.includes("editorial.questions.map("));
+  assert.ok(component.includes("editorial.reviewSteps.map("));
+});
+
 test("make hub only links real non-duplicate model category pages with published stock", () => {
   const categories = [
     { slug: "brakes", name: { ar: "الفرامل", en: "Brakes" } },
