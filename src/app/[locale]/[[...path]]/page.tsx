@@ -322,9 +322,9 @@ export async function generateMetadata({
         },
         description: {
           ar: arCategoryCopy?.description ??
-            "استعرض قطع غيار " + nameAr + " المتاحة في الكتالوج، وراجع سنة الصنع والموتور قبل الشراء.",
+            "تصفح قطع غيار " + nameAr + " المسجلة في كتالوج MOPC. قارن أرقام القطع والماركات والأسعار المعروضة بالجنيه المصري، وتأكد من سنة الصنع والجيل والموتور والتوافق قبل الطلب.",
           en: enCategoryCopy?.description ??
-            "Browse " + nameEn + " spare parts in the catalog, and check vehicle year and engine before buying.",
+            "Browse " + nameEn + " parts listed at MOPC in Egypt. Compare part numbers, makers and displayed EGP prices; verify model year, generation, engine and fitment before ordering.",
         },
       };    }
   }
