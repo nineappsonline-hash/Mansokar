@@ -71,7 +71,7 @@ export async function startEasyKashPayment(input: StartPaymentInput) {
   const isEasyKashCheckout =
     checkoutUrl.protocol === "https:" &&
     ["easykash.net", "www.easykash.net"].includes(checkoutUrl.hostname.toLowerCase()) &&
-    /^\\/DirectPayV1\\/[a-zA-Z0-9_-]+\\/?$/.test(checkoutUrl.pathname) &&
+    /^\/DirectPayV1\/[a-zA-Z0-9_-]+\/?$/.test(checkoutUrl.pathname) &&
     !checkoutUrl.username &&
     !checkoutUrl.password;
   if (!isEasyKashCheckout) {
