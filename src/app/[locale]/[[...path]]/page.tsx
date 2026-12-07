@@ -771,6 +771,27 @@ export default async function Page({ params, searchParams }: Props) {
     route === "catalog" ||
     route === "offers" ||
     path[0] === "categories";
+  // Model landing SEO links need a wider verified pool than the 12 cards
+  // rendered on page one. Keep the UI's pagination unchanged; query only on
+  // unfiltered first-page model landings, and fall back to visible cards.
+  const modelSeoCandidatesPromise =
+    configured() && modelListing && listingBrand && listingModel &&
+    path.length === 3 && Number(q.page || 1) === 1 &&
+    !q.q && !q.year && !q.manufacturer && !q.type &&
+    !q.min && !q.max && !q.vehicle && !q.sort
+      ? searchCatalog({
+          make: listingBrand.slug,
+          model: listingModel.slug,
+          size: 96,
+          page: 1,
+        }).then((result) =>
+          result.products.filter((product) =>
+            readApplications(product.specs).some((application) =>
+              application.model_id === listingModel.id,
+            ),
+          ),
+        ).catch(() => [] as Product[])
+      : Promise.resolve([] as Product[]);
   const serverResults =
     configured() && isCatalog
       ? await searchCatalog({
@@ -1377,7 +1398,9 @@ export default async function Page({ params, searchParams }: Props) {
             name={`${locale === "ar" ? listingBrand.ar : listingBrand.name} ${targetModel(listingBrand.slug, listingModel.slug)?.name[locale] ?? listingModel.name[locale]}`}
             total={serverResults?.total ?? filtered.length}
             partLinks={page === 1 && !q.q && !q.year && !q.manufacturer && !q.type && !q.min && !q.max && !q.vehicle && !q.sort
-              ? modelPartLinks(filtered, locale, 6)
+              ? modelPartLinks((await modelSeoCandidatesPromise).length
+                  ? await modelSeoCandidatesPromise
+                  : filtered, locale, 6)
               : []}
             categoryName={modelListing && path.length === 4 ? currentCategory?.name[locale] : undefined}
             modelHref={modelListing ? `/${locale}/brands/${listingBrand.slug}/${listingModel.slug}` : undefined}
