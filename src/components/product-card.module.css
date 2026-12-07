@@ -900,3 +900,32 @@
     min-height: 34px !important;
   }
 }
+
+
+/* Compact add-to-cart icon: cart silhouette with a prominent plus badge.
+   Override the earlier text-only span hiding rule for this visual element. */
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd :global(.purchase-add .cart-plus-icon) {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd :global(.purchase-add .cart-plus-icon .cart-plus-sign) {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  width: 12px;
+  height: 12px;
+  padding: 1px;
+  border-radius: 50%;
+  background: #142333;
+  color: #fff;
+  stroke-width: 3.3;
+}
