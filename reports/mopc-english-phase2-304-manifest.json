@@ -1,0 +1,1831 @@
+{
+  "date": "2026-12-07",
+  "count": 304,
+  "reason": "Batch 2 curated automotive English translations; preserve original product URLs.",
+  "products": [
+    {
+      "id": "0072bea7-aeba-4d44-8cea-35c81796ea6e",
+      "nameEn": "Tailgate Gas Strut",
+      "mpn": "2356",
+      "slug": "ytt-p-0072bea7-aeba-4d44-8cea-35c81796ea6e"
+    },
+    {
+      "id": "00a6db80-4aec-4d2e-a0f8-478c0065f16d",
+      "nameEn": "Air Filter 1.4",
+      "mpn": "WA9653",
+      "slug": "1-4-wix-p-00a6db80-4aec-4d2e-a0f8-478c0065f16d"
+    },
+    {
+      "id": "023bce6a-6b0e-44bc-a9d1-e5422fefa43e",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "PG4249J6",
+      "slug": "psa-p-023bce6a-6b0e-44bc-a9d1-e5422fefa43e"
+    },
+    {
+      "id": "026d3171-4c9b-4b01-a524-1cc51a6fcde8",
+      "nameEn": "Coolant Expansion Tank with Sensor",
+      "mpn": "28712",
+      "slug": "flennor-p-026d3171-4c9b-4b01-a524-1cc51a6fcde8"
+    },
+    {
+      "id": "026fd62e-1b59-469f-ac6e-0e6696e63227",
+      "nameEn": "Intercooler",
+      "mpn": "OP9803900780",
+      "slug": "psa-p-026fd62e-1b59-469f-ac6e-0e6696e63227"
+    },
+    {
+      "id": "0296bf7f-d4be-4b38-aed8-6f734c8f1fe1",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "0321501110",
+      "slug": "apart-p-0296bf7f-d4be-4b38-aed8-6f734c8f1fe1"
+    },
+    {
+      "id": "02b6db2f-dbba-4371-bc94-2bcbdebbd004",
+      "nameEn": "Front Right Steel Control Arm",
+      "mpn": "P-698",
+      "slug": "teknorot-spe-p-02b6db2f-dbba-4371-bc94-2bcbdebbd004"
+    },
+    {
+      "id": "03b3f8ff-e4ff-4ca6-ae50-ee314fd91128",
+      "nameEn": "Engine Oil Cooler Assembly 1.4",
+      "mpn": "95225",
+      "slug": "1-4-meat-doria-p-03b3f8ff-e4ff-4ca6-ae50-ee314fd91128"
+    },
+    {
+      "id": "04bc9a30-26de-4ea3-aefb-e41fa2a8ae33",
+      "nameEn": "Radiator Cooling Fan",
+      "mpn": "1622151099",
+      "slug": "jct-p-04bc9a30-26de-4ea3-aefb-e41fa2a8ae33"
+    },
+    {
+      "id": "056d10f1-dc04-4e42-9311-c91280be565b",
+      "nameEn": "Intercooler",
+      "mpn": "30933",
+      "slug": "nrf-p-056d10f1-dc04-4e42-9311-c91280be565b"
+    },
+    {
+      "id": "059d9b20-ee6a-4ba0-b8c3-0267841c4705",
+      "nameEn": "Front Brake Pads",
+      "mpn": "0986494564",
+      "slug": "bosch-p-059d9b20-ee6a-4ba0-b8c3-0267841c4705"
+    },
+    {
+      "id": "060477f5-15f7-4a9a-ac9f-2c39248ace5b",
+      "nameEn": "Right Inner CV Joint 1.6",
+      "mpn": "13306854",
+      "slug": "1-6-nes-p-060477f5-15f7-4a9a-ac9f-2c39248ace5b"
+    },
+    {
+      "id": "07a5d236-9966-4ee4-b5c7-b951d8980fec",
+      "nameEn": "Front Brake Pads",
+      "mpn": "OP1647897780",
+      "slug": "psa-p-07a5d236-9966-4ee4-b5c7-b951d8980fec"
+    },
+    {
+      "id": "097a7832-91d1-4989-a04c-9ada227a4375",
+      "nameEn": "Tailgate Gas Strut",
+      "mpn": "2616",
+      "slug": "ytt-p-097a7832-91d1-4989-a04c-9ada227a4375"
+    },
+    {
+      "id": "0a1ba3bd-9e76-46a1-b8c7-a5ffe73ac0de",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "0986479A89",
+      "slug": "bosch-p-0a1ba3bd-9e76-46a1-b8c7-a5ffe73ac0de"
+    },
+    {
+      "id": "0a89b6ba-67d8-438a-914d-4e1c39862018",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "PSB25201",
+      "slug": "psb-p-0a89b6ba-67d8-438a-914d-4e1c39862018"
+    },
+    {
+      "id": "0b7a3335-271b-41eb-9ffa-75d7035252e9",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "42800",
+      "slug": "flennor-p-0b7a3335-271b-41eb-9ffa-75d7035252e9"
+    },
+    {
+      "id": "0bc0e402-f48c-49e9-a218-63e278a3682c",
+      "nameEn": "Front ABS Sensor",
+      "mpn": "28499",
+      "slug": "abs-flennor-p-0bc0e402-f48c-49e9-a218-63e278a3682c"
+    },
+    {
+      "id": "0c24a9ab-0d5f-4ca9-9b6e-e13588f52a96",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "1687772780-WS",
+      "slug": "eurorepar-p-0c24a9ab-0d5f-4ca9-9b6e-e13588f52a96"
+    },
+    {
+      "id": "0c98330e-7ed7-4d9f-8ec6-77b4ac77d720",
+      "nameEn": "Left Engine Mount",
+      "mpn": "305.160.007",
+      "slug": "bst-p-0c98330e-7ed7-4d9f-8ec6-77b4ac77d720"
+    },
+    {
+      "id": "0cfa539f-a17a-402f-b07d-abc1a5b33452",
+      "nameEn": "Rear Crankshaft Oil Seal 1.6",
+      "mpn": "36135000",
+      "slug": "1-6-essina-p-0cfa539f-a17a-402f-b07d-abc1a5b33452"
+    },
+    {
+      "id": "0d128544-47fd-4b6f-8d50-ea520ee2f908",
+      "nameEn": "Valve Cover Gasket 1.6",
+      "mpn": "RC5596",
+      "slug": "1-6-bga-p-0d128544-47fd-4b6f-8d50-ea520ee2f908"
+    },
+    {
+      "id": "0d1bb4cb-81ef-444a-bdde-f15e79742466",
+      "nameEn": "Right Engine Mount",
+      "mpn": "FLN-29546",
+      "slug": "flennor-p-0d1bb4cb-81ef-444a-bdde-f15e79742466"
+    },
+    {
+      "id": "0dd4e37a-c710-40d2-ab15-e7dfce1f79c1",
+      "nameEn": "Engine Oil Cooler Assembly 1.4",
+      "mpn": "O353405",
+      "slug": "1-4-kale-p-0dd4e37a-c710-40d2-ab15-e7dfce1f79c1"
+    },
+    {
+      "id": "0edd01dc-304b-4223-82ec-83698be3839a",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "42160",
+      "slug": "flennor-p-0edd01dc-304b-4223-82ec-83698be3839a"
+    },
+    {
+      "id": "0efd8977-8c7c-4637-bc88-4edd286973ae",
+      "nameEn": "Radiator Cooling Fan",
+      "mpn": "1622401101",
+      "slug": "jct-p-0efd8977-8c7c-4637-bc88-4edd286973ae"
+    },
+    {
+      "id": "0f253f35-61cd-4d14-8306-87722fe61e4c",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "RFP-072",
+      "slug": "deutsch-bar-p-0f253f35-61cd-4d14-8306-87722fe61e4c"
+    },
+    {
+      "id": "10443bea-2962-4614-a1d5-e90248100033",
+      "nameEn": "Left Inner CV Joint 1.6",
+      "mpn": "13306853",
+      "slug": "1-6-nes-p-10443bea-2962-4614-a1d5-e90248100033"
+    },
+    {
+      "id": "1062b9e9-0b5f-4c1a-a0c8-513c30859bc9",
+      "nameEn": "Large Control Arm Bushing",
+      "mpn": "43718",
+      "slug": "febi-p-1062b9e9-0b5f-4c1a-a0c8-513c30859bc9"
+    },
+    {
+      "id": "11387b37-2668-47e6-bdc8-e255564f6e32",
+      "nameEn": "Front Brake Pads",
+      "mpn": "143112",
+      "slug": "remsa-p-11387b37-2668-47e6-bdc8-e255564f6e32"
+    },
+    {
+      "id": "128f62bd-224c-4b68-91ae-b01312fc0554",
+      "nameEn": "Crankshaft Position Sensor 1.4",
+      "mpn": "60379",
+      "slug": "1-4-bremi-p-128f62bd-224c-4b68-91ae-b01312fc0554"
+    },
+    {
+      "id": "12fa2406-6683-4a23-9d91-cb6872323078",
+      "nameEn": "Large Control Arm Bushing",
+      "mpn": "4216601",
+      "slug": "lemforder-p-12fa2406-6683-4a23-9d91-cb6872323078"
+    },
+    {
+      "id": "13edda20-9c6f-4089-8cf6-441606e3a52b",
+      "nameEn": "Front Strut Mount",
+      "mpn": "4247001",
+      "slug": "lemforder-p-13edda20-9c6f-4089-8cf6-441606e3a52b"
+    },
+    {
+      "id": "15d7706d-9b4c-494a-a89e-41257098269c",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "8DD355116831",
+      "slug": "hella-pagid-p-15d7706d-9b4c-494a-a89e-41257098269c"
+    },
+    {
+      "id": "15e53e3f-b647-46ed-95b0-e3d359a14217",
+      "nameEn": "Front Engine Mount",
+      "mpn": "3929801",
+      "slug": "lemforder-p-15e53e3f-b647-46ed-95b0-e3d359a14217"
+    },
+    {
+      "id": "17152459-5359-43e1-a66a-dde7cc3e4097",
+      "nameEn": "Small Control Arm Bushing",
+      "mpn": "4216501",
+      "slug": "lemforder-p-17152459-5359-43e1-a66a-dde7cc3e4097"
+    },
+    {
+      "id": "1786a2a5-4d90-438f-96ee-efad07db8146",
+      "nameEn": "Water Pump Belt 3PK576",
+      "mpn": "3PK576SF",
+      "slug": "3pk576-gates-p-1786a2a5-4d90-438f-96ee-efad07db8146"
+    },
+    {
+      "id": "178c620d-bcb9-4c77-9a96-522113899910",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "8DD355117331",
+      "slug": "hella-pagid-p-178c620d-bcb9-4c77-9a96-522113899910"
+    },
+    {
+      "id": "17f068c9-2cc5-4239-9eeb-0ac783b66c06",
+      "nameEn": "Oil Cooler Gasket Set",
+      "mpn": "GC0100032",
+      "slug": "premia-p-17f068c9-2cc5-4239-9eeb-0ac783b66c06"
+    },
+    {
+      "id": "185dc783-710a-4558-957d-2d81d3181087",
+      "nameEn": "Inner Tie Rod",
+      "mpn": "19146",
+      "slug": "flennor-p-185dc783-710a-4558-957d-2d81d3181087"
+    },
+    {
+      "id": "187116f6-3550-442c-a0ef-9be04aeac06c",
+      "nameEn": "Right Driveshaft Assembly",
+      "mpn": "30042",
+      "slug": "flennor-p-187116f6-3550-442c-a0ef-9be04aeac06c"
+    },
+    {
+      "id": "1b0b0990-0ab6-41b8-a135-3ea6a0dc4283",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "92198903",
+      "slug": "textar-p-1b0b0990-0ab6-41b8-a135-3ea6a0dc4283"
+    },
+    {
+      "id": "1b0cf6bb-7187-4f23-b2b6-869802242f4f",
+      "nameEn": "Fuel Filter",
+      "mpn": "WF8034",
+      "slug": "wix-p-1b0cf6bb-7187-4f23-b2b6-869802242f4f"
+    },
+    {
+      "id": "1c893c28-e4df-43a9-b2c8-4b46047a80fb",
+      "nameEn": "Engine Oil Cooler Assembly 1.6",
+      "mpn": "12647",
+      "slug": "1-6-flennor-p-1c893c28-e4df-43a9-b2c8-4b46047a80fb"
+    },
+    {
+      "id": "207edae9-67c9-46d5-958d-06ce61dc6f83",
+      "nameEn": "Rear ABS Sensor",
+      "mpn": "29720",
+      "slug": "abs-flennor-p-207edae9-67c9-46d5-958d-06ce61dc6f83"
+    },
+    {
+      "id": "210c1c2a-da1d-4a7b-8b34-57235580bbd8",
+      "nameEn": "Cabin Blower Motor",
+      "mpn": "47431",
+      "slug": "flennor-p-210c1c2a-da1d-4a7b-8b34-57235580bbd8"
+    },
+    {
+      "id": "23367c52-c280-4ba0-9360-d837a1efa27b",
+      "nameEn": "Left Engine Mount",
+      "mpn": "13312105",
+      "slug": "avortex-p-23367c52-c280-4ba0-9360-d837a1efa27b"
+    },
+    {
+      "id": "23b06928-5390-482e-8a94-2a4f3269e483",
+      "nameEn": "Left Engine Mount",
+      "mpn": "OP13312105",
+      "slug": "gm-p-23b06928-5390-482e-8a94-2a4f3269e483"
+    },
+    {
+      "id": "25026cb1-6e5a-4f06-b443-8be45eb8a6cb",
+      "nameEn": "Crankshaft Position Sensor 1.4",
+      "mpn": "251000551",
+      "slug": "1-4-avortex-p-25026cb1-6e5a-4f06-b443-8be45eb8a6cb"
+    },
+    {
+      "id": "25c56891-5f72-4238-af7a-19f83fcc081c",
+      "nameEn": "Coolant Expansion Tank Cap",
+      "mpn": "13502353",
+      "slug": "tenda-p-25c56891-5f72-4238-af7a-19f83fcc081c"
+    },
+    {
+      "id": "28b140c3-6271-4695-9548-7c49d937a1e9",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "8DD355116581",
+      "slug": "hella-pagid-p-28b140c3-6271-4695-9548-7c49d937a1e9"
+    },
+    {
+      "id": "292c0052-a8a0-4284-8ff7-c0deed1e6025",
+      "nameEn": "Engine Oil Cooler Assembly 1.4",
+      "mpn": "CO9503",
+      "slug": "1-4-bga-p-292c0052-a8a0-4284-8ff7-c0deed1e6025"
+    },
+    {
+      "id": "2941828f-875c-410a-ba5d-dafc271eb4ae",
+      "nameEn": "DEXRON VI Transmission Fluid",
+      "mpn": "32600",
+      "slug": "dexron-6-febi-p-2941828f-875c-410a-ba5d-dafc271eb4ae"
+    },
+    {
+      "id": "295a9701-432a-4d26-8ca0-386742942db9",
+      "nameEn": "Right Engine Mount",
+      "mpn": "20769",
+      "slug": "flennor-p-295a9701-432a-4d26-8ca0-386742942db9"
+    },
+    {
+      "id": "2bf5391c-3c26-4666-9b26-2df354ecdb34",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "0986479255",
+      "slug": "bosch-p-2bf5391c-3c26-4666-9b26-2df354ecdb34"
+    },
+    {
+      "id": "2d3c558a-a6ef-47f0-8448-080201431a99",
+      "nameEn": "Front Brake Pads",
+      "mpn": "O5P2184A",
+      "slug": "equip-p-2d3c558a-a6ef-47f0-8448-080201431a99"
+    },
+    {
+      "id": "2dcb52fc-90af-4948-8911-fe8fe5f3d58a",
+      "nameEn": "Coolant Expansion Tank without Sensor",
+      "mpn": "343790",
+      "slug": "kale-p-2dcb52fc-90af-4948-8911-fe8fe5f3d58a"
+    },
+    {
+      "id": "2ddd9704-67d0-4cc9-82aa-4ec8ab62d553",
+      "nameEn": "Thermostat Housing Elbow",
+      "mpn": "tm1449",
+      "slug": "ipd-p-2ddd9704-67d0-4cc9-82aa-4ec8ab62d553"
+    },
+    {
+      "id": "2ee49eb4-fa01-4075-817b-f4f919e8ef2c",
+      "nameEn": "Front Strut Mount",
+      "mpn": "26456",
+      "slug": "flennor-p-2ee49eb4-fa01-4075-817b-f4f919e8ef2c"
+    },
+    {
+      "id": "31edcd96-1c68-4d07-93ba-7a1ff03389b9",
+      "nameEn": "Left Inner CV Joint 1.6",
+      "mpn": "31-8009",
+      "slug": "1-6-ipd-p-31edcd96-1c68-4d07-93ba-7a1ff03389b9"
+    },
+    {
+      "id": "3259a896-e074-499c-b519-7b5df1f2969e",
+      "nameEn": "Right Engine Mount",
+      "mpn": "FLN-29586",
+      "slug": "flennor-p-3259a896-e074-499c-b519-7b5df1f2969e"
+    },
+    {
+      "id": "33dbcede-ee4e-495d-90ad-4850810e71ee",
+      "nameEn": "Front Engine Mount",
+      "mpn": "106577",
+      "slug": "febi-p-33dbcede-ee4e-495d-90ad-4850810e71ee"
+    },
+    {
+      "id": "34ca07db-37af-4669-884f-aa0a16bdd147",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "PG1643574180",
+      "slug": "psa-p-34ca07db-37af-4669-884f-aa0a16bdd147"
+    },
+    {
+      "id": "35e0e5a7-abf1-4cdf-95a1-48089eefaf03",
+      "nameEn": "A/C Condenser",
+      "mpn": "350625",
+      "slug": "nrf-p-35e0e5a7-abf1-4cdf-95a1-48089eefaf03"
+    },
+    {
+      "id": "35f6d0e1-2316-4cf4-be1b-acaf75da82e5",
+      "nameEn": "Right Driveshaft Assembly",
+      "mpn": "9677570880",
+      "slug": "gva-p-35f6d0e1-2316-4cf4-be1b-acaf75da82e5"
+    },
+    {
+      "id": "361364ec-aa08-40aa-a20c-90abb3b6e19e",
+      "nameEn": "Rear Engine Mount",
+      "mpn": "37296",
+      "slug": "febi-p-361364ec-aa08-40aa-a20c-90abb3b6e19e"
+    },
+    {
+      "id": "36ca766c-0601-4eb6-8985-2c43f3dab6d1",
+      "nameEn": "Complete Thermostat Housing",
+      "mpn": "27005",
+      "slug": "flennor-p-36ca766c-0601-4eb6-8985-2c43f3dab6d1"
+    },
+    {
+      "id": "383b1681-b152-400c-92b7-f7cd2be0b23d",
+      "nameEn": "Spark Plug Set",
+      "mpn": "WS-1654517280",
+      "slug": "psa-p-383b1681-b152-400c-92b7-f7cd2be0b23d"
+    },
+    {
+      "id": "38c8e47b-bf72-4998-a9d2-345aad2858e4",
+      "nameEn": "Front ABS Sensor",
+      "mpn": "31366",
+      "slug": "abs-flennor-p-38c8e47b-bf72-4998-a9d2-345aad2858e4"
+    },
+    {
+      "id": "39f42179-2f01-4eff-ab7d-ea99bfc34bb0",
+      "nameEn": "Front Crankshaft Oil Seal 1.4",
+      "mpn": "OP55564508",
+      "slug": "1-4-gm-p-39f42179-2f01-4eff-ab7d-ea99bfc34bb0"
+    },
+    {
+      "id": "3b3c48db-924c-48cf-ba48-e0ab741aa2f5",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "8DD355116351",
+      "slug": "hella-pagid-p-3b3c48db-924c-48cf-ba48-e0ab741aa2f5"
+    },
+    {
+      "id": "3e09451c-4bd4-4e24-be63-5d44a46c6275",
+      "nameEn": "Front Brake Pads",
+      "mpn": "RB2369",
+      "slug": "r-brake-p-3e09451c-4bd4-4e24-be63-5d44a46c6275"
+    },
+    {
+      "id": "3f11fb7a-951d-4384-bb27-b745d5b8f456",
+      "nameEn": "Right Engine Mount",
+      "mpn": "Y23007",
+      "slug": "ytt-p-3f11fb7a-951d-4384-bb27-b745d5b8f456"
+    },
+    {
+      "id": "3f8b8074-971f-48e2-b6a3-97a68c0dab11",
+      "nameEn": "Coolant Expansion Tank without Sensor",
+      "mpn": "305.280.014",
+      "slug": "bst-p-3f8b8074-971f-48e2-b6a3-97a68c0dab11"
+    },
+    {
+      "id": "411e0e3a-e329-4bc2-ad20-34aaa621b633",
+      "nameEn": "Left Driveshaft Assembly",
+      "mpn": "30043",
+      "slug": "flennor-p-411e0e3a-e329-4bc2-ad20-34aaa621b633"
+    },
+    {
+      "id": "4135d211-564f-4e53-9c6a-d48c46a552b8",
+      "nameEn": "Front Brake Pads",
+      "mpn": "RB1914",
+      "slug": "r-brake-p-4135d211-564f-4e53-9c6a-d48c46a552b8"
+    },
+    {
+      "id": "4164d8ae-9c80-423f-b701-768f5541aad8",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "BD1559",
+      "slug": "fremax-p-4164d8ae-9c80-423f-b701-768f5541aad8"
+    },
+    {
+      "id": "41e86318-6a7d-4fa8-86cd-c3b2b564f903",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "PSB47107",
+      "slug": "psb-p-41e86318-6a7d-4fa8-86cd-c3b2b564f903"
+    },
+    {
+      "id": "42811153-65fd-4a10-bc60-2818cb75972f",
+      "nameEn": "DEXRON VI Transmission Fluid",
+      "mpn": "ER1690921180",
+      "slug": "dexron-6-eurorepar-p-42811153-65fd-4a10-bc60-2818cb75972f"
+    },
+    {
+      "id": "433820aa-16f7-434a-b0e2-0cda00e599fc",
+      "nameEn": "DEXRON VI Transmission Fluid",
+      "mpn": "20932600",
+      "slug": "dexron-6-swag-p-433820aa-16f7-434a-b0e2-0cda00e599fc"
+    },
+    {
+      "id": "442c4007-0957-4233-bab0-326764da5507",
+      "nameEn": "Front Brake Pads",
+      "mpn": "2156010",
+      "slug": "rh-p-442c4007-0957-4233-bab0-326764da5507"
+    },
+    {
+      "id": "44466487-8d08-43ae-8803-44e67b8359ad",
+      "nameEn": "A/C Compressor 1.4",
+      "mpn": "1752151001",
+      "slug": "1-4-jct-p-44466487-8d08-43ae-8803-44e67b8359ad"
+    },
+    {
+      "id": "447a03b3-806f-461d-8fbf-3820dc6119c9",
+      "nameEn": "Rear Left Control Arm",
+      "mpn": "O-1019",
+      "slug": "teknorot-spe-p-447a03b3-806f-461d-8fbf-3820dc6119c9"
+    },
+    {
+      "id": "44d64fde-60d4-46f6-9ab0-1e496cdcf587",
+      "nameEn": "Front Stabilizer Link",
+      "mpn": "TOTRP-656",
+      "slug": "teknorot-spe-p-44d64fde-60d4-46f6-9ab0-1e496cdcf587"
+    },
+    {
+      "id": "45ce66b3-9bf4-421a-ac86-5b3340294f1a",
+      "nameEn": "Front Brake Pads",
+      "mpn": "FBP-1481",
+      "slug": "fremax-p-45ce66b3-9bf4-421a-ac86-5b3340294f1a"
+    },
+    {
+      "id": "471bd44f-ebbd-47ba-8e20-c50b2816b99c",
+      "nameEn": "Transmission Mount",
+      "mpn": "PG9673768480",
+      "slug": "psa-p-471bd44f-ebbd-47ba-8e20-c50b2816b99c"
+    },
+    {
+      "id": "47fa1c49-295d-40bd-9cf7-eb4ddc428865",
+      "nameEn": "Engine Oil Cooler Assembly 1.6",
+      "mpn": "353420",
+      "slug": "1-6-kale-p-47fa1c49-295d-40bd-9cf7-eb4ddc428865"
+    },
+    {
+      "id": "481172ee-95e4-4837-9700-a95ca7169bd9",
+      "nameEn": "Front Right Shock Absorber",
+      "mpn": "95320365",
+      "slug": "gm-p-481172ee-95e4-4837-9700-a95ca7169bd9"
+    },
+    {
+      "id": "48570693-9085-4619-ab2d-4f6161baa77a",
+      "nameEn": "Fuel Pump",
+      "mpn": "13577669",
+      "slug": "avortex-p-48570693-9085-4619-ab2d-4f6161baa77a"
+    },
+    {
+      "id": "48b0c15e-cbd4-491d-a74b-70148a293759",
+      "nameEn": "Left Transmission Mount",
+      "mpn": "FLN-29547",
+      "slug": "flennor-p-48b0c15e-cbd4-491d-a74b-70148a293759"
+    },
+    {
+      "id": "48bacf10-931f-41ca-9352-af98af8c48ad",
+      "nameEn": "Engine Oil Cooler Assembly 1.4",
+      "mpn": "305.570.003",
+      "slug": "1-4-bst-p-48bacf10-931f-41ca-9352-af98af8c48ad"
+    },
+    {
+      "id": "4920622b-677e-44b1-b8e3-6b3cb8fd8f76",
+      "nameEn": "Front Right Shock Absorber",
+      "mpn": "OP9827238280",
+      "slug": "psa-p-4920622b-677e-44b1-b8e3-6b3cb8fd8f76"
+    },
+    {
+      "id": "4a350b2d-36a4-49ab-9df6-9b6c4540e614",
+      "nameEn": "Water Pump Belt 3PK576",
+      "mpn": "20348",
+      "slug": "3pk576-flennor-p-4a350b2d-36a4-49ab-9df6-9b6c4540e614"
+    },
+    {
+      "id": "4aae6781-0aa8-4eb7-98b5-a63a1cf24640",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "42012",
+      "slug": "flennor-p-4aae6781-0aa8-4eb7-98b5-a63a1cf24640"
+    },
+    {
+      "id": "4af70a50-2d5b-47a3-b3e2-5f3c7db305c6",
+      "nameEn": "Right Engine Mount",
+      "mpn": "4323001",
+      "slug": "lemforder-p-4af70a50-2d5b-47a3-b3e2-5f3c7db305c6"
+    },
+    {
+      "id": "4b7f984a-cabf-4815-874d-157544b78a17",
+      "nameEn": "Front Crankshaft Oil Seal 1.4",
+      "mpn": "OS1360",
+      "slug": "1-4-bga-p-4b7f984a-cabf-4815-874d-157544b78a17"
+    },
+    {
+      "id": "4b9ab4c2-6398-45ec-a775-782383dcb1ac",
+      "nameEn": "Rear ABS Sensor",
+      "mpn": "51197",
+      "slug": "abs-bremi-p-4b9ab4c2-6398-45ec-a775-782383dcb1ac"
+    },
+    {
+      "id": "4decbb5b-a4d4-46de-b623-74411113f7bd",
+      "nameEn": "Front Engine Mount",
+      "mpn": "13248493",
+      "slug": "avortex-p-4decbb5b-a4d4-46de-b623-74411113f7bd"
+    },
+    {
+      "id": "4ed3a8c7-783a-4548-83ee-5f3db2e5c491",
+      "nameEn": "Thermostat Housing Elbow",
+      "mpn": "SM255493557",
+      "slug": "smg-p-4ed3a8c7-783a-4548-83ee-5f3db2e5c491"
+    },
+    {
+      "id": "4eee04d6-33b4-456a-ab85-9ac4d650d90a",
+      "nameEn": "Right Engine Mount",
+      "mpn": "305.160.001",
+      "slug": "bst-p-4eee04d6-33b4-456a-ab85-9ac4d650d90a"
+    },
+    {
+      "id": "4f867321-6fec-4033-8e22-9ec19ec31a81",
+      "nameEn": "Front Brake Pads",
+      "mpn": "ER1667817080",
+      "slug": "eurorepar-p-4f867321-6fec-4033-8e22-9ec19ec31a81"
+    },
+    {
+      "id": "515ec4fb-1429-400c-a12b-753dc0c91209",
+      "nameEn": "Water Pump 1.4",
+      "mpn": "95531269V",
+      "slug": "1-4-npww-p-515ec4fb-1429-400c-a12b-753dc0c91209"
+    },
+    {
+      "id": "52ba54f6-110f-4d25-bf34-6bdb0c6f210d",
+      "nameEn": "Front Brake Pads",
+      "mpn": "OP1693580680",
+      "slug": "psa-p-52ba54f6-110f-4d25-bf34-6bdb0c6f210d"
+    },
+    {
+      "id": "53c79c7b-a2ad-4c3b-9758-c70f9110a81b",
+      "nameEn": "Right Driveshaft Assembly",
+      "mpn": "OP9811933980",
+      "slug": "psa-p-53c79c7b-a2ad-4c3b-9758-c70f9110a81b"
+    },
+    {
+      "id": "53ce7c24-ccb4-4b00-90f3-ca9ad451ded9",
+      "nameEn": "Inner Tie Rod",
+      "mpn": "3690101",
+      "slug": "lemforder-p-53ce7c24-ccb4-4b00-90f3-ca9ad451ded9"
+    },
+    {
+      "id": "54c08fde-f525-4f8b-b8c1-a58e2cf81100",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "RDO-059",
+      "slug": "deutsch-bar-p-54c08fde-f525-4f8b-b8c1-a58e2cf81100"
+    },
+    {
+      "id": "55674f94-a5ba-4714-b880-3eef3913610e",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "108680",
+      "slug": "febi-p-55674f94-a5ba-4714-b880-3eef3913610e"
+    },
+    {
+      "id": "55c866bf-41c9-4d92-91b3-811feeaa6193",
+      "nameEn": "Front Left Steel Control Arm",
+      "mpn": "4355801",
+      "slug": "lemforder-p-55c866bf-41c9-4d92-91b3-811feeaa6193"
+    },
+    {
+      "id": "55e48ebd-da92-4796-a040-a0b6be7212e1",
+      "nameEn": "Large Control Arm Bushing",
+      "mpn": "26957",
+      "slug": "flennor-p-55e48ebd-da92-4796-a040-a0b6be7212e1"
+    },
+    {
+      "id": "56375308-bcb8-43b5-b7a9-5f23903b35be",
+      "nameEn": "Radiator Cooling Fan",
+      "mpn": "47878",
+      "slug": "nrf-p-56375308-bcb8-43b5-b7a9-5f23903b35be"
+    },
+    {
+      "id": "59d3afe4-e5aa-4fe0-8101-549da322d9a5",
+      "nameEn": "Radiator Cooling Fan",
+      "mpn": "419800",
+      "slug": "kale-p-59d3afe4-e5aa-4fe0-8101-549da322d9a5"
+    },
+    {
+      "id": "5b70de16-c21b-4ad7-8cd3-6b84715023ed",
+      "nameEn": "Rear Engine Mount",
+      "mpn": "00100015",
+      "slug": "makanel-p-5b70de16-c21b-4ad7-8cd3-6b84715023ed"
+    },
+    {
+      "id": "5bf7fa35-bc87-4157-a376-7432669d5c82",
+      "nameEn": "Engine Oil Cooler Assembly 1.6",
+      "mpn": "305.570.001",
+      "slug": "1-6-bst-p-5bf7fa35-bc87-4157-a376-7432669d5c82"
+    },
+    {
+      "id": "5c1b6cc8-cfd1-4d66-9872-77883d0ba39a",
+      "nameEn": "Right Driveshaft Assembly",
+      "mpn": "OP-9677570880",
+      "slug": "nes-p-5c1b6cc8-cfd1-4d66-9872-77883d0ba39a"
+    },
+    {
+      "id": "5c6e11c9-04eb-4203-a452-1f51e3253d01",
+      "nameEn": "Front Strut Mount",
+      "mpn": "4254301",
+      "slug": "lemforder-p-5c6e11c9-04eb-4203-a452-1f51e3253d01"
+    },
+    {
+      "id": "5d607dbf-6098-4481-95d0-77a9a66c6428",
+      "nameEn": "Ignition Coil 1.6",
+      "mpn": "20547",
+      "slug": "1-6-bremi-p-5d607dbf-6098-4481-95d0-77a9a66c6428"
+    },
+    {
+      "id": "5d723145-4b65-4dec-9d2c-e54599469681",
+      "nameEn": "Transmission Mount",
+      "mpn": "9824312980",
+      "slug": "psa-p-5d723145-4b65-4dec-9d2c-e54599469681"
+    },
+    {
+      "id": "5dc51615-4dfa-47b2-afcb-d562b4db6124",
+      "nameEn": "Fuel Pump 1.6",
+      "mpn": "8TF358304141",
+      "slug": "1-6-hella-p-5dc51615-4dfa-47b2-afcb-d562b4db6124"
+    },
+    {
+      "id": "63b0d2c1-d5a4-4117-9410-aeba14a06173",
+      "nameEn": "Front Brake Pads",
+      "mpn": "FBP-1724",
+      "slug": "fremax-p-63b0d2c1-d5a4-4117-9410-aeba14a06173"
+    },
+    {
+      "id": "64a1f1da-f542-4da3-8a70-32b8a0b38b63",
+      "nameEn": "Radiator 1.6",
+      "mpn": "49718",
+      "slug": "1-6-flennor-p-64a1f1da-f542-4da3-8a70-32b8a0b38b63"
+    },
+    {
+      "id": "66447444-a280-46f0-b284-8344cb391208",
+      "nameEn": "Large Control Arm Bushing",
+      "mpn": "3645801",
+      "slug": "lemforder-p-66447444-a280-46f0-b284-8344cb391208"
+    },
+    {
+      "id": "66fb0f02-46d4-465b-89b5-6b9391b746d3",
+      "nameEn": "Air Filter 1.6",
+      "mpn": "WA9654",
+      "slug": "1-6-wix-p-66fb0f02-46d4-465b-89b5-6b9391b746d3"
+    },
+    {
+      "id": "679d730f-0e42-487c-9a9d-ff8971e4e21b",
+      "nameEn": "Rear Engine Mount",
+      "mpn": "29287",
+      "slug": "flennor-p-679d730f-0e42-487c-9a9d-ff8971e4e21b"
+    },
+    {
+      "id": "67daba28-d36d-4b74-9148-bb1888f1615c",
+      "nameEn": "Front Left Steel Control Arm",
+      "mpn": "P-699",
+      "slug": "teknorot-spe-p-67daba28-d36d-4b74-9148-bb1888f1615c"
+    },
+    {
+      "id": "683f118f-9a25-4bfe-b466-5287f23a370f",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "8DD355108371",
+      "slug": "hella-pagid-p-683f118f-9a25-4bfe-b466-5287f23a370f"
+    },
+    {
+      "id": "68654266-cd60-4bba-b3a9-5f5e103f9734",
+      "nameEn": "Front Stabilizer Link",
+      "mpn": "19397",
+      "slug": "febi-p-68654266-cd60-4bba-b3a9-5f5e103f9734"
+    },
+    {
+      "id": "68afceb8-ae64-4eae-99d3-506bd3e38a5d",
+      "nameEn": "Front Strut Mount with Bearing",
+      "mpn": "26198",
+      "slug": "flennor-p-68afceb8-ae64-4eae-99d3-506bd3e38a5d"
+    },
+    {
+      "id": "68db418c-06f9-47c6-93c2-793a35e9ce5e",
+      "nameEn": "Coolant Expansion Tank Cap",
+      "mpn": "135000353",
+      "slug": "avortex-p-68db418c-06f9-47c6-93c2-793a35e9ce5e"
+    },
+    {
+      "id": "69a17fdb-bfcc-4fd1-9f31-2c8ee4dbd063",
+      "nameEn": "Bonnet Gas Strut",
+      "mpn": "D5037",
+      "slug": "ytt-p-69a17fdb-bfcc-4fd1-9f31-2c8ee4dbd063"
+    },
+    {
+      "id": "69afde9f-d377-4b61-a636-619c8f4ea023",
+      "nameEn": "A/C Compressor 1.4",
+      "mpn": "1752151000",
+      "slug": "1-4-jct-p-69afde9f-d377-4b61-a636-619c8f4ea023"
+    },
+    {
+      "id": "6b1c63c6-b017-46b6-986a-86c23689d9b0",
+      "nameEn": "Fuel Filter",
+      "mpn": "WF8101",
+      "slug": "wix-p-6b1c63c6-b017-46b6-986a-86c23689d9b0"
+    },
+    {
+      "id": "6c1d7058-ef51-4146-b20c-0f73d84d05b1",
+      "nameEn": "Spark Plug Set",
+      "mpn": "OP25193473",
+      "slug": "gm-p-6c1d7058-ef51-4146-b20c-0f73d84d05b1"
+    },
+    {
+      "id": "6cfc2c70-a409-4c5d-bdcd-a2926ef342a9",
+      "nameEn": "Radiator 1.6",
+      "mpn": "550049",
+      "slug": "1-6-nrf-p-6cfc2c70-a409-4c5d-bdcd-a2926ef342a9"
+    },
+    {
+      "id": "6d2cc85f-154a-4109-be93-6d2a6efee8b5",
+      "nameEn": "Crankshaft Position Sensor 1.4",
+      "mpn": "OP25195551",
+      "slug": "1-4-gm-p-6d2cc85f-154a-4109-be93-6d2a6efee8b5"
+    },
+    {
+      "id": "6dbbec5c-e079-448c-b6d6-753438352af5",
+      "nameEn": "Right Driveshaft Assembly",
+      "mpn": "22796269",
+      "slug": "gva-p-6dbbec5c-e079-448c-b6d6-753438352af5"
+    },
+    {
+      "id": "6ec9bf71-e704-46ea-9f0a-d019f5a99d00",
+      "nameEn": "Alternator Belt Tensioner Kit",
+      "mpn": "1688197180",
+      "slug": "psa-p-6ec9bf71-e704-46ea-9f0a-d019f5a99d00"
+    },
+    {
+      "id": "6f47944b-f28e-435a-b2ac-96d982403fe2",
+      "nameEn": "Inner Tie Rod",
+      "mpn": "TOTRO-483",
+      "slug": "teknorot-spe-p-6f47944b-f28e-435a-b2ac-96d982403fe2"
+    },
+    {
+      "id": "6fb9adcf-30ae-425b-a1ec-ff6051c17b87",
+      "nameEn": "Fuel Pump",
+      "mpn": "1123003600",
+      "slug": "apart-p-6fb9adcf-30ae-425b-a1ec-ff6051c17b87"
+    },
+    {
+      "id": "6fc8cec9-2ac6-41c0-bede-38c6053ef49e",
+      "nameEn": "Rear Right Control Arm",
+      "mpn": "O-1018",
+      "slug": "teknorot-spe-p-6fc8cec9-2ac6-41c0-bede-38c6053ef49e"
+    },
+    {
+      "id": "70599658-c113-4531-bc9c-b69ebd48963b",
+      "nameEn": "Right Engine Mount",
+      "mpn": "180536",
+      "slug": "febi-p-70599658-c113-4531-bc9c-b69ebd48963b"
+    },
+    {
+      "id": "71839c21-f80b-4cbb-885a-3119c12330d8",
+      "nameEn": "Engine Oil Cooler Assembly 1.6",
+      "mpn": "CO9501",
+      "slug": "1-6-bga-p-71839c21-f80b-4cbb-885a-3119c12330d8"
+    },
+    {
+      "id": "722809ad-bd45-41fe-ba8e-50c53ea13cd8",
+      "nameEn": "Front Brake Pads",
+      "mpn": "1697651980-WS",
+      "slug": "eurorepar-p-722809ad-bd45-41fe-ba8e-50c53ea13cd8"
+    },
+    {
+      "id": "72c0e2a4-1f62-4fd2-bd1e-38b28075a285",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "92243303",
+      "slug": "textar-p-72c0e2a4-1f62-4fd2-bd1e-38b28075a285"
+    },
+    {
+      "id": "73c15b43-217c-4f78-b2d4-b9d30e120411",
+      "nameEn": "Water Pump 1.4",
+      "mpn": "CP3826",
+      "slug": "1-4-bga-p-73c15b43-217c-4f78-b2d4-b9d30e120411"
+    },
+    {
+      "id": "7521fbf5-58fe-46f3-b2e9-56914580a001",
+      "nameEn": "Water Pump 1.4",
+      "mpn": "25193406",
+      "slug": "1-4-avortex-p-7521fbf5-58fe-46f3-b2e9-56914580a001"
+    },
+    {
+      "id": "785cd542-11a2-493d-a573-489d9184c2b9",
+      "nameEn": "Fuel Pump",
+      "mpn": "1123002600",
+      "slug": "apart-p-785cd542-11a2-493d-a573-489d9184c2b9"
+    },
+    {
+      "id": "7a7a3a86-1aaa-485f-aeea-2c03616a12ca",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "WS-4249K1",
+      "slug": "psa-p-7a7a3a86-1aaa-485f-aeea-2c03616a12ca"
+    },
+    {
+      "id": "7b37ab39-20ea-43a2-95fc-a304fa55f5d5",
+      "nameEn": "Coolant Expansion Tank Cap",
+      "mpn": "1306.J5",
+      "slug": "avortex-p-7b37ab39-20ea-43a2-95fc-a304fa55f5d5"
+    },
+    {
+      "id": "7b94409a-bf9b-4bfd-96e6-1d5a28b65a9b",
+      "nameEn": "Oil Cooler Gasket Set",
+      "mpn": "47198",
+      "slug": "flennor-p-7b94409a-bf9b-4bfd-96e6-1d5a28b65a9b"
+    },
+    {
+      "id": "7bbab1b1-3f1e-4cb5-8d38-3a5760fd67b1",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "10-50212",
+      "slug": "ayd-p-7bbab1b1-3f1e-4cb5-8d38-3a5760fd67b1"
+    },
+    {
+      "id": "7c5ce68c-05b2-4a15-9e86-a364f4ed91c3",
+      "nameEn": "Fuel Pump",
+      "mpn": "9815895280",
+      "slug": "psa-p-7c5ce68c-05b2-4a15-9e86-a364f4ed91c3"
+    },
+    {
+      "id": "7ca9a235-86ef-44e7-8b8a-24428bcb43a5",
+      "nameEn": "Water Pump Belt 3PK576",
+      "mpn": "6503318580",
+      "slug": "3pk576-psa-p-7ca9a235-86ef-44e7-8b8a-24428bcb43a5"
+    },
+    {
+      "id": "7d36bc29-d975-4797-ae01-bf93552b2a53",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "PCD10862",
+      "slug": "don-p-7d36bc29-d975-4797-ae01-bf93552b2a53"
+    },
+    {
+      "id": "7d99e501-c34d-4407-b8c2-5a1af9667aae",
+      "nameEn": "Left Driveshaft Assembly",
+      "mpn": "31-8011",
+      "slug": "ipd-p-7d99e501-c34d-4407-b8c2-5a1af9667aae"
+    },
+    {
+      "id": "7ec88181-d569-4067-83b0-73079e800604",
+      "nameEn": "Water Pump 1.4",
+      "mpn": "47896",
+      "slug": "1-4-flennor-p-7ec88181-d569-4067-83b0-73079e800604"
+    },
+    {
+      "id": "7fe7534d-4507-4878-936a-3bdf540015ec",
+      "nameEn": "Rear Left Control Arm",
+      "mpn": "4236701",
+      "slug": "lemforder-p-7fe7534d-4507-4878-936a-3bdf540015ec"
+    },
+    {
+      "id": "804c8807-ec0d-4647-ad49-aeaba2d7b9a2",
+      "nameEn": "Right Inner CV Joint 1.6",
+      "mpn": "31-8008",
+      "slug": "1-6-ipd-p-804c8807-ec0d-4647-ad49-aeaba2d7b9a2"
+    },
+    {
+      "id": "81ef7453-be5b-46e1-8076-1960b4280c09",
+      "nameEn": "Right Inner CV Joint 1.6",
+      "mpn": "1402601197",
+      "slug": "1-6-tenda-p-81ef7453-be5b-46e1-8076-1960b4280c09"
+    },
+    {
+      "id": "82690a10-b26c-4387-adca-9a769f06df9f",
+      "nameEn": "Engine Oil Cooler Assembly 1.6",
+      "mpn": "31315",
+      "slug": "1-6-nrf-p-82690a10-b26c-4387-adca-9a769f06df9f"
+    },
+    {
+      "id": "83145ea4-3719-475f-8fda-355bbd930b77",
+      "nameEn": "Front Brake Pads",
+      "mpn": "2138502",
+      "slug": "rh-p-83145ea4-3719-475f-8fda-355bbd930b77"
+    },
+    {
+      "id": "860f6b04-6be5-443e-864b-75264df34419",
+      "nameEn": "Front Brake Pads",
+      "mpn": "1647874280-WS",
+      "slug": "psa-p-860f6b04-6be5-443e-864b-75264df34419"
+    },
+    {
+      "id": "86ff3d4f-01d3-428f-9a07-50dba849dd42",
+      "nameEn": "Fuel Pump",
+      "mpn": "1674216980",
+      "slug": "psa-p-86ff3d4f-01d3-428f-9a07-50dba849dd42"
+    },
+    {
+      "id": "87f63d76-34d1-4654-a0cc-7ab71e56af98",
+      "nameEn": "Transmission Mount",
+      "mpn": "49108",
+      "slug": "metalcaucho-p-87f63d76-34d1-4654-a0cc-7ab71e56af98"
+    },
+    {
+      "id": "889d6c55-44ef-45f6-b1bc-8a7288fa9daa",
+      "nameEn": "Rear Crankshaft Oil Seal 1.6",
+      "mpn": "OC6303",
+      "slug": "1-6-bga-p-889d6c55-44ef-45f6-b1bc-8a7288fa9daa"
+    },
+    {
+      "id": "895baeb9-de1f-4e94-8263-8dc5c2d3b687",
+      "nameEn": "Large Control Arm Bushing",
+      "mpn": "TOTRSB-214",
+      "slug": "teknorot-p-895baeb9-de1f-4e94-8263-8dc5c2d3b687"
+    },
+    {
+      "id": "89a11420-21be-4b94-bb5c-69d569aed2e0",
+      "nameEn": "Front Strut Mount",
+      "mpn": "100702",
+      "slug": "febi-p-89a11420-21be-4b94-bb5c-69d569aed2e0"
+    },
+    {
+      "id": "8abdad2c-df21-4722-abaa-896d498888d2",
+      "nameEn": "Right Engine Mount",
+      "mpn": "46022",
+      "slug": "febi-p-8abdad2c-df21-4722-abaa-896d498888d2"
+    },
+    {
+      "id": "8af231a1-cd8b-476c-ab0b-d8f7f84544a4",
+      "nameEn": "Spark Plug Set",
+      "mpn": "0242135518",
+      "slug": "bosch-p-8af231a1-cd8b-476c-ab0b-d8f7f84544a4"
+    },
+    {
+      "id": "8ba124da-19c0-4333-bbae-25d94be840a8",
+      "nameEn": "Front Right Steel Control Arm",
+      "mpn": "ER1682729080",
+      "slug": "eurorepar-p-8ba124da-19c0-4333-bbae-25d94be840a8"
+    },
+    {
+      "id": "8c3a32a5-c36a-471d-a2f9-a49c5ddc26e7",
+      "nameEn": "Thermostat Housing Elbow",
+      "mpn": "9812131480",
+      "slug": "psa-p-8c3a32a5-c36a-471d-a2f9-a49c5ddc26e7"
+    },
+    {
+      "id": "8e643416-6e36-45e7-b879-665e94b79b34",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "0986479C25",
+      "slug": "bosch-p-8e643416-6e36-45e7-b879-665e94b79b34"
+    },
+    {
+      "id": "8f7c9de8-955e-4c5c-aa60-cc68e7f7f06c",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "ER1687772080",
+      "slug": "eurorepar-p-8f7c9de8-955e-4c5c-aa60-cc68e7f7f06c"
+    },
+    {
+      "id": "9008659c-acae-4e8c-9681-ddb466d2beec",
+      "nameEn": "A/C Condenser",
+      "mpn": "305.280.026",
+      "slug": "bst-p-9008659c-acae-4e8c-9681-ddb466d2beec"
+    },
+    {
+      "id": "9140991b-0dcc-42e3-8254-d0a8a02667da",
+      "nameEn": "Front Left Steel Control Arm",
+      "mpn": "10668",
+      "slug": "flennor-p-9140991b-0dcc-42e3-8254-d0a8a02667da"
+    },
+    {
+      "id": "91a81064-932e-4767-97ac-b832e6ebae86",
+      "nameEn": "Inner Tie Rod",
+      "mpn": "18132",
+      "slug": "flennor-p-91a81064-932e-4767-97ac-b832e6ebae86"
+    },
+    {
+      "id": "92575df3-a766-4256-901e-b3dfaf0da2ac",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "0986479514",
+      "slug": "bosch-p-92575df3-a766-4256-901e-b3dfaf0da2ac"
+    },
+    {
+      "id": "93e8ddcd-9c34-4efc-bf5e-1cf91f4b965c",
+      "nameEn": "Front Right Shock Absorber",
+      "mpn": "302394R",
+      "slug": "isq-p-93e8ddcd-9c34-4efc-bf5e-1cf91f4b965c"
+    },
+    {
+      "id": "95882c22-3e27-49df-952e-4c2c83a2489b",
+      "nameEn": "Water Pump 1.4",
+      "mpn": "PA1285",
+      "slug": "1-4-graf-p-95882c22-3e27-49df-952e-4c2c83a2489b"
+    },
+    {
+      "id": "95c757f8-a64a-442e-be1c-ae08a8170def",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "PSB47206",
+      "slug": "psb-p-95c757f8-a64a-442e-be1c-ae08a8170def"
+    },
+    {
+      "id": "95f95d4a-3bdf-4f7c-99d3-9ac4b49cc5fd",
+      "nameEn": "Tailgate Gas Strut",
+      "mpn": "132000016",
+      "slug": "avortex-p-95f95d4a-3bdf-4f7c-99d3-9ac4b49cc5fd"
+    },
+    {
+      "id": "9721bed6-b5d2-4cf0-8375-fdd0061dcb5b",
+      "nameEn": "Valve Cover Gasket 1.6",
+      "mpn": "440514H",
+      "slug": "1-6-corteco-p-9721bed6-b5d2-4cf0-8375-fdd0061dcb5b"
+    },
+    {
+      "id": "9746f2ba-63fb-44c0-96ad-dbd9afc04f08",
+      "nameEn": "Left Transmission Mount",
+      "mpn": "9806658980-WS",
+      "slug": "psa-p-9746f2ba-63fb-44c0-96ad-dbd9afc04f08"
+    },
+    {
+      "id": "97525787-4ae2-410c-91d2-5102f9017ec7",
+      "nameEn": "Ignition Coil 1.6",
+      "mpn": "SMI1208098",
+      "slug": "1-6-smg-p-97525787-4ae2-410c-91d2-5102f9017ec7"
+    },
+    {
+      "id": "98a1a021-0a66-4e74-8ed3-9a0d7623bd24",
+      "nameEn": "Inner Tie Rod",
+      "mpn": "48063",
+      "slug": "febi-p-98a1a021-0a66-4e74-8ed3-9a0d7623bd24"
+    },
+    {
+      "id": "990d8213-9aa9-4a58-a986-154eb1f71dbd",
+      "nameEn": "Fuel Pump 1.6",
+      "mpn": "77504E",
+      "slug": "1-6-meat-doria-p-990d8213-9aa9-4a58-a986-154eb1f71dbd"
+    },
+    {
+      "id": "993539f5-ff0c-4f5b-b264-0f3214577ebe",
+      "nameEn": "Air Filter 1.4",
+      "mpn": "1613721980",
+      "slug": "1-4-eurorepar-p-993539f5-ff0c-4f5b-b264-0f3214577ebe"
+    },
+    {
+      "id": "9b01b54f-24fd-4627-93e9-97cb90573eaa",
+      "nameEn": "Front Strut Mount with Bearing",
+      "mpn": "33108909",
+      "slug": "swag-p-9b01b54f-24fd-4627-93e9-97cb90573eaa"
+    },
+    {
+      "id": "9c81eb88-93d3-4a64-bff1-63a4dedaec1e",
+      "nameEn": "Rear Right Control Arm",
+      "mpn": "4236801",
+      "slug": "lemforder-p-9c81eb88-93d3-4a64-bff1-63a4dedaec1e"
+    },
+    {
+      "id": "9cbe1973-94d9-432d-b3b1-9c176a68edae",
+      "nameEn": "Left Driveshaft Assembly",
+      "mpn": "OP9811934080",
+      "slug": "psa-p-9cbe1973-94d9-432d-b3b1-9c176a68edae"
+    },
+    {
+      "id": "9e5b94d2-209f-47df-be11-5c5e2b5c5bbd",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "PSB151037",
+      "slug": "psb-p-9e5b94d2-209f-47df-be11-5c5e2b5c5bbd"
+    },
+    {
+      "id": "a33fe444-f52b-4592-8b7f-3400bfc43f5d",
+      "nameEn": "Radiator 1.6",
+      "mpn": "PA3370D",
+      "slug": "1-6-ropas-p-a33fe444-f52b-4592-8b7f-3400bfc43f5d"
+    },
+    {
+      "id": "a4cc5941-dd30-4d98-9aa2-71350b839944",
+      "nameEn": "Front Strut Mount",
+      "mpn": "62939133",
+      "slug": "swag-p-a4cc5941-dd30-4d98-9aa2-71350b839944"
+    },
+    {
+      "id": "a4d8dfae-aa20-456e-8c70-e167745e6ef9",
+      "nameEn": "Front Brake Pads",
+      "mpn": "1695249780-WS",
+      "slug": "psa-p-a4d8dfae-aa20-456e-8c70-e167745e6ef9"
+    },
+    {
+      "id": "a4e7ec6c-c27a-48be-972a-f34c38291413",
+      "nameEn": "Right Engine Mount",
+      "mpn": "13227712",
+      "slug": "avortex-p-a4e7ec6c-c27a-48be-972a-f34c38291413"
+    },
+    {
+      "id": "a52ab1c0-7d10-4bbb-a2ff-8cbe2fa61cae",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "RFP-050",
+      "slug": "deutsch-bar-p-a52ab1c0-7d10-4bbb-a2ff-8cbe2fa61cae"
+    },
+    {
+      "id": "a5c08204-712b-42f7-8c4c-c79757d3452f",
+      "nameEn": "Large Control Arm Bushing",
+      "mpn": "SPE5515185",
+      "slug": "spe-p-a5c08204-712b-42f7-8c4c-c79757d3452f"
+    },
+    {
+      "id": "a63194de-67bb-4363-a68c-4fe912315770",
+      "nameEn": "Rear Right Control Arm",
+      "mpn": "OP22940357",
+      "slug": "gm-p-a63194de-67bb-4363-a68c-4fe912315770"
+    },
+    {
+      "id": "a6d74de5-7d44-4841-aeeb-3cd4b661244d",
+      "nameEn": "Ignition Coil 1.6",
+      "mpn": "GN1023412B1",
+      "slug": "1-6-delphi-p-a6d74de5-7d44-4841-aeeb-3cd4b661244d"
+    },
+    {
+      "id": "a7185eb2-da68-434f-bcb5-224d4934991b",
+      "nameEn": "Left Driveshaft Assembly",
+      "mpn": "13362755",
+      "slug": "gva-p-a7185eb2-da68-434f-bcb5-224d4934991b"
+    },
+    {
+      "id": "a7f3715d-b18b-407c-931e-ab4dc08712b4",
+      "nameEn": "Fuel Pump",
+      "mpn": "PG9839248580",
+      "slug": "psa-p-a7f3715d-b18b-407c-931e-ab4dc08712b4"
+    },
+    {
+      "id": "a8b5d6f6-e338-41ce-8115-2d196c4ff616",
+      "nameEn": "Water Pump 1.4",
+      "mpn": "SMU1334128",
+      "slug": "1-4-smg-p-a8b5d6f6-e338-41ce-8115-2d196c4ff616"
+    },
+    {
+      "id": "ab9cb68c-adaf-4bd2-b019-17b709df32e1",
+      "nameEn": "Rear Right Control Arm",
+      "mpn": "11933",
+      "slug": "flennor-p-ab9cb68c-adaf-4bd2-b019-17b709df32e1"
+    },
+    {
+      "id": "ac1f865c-0b63-462b-9136-8e642ebbec31",
+      "nameEn": "Front ABS Sensor",
+      "mpn": "51046",
+      "slug": "abs-bremi-p-ac1f865c-0b63-462b-9136-8e642ebbec31"
+    },
+    {
+      "id": "ad844bda-a693-45d4-896a-eafed417beb6",
+      "nameEn": "Fuel Pump",
+      "mpn": "305.210.010",
+      "slug": "bst-p-ad844bda-a693-45d4-896a-eafed417beb6"
+    },
+    {
+      "id": "adab1ce0-1a09-4150-b189-96f906470b6a",
+      "nameEn": "Bonnet Gas Strut",
+      "mpn": "720826",
+      "slug": "stabilus-p-adab1ce0-1a09-4150-b189-96f906470b6a"
+    },
+    {
+      "id": "aea725ab-fabf-4ab1-9ce2-e3ec7a225aba",
+      "nameEn": "Right Engine Mount",
+      "mpn": "9824344480",
+      "slug": "psa-p-aea725ab-fabf-4ab1-9ce2-e3ec7a225aba"
+    },
+    {
+      "id": "afc77e0f-7e6f-4109-a6e3-4b05a3310af3",
+      "nameEn": "Front Strut Mount",
+      "mpn": "39133",
+      "slug": "febi-p-afc77e0f-7e6f-4109-a6e3-4b05a3310af3"
+    },
+    {
+      "id": "b0daf137-d4dd-4f21-96ac-65a51235f99d",
+      "nameEn": "Right Engine Mount",
+      "mpn": "13444859",
+      "slug": "avortex-p-b0daf137-d4dd-4f21-96ac-65a51235f99d"
+    },
+    {
+      "id": "b20c93a9-8a5c-4410-a327-764061f1089a",
+      "nameEn": "Air Filter 1.6",
+      "mpn": "1613722380",
+      "slug": "1-6-eurorepar-p-b20c93a9-8a5c-4410-a327-764061f1089a"
+    },
+    {
+      "id": "b298aa75-2486-44b4-b87d-ed5c7676cb11",
+      "nameEn": "Complete Thermostat Housing",
+      "mpn": "9807198480-WS",
+      "slug": "psa-p-b298aa75-2486-44b4-b87d-ed5c7676cb11"
+    },
+    {
+      "id": "b2f6ff74-2d63-4b08-86cd-859e4263f323",
+      "nameEn": "Front Stabilizer Link",
+      "mpn": "WS-9844264780",
+      "slug": "psa-p-b2f6ff74-2d63-4b08-86cd-859e4263f323"
+    },
+    {
+      "id": "b3b43d8e-a72a-4aec-8561-f74f17d53671",
+      "nameEn": "Intercooler",
+      "mpn": "342815",
+      "slug": "kale-p-b3b43d8e-a72a-4aec-8561-f74f17d53671"
+    },
+    {
+      "id": "b4ece0b0-320a-4921-80cd-2250dbd0feb7",
+      "nameEn": "Fuel Pump",
+      "mpn": "1123005600",
+      "slug": "apart-p-b4ece0b0-320a-4921-80cd-2250dbd0feb7"
+    },
+    {
+      "id": "b540e550-042c-476d-acc1-5c68cac04d4c",
+      "nameEn": "Rear Engine Mount",
+      "mpn": "3581901",
+      "slug": "lemforder-p-b540e550-042c-476d-acc1-5c68cac04d4c"
+    },
+    {
+      "id": "b5cc9f7a-4de8-4c3e-8412-0ddb3b6cff10",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "0986479543",
+      "slug": "bosch-p-b5cc9f7a-4de8-4c3e-8412-0ddb3b6cff10"
+    },
+    {
+      "id": "b6785377-7a07-4edc-84c6-fd0bcdf73e76",
+      "nameEn": "Fuel Pump",
+      "mpn": "1123001600",
+      "slug": "apart-p-b6785377-7a07-4edc-84c6-fd0bcdf73e76"
+    },
+    {
+      "id": "b81bcf6b-2b78-4ab7-8c0e-ccd1f0c8391f",
+      "nameEn": "Spark Plug Set",
+      "mpn": "0242145606",
+      "slug": "bosch-p-b81bcf6b-2b78-4ab7-8c0e-ccd1f0c8391f"
+    },
+    {
+      "id": "b8be33ce-6c7a-4c52-a365-713b4bc17d50",
+      "nameEn": "Left Transmission Mount",
+      "mpn": "102527",
+      "slug": "febi-p-b8be33ce-6c7a-4c52-a365-713b4bc17d50"
+    },
+    {
+      "id": "b8d79b29-18ef-4239-8ee5-1dbd810f3f78",
+      "nameEn": "Alternator Belt Tensioner Kit",
+      "mpn": "KPV295",
+      "slug": "dayco-p-b8d79b29-18ef-4239-8ee5-1dbd810f3f78"
+    },
+    {
+      "id": "b9bc0d17-d5e5-4ff2-b9c4-6dde52a0a446",
+      "nameEn": "Rear Engine Mount",
+      "mpn": "13228303",
+      "slug": "avortex-p-b9bc0d17-d5e5-4ff2-b9c4-6dde52a0a446"
+    },
+    {
+      "id": "b9c0c1d3-d82e-4b7f-9217-5ee4fc87c4dc",
+      "nameEn": "Front Engine Mount",
+      "mpn": "29356",
+      "slug": "flennor-p-b9c0c1d3-d82e-4b7f-9217-5ee4fc87c4dc"
+    },
+    {
+      "id": "ba79e2a2-a291-4dcd-a61f-0766b5c6b46b",
+      "nameEn": "Small Control Arm Bushing",
+      "mpn": "3479101",
+      "slug": "lemforder-p-ba79e2a2-a291-4dcd-a61f-0766b5c6b46b"
+    },
+    {
+      "id": "bacf2b3c-e5bc-4b17-8450-9fad4d33dbf6",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "42555",
+      "slug": "flennor-p-bacf2b3c-e5bc-4b17-8450-9fad4d33dbf6"
+    },
+    {
+      "id": "bbaecf43-826c-4f9f-b87a-d4a0c3fc309c",
+      "nameEn": "Front Brake Pads",
+      "mpn": "2616901",
+      "slug": "textar-p-bbaecf43-826c-4f9f-b87a-d4a0c3fc309c"
+    },
+    {
+      "id": "bbd3476c-f8a2-4288-ae48-57a9e53bb763",
+      "nameEn": "Rear Left Control Arm",
+      "mpn": "11934",
+      "slug": "flennor-p-bbd3476c-f8a2-4288-ae48-57a9e53bb763"
+    },
+    {
+      "id": "bbf9c31e-81d0-4971-9b63-605fc7c25340",
+      "nameEn": "Fuel Pump",
+      "mpn": "1123004600",
+      "slug": "apart-p-bbf9c31e-81d0-4971-9b63-605fc7c25340"
+    },
+    {
+      "id": "bc73c1a3-0a90-443a-88b0-fdf2c2fc1575",
+      "nameEn": "A/C Compressor 1.6",
+      "mpn": "1702601648",
+      "slug": "1-6-tenda-p-bc73c1a3-0a90-443a-88b0-fdf2c2fc1575"
+    },
+    {
+      "id": "bd2981f7-af15-40d5-9e18-839b38082d00",
+      "nameEn": "Ignition Coil 1.6",
+      "mpn": "29100",
+      "slug": "1-6-flennor-p-bd2981f7-af15-40d5-9e18-839b38082d00"
+    },
+    {
+      "id": "be7f30f5-83c3-4ee8-95df-677a1b500359",
+      "nameEn": "Right Engine Mount",
+      "mpn": "37974",
+      "slug": "febi-p-be7f30f5-83c3-4ee8-95df-677a1b500359"
+    },
+    {
+      "id": "bfa65157-14b5-4117-84e5-dc1c8047173f",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "HF51B",
+      "slug": "hf-p-bfa65157-14b5-4117-84e5-dc1c8047173f"
+    },
+    {
+      "id": "c22da702-fef8-427e-bbf4-c369453cda70",
+      "nameEn": "Front ABS Sensor",
+      "mpn": "90388",
+      "slug": "abs-meat-doria-p-c22da702-fef8-427e-bbf4-c369453cda70"
+    },
+    {
+      "id": "c30299dc-89d1-4a25-9913-83bbd396d5b3",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "39185",
+      "slug": "febi-p-c30299dc-89d1-4a25-9913-83bbd396d5b3"
+    },
+    {
+      "id": "c3386876-856c-4559-b81b-c62e777d4f16",
+      "nameEn": "Rear Crankshaft Oil Seal 1.6",
+      "mpn": "20033979B",
+      "slug": "1-6-corteco-p-c3386876-856c-4559-b81b-c62e777d4f16"
+    },
+    {
+      "id": "c7100796-431b-4a20-aeb5-34e6363bede1",
+      "nameEn": "Small Control Arm Bushing",
+      "mpn": "SB205",
+      "slug": "teknorot-p-c7100796-431b-4a20-aeb5-34e6363bede1"
+    },
+    {
+      "id": "c73e953b-3f4b-48ae-887f-baf31a91ad3b",
+      "nameEn": "A/C Compressor 1.6",
+      "mpn": "43617",
+      "slug": "1-6-flennor-p-c73e953b-3f4b-48ae-887f-baf31a91ad3b"
+    },
+    {
+      "id": "c8908068-bded-4473-96ca-e0973f2ffc66",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "RDO-055",
+      "slug": "deutsch-bar-p-c8908068-bded-4473-96ca-e0973f2ffc66"
+    },
+    {
+      "id": "c97c1c73-45c5-4fa8-8938-2ad0630d00cd",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "0986479513",
+      "slug": "bosch-p-c97c1c73-45c5-4fa8-8938-2ad0630d00cd"
+    },
+    {
+      "id": "ca51d602-43b4-44e8-8cde-809f98c6e3ab",
+      "nameEn": "Front Strut Mount with Bearing",
+      "mpn": "ER1692645880",
+      "slug": "eurorepar-p-ca51d602-43b4-44e8-8cde-809f98c6e3ab"
+    },
+    {
+      "id": "cae06380-f50e-4794-bc09-0d02d91d1d0c",
+      "nameEn": "Bonnet Gas Strut",
+      "mpn": "13252173",
+      "slug": "avortex-p-cae06380-f50e-4794-bc09-0d02d91d1d0c"
+    },
+    {
+      "id": "cb93be45-3bc8-418f-ac82-289857949ee1",
+      "nameEn": "Oil Filter Housing",
+      "mpn": "553000325",
+      "slug": "avortex-p-cb93be45-3bc8-418f-ac82-289857949ee1"
+    },
+    {
+      "id": "cc6738c7-a75a-4632-adeb-c15c84986f38",
+      "nameEn": "Front Stabilizer Link",
+      "mpn": "35520",
+      "slug": "flennor-p-cc6738c7-a75a-4632-adeb-c15c84986f38"
+    },
+    {
+      "id": "cd41ab67-d21a-4b64-8e33-b0ad1821991a",
+      "nameEn": "Spark Plug Set",
+      "mpn": "OP55490097",
+      "slug": "gm-p-cd41ab67-d21a-4b64-8e33-b0ad1821991a"
+    },
+    {
+      "id": "cdaa5d37-30b4-4ca4-b080-44b425e3c7eb",
+      "nameEn": "Tailgate Gas Strut",
+      "mpn": "132000112",
+      "slug": "avortex-p-cdaa5d37-30b4-4ca4-b080-44b425e3c7eb"
+    },
+    {
+      "id": "cddfe1cd-9a23-4182-ade3-aeab9b2b0f8e",
+      "nameEn": "Fuel Pump",
+      "mpn": "1332153006",
+      "slug": "mcg-p-cddfe1cd-9a23-4182-ade3-aeab9b2b0f8e"
+    },
+    {
+      "id": "ce1683ba-0fa2-41db-8e5a-2b5edf5fbe5e",
+      "nameEn": "Complete Thermostat Housing",
+      "mpn": "26536",
+      "slug": "flennor-p-ce1683ba-0fa2-41db-8e5a-2b5edf5fbe5e"
+    },
+    {
+      "id": "cf1e08b2-6a9f-43d1-8683-728ef65f99dc",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "RDO-052",
+      "slug": "deutsch-bar-p-cf1e08b2-6a9f-43d1-8683-728ef65f99dc"
+    },
+    {
+      "id": "cf95fa26-8179-4639-bb2a-08050fc8d7a5",
+      "nameEn": "Engine Oil Cooler Assembly 1.4",
+      "mpn": "305.570.007",
+      "slug": "1-4-bst-p-cf95fa26-8179-4639-bb2a-08050fc8d7a5"
+    },
+    {
+      "id": "d00b9d8c-75d4-4769-9df5-fff32c06c58e",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "1609583080",
+      "slug": "psa-p-d00b9d8c-75d4-4769-9df5-fff32c06c58e"
+    },
+    {
+      "id": "d058bb49-24b0-4a67-817f-3a3782cb3da9",
+      "nameEn": "Coolant Expansion Tank Cap",
+      "mpn": "SM21305248",
+      "slug": "smg-p-d058bb49-24b0-4a67-817f-3a3782cb3da9"
+    },
+    {
+      "id": "d08e02d9-3e95-44c6-a906-b1d68244ee7e",
+      "nameEn": "Left Inner CV Joint 1.6",
+      "mpn": "1402601196",
+      "slug": "1-6-tenda-p-d08e02d9-3e95-44c6-a906-b1d68244ee7e"
+    },
+    {
+      "id": "d20f86e2-b1cb-4cdc-8181-f0c87eec7601",
+      "nameEn": "Coolant Expansion Tank without Sensor",
+      "mpn": "OP13393368",
+      "slug": "gm-p-d20f86e2-b1cb-4cdc-8181-f0c87eec7601"
+    },
+    {
+      "id": "d27a212a-6a67-4aa3-8efd-7e618311f5ac",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "104169",
+      "slug": "febi-p-d27a212a-6a67-4aa3-8efd-7e618311f5ac"
+    },
+    {
+      "id": "d2fbe2bd-e2ad-4459-87ae-6107957ec5b6",
+      "nameEn": "Fuel Pump",
+      "mpn": "77343",
+      "slug": "meat-doria-p-d2fbe2bd-e2ad-4459-87ae-6107957ec5b6"
+    },
+    {
+      "id": "d3e5defd-d3db-4125-9031-45bf822b7b43",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "42125",
+      "slug": "flennor-p-d3e5defd-d3db-4125-9031-45bf822b7b43"
+    },
+    {
+      "id": "d54d2ce1-84ae-42df-8757-264329722f68",
+      "nameEn": "Oil Cooler Gasket Set",
+      "mpn": "101405",
+      "slug": "febi-p-d54d2ce1-84ae-42df-8757-264329722f68"
+    },
+    {
+      "id": "d577afc5-96ab-49c5-b626-96513f340605",
+      "nameEn": "Cabin Blower Motor",
+      "mpn": "346915",
+      "slug": "kale-p-d577afc5-96ab-49c5-b626-96513f340605"
+    },
+    {
+      "id": "d59f3ab6-2ed5-497f-90df-b42792f91117",
+      "nameEn": "A/C Compressor 1.6",
+      "mpn": "TG46491",
+      "slug": "1-6-world-p-d59f3ab6-2ed5-497f-90df-b42792f91117"
+    },
+    {
+      "id": "d6162700-9e67-494d-9e85-095daf8cf8a2",
+      "nameEn": "Front Strut Mount",
+      "mpn": "20341",
+      "slug": "flennor-p-d6162700-9e67-494d-9e85-095daf8cf8a2"
+    },
+    {
+      "id": "d717dc12-f373-40e0-8f27-6ba47048b16b",
+      "nameEn": "Coolant Expansion Tank without Sensor",
+      "mpn": "13256823",
+      "slug": "avortex-p-d717dc12-f373-40e0-8f27-6ba47048b16b"
+    },
+    {
+      "id": "d89ad628-d9b4-46da-bef8-16d24ed877b8",
+      "nameEn": "Cabin Blower Motor",
+      "mpn": "1752608015",
+      "slug": "tenda-p-d89ad628-d9b4-46da-bef8-16d24ed877b8"
+    },
+    {
+      "id": "d92f1bdb-b8da-4b6d-81a4-635e7e33232f",
+      "nameEn": "Air Filter 1.6",
+      "mpn": "AP051/8",
+      "slug": "1-6-filtron-p-d92f1bdb-b8da-4b6d-81a4-635e7e33232f"
+    },
+    {
+      "id": "d97323fa-76c1-4102-b243-1c5e92b6e643",
+      "nameEn": "Left Engine Mount",
+      "mpn": "FLN-30016",
+      "slug": "flennor-p-d97323fa-76c1-4102-b243-1c5e92b6e643"
+    },
+    {
+      "id": "d99ca22a-453b-424b-a86d-a88f7b916438",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "8DD355116031",
+      "slug": "hella-pagid-p-d99ca22a-453b-424b-a86d-a88f7b916438"
+    },
+    {
+      "id": "d9ea97a1-ae4e-4d0c-9f37-eea1c357ebeb",
+      "nameEn": "Valve Cover Gasket 1.6",
+      "mpn": "55354237",
+      "slug": "1-6-avortex-p-d9ea97a1-ae4e-4d0c-9f37-eea1c357ebeb"
+    },
+    {
+      "id": "db4653d6-2b5a-4acf-a067-92a6102b8a2e",
+      "nameEn": "Oil Filter Housing",
+      "mpn": "B030.67706",
+      "slug": "exxell-p-db4653d6-2b5a-4acf-a067-92a6102b8a2e"
+    },
+    {
+      "id": "db689c91-2da8-4cd7-adf0-35bd5b47f87e",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "BD1560",
+      "slug": "fremax-p-db689c91-2da8-4cd7-adf0-35bd5b47f87e"
+    },
+    {
+      "id": "dd6f036c-9039-4cb5-92ae-1003233e69f1",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "RDO-060",
+      "slug": "deutsch-bar-p-dd6f036c-9039-4cb5-92ae-1003233e69f1"
+    },
+    {
+      "id": "ddda9940-b0a2-46a3-8ad0-d2bf07e2a76e",
+      "nameEn": "Thermostat Housing Elbow",
+      "mpn": "26823",
+      "slug": "flennor-p-ddda9940-b0a2-46a3-8ad0-d2bf07e2a76e"
+    },
+    {
+      "id": "de58920c-0719-4e58-bce2-f4e8a9387135",
+      "nameEn": "Front Left Steel Control Arm",
+      "mpn": "ER1682729180",
+      "slug": "eurorepar-p-de58920c-0719-4e58-bce2-f4e8a9387135"
+    },
+    {
+      "id": "de724965-de88-42b5-b7ef-81d3a6897de9",
+      "nameEn": "Coolant Expansion Tank with Sensor",
+      "mpn": "SM213370133",
+      "slug": "smg-p-de724965-de88-42b5-b7ef-81d3a6897de9"
+    },
+    {
+      "id": "dedd667b-fd97-49d8-8791-c6f4e276a64d",
+      "nameEn": "A/C Condenser",
+      "mpn": "35919",
+      "slug": "nrf-p-dedd667b-fd97-49d8-8791-c6f4e276a64d"
+    },
+    {
+      "id": "e0275a4f-6e74-40d5-bec0-e1c8850afc3f",
+      "nameEn": "Complete Thermostat Housing",
+      "mpn": "9808647180",
+      "slug": "psa-p-e0275a4f-6e74-40d5-bec0-e1c8850afc3f"
+    },
+    {
+      "id": "e102828c-5224-40a0-a9cd-b4b962e8d7c3",
+      "nameEn": "Valve Cover Gasket 1.6",
+      "mpn": "38942",
+      "slug": "1-6-flennor-p-e102828c-5224-40a0-a9cd-b4b962e8d7c3"
+    },
+    {
+      "id": "e1769fb1-3fb7-4e1a-8244-e62b0b573d0a",
+      "nameEn": "Right Engine Mount",
+      "mpn": "20402",
+      "slug": "flennor-p-e1769fb1-3fb7-4e1a-8244-e62b0b573d0a"
+    },
+    {
+      "id": "e1a8ad6b-caa3-483c-bff6-71741ad81fc9",
+      "nameEn": "Right Engine Mount",
+      "mpn": "00100040",
+      "slug": "makanel-p-e1a8ad6b-caa3-483c-bff6-71741ad81fc9"
+    },
+    {
+      "id": "e1fb34fa-33c3-49db-adfe-11346521ac48",
+      "nameEn": "Front Right Steel Control Arm",
+      "mpn": "4355901",
+      "slug": "lemforder-p-e1fb34fa-33c3-49db-adfe-11346521ac48"
+    },
+    {
+      "id": "e25c2ca0-dabd-4f09-97ed-79a1a9213ffb",
+      "nameEn": "Transmission Mount",
+      "mpn": "20752",
+      "slug": "flennor-p-e25c2ca0-dabd-4f09-97ed-79a1a9213ffb"
+    },
+    {
+      "id": "e636fb74-a3eb-4a44-a4d2-8530bc456b79",
+      "nameEn": "Spark Plug Set",
+      "mpn": "0242229699",
+      "slug": "bosch-p-e636fb74-a3eb-4a44-a4d2-8530bc456b79"
+    },
+    {
+      "id": "e7b5b0d7-6c8e-4a74-9ce6-24e8e4064759",
+      "nameEn": "Front Brake Pads",
+      "mpn": "2137512",
+      "slug": "rh-p-e7b5b0d7-6c8e-4a74-9ce6-24e8e4064759"
+    },
+    {
+      "id": "e7e85742-1214-4861-9bbd-be56a9008b05",
+      "nameEn": "Coolant Expansion Tank with Sensor",
+      "mpn": "13370133",
+      "slug": "avortex-p-e7e85742-1214-4861-9bbd-be56a9008b05"
+    },
+    {
+      "id": "e88b7923-f827-4c5e-81d9-1b2e491926fb",
+      "nameEn": "Front Right Steel Control Arm",
+      "mpn": "10667",
+      "slug": "flennor-p-e88b7923-f827-4c5e-81d9-1b2e491926fb"
+    },
+    {
+      "id": "e902ec9b-8fb0-4425-93ac-21cfc5a039c7",
+      "nameEn": "Left Driveshaft Assembly",
+      "mpn": "9808771480.",
+      "slug": "gva-p-e902ec9b-8fb0-4425-93ac-21cfc5a039c7"
+    },
+    {
+      "id": "e90fbc81-b7c7-4106-934c-3426794f5472",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "181531",
+      "slug": "febi-p-e90fbc81-b7c7-4106-934c-3426794f5472"
+    },
+    {
+      "id": "e959e0b6-9d4c-4390-9548-d84221725859",
+      "nameEn": "Rear Brake Disc Set",
+      "mpn": "PSB58107",
+      "slug": "psb-p-e959e0b6-9d4c-4390-9548-d84221725859"
+    },
+    {
+      "id": "e96019f3-13fa-4039-a4e0-4cc3731c8ad0",
+      "nameEn": "Right Driveshaft Assembly",
+      "mpn": "31-8012",
+      "slug": "ipd-p-e96019f3-13fa-4039-a4e0-4cc3731c8ad0"
+    },
+    {
+      "id": "ed5df4a1-7860-4aa8-b639-e74112212019",
+      "nameEn": "Alternator Belt Tensioner Kit",
+      "mpn": "OP1611505480",
+      "slug": "psa-p-ed5df4a1-7860-4aa8-b639-e74112212019"
+    },
+    {
+      "id": "ee5b1240-757d-44b5-af03-3f2126430f8e",
+      "nameEn": "Front Stabilizer Link",
+      "mpn": "4277201",
+      "slug": "lemforder-p-ee5b1240-757d-44b5-af03-3f2126430f8e"
+    },
+    {
+      "id": "f23784e8-f8a0-4afc-bb26-7bf0a651ea20",
+      "nameEn": "Water Pump 1.4",
+      "mpn": "O267",
+      "slug": "1-4-dolz-p-f23784e8-f8a0-4afc-bb26-7bf0a651ea20"
+    },
+    {
+      "id": "f2e354df-3e4d-4a61-8e5d-492166f8d5ea",
+      "nameEn": "Coolant Expansion Tank Cap",
+      "mpn": "1202153077",
+      "slug": "mcg-p-f2e354df-3e4d-4a61-8e5d-492166f8d5ea"
+    },
+    {
+      "id": "f35c23a8-3c0d-4e0d-844d-e0c56257e6af",
+      "nameEn": "Rear Left Control Arm",
+      "mpn": "OP22940356",
+      "slug": "gm-p-f35c23a8-3c0d-4e0d-844d-e0c56257e6af"
+    },
+    {
+      "id": "f4056edc-d6d2-4c46-8937-340f3415f907",
+      "nameEn": "Left Driveshaft Assembly",
+      "mpn": "OP-9808771480",
+      "slug": "nes-p-f4056edc-d6d2-4c46-8937-340f3415f907"
+    },
+    {
+      "id": "f418605d-ba0c-432b-97a7-6a8fb5b2a1e1",
+      "nameEn": "Front Brake Disc Set",
+      "mpn": "BD1553",
+      "slug": "fremax-p-f418605d-ba0c-432b-97a7-6a8fb5b2a1e1"
+    },
+    {
+      "id": "f4211e62-f43c-43a1-8b11-729af7aab472",
+      "nameEn": "Fuel Pump 1.6",
+      "mpn": "0580200369",
+      "slug": "1-6-bosch-p-f4211e62-f43c-43a1-8b11-729af7aab472"
+    },
+    {
+      "id": "f425ab78-d085-4527-a617-2a847eacb9bd",
+      "nameEn": "Front Brake Pads",
+      "mpn": "P15313.12",
+      "slug": "woking-p-f425ab78-d085-4527-a617-2a847eacb9bd"
+    },
+    {
+      "id": "f4484b6c-99ee-426a-aa38-0cdee208ad3b",
+      "nameEn": "Oil Filter Housing",
+      "mpn": "1100003P8",
+      "slug": "avortex-p-f4484b6c-99ee-426a-aa38-0cdee208ad3b"
+    },
+    {
+      "id": "f4be9c9a-fb04-48b2-9b4a-3f091da6c70f",
+      "nameEn": "A/C Condenser",
+      "mpn": "305.280.012",
+      "slug": "bst-p-f4be9c9a-fb04-48b2-9b4a-3f091da6c70f"
+    },
+    {
+      "id": "f8229d4c-8adf-44be-9dcc-a9de3bb19a60",
+      "nameEn": "Air Filter 1.4",
+      "mpn": "AP051/7",
+      "slug": "1-4-filtron-p-f8229d4c-8adf-44be-9dcc-a9de3bb19a60"
+    },
+    {
+      "id": "f919c305-265d-42f1-aa6d-f63bb26adbd7",
+      "nameEn": "A/C Condenser",
+      "mpn": "355160",
+      "slug": "kale-p-f919c305-265d-42f1-aa6d-f63bb26adbd7"
+    },
+    {
+      "id": "f93e951c-af0f-44f3-8e79-20e20394ffcf",
+      "nameEn": "Fuel Filter",
+      "mpn": "145064",
+      "slug": "eurorepar-p-f93e951c-af0f-44f3-8e79-20e20394ffcf"
+    },
+    {
+      "id": "f991dac8-dff0-4386-90cb-76a6f7b49fe2",
+      "nameEn": "Coolant Expansion Tank with Sensor",
+      "mpn": "351070",
+      "slug": "kale-p-f991dac8-dff0-4386-90cb-76a6f7b49fe2"
+    },
+    {
+      "id": "fa34a843-342a-4b40-a825-3effd0871c6e",
+      "nameEn": "Cabin Blower Motor",
+      "mpn": "45420",
+      "slug": "flennor-p-fa34a843-342a-4b40-a825-3effd0871c6e"
+    },
+    {
+      "id": "fa716215-c5ba-4c04-afdf-fde3a443ee34",
+      "nameEn": "Tailgate Gas Strut",
+      "mpn": "176000124",
+      "slug": "avortex-p-fa716215-c5ba-4c04-afdf-fde3a443ee34"
+    },
+    {
+      "id": "fc83867d-eb81-4bf8-b5ff-a0a15a71b987",
+      "nameEn": "A/C Compressor 1.4",
+      "mpn": "43093",
+      "slug": "1-4-flennor-p-fc83867d-eb81-4bf8-b5ff-a0a15a71b987"
+    },
+    {
+      "id": "fce917d6-c219-4b27-9167-298590bc9298",
+      "nameEn": "Front Strut Mount with Bearing",
+      "mpn": "183313",
+      "slug": "febi-p-fce917d6-c219-4b27-9167-298590bc9298"
+    }
+  ]
+}
