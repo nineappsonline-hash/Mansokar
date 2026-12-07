@@ -1595,3 +1595,16 @@ test("Peugeot guides link only to recorded model applications and include model-
   assert.ok(guideSource.includes("model.brand === focusedMake"));
   assert.ok(guideSource.includes("guideVerifiedProductIds"));
 });
+
+test("production catalog guides include OEM references and brake safety advice in both languages", () => {
+  for (const slug of ["oem-and-manufacturer-part-numbers", "choose-brake-pads"]) {
+    const guide = buyingGuides.find((g) => g.slug === slug);
+    assert.ok(guide, `Guide missing: ${slug}`);
+    assert.ok(guide!.sections.length >= 4);
+    assert.ok(guide!.sections.every((section) => section.body.ar.length > 60 && section.body.en.length > 60));
+  }
+  const modelSection = readFileSync("src/components/model-search-content.tsx", "utf8");
+  assert.ok(modelSection.includes("guides/oem-and-manufacturer-part-numbers"));
+  assert.ok(modelSection.includes("guides/choose-brake-pads"));
+  assert.ok(modelSection.includes("/فرامل|brake/i.test(categoryName)"));
+});
