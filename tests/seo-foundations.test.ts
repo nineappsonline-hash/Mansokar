@@ -66,6 +66,11 @@ test("make hub only links real non-duplicate model category pages with published
   const makePage = readFileSync("src/components/car-model-page.tsx", "utf8");
   const route = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
   assert.ok(makePage.includes("catalogLinks.some((model) => model.categories.length > 0)"));
+  assert.ok(makePage.includes('"check-part-compatibility"'));
+  assert.ok(makePage.includes('"oem-and-manufacturer-part-numbers"'));
+  assert.ok(makePage.includes('"identify-vehicle-configuration"'));
+  assert.ok(makePage.includes("coreGuides.map((guide) =>"));
+
   assert.ok(route.includes("catalogLinks={publishedModelLinks}"));
   assert.ok(route.includes("inventory: new Map(inventoryCounts.filter("));
 });
