@@ -107,6 +107,35 @@ await inspect("product sitemap", async () => {
   sitemapProducts = body;
   pass("product sitemap", "200; Arabic product URLs available");
 });
+let sitemapGuides = "";
+await inspect("guide sitemap", async () => {
+  const { response, body } = await fetchPage("/sitemaps/guides.xml");
+  if (response.status !== 200 || !body.includes("<urlset") ||
+      !body.includes("/ar/guides/oem-and-manufacturer-part-numbers") ||
+      !body.includes("/ar/guides/peugeot-2008-3008-parts-check"))
+    throw Error(`Guide sitemap is missing priority Arabic guides: HTTP ${response.status}`);
+  sitemapGuides = body;
+  pass("guide sitemap", "200; OEM and Peugeot guides listed in XML");
+});
+for (const slug of ["oem-and-manufacturer-part-numbers", "peugeot-2008-3008-parts-check"]) {
+  const path = `/ar/guides/${slug}`;
+  await inspect(`guide indexability ${slug}`, async () => {
+    const { response, body } = await fetchPage(path);
+    if (response.status !== 200) throw Error(`Guide HTTP ${response.status}`);
+    if (!sitemapGuides.includes(`<loc>${origin}${path}</loc>`))
+      throw Error("Guide not present in XML sitemap");
+    const canonical = linkCanonical(body);
+    if (!canonical || new URL(canonical, origin).href !== origin + path)
+      throw Error(`Guide canonical mismatch: ${canonical}`);
+    if (hasNoindex(body) || /\\bnoindex\\b/i.test(response.headers.get("x-robots-tag") || ""))
+      throw Error("Guide unexpectedly noindex");
+    const article = structuredObjects(body).find((item) => item?.["@type"] === "Article");
+    if (!article || article.mainEntityOfPage !== origin + path)
+      throw Error("Guide Article structured data missing or canonical mismatch");
+    pass(`guide indexability ${slug}`, "200; XML listed; canonical; indexable; Article schema");
+  });
+}
+
 await inspect("Arabic homepage canonical", async () => {
   const { response, body } = await fetchPage("/ar");
   const canonical = linkCanonical(body);
