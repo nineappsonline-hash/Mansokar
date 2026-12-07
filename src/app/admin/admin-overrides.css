@@ -757,3 +757,20 @@
 @media(max-width:620px) {
   .mopc-ops-pagination{justify-content:center;font-size:13px;gap:8px}
 }
+
+
+.mopc-ops-download {
+  display:inline-flex;
+  align-items:center;
+  min-height:38px;
+  margin-bottom:12px;
+  padding:7px 13px;
+  border:1px solid #dce4ea;
+  border-radius:9px;
+  background:#fff;
+  color:#142333;
+  font-size:14px;
+  font-weight:750;
+  text-decoration:none;
+}
+.mopc-ops-download:hover { background:#faf6ee;border-color:#c6b494; }
