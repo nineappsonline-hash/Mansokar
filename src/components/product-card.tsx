@@ -121,6 +121,8 @@ export async function ProductCard({
           missingAlt={missingAlt}
         />
         {p.demo && <span className={styles.demo}>{w.demoProduct}</span>}
+
+      </Link>
         {p.sale !== null && p.price > 0 && (
           <b className={styles.discount} aria-label={`${locale === "ar" ? "خصم" : "Discount"} ${Math.round((p.price - p.sale) / p.price * 100)} percent`}>
             <span className={styles.discountLabel}>{locale === "ar" ? "خصم" : "SAVE"}</span>
@@ -132,7 +134,6 @@ export async function ProductCard({
             </span>
           </b>
         )}
-      </Link>
       </div>
       <div className={styles.details}>
         <div className={styles.identity}>
