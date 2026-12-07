@@ -37,7 +37,7 @@ export function SiteMap({
       <a className="text-link" href="/sitemap.xml">
         XML sitemap ↗
       </a>
-      {groups.map((g) => {
+      {groups.filter((g) => current === 1 || g.kind === "product").map((g) => {
         const entries =
           g.kind === "product"
             ? products.slice((current - 1) * 100, current * 100)
