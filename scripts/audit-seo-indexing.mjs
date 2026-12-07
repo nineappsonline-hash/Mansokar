@@ -209,6 +209,9 @@ const legacyProductRedirects = [
   ["en", "engine-mount-gm-p-c22fe3b5-9481-438d-b9e4-66934a019674", "engine-mount-gm-p-051ea3e7-bd79-4468-909e-fba534d128ef"],
   ["en", "front-brake-pad-kit-gm-p-ca952d44-fa00-4638-ab40-46623e1274c3", "front-brake-pad-kit-gm-p-50bb4df8-1d0c-408e-9fdb-cbff878ce684"],
   ["en", "vacuum-pump-gm-p-b4e084f5-ba96-4fe2-a897-f715511a6816", "vacuum-pump-gm-p-69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a"],
+  ["en", "rear-brake-pad-kit-gm-p-c08cd07d-d6d3-45e2-b18b-1cf481ced25b", "rear-brake-pad-kit-gm-p-0182b757-b427-457f-b28d-e49f0190a6a7"],
+  ["en", "fuel-injectors-gm-p-c6d74820-01e1-433b-be48-9f187a956286", "fuel-injectors-gm-p-8217ec55-b3fe-46bf-8abe-b4a5cc6a28d2"],
+  ["ar", "left-trunk-strut-gm-p-a3b45462-904d-4aab-8a01-94695986cacd", "left-trunk-strut-gm-p-54c907f5-5846-42b7-b27f-9a4e14e28f72"],
 ];
 for (const [locale, oldSlug, currentSlug] of legacyProductRedirects) {
   await inspect(`legacy SKU redirect ${oldSlug}`, async () => {
@@ -234,7 +237,7 @@ for (const [locale, oldSlug, currentSlug] of legacyProductRedirects) {
     const canonical = linkCanonical(body);
     if (!canonical || new URL(canonical, origin).href !== origin + currentPath)
       throw Error(`Canonical SKU has wrong rel=canonical: ${canonical}`);
-    if (hasNoindex(body) || /\\bnoindex\\b/i.test(target.headers.get("x-robots-tag") || ""))
+    if (hasNoindex(body) || /\bnoindex\b/i.test(target.headers.get("x-robots-tag") || ""))
       throw Error("Canonical SKU is noindex");
     const products = structuredObjects(body).flatMap(productsIn);
     if (!products.length || !products.every((product) => product.url === origin + currentPath))
