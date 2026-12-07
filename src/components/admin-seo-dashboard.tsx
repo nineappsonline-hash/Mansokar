@@ -102,6 +102,9 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         >
           تصدير المنتجات المطابقة للفلتر CSV
         </a>
+        <Link className="button secondary" href="/admin?module=seo&view=duplicates">
+          مراجعة مجموعات المنتجات المتكررة والطلبات
+        </Link>
         <a className="button secondary"
           href="/api/admin/duplicate-product-review?format=csv"
           target="_blank" rel="noopener noreferrer">
