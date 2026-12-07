@@ -1983,6 +1983,9 @@ test("model SEO commercial links show real EGP prices and never fabricate discou
   assert.ok(component.includes("part.originalPrice !== undefined"));
   assert.ok(component.includes('currency: "EGP"'));
   assert.ok(component.includes("part.orderable"));
+  assert.ok(component.includes("total === 0 && ("));
+  assert.ok(component.includes("Request a ${name} part review"));
+  assert.ok(css.includes(".emptyCta"));
   assert.ok(component.includes('href={part.href} key={part.href} className={styles.partCard}'));
   assert.ok(css.includes(".partGrid"));
   assert.ok(css.includes(".partCard:focus-visible"));
