@@ -26,6 +26,7 @@ import {
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
 import { duplicateProductReview } from "../src/lib/duplicate-product-audit";
 import { publicProductSlug } from "../src/lib/public-product";
+import { DUPLICATE_PRODUCT_ALIASES, duplicateProductRedirectPath, isDuplicateProductAlias } from "../src/lib/duplicate-product-aliases";
 import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName, filterSeoRemediationRows } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
@@ -34,6 +35,31 @@ const product = {
   specs: {},
   name: { ar: "فلتر زيت", en: "Oil filter" },
 };
+test("duplicate product aliases redirect old SEO URLs to stable canonical products without affecting order IDs", () => {
+  const entries = Object.entries(DUPLICATE_PRODUCT_ALIASES);
+  assert.equal(entries.length, 119);
+  const aliases = new Set(entries.map(([id]) => id));
+  for (const [id, canonicalSlug] of entries) {
+    assert.ok(/^[0-9a-f-]{36}$/i.test(id));
+    assert.ok(/^[-a-z0-9]+-p-[0-9a-f-]{36}$/i.test(canonicalSlug));
+    assert.ok(!aliases.has(canonicalSlug.slice(-36)), "No redirect chains");
+    assert.equal(duplicateProductRedirectPath(`/ar/products/legacy-p-${id}`),
+      `/ar/products/${canonicalSlug}`);
+    assert.equal(duplicateProductRedirectPath(`/en/products/legacy-p-${id}`),
+      `/en/products/${canonicalSlug}`);
+    assert.equal(isDuplicateProductAlias(id), true);
+  }
+  assert.equal(duplicateProductRedirectPath("/ar/products/unrelated"), null);
+  assert.equal(duplicateProductRedirectPath("/admin"), null);
+  assert.equal(duplicateProductRedirectPath("/api/cart"), null);
+  const proxy = readFileSync("src/proxy.ts", "utf8");
+  const db = readFileSync("src/lib/db.ts", "utf8");
+  assert.ok(proxy.includes("duplicateProductRedirectPath(request.nextUrl.pathname)"));
+  assert.ok(proxy.includes("NextResponse.redirect(canonical, 308)"));
+  assert.ok(db.includes("return options.ids || options.slug ? found"));
+  assert.ok(db.includes(".filter((p) => !isDuplicateProductAlias(p.id))"));
+});
+
 test("domain cutover stays opt-in and preserves paths without redirect loops or private callbacks", () => {
   const env = {
     NEXT_PUBLIC_SITE_URL: "https://mansokar.vercel.app",
