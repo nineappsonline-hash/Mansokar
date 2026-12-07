@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/catalog";
 import type { ModelPartLink } from "@/lib/model-part-links";
+import type { modelBuyingEditorial } from "@/lib/model-buying-editorial";
 import styles from "./seo-content.module.css";
 export function ModelSearchContent({
   locale,
@@ -11,6 +12,7 @@ export function ModelSearchContent({
   modelHref,
   buyingNote,
   partLinks = [],
+  editorial,
 }: {
   locale: Locale;
   name: string;
@@ -20,6 +22,7 @@ export function ModelSearchContent({
   modelHref?: string;
   buyingNote?: string;
   partLinks?: ModelPartLink[];
+  editorial?: ReturnType<typeof modelBuyingEditorial>;
 }) {
   const ar = locale === "ar";
   return (
@@ -45,6 +48,30 @@ export function ModelSearchContent({
         <section aria-label={ar ? "نصائح لموديل العربية" : "Model-specific buying advice"}>
           <h3>{ar ? `إيه اللي تراجعه قبل شراء قطع ${name}؟` : `What to check for ${name} parts`}</h3>
           <p>{buyingNote}</p>
+        </section>
+      )}
+      {editorial && (
+        <section aria-label={ar ? "دليل قطع الغيار الخاص بالموديل" : "Model-specific spare parts guide"}>
+          <h3>{ar ? `دليل شراء قطع غيار ${name} في مصر` : `Buying ${name} spare parts in Egypt`}</h3>
+          <p>{editorial.intro[locale]}</p>
+          <h3>{ar ? "قبل ما تطلب القطعة" : "Before ordering a part"}</h3>
+          <ol>
+            {editorial.reviewSteps.map((step) => (
+              <li key={step.en}>{step[locale]}</li>
+            ))}
+          </ol>
+          <h3>{ar ? `أسئلة شائعة عن قطع غيار ${name}` : `Questions about ${name} parts`}</h3>
+          {editorial.questions.map((item) => (
+            <details key={item.question.en}>
+              <summary>{item.question[locale]}</summary>
+              <p>{item.answer[locale]}</p>
+            </details>
+          ))}
+          <p>
+            {ar
+              ? "الأسعار المعروضة بالجنيه المصري وتتغير حسب المنتج. أسماء الموديلات والنتائج المسجلة لا تثبت توافق القطعة مع كل موتور أو سنة."
+              : "Prices are listed in EGP and vary by product. Model names and catalog results do not establish compatibility with every engine or year."}
+          </p>
         </section>
       )}
       {years.length > 0 && (
