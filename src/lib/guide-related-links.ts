@@ -9,6 +9,8 @@ export function guideMake(slug: string): string | undefined {
   if (slug.startsWith("peugeot-")) return "peugeot";
   if (slug === "opel-grandland-crossland-parts-prices") return "opel";
   if (slug === "chevrolet-captiva-part-number-check") return "chevrolet";
+  if (slug === "opel-astra-j-parts-check" || slug === "opel-insignia-a-parts-check") return "opel";
+  if (slug === "chevrolet-cruze-parts-check") return "chevrolet";
   return undefined;
 }
 
@@ -20,6 +22,9 @@ export function guideTargetModelSlugs(slug: string): ReadonlySet<string> | undef
     return new Set(["grandland-x", "crossland-x"]);
   if (slug === "chevrolet-captiva-part-number-check")
     return new Set(["captiva"]);
+  if (slug === "opel-astra-j-parts-check") return new Set(["astra-j"]);
+  if (slug === "opel-insignia-a-parts-check") return new Set(["insignia-a"]);
+  if (slug === "chevrolet-cruze-parts-check") return new Set(["cruze"]);
   return undefined;
 }
 
