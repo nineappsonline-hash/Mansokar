@@ -23,7 +23,8 @@ const indexedProductIds = [
   "c4c0ce8c-7060-4591-9e4e-64650dfc7f15", // Coolant tank
   "44e8e971-c0d3-4578-a1aa-9dd7ef07d4fa", // Opel Front Brake Pads, historical GSC rich-result issue
   "50bb4df8-1d0c-408e-9fdb-cbff878ce684", // GM Front Brake Pad Kit, canonical survivor of GSC-indexed duplicate
-  "ade32b1e-7b8d-429f-b0fc-c443f23be16b", // Insignia A coolant pipe, zero-click GSC impressions
+  "ade32b1e-7b8d-429f-b0fc-c443f23be16b",
+  "69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a", // Current canonical vacuum pump is not indexed yet // Insignia A coolant pipe, zero-click GSC impressions
 ];
 // These canonical products have first-party Google impressions and recently
 // refreshed editorial SEO snippets. Ensure the live HTML exposes them.
@@ -207,6 +208,7 @@ const legacyProductRedirects = [
   ["en", "turbo-intercooler-gm-p-1f840aa9-ea09-4d10-b996-2282152fb18a", "turbo-intercooler-gm-p-42725f15-86e7-4bed-bf04-daf1c0526a93"],
   ["en", "engine-mount-gm-p-c22fe3b5-9481-438d-b9e4-66934a019674", "engine-mount-gm-p-051ea3e7-bd79-4468-909e-fba534d128ef"],
   ["en", "front-brake-pad-kit-gm-p-ca952d44-fa00-4638-ab40-46623e1274c3", "front-brake-pad-kit-gm-p-50bb4df8-1d0c-408e-9fdb-cbff878ce684"],
+  ["en", "vacuum-pump-gm-p-b4e084f5-ba96-4fe2-a897-f715511a6816", "vacuum-pump-gm-p-69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a"],
 ];
 for (const [locale, oldSlug, currentSlug] of legacyProductRedirects) {
   await inspect(`legacy SKU redirect ${oldSlug}`, async () => {
