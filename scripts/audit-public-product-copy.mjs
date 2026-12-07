@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+/** Read-only public sitemap product-copy audit; no database writes. */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+const origin = new URL(process.env.SEO_BASE_URL || "https://mopc.store").origin;
+const output = process.env.SEO_PRODUCT_COPY_REPORT || "reports/product-copy-review.json";
+const csvOutput = process.env.SEO_PRODUCT_COPY_CSV || "reports/product-copy-review.csv";
+const limit = Math.max(1, Math.min(500, Number(process.env.SEO_PRODUCT_COPY_SAMPLE || 150)));
+const get = async (url) => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000),
+    headers: { "User-Agent": "MOPC-Public-SEO-Copy-Audit/1.0" } });
+  return { response, html: await response.text() };
+};
+const sitemap = await get(origin + "/sitemaps/products.xml");
+if (sitemap.response.status !== 200 || !sitemap.html.includes("<urlset")) throw Error("Invalid product sitemap");
+const decode = (s) => s.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&apos;", "'");
+const urls = [...new Set([...sitemap.html.matchAll(/<loc>\s*([^<]+)<\/loc>/g)]
+ .map((m) => decode(m[1].trim())).filter((s) => {
+   try { const u = new URL(s); return u.origin === origin && /^\/ar\/products\/[-a-z0-9]+$/i.test(u.pathname); }
+   catch { return false; }
+ }))].sort();
+const selected = urls.length <= limit ? urls : Array.from({ length: limit }, (_, i) =>
+  urls[Math.floor(i * urls.length / limit)]);
+const generic = new Set(["genuine parts", "genuine part", "spare parts",
+ "spare part", "قطع غيار", "قطع غيار اصلية", "قطع غيار أصلية"]);
+const normalize = (s) => s.normalize("NFKC").trim().toLocaleLowerCase().replace(/[\s._–—-]+/g, " ");
+const tags = (html, tag) => [...html.matchAll(new RegExp("<" + tag + "\\b[^>]*>", "gi"))].map((m) => m[0]);
+const attr = (tag, key) => tag.match(new RegExp("\\b" + key + "\\s*=\\s*([\"'])(.*?)\\1", "i"))?.[2];
+const meta = (html, name) => tags(html, "meta").find((tag) =>
+  [attr(tag, "name"), attr(tag, "property")].some((s) => s?.toLowerCase() === name));
+const productSchema = (html) => {
+  for (const script of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const json = JSON.parse(script[1]);
+      const candidates = Array.isArray(json) ? json : [json, ...(json["@graph"] || [])];
+      const product = candidates.find((p) => p?.["@type"] === "Product" ||
+        (Array.isArray(p?.["@type"]) && p["@type"].includes("Product")));
+      if (product) return product;
+    } catch { /* Invalid JSON-LD is tracked as missing product schema. */ }
+  }
+  return null;
+};
+const result = [];
+let next = 0;
+await Promise.all(Array.from({ length: Math.min(3, selected.length) }, async () => {
+  while (next < selected.length) {
+    const url = selected[next++];
+    const row = { url, status: 0, name: "", brand: "", mpn: "", sku: "", issues: [] };
+    try {
+      const { response, html } = await get(url);
+      row.status = response.status;
+      const p = productSchema(html);
+      row.name = typeof p?.name === "string" ? p.name : "";
+      row.brand = typeof p?.brand?.name === "string" ? p.brand.name : "";
+      row.mpn = typeof p?.mpn === "string" ? p.mpn : "";
+      row.sku = typeof p?.sku === "string" ? p.sku : "";
+      const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || "";
+      const description = attr(meta(html, "description") || "", "content");
+      const canonical = tags(html, "link").find((tag) => attr(tag, "rel")?.toLowerCase() === "canonical");
+      if (response.status !== 200) row.issues.push("http_" + response.status);
+      if (!title) row.issues.push("missing_title");
+      if (!description) row.issues.push("missing_description");
+      if (!canonical || attr(canonical, "href") !== url) row.issues.push("canonical_mismatch");
+      if (!p) row.issues.push("missing_product_schema");
+      if (p && !row.name) row.issues.push("missing_schema_name");
+      if (p && !row.mpn) row.issues.push("missing_schema_mpn");
+      if (row.name && generic.has(normalize(row.name))) row.issues.push("generic_product_name");
+    } catch (error) { row.issues.push("fetch_inconclusive"); row.note = String(error); }
+    result.push(row);
+  }
+}));
+const issues = result.flatMap((r) => r.issues);
+const counts = Object.fromEntries([...new Set(issues)].sort()
+  .map((issue) => [issue, issues.filter((s) => s === issue).length]));
+const review = result.filter((r) => r.issues.length).sort((a, b) =>
+  Number(b.issues.includes("generic_product_name")) - Number(a.issues.includes("generic_product_name")) ||
+  b.issues.length - a.issues.length || a.url.localeCompare(b.url));
+const report = { checkedAt:new Date().toISOString(), totalArabicProducts:urls.length,
+  sampled: selected.length, complete: urls.length === selected.length,
+  counts, results:result, note:"Public page data only; verify item identity and fitment with merchant before editing." };
+mkdirSync(dirname(output), { recursive:true });
+mkdirSync(dirname(csvOutput), { recursive:true });
+writeFileSync(output, JSON.stringify(report, null, 2));
+const cell = (v) => '"' + String(v ?? "").replaceAll('"', '""').replace(/^[=+@-]/, "'$&") + '"';
+const table = [["url","name","brand","mpn","sku","http_status","issues","note"],
+  ...review.map((r) => [r.url,r.name,r.brand,r.mpn,r.sku,r.status,r.issues.join(" | "),r.note || ""])];
+writeFileSync(csvOutput, "\ufeff" + table.map((row) => row.map(cell).join(",")).join("\r\n"));
+console.log(JSON.stringify({ checkedAt:report.checkedAt, totalArabicProducts:urls.length,
+  sampled:selected.length, reviewRows:review.length, counts,
+  sampleReview:review.slice(0, 15).map((r) => ({url:r.url,name:r.name,mpn:r.mpn,issues:r.issues})) }, null, 2));
+if (!urls.length) process.exitCode = 1;
