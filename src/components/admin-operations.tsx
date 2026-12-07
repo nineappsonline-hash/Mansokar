@@ -94,12 +94,13 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
     </div>;
   }
   if (view === "inventory") {
-    const [{ data: products, error }, { data: quantities, error: stockError }] = await Promise.all([
+    const [{ data: products, error }, { data: quantities, error: stockError }, { count: reservations, error: reservationError }] = await Promise.all([
       db.from("products").select("id,sku,name,manufacturer,price,status,orderable,demo")
         .eq("demo", false).order("created_at", { ascending: false }).limit(500),
       db.from("product_inventory").select("product_id,quantity,low_stock_threshold").limit(5000),
+      db.from("order_inventory_reservations").select("*", { count: "exact", head: true }).is("released_at", null),
     ]);
-    if (error || stockError) throw error || stockError;
+    if (error || stockError || reservationError) throw error || stockError || reservationError;
     const qtyMap = new Map((quantities ?? []).map(row => [row.product_id, row]));
     const rows = (products ?? []).filter(p =>
       [p.sku, p.manufacturer, p.name?.ar, p.name?.en, p.status]
@@ -115,9 +116,10 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
         <div><small>منتجات معروضة</small><strong>{rows.length}</strong></div>
         <div><small>مخزون منخفض / نفد</small><strong>{low}</strong></div>
         <div><small>لم يتم جردها</small><strong>{counts.filter(v => v === null).length}</strong></div>
+        <div><small>حجوزات نشطة</small><strong>{reservations ?? 0}</strong></div>
       </div>
       <section className="panel">
-        <Head title="إدارة المخزون الفعلي" detail="أدخل الكمية اللي اتأكدت منها، وحد التنبيه لكل منتج. الكمية الفاضية معناها لم يتم جرد المنتج، ولا تؤثر حاليًا على إتمام الطلبات أو حجز الكميات تلقائيًا." />
+        <Head title="إدارة المخزون الفعلي" detail="أدخل الكمية اللي اتأكدت منها، وحد التنبيه لكل منتج. الكمية الفاضية معناها لم يتم جرد المنتج. عند تأكيد الطلب يتم خصم الكمية المجرودة مرة واحدة، وعند الإلغاء يتم إرجاعها. المرتجعات تتطلب فحصًا وجردًا يدويًا، ولا يوجد خصم عند إنشاء الطلب." />
         <Toolbar view="inventory" value={search} placeholder="SKU أو اسم القطعة أو البراند" />
         <div className="mopc-ops-scroll"><table><thead><tr>
           <th>SKU</th><th>القطعة</th><th>البراند</th><th>السعر</th><th>الحالة</th>
