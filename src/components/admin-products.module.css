@@ -313,3 +313,65 @@
 
 
 .tabs button, .productTabs button { font-size: 14px; font-weight: 700; color: #263f58; }
+
+
+/* MagicPath-informed product workspace: compact layouts, readable labels. */
+.tabs,.productTabs { gap: 7px; padding-bottom: 9px; border-color:#e5eaf0; }
+.tabs button,.productTabs button {
+  font-size: 14px !important;
+  min-height: 39px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  font-weight: 750;
+  color: #34495e;
+}
+.tabs button[aria-current="page"] {
+  background: #142333;
+  border-color: #142333;
+  color: #fff;
+}
+.productTabs button[aria-current="page"] {
+  background:#faf5ec;
+  border-color:#c6b494;
+  color:#635033;
+}
+.layout,.brandLayout { gap: 13px; }
+.filters { gap: 8px; }
+.filters select {
+  font-size: 14px;
+  min-height: 40px;
+  border-radius: 9px;
+  border-color: #dfe5ea;
+  color: #142333;
+}
+.clearFilters { font-size: 13px; color: #526678; }
+.products { gap: 7px; }
+.products > a {
+  gap: 10px;
+  padding: 9px;
+  border-radius: 10px;
+  border-color: #e3e9ef;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.products > a:hover { background:#f8fafb; border-color:#c6b494; }
+.products > a[aria-current="page"] {
+  background:#faf7f1;
+  border-color:#c6b494;
+  box-shadow: 0 0 0 1px #c6b494;
+}
+.thumb { width: 54px; height: 54px; flex-basis: 54px; background: #fff; border-radius:9px; }
+.thumb img { object-fit: contain; }
+.products strong { font-size:14px; font-weight:800; color:#142333; line-height:1.45; }
+.products small { font-size:13px; text-align:right; line-height:1.5; margin:2px 0; }
+.productMeta { font-size:12px; gap:5px; margin-top:5px; }
+.context h2 { font-size:19px !important; }
+.count { font-size:13px; }
+.deleteButton { font-size:13px; border-radius:8px; }
+@media(max-width:500px) {
+  .tabs button,.productTabs button { font-size:12px !important; min-height:40px; }
+  .layout,.brandLayout { gap:11px; }
+  .products strong { font-size:13px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .products > a { transition:none; }
+}
