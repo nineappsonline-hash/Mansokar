@@ -75,6 +75,7 @@ export function AdminProducts({
     [carModel, setCarModel] = useState(""),
     [carYear, setCarYear] = useState(""),
     [itemBrand, setItemBrand] = useState(""),
+    [categoryFilter, setCategoryFilter] = useState(""),
     [photoFilter, setPhotoFilter] = useState("all"),
     [statusFilter, setStatusFilter] = useState("all");
   useEffect(() => setView(initialView), [initialView]);
@@ -199,6 +200,7 @@ export function AdminProducts({
       )
         return false;
       if (itemBrand && p.manufacturer !== itemBrand) return false;
+      if (categoryFilter && p.category !== categoryFilter) return false;
       const pictureCount = images[p.id]?.count ?? 0;
       if (photoFilter === "with" && !pictureCount) return false;
       if (photoFilter === "without" && pictureCount) return false;
@@ -230,6 +232,7 @@ export function AdminProducts({
     carMake,
     carModel,
     carYear,
+    categoryFilter,
     fitmentsByProduct,
     images,
     itemBrand,
@@ -244,6 +247,7 @@ export function AdminProducts({
     carModel ||
     carYear ||
     itemBrand ||
+    categoryFilter ||
     photoFilter !== "all" ||
     statusFilter !== "all",
   );
@@ -395,6 +399,18 @@ export function AdminProducts({
                 ))}
               </select>
               <select
+                aria-label="تصفية حسب القسم"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+              >
+                <option value="">كل الأقسام</option>
+                {categories.map((category) => (
+                  <option key={category.slug} value={category.slug}>
+                    {category.name.ar || category.name.en}
+                  </option>
+                ))}
+              </select>
+              <select
                 aria-label="تصفية حسب الصور"
                 value={photoFilter}
                 onChange={(e) => setPhotoFilter(e.target.value)}
@@ -422,6 +438,7 @@ export function AdminProducts({
                   setCarModel("");
                   setCarYear("");
                   setItemBrand("");
+                  setCategoryFilter("");
                   setPhotoFilter("all");
                   setStatusFilter("all");
                 }}
