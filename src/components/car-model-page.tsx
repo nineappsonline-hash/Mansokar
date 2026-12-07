@@ -3,6 +3,7 @@ import { brandModelListSchema } from "@/lib/brand-model-schema";
 import { brandModelBuyingNotes } from "@/lib/vehicle-coverage";
 import { buyingGuides } from "@/lib/buying-guides";
 import { guideMake } from "@/lib/guide-related-links";
+import type { BrandModelCategoryLink } from "@/lib/brand-model-category-links";
 import Image from "next/image";
 import Link from "next/link";
 import { CarFront } from "lucide-react";
@@ -14,13 +15,15 @@ export function CarModelPage({
   locale,
   brand,
   models,
+  catalogLinks = [],
   query,
   sort,
   logo,
 }: {
   locale: Locale;
   brand: { slug: string; name: string; ar: string };
-  models: { slug: string; name: Text; photo?: string; years: number[] }[];
+  models: { slug: string; name: Text; photo?: string; years: number[]; publishedProductCount?: number }[];
+  catalogLinks?: BrandModelCategoryLink[];
   query?: string;
   sort?: string;
   logo?: string;
@@ -133,6 +136,43 @@ export function CarModelPage({
           initialQuery={query}
           initialSort={sort}
         />
+        {catalogLinks.some((model) => model.categories.length > 0) && (
+          <section className="panel stack" aria-labelledby="brand-model-catalog-links">
+            <h2 id="brand-model-catalog-links">
+              {ar
+                ? `تصفح قطع غيار ${brand.ar} حسب الموديل ونوع القطعة`
+                : `Browse ${brand.name} spare parts by model and category`}
+            </h2>
+            <p>
+              {ar
+                ? "الروابط دي من المنتجات المنشورة والمسجلة للموديل في الكتالوج. اختار القسم، وبعدها طابق رقم القطعة وسنة الصنع والموتور قبل الطلب."
+                : "These categories have products recorded for each model in the live catalog. Check the exact part number, model year and engine before buying."}
+            </p>
+            {catalogLinks.filter((model) => model.categories.length > 0).map((model) => (
+              <div key={model.modelSlug} className="stack">
+                <h3>
+                  <Link href={`/${locale}/brands/${brand.slug}/${model.modelSlug}`}>
+                    {ar ? brand.ar : brand.name} {model.modelName[locale]}
+                  </Link>
+                </h3>
+                <nav className="admin-nav" aria-label={ar
+                  ? `فئات قطع غيار ${model.modelName.ar}`
+                  : `${model.modelName.en} spare part categories`}>
+                  {model.categories.map((category) => (
+                    <Link key={category.href} href={category.href}>
+                      {category.name[locale]} ({category.count.toLocaleString(ar ? "ar-EG" : "en-US")})
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ))}
+            <small>
+              {ar
+                ? "الأعداد لقطع غيار منشورة ومسجلة للموديل، مش إثبات توافق مع كل موتور أو فئة."
+                : "Counts reflect published model-linked items, not guaranteed compatibility with every engine or trim."}
+            </small>
+          </section>
+        )}
         {buyingGuides.some((guide) => guideMake(guide.slug) === brand.slug) && (
           <section className="panel stack" aria-labelledby="brand-related-guides">
             <h2 id="brand-related-guides">
