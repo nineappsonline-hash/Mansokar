@@ -29,6 +29,7 @@ import { publicProductSlug } from "../src/lib/public-product";
 import { DUPLICATE_PRODUCT_ALIASES, LEGACY_DUPLICATE_PRODUCT_SLUGS, duplicateProductRedirectPath, isDuplicateProductAlias, canonicalProductId } from "../src/lib/duplicate-product-aliases";
 import { canonicalCartItems } from "../src/lib/cart";
 import { targetModel, brandModelBuyingNotes } from "../src/lib/vehicle-coverage";
+import { brandModelCategoryLinks } from "../src/lib/brand-model-category-links";
 import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName, filterSeoRemediationRows } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
@@ -37,6 +38,38 @@ const product = {
   specs: {},
   name: { ar: "فلتر زيت", en: "Oil filter" },
 };
+test("make hub only links real non-duplicate model category pages with published stock", () => {
+  const categories = [
+    { slug: "brakes", name: { ar: "الفرامل", en: "Brakes" } },
+    { slug: "engine", name: { ar: "الموتور", en: "Engine" } },
+    { slug: "empty", name: { ar: "غير موجود", en: "Empty" } },
+  ];
+  const models = [
+    { slug: "astra-j", name: { ar: "أسترا J", en: "Astra J" } },
+    { slug: "mokka", name: { ar: "موكا", en: "Mokka" } },
+    { slug: "missing", name: { ar: "غير مسجل", en: "Missing" } },
+  ];
+  const groups = brandModelCategoryLinks({
+    locale: "ar", make: "opel", makeName: { ar: "أوبل", en: "Opel" },
+    models, categories,
+    inventory: new Map([
+      ["astra-j", { modelTotal: 25,
+        categoryTotals: { brakes: 7, engine: 4, empty: 0 } }],
+      ["mokka", { modelTotal: 0, categoryTotals: { brakes: 0 } }],
+    ]),
+  });
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].modelSlug, "astra-j");
+  assert.ok(groups[0].categories.every((x) => x.count > 0));
+  assert.ok(groups[0].categories.every((x) => x.href.startsWith("/ar/brands/opel/astra-j/")));
+  assert.ok(!groups[0].categories.some((x) => x.href.endsWith("/empty")));
+  const makePage = readFileSync("src/components/car-model-page.tsx", "utf8");
+  const route = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  assert.ok(makePage.includes("catalogLinks.some((model) => model.categories.length > 0)"));
+  assert.ok(route.includes("catalogLinks={publishedModelLinks}"));
+  assert.ok(route.includes("inventory: new Map(inventoryCounts.filter("));
+});
+
 test("published Opel model pages get curated non-generic fitment notes and live model counts", () => {
   const published = [
     { slug: "grandland-x", name: { ar: "جراند لاند", en: "Grandland X" } },
@@ -53,7 +86,7 @@ test("published Opel model pages get curated non-generic fitment notes and live 
   assert.equal(targetModel("opel", "fake-model"), undefined);
   const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
   const cards = readFileSync("src/components/model-year-cards.tsx", "utf8");
-  assert.ok(page.includes("cachedModelCategoryTotals(brand.slug, slug, [])"));
+  assert.ok(page.includes("const counts = await cachedModelCategoryTotals("));
   assert.ok(page.includes("publishedProductCount: modelInventory.get(slug)"));
   assert.ok(cards.includes("typeof model.publishedProductCount"));
   assert.ok(cards.includes("No parts currently listed for this model"));
