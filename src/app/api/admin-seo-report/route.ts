@@ -1,11 +1,11 @@
 import { requireAdmin } from "@/lib/db";
 import { seoHealthData } from "@/lib/seo-health-data";
-import { csvReport } from "@/lib/seo-health";
+import { csvReport, sortedSeoRemediationRows } from "@/lib/seo-health";
 export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     await requireAdmin();
-    return new Response(csvReport(await seoHealthData()), {
+    return new Response(csvReport(sortedSeoRemediationRows(await seoHealthData())), {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": 'attachment; filename="mopc-seo-audit.csv"',
