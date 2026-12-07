@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale, Vehicle } from "@/lib/catalog";
 import { money } from "@/lib/catalog";
+import { readCanonicalCart } from "@/lib/cart";
 import { t } from "@/lib/i18n";
 import {
   InstallmentProviders,
@@ -152,7 +153,7 @@ export function Checkout({
     setCartPreview(null);
     setCartPreviewError(false);
     let lines: { id: string; qty: number }[];
-    try { lines = JSON.parse(localStorage.getItem("cart") || "[]"); }
+    try { lines = readCanonicalCart(); }
     catch { setCartPreviewError(true); return; }
     if (!lines.length) {
       setCartPreview({ items: [], subtotal: 0 });
@@ -199,7 +200,7 @@ export function Checkout({
             phone: quoteInput.phone,
             area,
             coupon: quoteInput.coupon,
-            items: JSON.parse(localStorage.getItem("cart") || "[]"),
+            items: readCanonicalCart(),
           }),
         });
         const data = await response.json();
@@ -348,7 +349,7 @@ export function Checkout({
                 imageToken,
                 vehicle,
                 review_total: quote.total,
-                items: JSON.parse(localStorage.getItem("cart") || "[]"),
+                items: readCanonicalCart(),
                 key,
                 locale,
               }),
