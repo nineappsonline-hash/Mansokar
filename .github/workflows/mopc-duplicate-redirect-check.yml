@@ -1,0 +1,40 @@
+name: MOPC duplicate SEO redirect live check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-duplicate-redirect-check.yml"
+permissions:
+  contents: read
+jobs:
+  verify-duplicate-redirects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check canonical redirect in both locales
+        run: |
+          node --input-type=module <<'EOF'
+          const origin = "https://mopc.store";
+          const oldSlug = "air-cleaner-housing-gm-p-04444d1f-bdaa-4a1f-8d8e-6a59c793ebbb";
+          const keeperSlug = "air-cleaner-housing-gm-p-abf9e341-ab0e-48b3-af5c-f46309736ff3";
+          for (const locale of ["ar", "en"]) {
+            const oldUrl = origin + "/" + locale + "/products/" + oldSlug;
+            const expected = origin + "/" + locale + "/products/" + keeperSlug;
+            const response = await fetch(oldUrl, {
+              redirect: "manual", signal: AbortSignal.timeout(20000)
+            });
+            const location = response.headers.get("location");
+            console.log(JSON.stringify({ locale, oldStatus: response.status, location, expected }));
+            if (response.status !== 308 || location !== expected)
+              throw Error("Unexpected redirect for " + locale);
+            const canonical = await fetch(expected, { redirect:"manual",
+              signal: AbortSignal.timeout(20000) });
+            console.log(JSON.stringify({ locale, canonicalStatus:canonical.status,
+              canonicalUrl:expected, canonicalRobots:canonical.headers.get("x-robots-tag") }));
+            if (canonical.status !== 200) throw Error("Canonical page unavailable for " + locale);
+          }
+          EOF
