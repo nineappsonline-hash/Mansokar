@@ -12,6 +12,7 @@ import { peugeotInventoryAudit, peugeotReviewCsv } from "../src/lib/peugeot-inve
 import { buyingGuides } from "../src/lib/buying-guides";
 import { guideMake, guideVerifiedProductIds } from "../src/lib/guide-related-links";
 import { demoProducts } from "../src/lib/catalog";
+import { modelPartLinks } from "../src/lib/model-part-links";
 import { productSnippetPrice } from "../src/lib/public-product";
 import { brandModelBuyingNotes, targetModel } from "../src/lib/vehicle-coverage";
 import { brandModelListSchema } from "../src/lib/brand-model-schema";
@@ -1641,4 +1642,35 @@ test("GSC-led product snippet uses only verified positive displayed catalog pric
   assert.ok(source.includes("${productSnippetPrice(p, locale)}"));
   assert.ok(source.includes("const manualDescription ="));
   assert.ok(source.includes("const searchDescription ="));
+});
+
+test("model-to-product part-number links use only published translated catalog matches", () => {
+  const p = {
+    ...demoProducts[0],
+    demo: false,
+    status: "published" as const,
+    name: { ar: "ترموستات", en: "Thermostat" },
+    manufacturer: "GM",
+    partNumber: "23753349",
+    price: 15000,
+  };
+  const unpublished = { ...p, id: "not-published", status: "draft" as const };
+  const unverifiedTranslation = {
+    ...p, id: "untranslated", name: { ar: "ترموستات", en: "ترموستات" },
+  };
+  const noReference = { ...p, id: "missing-reference", partNumber: "" };
+  const demo = { ...p, id: "demo-part", demo: true };
+  const links = modelPartLinks(
+    [unpublished, demo, unverifiedTranslation, noReference, p, p], "en",
+  );
+  assert.equal(links.length, 1);
+  assert.ok(links[0].href.startsWith("/en/products/"));
+  assert.ok(links[0].label.includes("Thermostat"));
+  assert.ok(links[0].label.includes("GM"));
+  assert.ok(links[0].label.includes("23753349"));
+  assert.equal(modelPartLinks([p], "ar", 0).length, 0);
+  const model = readFileSync("src/components/model-search-content.tsx", "utf8");
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  assert.ok(model.includes("partLinks.map((part)"));
+  assert.ok(page.includes("page === 1 ? modelPartLinks(filtered, locale, 6) : []"));
 });
