@@ -39,11 +39,23 @@ export function seoHealthRows(
     if (make) makes.add(make);
     linkedFitments.set(fitment.product_id, makes);
   }
-  const titles = new Map<string, number>(),
-    mpns = new Map<string, number>();
+  // A generic product name may be legitimately shared by many different
+  // manufacturer references. Flag actual indexable search-title collisions,
+  // including manually authored titles, instead of matching short item names.
+  const titleCounts = new Map<string, number>();
+  const titleKey = (p: Product, locale: "ar" | "en") =>
+    locale + "|" + productSearchCopy(publicProduct(p), locale).title
+      .replace(/\\s+/g, " ").trim().toLocaleLowerCase();
+  const mpns = new Map<string, number>();
   for (const p of products) {
-    const title = p.name.ar.trim().toLowerCase();
-    titles.set(title, (titles.get(title) || 0) + 1);
+    if (eligibleProduct(p, "ar")) {
+      const key = titleKey(p, "ar");
+      titleCounts.set(key, (titleCounts.get(key) ?? 0) + 1);
+    }
+    if (eligibleProduct(p, "en")) {
+      const key = titleKey(p, "en");
+      titleCounts.set(key, (titleCounts.get(key) ?? 0) + 1);
+    }
     const part = (p.manufacturer + "|" + p.partNumber).trim().toLowerCase();
     mpns.set(part, (mpns.get(part) || 0) + 1);
   }
@@ -61,7 +73,10 @@ export function seoHealthRows(
       ...(!countryOfOrigin(p.specs.country_of_origin)
         ? ["unknown_origin"]
         : []),
-      ...((titles.get(p.name.ar.trim().toLowerCase()) || 0) > 1
+      ...((eligibleProduct(p, "ar") &&
+        (titleCounts.get(titleKey(p, "ar")) ?? 0) > 1) ||
+        (eligibleProduct(p, "en") &&
+        (titleCounts.get(titleKey(p, "en")) ?? 0) > 1)
         ? ["duplicate_title"]
         : []),
       ...((mpns.get(
