@@ -3,15 +3,11 @@ on:
   push:
     branches: ['cloudflare/production-cod']
     paths:
-      - 'src/components/shell.tsx'
-      - 'tests/seo-build.test.ts'
-      - 'src/app/layout.tsx'
-      - 'src/app/mopc-premium-theme.css'
-      - 'src/app/[locale]/[[...path]]/page.tsx'
-      - 'src/components/model-year-cards.module.css'
-      - 'src/components/product-card.module.css'
-      - 'src/components/product-card.tsx'
-      - 'src/components/purchase-buttons.tsx'
+      - 'src/**'
+      - 'tests/**'
+      - 'cloudflare.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/mopc-cloudflare-production.yml'
   workflow_dispatch:
 permissions:
@@ -21,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/cloudflare/production-cod'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
