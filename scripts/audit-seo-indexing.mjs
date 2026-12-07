@@ -186,7 +186,7 @@ const checkImage = async (url, index) => {
         return;
       }
       const type = response.headers.get("content-type") || "";
-      if (!/^image\\/(?:jpeg|png|webp|gif|avif|svg\\+xml)(?:\\s*;|$)/i.test(type)) {
+      if (!/^image\/(?:jpeg|png|webp|gif|avif|svg\+xml)(?:\s*;|$)/i.test(type)) {
         const reason = `Unexpected content type ${type || "(missing)"} from ${host}`;
         fail(label, reason);
         imageResults.push({ url, status: "FAIL", reason });
