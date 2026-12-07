@@ -109,6 +109,18 @@ test("each SKU has localized metadata and merchant overrides", () => {
   );
 });
 
+test("missing or invalid catalog prices never leak as zero-price SEO claims", () => {
+  for (const locale of ["ar", "en"] as const) {
+    const missingPrice = { ...p, price: 0, sale: null, seo: undefined };
+    const snippet = productSearchCopy(missingPrice, locale).description;
+    const answer = productAnswers(missingPrice, locale)[0].answer;
+    assert.ok(snippet.includes(p.partNumber));
+    assert.ok(!/0(?:\\.00)?\\s*(?:EGP|جنيه)|(?:EGP|جنيه)\\s*0(?:\\.00)?/i.test(snippet), snippet);
+    assert.ok(!/0(?:\\.00)?\\s*(?:EGP|جنيه)|(?:EGP|جنيه)\\s*0(?:\\.00)?/i.test(answer), answer);
+    assert.match(answer, locale === "ar" ? /السعر غير متاح/ : /price is not currently listed/);
+  }
+});
+
 test("generated long product titles retain maker, model and reference within 60 characters", () => {
   const examples = [
     ["Rear Crankshaft Seal with Housing GM | Chevrolet Captiva | 24563770", ["GM", "Chevrolet Captiva", "24563770"]],
