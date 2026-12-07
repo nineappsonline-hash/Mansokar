@@ -1262,7 +1262,9 @@ export default async function Page({ params, searchParams }: Props) {
             locale={locale}
             name={`${locale === "ar" ? listingBrand.ar : listingBrand.name} ${listingModel.name[locale]}`}
             total={serverResults?.total ?? filtered.length}
-            partLinks={page === 1 ? modelPartLinks(filtered, locale, 6) : []}
+            partLinks={page === 1 && !q.q && !q.year && !q.manufacturer && !q.type && !q.min && !q.max && !q.vehicle && !q.sort
+              ? modelPartLinks(filtered, locale, 6)
+              : []}
             categoryName={modelListing && path.length === 4 ? currentCategory?.name[locale] : undefined}
             modelHref={modelListing ? `/${locale}/brands/${listingBrand.slug}/${listingModel.slug}` : undefined}
             buyingNote={targetModel(listingBrand.slug, listingModel.slug)?.note[locale]}
