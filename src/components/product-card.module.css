@@ -937,8 +937,6 @@
   position: absolute !important;
   left: auto !important;
   right: 10px !important;
-  inset-inline-start: auto !important;
-  inset-inline-end: auto !important;
   top: 10px !important;
   z-index: 6;
 }
@@ -946,8 +944,6 @@
   position: absolute !important;
   left: 10px !important;
   right: auto !important;
-  inset-inline-start: auto !important;
-  inset-inline-end: auto !important;
   top: 10px !important;
   z-index: 4;
   display: inline-flex !important;
@@ -989,16 +985,12 @@
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card :global(.favorite-toggle) {
     left: auto !important;
     right: 7px !important;
-    inset-inline-start: auto !important;
-    inset-inline-end: auto !important;
-    top: 7px !important;
+        top: 7px !important;
   }
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount {
     left: 6px !important;
     right: auto !important;
-    inset-inline-start: auto !important;
-    inset-inline-end: auto !important;
-    top: 7px !important;
+        top: 7px !important;
     min-width: 43px;
     min-height: 39px;
     border-radius: 7px !important;
@@ -1006,4 +998,21 @@
   }
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount .discountLabel { font-size: 8px !important; }
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount .discountValue { font-size: 14px !important; }
+}
+
+/* Physical left/right must be declared LAST: logical RTL insets had been
+   overriding left:10px and placing discount underneath the wishlist. */
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount {
+  inset: 10px auto auto 10px !important;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card :global(.favorite-toggle) {
+  inset: 10px 10px auto auto !important;
+}
+@media (max-width: 540px) {
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount {
+    inset: 7px auto auto 6px !important;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card :global(.favorite-toggle) {
+    inset: 7px 7px auto auto !important;
+  }
 }
