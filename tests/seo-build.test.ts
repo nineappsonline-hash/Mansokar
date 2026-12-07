@@ -128,6 +128,20 @@ test("index XML has expected groups and correctly escapes origin", () => {
   assert.equal((xml.match(/<sitemap>/g) ?? []).length, sitemapGroups.length);
 });
 
+test("priority buying guides are discoverable in bilingual XML sitemap", () => {
+  const pages = collectSearchPages({
+    brands: [], modelNames: [], categories: [], cms: [], products: [],
+    guides: buyingGuides.map(({ slug, title }) => ({ slug, title })),
+  });
+  const xml = sitemapXml(pages, "https://mopc.store", "guides");
+  for (const slug of ["oem-and-manufacturer-part-numbers", "peugeot-2008-3008-parts-check"]) {
+    assert.ok(xml.includes(`<loc>https://mopc.store/ar/guides/${slug}</loc>`), slug);
+    assert.ok(xml.includes(`<loc>https://mopc.store/en/guides/${slug}</loc>`), slug);
+  }
+  assert.ok(xml.includes('hreflang="ar-EG"'));
+  assert.ok(xml.includes('hreflang="en-EG"'));
+});
+
 test("vehicle sitemaps only include recorded inventory-backed model/categories", () => {
   const pages = collectSearchPages({
     brands: [brand], modelNames, categories, cms: [], guides: [], products: [],
