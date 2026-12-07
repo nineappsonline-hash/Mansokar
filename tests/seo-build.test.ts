@@ -1717,6 +1717,49 @@ test("Opel and Captiva guides are bilingual, discoverable and link only their ve
     assert.ok(xml.includes(`<loc>https://mopc.store/${locale}/guides/${item.slug}</loc>`));
 });
 
+test("Astra J, Insignia A and Cruze guides have bilingual useful content and model-specific links", () => {
+  const target = [
+    { slug: "opel-astra-j-parts-check", brand: "opel", model: "astra-j" },
+    { slug: "opel-insignia-a-parts-check", brand: "opel", model: "insignia-a" },
+    { slug: "chevrolet-cruze-parts-check", brand: "chevrolet", model: "cruze" },
+  ];
+  const modelContent = readFileSync("src/components/model-search-content.tsx", "utf8");
+  for (const item of target) {
+    const guide = buyingGuides.find((g) => g.slug === item.slug);
+    assert.ok(guide, `missing guide ${item.slug}`);
+    assert.equal(guideMake(item.slug), item.brand);
+    assert.deepEqual([...guideTargetModelSlugs(item.slug)!], [item.model]);
+    assert.ok(guide!.description.ar.length >= 65);
+    assert.ok(guide!.description.en.length >= 65);
+    assert.equal(guide!.sections.length, 4);
+    assert.ok(guide!.sections.every((section) =>
+      section.body.ar.length > 100 && section.body.en.length > 100));
+    assert.ok(modelContent.includes(`guides/${item.slug}`));
+  }
+  const models = [
+    { id: "astra-j", brand: "opel", slug: "astra-j" },
+    { id: "insignia-a", brand: "opel", slug: "insignia-a" },
+    { id: "cruze", brand: "chevrolet", slug: "cruze" },
+  ];
+  const products: (typeof demoProducts)[number][] = models.map((model) => ({
+    ...demoProducts[0], id: model.id, specs: { [`car_years:${model.id}`]: "2020" },
+  }));
+  for (const item of target) {
+    assert.deepEqual(
+      [...guideVerifiedProductIds(products, models, item.brand, guideTargetModelSlugs(item.slug))],
+      [item.model],
+    );
+  }
+  const pages = collectSearchPages({
+    brands: [], modelNames: [], categories: [], cms: [], products: [],
+    guides: buyingGuides.map(({ slug, title }) => ({ slug, title })),
+  });
+  const xml = sitemapXml(pages, "https://mopc.store", "guides");
+  for (const item of target) for (const locale of ["ar", "en"]) {
+    assert.ok(xml.includes(`<loc>https://mopc.store/${locale}/guides/${item.slug}</loc>`));
+  }
+});
+
 test("production catalog guides include OEM references and brake safety advice in both languages", () => {
   for (const slug of ["oem-and-manufacturer-part-numbers", "choose-brake-pads"]) {
     const guide = buyingGuides.find((g) => g.slug === slug);
