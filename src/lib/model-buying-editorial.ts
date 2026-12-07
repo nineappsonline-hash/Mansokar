@@ -105,6 +105,44 @@ const editorial: Record<string, ModelEditorial> = {
         answer: text("ابعت طلب مراجعة برقم القطعة ومواصفات العربية؛ عدم وجود المنتج في النتائج مش معناه إن قطعة تانية بتناسبه.", "Submit a part request with the reference and car specifications. A missing result does not mean a different part fits.") },
     ],
   },
+  "opel/crossland-x": {
+    intro: text(
+      "لو بتدور على قطع غيار أوبل كروسلاند X في مصر، استخدم فئات القطع المسجلة للموديل وقارن رقم كل قطعة ببيانات عربيتك. اسم الموديل لوحده مش تأكيد للتوافق بين المحركات أو السنوات.",
+      "For Opel Crossland X parts in Egypt, browse catalog items recorded against this model and compare each reference with your own vehicle details. Model naming alone does not guarantee fitment across engines and years."
+    ),
+    reviewSteps: [
+      text("حدد سنة تصنيع كروسلاند X والموتور والفتيس من بيانات عربيتك.", "Confirm your Crossland X model year, engine and transmission."),
+      text("راجع رقم القطعة على القديمة أو مستندات العربية وقارنه بالمنتج.", "Compare the old part or vehicle-document reference with the listing."),
+      text("بالنسبة للفرامل والعفشة راجع موضع التركيب والمواصفات قبل الدفع.", "For brakes and suspension, confirm fitting position and specification before paying."),
+    ],
+    questions: [
+      { question: text("هل كل قطع كروسلاند X تنفع لكل السنوات؟", "Do Crossland X parts fit every model year?"),
+        answer: text("مش بالضرورة. راجع سنة التصنيع والموتور ورقم القطعة؛ وجود المنتج في كتالوج الموديل مش ضمان توافق لكل نسخة.", "Not necessarily. Check model year, engine and part number; a model-linked listing is not a guarantee for every variant.") },
+      { question: text("إزاي أقارن أسعار قطع كروسلاند X؟", "How can I compare Crossland X parts prices?"),
+        answer: text("قارن رقم القطعة والماركة والعدد في العبوة أولًا، وبعدها السعر المعروض بالجنيه وتكلفة الشحن وقت الطلب.", "First compare the part reference, brand and pack quantity, then the listed EGP price and delivery cost at checkout.") },
+      { question: text("أعمل إيه لو مش لاقي رقم القطعة؟", "What if the part number is missing?"),
+        answer: text("ابعت طلب مراجعة ببيانات الموتور وسنة العربية ورقم القطعة لو متاح، بدل اختيار قطعة لمجرد تشابه شكلها.", "Request a review with engine, year and any known reference rather than choosing a part by appearance alone.") },
+    ],
+  },
+  "mg/zs": {
+    intro: text(
+      "قطع غيار MG ZS المعروضة هنا مرتبطة بالموديل حسب بيانات الكتالوج. راجع سنة التصنيع والموتور ورقم القطعة، خصوصًا لو العربية من نسخة أو جيل مختلف.",
+      "MOPC lists spare parts linked to the MG ZS model in its catalog. Verify model year, engine and the recorded part reference, especially across versions or generations."
+    ),
+    reviewSteps: [
+      text("حدد هل العربية MG ZS وأي سنة ومواصفات موتور.", "Identify your MG ZS model year and engine specification."),
+      text("قارن رقم القطعة والجهة ومكان التركيب بدل الاعتماد على اسم الموديل.", "Compare the part reference, side and fitting location rather than relying on model name."),
+      text("راجع السعر وبيانات المنتج المعروضة واطلب تأكيد التوافق لو مش واضح.", "Review the displayed price and specifications, and request a fitment check if unclear."),
+    ],
+    questions: [
+      { question: text("هل قطع MG ZS مناسبة لكل النسخ؟", "Do MG ZS parts fit all versions?"),
+        answer: text("لأ، ممكن تختلف حسب السنة والموتور والنسخة. لازم مطابقة رقم القطعة ومواصفات العربية.", "No. Parts can differ by year, engine and variant. Match the reference and actual vehicle specification.") },
+      { question: text("إزاي أعرف السعر المناسب لقطعة MG ZS؟", "How do I compare an MG ZS part price?"),
+        answer: text("اتأكد إنك بتقارن نفس رقم القطعة والماركة والكمية قبل مقارنة الأسعار بالجنيه.", "Check that the reference, brand and quantity match before comparing EGP prices.") },
+      { question: text("أعمل إيه لو مش موجود توافق مؤكد؟", "What if fitment is not confirmed?"),
+        answer: text("ابعت رقم القطعة ومواصفات عربيتك للمراجعة قبل الشراء؛ ما نفترضش التوافق تلقائيًا.", "Send the reference and your vehicle details for a review before purchasing; fitment is never assumed.") },
+    ],
+  },
 };
 
 export function modelBuyingEditorial(make: string, model: string): ModelEditorial | undefined {
