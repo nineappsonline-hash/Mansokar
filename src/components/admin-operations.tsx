@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { service } from "@/lib/db";
 import { money } from "@/lib/catalog";
+import { AdminInventoryEditor } from "./admin-inventory-editor";
 
 // These are live, read-only operational views. All changes continue through
 // the existing authenticated, audited order/product actions.
@@ -93,35 +94,52 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
     </div>;
   }
   if (view === "inventory") {
-    const { data: products, error } = await db.from("products")
-      .select("id,sku,name,manufacturer,price,status,orderable,demo")
-      .eq("demo", false).order("created_at", { ascending: false }).limit(500);
-    if (error) throw error;
+    const [{ data: products, error }, { data: quantities, error: stockError }] = await Promise.all([
+      db.from("products").select("id,sku,name,manufacturer,price,status,orderable,demo")
+        .eq("demo", false).order("created_at", { ascending: false }).limit(500),
+      db.from("product_inventory").select("product_id,quantity,low_stock_threshold").limit(5000),
+    ]);
+    if (error || stockError) throw error || stockError;
+    const qtyMap = new Map((quantities ?? []).map(row => [row.product_id, row]));
     const rows = (products ?? []).filter(p =>
       [p.sku, p.manufacturer, p.name?.ar, p.name?.en, p.status]
         .join(" ").toLocaleLowerCase("ar").includes(needle));
-    const notOrderable = rows.filter(p => !p.orderable).length;
+    const counts = rows.map(p => qtyMap.get(p.id)?.quantity ?? null);
+    const low = rows.filter(p => {
+      const stock = qtyMap.get(p.id);
+      return stock?.quantity !== null && stock?.quantity !== undefined
+        && stock.quantity <= stock.low_stock_threshold;
+    }).length;
     return <div className="stack mopc-ops">
       <div className="mopc-ops-kpis">
         <div><small>منتجات معروضة</small><strong>{rows.length}</strong></div>
-        <div><small>غير متاح للشراء</small><strong>{notOrderable}</strong></div>
-        <div><small>منشورة</small><strong>{rows.filter(p => p.status === "published").length}</strong></div>
+        <div><small>مخزون منخفض / نفد</small><strong>{low}</strong></div>
+        <div><small>لم يتم جردها</small><strong>{counts.filter(v => v === null).length}</strong></div>
       </div>
       <section className="panel">
-        <Head title="توافر المنتجات" detail="البيانات الحالية لا تحتوي على عمود كمية مخزون موثوق. الصفحة تعرض حالة النشر وإمكانية الشراء فقط، بدون ادعاء وجود أرقام مخزون." />
+        <Head title="إدارة المخزون الفعلي" detail="أدخل الكمية اللي اتأكدت منها، وحد التنبيه لكل منتج. الكمية الفاضية معناها لم يتم جرد المنتج، ولا تؤثر حاليًا على إتمام الطلبات أو حجز الكميات تلقائيًا." />
         <Toolbar view="inventory" value={search} placeholder="SKU أو اسم القطعة أو البراند" />
         <div className="mopc-ops-scroll"><table><thead><tr>
-          <th>SKU</th><th>القطعة</th><th>البراند</th><th>السعر</th><th>النشر</th><th>الشراء</th><th>تعديل</th>
-        </tr></thead><tbody>{rows.map(p => <tr key={p.id}>
-          <td><strong dir="ltr">{p.sku}</strong></td>
-          <td>{p.name?.ar || p.name?.en || "بدون اسم"}</td>
-          <td>{p.manufacturer || "—"}</td>
-          <td>{money(p.price, "ar")}</td>
-          <td>{p.status === "published" ? "منشور" : "غير منشور"}</td>
-          <td><span className={`mopc-ops-pill ${p.orderable ? "is-ok" : ""}`}>{p.orderable ? "متاح" : "غير متاح"}</span></td>
-          <td><Link href={`/admin?module=products&id=${encodeURIComponent(p.id)}`}>فتح المنتج ←</Link></td>
-        </tr>)}</tbody></table></div>
-        {!rows.length && <Empty text="لا توجد منتجات مطابقة في أحدث 500 منتج. لإدارة جميع المنتجات استخدم صفحة المنتجات." />}
+          <th>SKU</th><th>القطعة</th><th>البراند</th><th>السعر</th><th>الحالة</th>
+          <th>الكمية</th><th>حد التنبيه</th><th>حفظ المخزون</th><th>المنتج</th>
+        </tr></thead><tbody>{rows.map(p => {
+          const stock = qtyMap.get(p.id);
+          const quantity = stock?.quantity ?? null;
+          const threshold = stock?.low_stock_threshold ?? 5;
+          return <tr key={p.id}>
+            <td><strong dir="ltr">{p.sku}</strong></td>
+            <td>{p.name?.ar || p.name?.en || "بدون اسم"}</td>
+            <td>{p.manufacturer || "—"}</td>
+            <td>{money(p.price, "ar")}</td>
+            <td><span className={`mopc-ops-pill ${quantity !== null && quantity > threshold ? "is-ok" : ""}`}>
+              {quantity === null ? "غير مجرود" : quantity === 0 ? "نفد" : quantity <= threshold ? "مخزون منخفض" : "متوفر"}
+            </span></td>
+            <td colSpan={3}><AdminInventoryEditor key={p.id + ":" + (stock?.quantity ?? "unknown") + ":" + threshold}
+              productId={p.id} quantity={quantity} threshold={threshold} /></td>
+            <td><Link href={`/admin?module=products&id=${encodeURIComponent(p.id)}`}>تعديل ←</Link></td>
+          </tr>;
+        })}</tbody></table></div>
+        {!rows.length && <Empty text="لا توجد منتجات مطابقة في أحدث 500 منتج. ابحث أو افتح صفحة المنتجات." />}
       </section>
     </div>;
   }
