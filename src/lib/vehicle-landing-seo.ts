@@ -22,7 +22,7 @@ export function modelCategorySearchCopy(input: {
       : `${category} ${fullName} | قطع غيار`;
     return {
       title,
-      description: `تصفح ${isGeneric ? "قطع غيار" : category} ${fullName} المسجلة في موبِك. قارن الأسعار المعروضة وأرقام القطع وماركاتها، وتأكد من سنة الصنع والموتور والتوافق قبل الطلب.`,
+      description: `تصفح ${isGeneric ? "قطع غيار" : category} ${fullName} المسجلة في موبِك. قارن الأسعار المعروضة وأرقام القطع وماركاتها، وراجع سنة الصنع والموتور والتوافق قبل الطلب.`,
     };
   }
   return {
