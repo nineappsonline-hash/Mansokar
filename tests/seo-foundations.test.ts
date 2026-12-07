@@ -11,6 +11,7 @@ import {
 import {
   canonicalPage,
   eligibleProduct,
+  productIndexingBlockers,
   verifiedAvailability,
   hasModelApplication,
 } from "../src/lib/seo-policy";
@@ -542,6 +543,32 @@ test("MPN collision warnings only compare indexable published products", () => {
   assert.ok(!demo[0].issues.includes("mpn_collision_review"));
   const live = review([a, b]);
   assert.ok(live.every((row) => row.issues.includes("mpn_collision_review")));
+});
+
+test("product indexing blocker diagnostics match per-locale eligibility without changing SEO rules", () => {
+  const examples = [
+    product,
+    { ...product, name: { ar: "Oil Filter", en: "Oil Filter" } },
+    { ...product, name: { ar: "فلتر زيت", en: "فلتر زيت" } },
+    { ...product, manufacturer: "" },
+    { ...product, partNumber: "" },
+    { ...product, price: -1 },
+    { ...product, status: "draft" as const },
+    { ...product, demo: true },
+  ];
+  for (const example of examples) {
+    for (const locale of ["ar", "en"] as const) {
+      assert.equal(productIndexingBlockers(example, locale).length === 0,
+        eligibleProduct(example, locale), locale + ":" + example.name[locale]);
+    }
+  }
+  const englishOnly = productIndexingBlockers(examples[1], "ar");
+  assert.ok(englishOnly.includes("missing_arabic_name"));
+  const missingMaker = seoHealthRows(
+    [{ ...product, manufacturer: "" }], [], [], [], "https://mopc.store",
+  )[0];
+  assert.ok(missingMaker.indexingBlockersAr.includes("missing_manufacturer"));
+  assert.ok(missingMaker.indexingBlockersEn.includes("missing_manufacturer"));
 });
 
 test("missing manufacturer explains product index exclusion and is P1", () => {
