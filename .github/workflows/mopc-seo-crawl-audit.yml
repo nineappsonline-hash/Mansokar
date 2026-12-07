@@ -2,39 +2,46 @@ name: MOPC production SEO crawl smoke audit
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/audit-seo-indexing.mjs"
-      - ".github/workflows/mopc-seo-crawl-audit.yml"
   schedule:
-    - cron: "20 5 * * 1"
+    - cron: "20 5 * * *"
+    - cron: "50 5 * * 1"
 
 permissions:
   contents: read
 
+concurrency:
+  group: mopc-production-seo-diagnostics
+  cancel-in-progress: false
+
 jobs:
   live-seo-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
+      # GitHub schedules only workflows on the default branch (main).
+      # Audit code must come from the actual MOPC production branch.
       - uses: actions/checkout@v4
+        with:
+          ref: cloudflare/production-cod
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Verify crawlability, canonicals, sitemaps and Product offers
+      - name: Verify rotating Product/Offer structured data and canonicals
         run: npm run seo:live-audit
         env:
           SEO_BASE_URL: https://mopc.store
           SEO_REPORT_PATH: reports/seo-live.json
-      - name: Audit sitemap URLs, canonicals and indexability
-        if: always()
+          SEO_SWEEP_SIZE: "90"
+      # Extensive URL integrity run weekly, not for every daily sweep.
+      - name: Audit full sitemap URL integrity
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '50 5 * * 1'
         run: node scripts/audit-sitemap-integrity.mjs
         env:
           SEO_BASE_URL: https://mopc.store
           SEO_MAX_URLS: "2000"
           SEO_SITEMAP_REPORT_PATH: reports/sitemap-integrity.json
-      - name: Upload diagnostic JSON (even when checks fail)
+      - name: Upload diagnostic JSON even if a check fails
         if: always()
         uses: actions/upload-artifact@v4
         with:
