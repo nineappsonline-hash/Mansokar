@@ -147,7 +147,7 @@ const trustedImageHost = (url) => {
       host.endsWith(".cloudinary.com"));
 };
 const xmlImageUrls = [...new Set(
-  [...sitemapProducts.matchAll(/<image:loc>([^<]+)<\\/image:loc>/g)]
+  [...sitemapProducts.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)]
     .map((match) => match[1].replaceAll("&amp;", "&")),
 )];
 const sampledImageUrls = xmlImageUrls.filter((value) => {
@@ -167,7 +167,7 @@ for (const [index, url] of sampledImageUrls.entries()) {
     if (![200, 206].includes(response.status))
       throw Error(`Image HTTP ${response.status}: ${new URL(url).hostname}`);
     const contentType = response.headers.get("content-type") || "";
-    if (!/^image\\/(?:jpeg|png|webp|gif|avif|svg\\+xml)(?:\\s*;|$)/i.test(contentType))
+    if (!/^image\/(?:jpeg|png|webp|gif|avif|svg\+xml)(?:\s*;|$)/i.test(contentType))
       throw Error(`Unexpected image content type: ${contentType || "(missing)"}`);
     pass(`product image ${index + 1}`, `${response.status}; ${contentType}; ${new URL(url).hostname}`);
   });
