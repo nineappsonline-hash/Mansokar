@@ -300,10 +300,10 @@ export async function generateMetadata({
       const target = targetModel(brand.slug, path[2]);
       const nameAr =
         brand.ar +
-        (path[2] ? " " + (model?.name.ar ?? target?.name.ar ?? path[2]) : "");
+        (path[2] ? " " + (target?.name.ar ?? model?.name.ar ?? path[2]) : "");
       const nameEn =
         brand.name +
-        (path[2] ? " " + (model?.name.en ?? target?.name.en ?? path[2]) : "");
+        (path[2] ? " " + (target?.name.en ?? model?.name.en ?? path[2]) : "");
       const arCategoryCopy = categoryForModel
         ? modelCategorySearchCopy({
             locale: "ar",
@@ -327,11 +327,11 @@ export async function generateMetadata({
         title: {
           ar: arCategoryCopy?.title ??
             (focusedEditorial
-              ? `قطع غيار ${nameAr} وأسعارها في مصر | MOPC`
+              ? `قطع غيار ${nameAr} وأسعارها في مصر`
               : "قطع غيار " + nameAr + " في مصر"),
           en: enCategoryCopy?.title ??
             (focusedEditorial
-              ? `${nameEn} spare parts & prices in Egypt | MOPC`
+              ? `${nameEn} spare parts & prices in Egypt`
               : nameEn + " spare parts in Egypt"),
         },
         description: {
@@ -1150,8 +1150,8 @@ export default async function Page({ params, searchParams }: Props) {
         <h1>
           {listingBrand && listingModel
             ? locale === "ar"
-              ? `${currentCategory?.name.ar ?? "قطع غيار"} ${listingBrand.ar} ${listingModel.name.ar}`
-              : `${listingBrand.name} ${listingModel.name.en} ${currentCategory?.name.en ?? "parts"}`
+              ? `${currentCategory?.name.ar ?? "قطع غيار"} ${listingBrand.ar} ${targetModel(listingBrand.slug, listingModel.slug)?.name.ar ?? listingModel.name.ar}`
+              : `${listingBrand.name} ${targetModel(listingBrand.slug, listingModel.slug)?.name.en ?? listingModel.name.en} ${currentCategory?.name.en ?? "parts"}`
             : (currentCategory?.name[locale] ??
               (route === "offers" ? w.offers : w.catalog))}
         </h1>
@@ -1378,7 +1378,7 @@ export default async function Page({ params, searchParams }: Props) {
         {modelListing && listingModel && listingBrand && (
           <ModelSearchContent
             locale={locale}
-            name={`${locale === "ar" ? listingBrand.ar : listingBrand.name} ${listingModel.name[locale]}`}
+            name={`${locale === "ar" ? listingBrand.ar : listingBrand.name} ${targetModel(listingBrand.slug, listingModel.slug)?.name[locale] ?? listingModel.name[locale]}`}
             total={serverResults?.total ?? filtered.length}
             partLinks={page === 1 && !q.q && !q.year && !q.manufacturer && !q.type && !q.min && !q.max && !q.vehicle && !q.sort
               ? modelPartLinks(filtered, locale, 6)
