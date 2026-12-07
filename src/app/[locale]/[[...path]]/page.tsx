@@ -480,7 +480,20 @@ export async function generateMetadata({
           ? l === "ar"
             ? `تسوق ${pageMeta?.title?.ar || "قطع غيار السيارات"} في مصر من موبِك. راجع رقم القطعة وماركتها وتوافقها مع موديل عربيتك قبل الطلب.`
             : `Browse ${pageMeta?.title?.en || "car spare parts"} at MOPC Egypt. Check part numbers, brands and vehicle compatibility before ordering.`
-          : undefined;
+          : ({
+              about: {
+                ar: "تعرف على متجر موبِك لقطع غيار السيارات في مصر، وإزاي تبحث برقم القطعة وموديل العربية وتراجع التوافق قبل الشراء.",
+                en: "Learn about MOPC car spare parts in Egypt, searching by part number or model and checking compatibility before ordering.",
+              },
+              offers: {
+                ar: "تصفح عروض قطع غيار السيارات الحالية في موبِك، وقارن الأسعار وماركات القطع وتوافقها مع موديل عربيتك قبل الطلب.",
+                en: "Browse current spare-parts offers at MOPC Egypt, comparing prices, manufacturers and verified vehicle fitment.",
+              },
+              "request-part": {
+                ar: "مش لاقي قطعة الغيار المناسبة؟ ابعت بيانات عربيتك ورقم القطعة لو موجود لموبِك لمراجعة التوافق قبل الطلب.",
+                en: "Can't find a spare part? Send your vehicle details and known part reference to MOPC for a fitment review.",
+              },
+            } as Record<string, { ar: string; en: string }>)[slug]?.[l];
   // Shorten search snippets only: keep the full product/CMS copy visible.
   const compactMetaDescription = (value?: string) => {
     const clean = value?.replace(/\\s+/g, " ").trim();
