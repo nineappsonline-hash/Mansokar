@@ -1492,3 +1492,11 @@ test("sitemap integrity audit checks canonical and noindex on bounded determinis
   assert.ok(workflow.includes("reports/sitemap-integrity.json"));
   assert.ok(!workflow.includes("path: |\\n"));
 });
+
+test("vehicle landing snippets explain identifiers, EGP prices and unverified fitment without inventing stock", () => {
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  assert.ok(page.includes("قارن أرقام القطع والماركات والأسعار المعروضة بالجنيه المصري"));
+  assert.ok(page.includes("Compare part numbers, makers and displayed EGP prices"));
+  assert.ok(page.includes("الجيل والموتور والتوافق قبل الطلب"));
+  assert.ok(page.includes("verify model year, generation, engine and fitment before ordering"));
+});
