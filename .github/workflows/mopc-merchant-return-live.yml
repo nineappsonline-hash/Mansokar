@@ -1,0 +1,43 @@
+name: MOPC merchant return markup live smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-merchant-return-live.yml"
+permissions:
+  contents: read
+jobs:
+  check-merchant-return-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check real product JSON-LD on production
+        run: |
+          node --input-type=module <<'EOF'
+          const root = "https://mopc.store";
+          const slug = "air-cleaner-housing-gm-p-abf9e341-ab0e-48b3-af5c-f46309736ff3";
+          for (const locale of ["ar", "en"]) {
+            const url = root + "/" + locale + "/products/" + slug;
+            const r = await fetch(url, { signal:AbortSignal.timeout(25000) });
+            if (r.status !== 200) throw Error("Product HTTP " + r.status + ": " + url);
+            const html = await r.text();
+            const blocks = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+              .flatMap((m) => { try { return [JSON.parse(m[1])]; } catch { return []; } });
+            const product = blocks.find((x) => x["@type"] === "Product" ||
+              (Array.isArray(x["@type"]) && x["@type"].includes("Product")));
+            if (!product?.offers) throw Error("Missing purchasable Product offer " + locale);
+            const policy = product.offers.hasMerchantReturnPolicy;
+            console.log(JSON.stringify({ locale, url, productName:product.name,
+              policy, shippingDetails: Boolean(product.offers.shippingDetails) }));
+            if (policy?.["@type"] !== "MerchantReturnPolicy" ||
+                policy?.merchantReturnDays !== 14 ||
+                policy?.applicableCountry !== "EG" ||
+                policy?.returnPolicyCategory !== "https://schema.org/MerchantReturnFiniteReturnWindow" ||
+                policy?.merchantReturnLink !== root + "/" + locale + "/policies/returns")
+              throw Error("Incorrect merchant returns JSON-LD: " + locale);
+          }
+          EOF
