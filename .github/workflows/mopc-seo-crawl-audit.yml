@@ -32,7 +32,7 @@ jobs:
         run: node scripts/audit-sitemap-integrity.mjs
         env:
           SEO_BASE_URL: https://mopc.store
-          SEO_MAX_URLS: "500"
+          SEO_MAX_URLS: "2000"
           SEO_SITEMAP_REPORT_PATH: reports/sitemap-integrity.json
       - name: Upload diagnostic JSON (even when checks fail)
         if: always()
