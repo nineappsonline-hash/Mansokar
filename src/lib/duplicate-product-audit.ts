@@ -85,10 +85,13 @@ export function duplicateProductReview(
     // The legacy public slug is different for each distinct ID by design.
     // Keep it for redirects; don't report it as a physical item difference.
     compare("recorded_specs", (p) => Object.fromEntries(
-      Object.entries(p.specs ?? {}).filter(([k]) => k !== "public_slug")));
+      Object.entries(p.specs ?? {}).filter(([k]) =>
+        k !== "public_slug" && k !== "seo_duplicate_of")));
     compare("product_images", photos);
     compare("vehicle_fitments", fitted);
     compare("model_applications", modelApplications);
+    const seoAliasRecordCount = rest.filter((p) => p.specs?.seo_duplicate_of === base.id).length;
+    const seoRedirectActive = rest.length > 0 && seoAliasRecordCount === rest.length;
     const historicalOrderLineCount = items.reduce((sum, p) => sum + (orderCounts.get(p.id) ?? 0), 0);
     const savedCartLineCount = items.reduce((sum, p) => sum + (cartCounts.get(p.id) ?? 0), 0);
     return {
@@ -100,6 +103,7 @@ export function duplicateProductReview(
         : "oldest_published_catalog_record",
       requiresMerchantConfirmation: true,
       historicalOrderLineCount, savedCartLineCount,
+      seoAliasRecordCount, seoRedirectActive,
       hasExistingReferences: historicalOrderLineCount > 0 || savedCartLineCount > 0,
       productCount: items.length,
       differences: [...differences].sort(),
@@ -123,6 +127,7 @@ export function duplicateProductReview(
     groupsWithNoDetectedCatalogDifferences: entries.filter((entry) => entry.differences.length === 0).length,
     groupsWithHistoricalOrderReferences: entries.filter((entry) => entry.historicalOrderLineCount > 0).length,
     groupsWithSavedCartReferences: entries.filter((entry) => entry.savedCartLineCount > 0).length,
+    groupsWithSeoRedirects: entries.filter((entry) => entry.seoRedirectActive).length,
     note: "Read-only primary suggestions; no changes to product status or URLs. SKU-based family and legacy public_slug are record identifiers, not proof of a different physical part. Matching business data does not prove safe merger; preserve orders, carts and inbound links.",
     groups: entries,
   };
