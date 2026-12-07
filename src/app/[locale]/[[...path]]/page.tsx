@@ -39,6 +39,7 @@ import { relatedGuideSlugsForModels } from "@/lib/guide-related-links";
 import { BuyingGuide } from "@/components/buying-guide";
 import { InstallmentsGuide } from "@/components/installments-guide";
 import { productSearchCopy, productSerpTitle, productStructuredData, recordedPartReferences } from "@/lib/product-seo";
+import { currentMerchantShippingDetails } from "@/lib/seo-shipping-data";
 import { builtInPolicy } from "@/lib/policy-content";
 import { ShippingEstimate } from "@/components/shipping-estimate";
 import { ProductCard as Card } from "@/components/product-card";
@@ -1504,6 +1505,9 @@ export default async function Page({ params, searchParams }: Props) {
     const relatedCovers = await firstProductImages(
       [...new Set([...together, ...alternatives].map((item) => item.id))],
     ).catch(() => null);
+    const verifiedShipping = p.orderable
+      ? await currentMerchantShippingDetails().catch(() => [])
+      : [];
     const savings =
       p.sale !== null && p.sale < p.price
         ? Math.round(((p.price - p.sale) / p.price) * 100)
@@ -1521,6 +1525,7 @@ export default async function Page({ params, searchParams }: Props) {
                   locale,
                   siteOrigin(),
                   media.map((m) => m.url),
+                  verifiedShipping,
                 ),
               ).replace(/</g, "\\u003c"),
             }}
