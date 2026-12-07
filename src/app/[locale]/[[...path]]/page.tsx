@@ -6,6 +6,7 @@ import compatibilityStyles from "@/components/product-compatibility.module.css";
 import { siteCopy } from "@/lib/site-copy";
 import { ModelSearchContent } from "@/components/model-search-content";
 import { modelPartLinks } from "@/lib/model-part-links";
+import { modelBuyingEditorial } from "@/lib/model-buying-editorial";
 import {
   canonicalPage,
   categoryLandingIndexable,
@@ -319,15 +320,26 @@ export async function generateMetadata({
             category: categoryForModel.name.en,
           })
         : null;
+      const focusedEditorial = path[2] && !categoryForModel
+        ? modelBuyingEditorial(brand.slug, path[2])
+        : undefined;
       pageMeta = {
         title: {
-          ar: arCategoryCopy?.title ?? "قطع غيار " + nameAr + " في مصر",
-          en: enCategoryCopy?.title ?? nameEn + " spare parts in Egypt",
+          ar: arCategoryCopy?.title ??
+            (focusedEditorial
+              ? `قطع غيار ${nameAr} وأسعارها في مصر | MOPC`
+              : "قطع غيار " + nameAr + " في مصر"),
+          en: enCategoryCopy?.title ??
+            (focusedEditorial
+              ? `${nameEn} spare parts & prices in Egypt | MOPC`
+              : nameEn + " spare parts in Egypt"),
         },
         description: {
           ar: arCategoryCopy?.description ??
+            focusedEditorial?.intro.ar ??
             "تصفح قطع غيار " + nameAr + " المسجلة في كتالوج MOPC. قارن أرقام القطع والماركات والأسعار المعروضة بالجنيه المصري، وتأكد من سنة الصنع والجيل والموتور والتوافق قبل الطلب.",
           en: enCategoryCopy?.description ??
+            focusedEditorial?.intro.en ??
             "Browse " + nameEn + " parts listed at MOPC in Egypt. Compare part numbers, makers and displayed EGP prices; verify model year, generation, engine and fitment before ordering.",
         },
       };    }
@@ -1374,6 +1386,11 @@ export default async function Page({ params, searchParams }: Props) {
             categoryName={modelListing && path.length === 4 ? currentCategory?.name[locale] : undefined}
             modelHref={modelListing ? `/${locale}/brands/${listingBrand.slug}/${listingModel.slug}` : undefined}
             buyingNote={targetModel(listingBrand.slug, listingModel.slug)?.note[locale]}
+            editorial={path.length === 3 && page === 1 &&
+              !q.q && !q.year && !q.manufacturer && !q.type &&
+              !q.min && !q.max && !q.vehicle && !q.sort
+              ? modelBuyingEditorial(listingBrand.slug, listingModel.slug)
+              : undefined}
             years={vehicles
               .filter(
                 (v) =>
