@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/catalog";
+import type { ModelPartLink } from "@/lib/model-part-links";
 import styles from "./seo-content.module.css";
 export function ModelSearchContent({
   locale,
@@ -9,6 +10,7 @@ export function ModelSearchContent({
   categoryName,
   modelHref,
   buyingNote,
+  partLinks = [],
 }: {
   locale: Locale;
   name: string;
@@ -17,6 +19,7 @@ export function ModelSearchContent({
   categoryName?: string;
   modelHref?: string;
   buyingNote?: string;
+  partLinks?: ModelPartLink[];
 }) {
   const ar = locale === "ar";
   return (
@@ -71,6 +74,26 @@ export function ModelSearchContent({
               : "A product listed without specific model years does not automatically fit every engine or trim. Search results and the model name alone are not a substitute for checking the part number and exact vehicle configuration."}
           </p>
         </>
+      )}
+      {partLinks.length > 0 && (
+        <nav
+          className={styles.links}
+          aria-label={ar ? "أرقام القطع المتاحة لهذا الموديل" : "Available model part references"}
+        >
+          <h3>
+            {ar ? `قطع غيار ${name} برقم القطعة` : `Browse ${name} parts by part number`}
+          </h3>
+          {partLinks.map((part) => (
+            <Link href={part.href} key={part.href}>
+              {part.label}
+            </Link>
+          ))}
+          <p>
+            {ar
+              ? "الروابط للمنتجات المنشورة والمسجلة في نتائج الموديل. راجع رقم القطعة وسنة الصنع والموتور قبل الطلب."
+              : "These links come from published products in the model's catalog results. Verify part number, year and engine before ordering."}
+          </p>
+        </nav>
       )}
       <h3>{ar ? "إزاي أتأكد من التوافق؟" : "How can I confirm fitment?"}</h3>
       <p>
