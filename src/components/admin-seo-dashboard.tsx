@@ -102,6 +102,11 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         >
           تصدير المنتجات المطابقة للفلتر CSV
         </a>
+        <a className="button secondary"
+          href="/api/admin/duplicate-product-review?format=csv"
+          target="_blank" rel="noopener noreferrer">
+          تصدير مقارنة المنتجات المتكررة من قاعدة البيانات CSV
+        </a>
         <a className="button secondary" href="/api/admin/peugeot-seo-audit" target="_blank" rel="noopener noreferrer">
           Peugeot model and product fitment audit
         </a>
