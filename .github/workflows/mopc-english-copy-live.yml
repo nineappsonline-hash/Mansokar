@@ -1,0 +1,43 @@
+name: MOPC verified English product copy live smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-english-copy-live.yml"
+permissions:
+  contents: read
+jobs:
+  check-english-product-copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate English JSON-LD for real corrected products
+        run: |
+          node --input-type=module <<'EOF'
+          const products = [
+            ["01b83591-d33a-4950-956e-160ffcc79846","Oil Pump Gasket","GM","OP55575674"],
+            ["031e558d-f24b-433f-9c69-57a9273cba3a","Cylinder Head Gasket","PREMIA","GC0100028"],
+            ["093f44fb-73a4-4539-b220-acb296f68105","Front Left Shock Absorber","SIAAM","545867G"],
+          ];
+          const origin = "https://mopc.store";
+          for (const [id,name,brand,mpn] of products) {
+            const slug = [name,brand].join(" ").normalize("NFKD").toLowerCase()
+              .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+            const url = `${origin}/en/products/${slug}-p-${id}`;
+            const res = await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(25000)});
+            if (res.status!==200) throw Error(`Unexpected ${res.status} for ${url}`);
+            const html = await res.text();
+            const scripts = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+              .flatMap(match => {try{return [JSON.parse(match[1])]}catch{return []}});
+            const product = scripts.find(x=>x["@type"]==="Product");
+            console.log(JSON.stringify({id,url,http:res.status,schemaName:product?.name,
+              schemaMpn:product?.mpn,metaRobots:html.match(/<meta name="robots" content="([^"]+)"/)?.[1]}));
+            if(!product || product.name !== name || product.mpn !== mpn ||
+              /[\u0621-\u064a]/.test(product.name) || !html.includes(brand))
+              throw Error("Untranslated or incorrect English Product schema: " + id);
+          }
+          EOF
