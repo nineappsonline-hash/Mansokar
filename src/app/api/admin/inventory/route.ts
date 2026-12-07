@@ -45,6 +45,8 @@ export async function POST(request: Request) {
         return Response.json({ error: "المخزون اتغير من وقت فتح الصفحة. اعمل تحديث للصفحة قبل الحفظ" }, { status: 409, headers });
       if (writeError.message.includes("Unknown product"))
         return Response.json({ error: "المنتج غير موجود" }, { status: 404, headers });
+      if (writeError.message.includes("Cannot clear counted quantity"))
+        return Response.json({ error: "مينفعش تمسح الكمية وفيه طلبات محجوز لها مخزون. غيّر الكمية لرقم صحيح بعد الجرد" }, { status: 409, headers });
       throw writeError;
     }
     return Response.json({ ok: true }, { headers });
