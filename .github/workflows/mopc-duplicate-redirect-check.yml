@@ -29,7 +29,7 @@ jobs:
             });
             const location = response.headers.get("location");
             console.log(JSON.stringify({ locale, oldStatus: response.status, location, expected }));
-            if (response.status !== 308 || location !== expected)
+            if (response.status !== 308 || !location || new URL(location, origin).href !== expected)
               throw Error("Unexpected redirect for " + locale);
             const canonical = await fetch(expected, { redirect:"manual",
               signal: AbortSignal.timeout(20000) });
