@@ -126,7 +126,7 @@ export function ModelSearchContent({
             {ar ? `قطع غيار ${name} بأرقامها وأسعارها` : `Browse ${name} parts by reference and price`}
           </h3>
           {partLinks.map((part) => (
-            <Link href={part.href} key={part.href} className={styles.partCard}>
+            <Link href={part.href} key={part.href} className={styles.partCard} data-analytics="model_to_product">
               <span className={styles.partName}>{part.label}</span>
               <span className={styles.partMeta}>
                 {ar ? "رقم القطعة" : "Part reference"}: {part.number}
