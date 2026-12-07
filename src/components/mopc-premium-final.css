@@ -353,7 +353,8 @@
   display: flex;
   align-items: center;
   flex: none;
-  min-width: max-content;
+  min-width: 100vw;
+  justify-content: space-around;
 }
 .mopc-cyan .premium-first-order-item {
   display: inline-flex;
@@ -402,12 +403,9 @@
   content: none;
   margin: 0;
 }
-.mopc-cyan .premium-first-order:hover .premium-announcement-track {
-  animation-play-state: paused;
-}
 @keyframes mopc-first-order-scroll {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 @media (max-width: 700px) {
   .mopc-cyan .premium-announcement.premium-first-order {
