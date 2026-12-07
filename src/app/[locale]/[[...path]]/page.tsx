@@ -30,6 +30,7 @@ import { StoreQuestions } from "@/components/store-questions";
 import { searchPages } from "@/lib/seo-pages";
 import { cmsTranslatedLocales, vehicleLandingLocales } from "@/lib/seo-inventory";
 import { modelCategoryBrowsePaths } from "@/lib/model-category-navigation";
+import { brandModelCategoryLinks } from "@/lib/brand-model-category-links";
 import { cachedModelCategoryTotals } from "@/lib/model-category-totals";
 import { modelCategorySearchCopy } from "@/lib/vehicle-landing-seo";
 import { ContactForm } from "@/components/contact-form";
@@ -901,15 +902,33 @@ export default async function Page({ params, searchParams }: Props) {
       const inventoryCounts = configured()
         ? await Promise.all(models.map(async (slug) => {
             try {
-              const counts = await cachedModelCategoryTotals(brand.slug, slug, []);
-              return [slug, counts.modelTotal] as const;
+              const counts = await cachedModelCategoryTotals(
+                brand.slug, slug, categories.map((c) => c.slug),
+              );
+              return [slug, counts] as const;
             } catch {
-              // Unavailable inventory statistics must never be shown as zero.
+              // Missing inventory stats must never be shown as zero.
               return [slug, undefined] as const;
             }
           }))
         : [];
-      const modelInventory = new Map<string, number | undefined>(inventoryCounts);
+      const modelInventory = new Map(inventoryCounts);
+      const publishedModelLinks = brandModelCategoryLinks({
+        locale,
+        make: brand.slug,
+        makeName: { ar: brand.ar, en: brand.name },
+        models: models.map((slug) => ({
+          slug,
+          name: vehicleModels.find(
+            (m) => m.brand === brand.slug && m.slug === slug,
+          )?.name ?? targetModel(brand.slug, slug)?.name ?? { ar: slug, en: slug },
+        })),
+        categories: categories.map((c) => ({ slug: c.slug, name: c.name })),
+        inventory: new Map(inventoryCounts.filter(
+          (entry): entry is readonly [string, NonNullable<(typeof entry)[1]>] =>
+            entry[1] !== undefined,
+        )),
+      });
       const modelYears = configured()
         ? await allRows<{ model_id: string; year: number }>(
             "vehicle_model_years",
@@ -924,13 +943,14 @@ export default async function Page({ params, searchParams }: Props) {
           query={q.q}
           sort={q.sort}
           logo={branding[`brand-${brand.slug}-logo`]?.url}
+          catalogLinks={publishedModelLinks}
           models={models.map((slug) => {
             const model = vehicleModels.find(
               (m) => m.brand === brand.slug && m.slug === slug,
             );
             return {
               slug,
-              publishedProductCount: modelInventory.get(slug),
+              publishedProductCount: modelInventory.get(slug)?.modelTotal,
               name: model?.name ??
                 targetModel(brand.slug, slug)?.name ?? { ar: slug, en: slug },
               photo:
