@@ -51,6 +51,19 @@ jobs:
           curl -fsSL --max-time 30 'https://mopc.store/api/health?ready=1' -o "$RUNNER_TEMP/mopc-health.json"
           jq -e . "$RUNNER_TEMP/mopc-health.json" >/dev/null
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "SUPABASE_SECRET_KEY", "PAYMENT_MODE", "COD_ENABLED" ] - [.result.bindings[].name] | length == 0)'
+      - name: Verify image upload endpoint returns structured JSON errors
+        run: |
+          set -euo pipefail
+          STATUS=$(curl -sS --max-time 30 -D "$RUNNER_TEMP/mopc-upload-headers" \
+            -o "$RUNNER_TEMP/mopc-upload-body" -w '%{http_code}' \
+            -X POST 'https://mopc.store/api/upload?kind=catalog' \
+            -H 'Origin: https://mopc.store' \
+            -H 'Content-Type: application/json' --data '{}')
+          echo "Unauthenticated image API status: $STATUS"
+          test "$STATUS" -ge 400
+          test "$STATUS" -lt 500
+          grep -qi '^content-type: application/json' "$RUNNER_TEMP/mopc-upload-headers"
+          jq -e '.error | type == "string"' "$RUNNER_TEMP/mopc-upload-body"
       - name: Verify production SEO crawl gates and newly published guides
         run: |
           set -euo pipefail
