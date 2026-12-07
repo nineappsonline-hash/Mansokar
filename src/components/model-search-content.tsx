@@ -93,6 +93,14 @@ export function ModelSearchContent({
         <Link href={`/${locale}/guides/compare-spare-part-prices`}>
           {ar ? "مقارنة الأسعار" : "Compare part prices"}
         </Link>
+        <Link href={`/${locale}/guides/oem-and-manufacturer-part-numbers`}>
+          {ar ? "إزاي تبحث برقم القطعة OEM؟" : "Find parts by OEM reference"}
+        </Link>
+        {categoryName && /فرامل|brake/i.test(categoryName) && (
+          <Link href={`/${locale}/guides/choose-brake-pads`}>
+            {ar ? "دليل اختيار تيل الفرامل" : "Choosing brake pads"}
+          </Link>
+        )}
         <Link href={`/${locale}/guides/check-part-compatibility`}>
           {ar ? "دليل التوافق" : "Fitment guide"}
         </Link>
