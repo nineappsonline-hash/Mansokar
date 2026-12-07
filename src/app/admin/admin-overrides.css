@@ -636,3 +636,52 @@
   .mopc-orders-table { min-width: 1000px !important; }
   .admin-order-detail-card { padding: 14px !important; }
 }
+
+
+/* Live operational sections — payment monitoring, product availability, admin audit. */
+.mopc-ops { color: #142333; }
+.mopc-ops .mopc-ops-kpis {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;
+}
+.mopc-ops-kpis > div {
+  border:1px solid #e3e9ef;
+  border-radius:11px;
+  background:#fff;
+  padding:14px 17px;
+  display:grid;
+  gap:4px;
+  min-width:0;
+}
+.mopc-ops-kpis small {
+  color:#657688;
+  font-size:13px;
+}
+.mopc-ops-kpis strong {
+  color:#142333;
+  font-size:25px;
+  line-height:1.25;
+  font-weight:800;
+}
+.mopc-ops-head {margin-bottom:14px;}
+.mopc-ops-head h2 {font-size:19px!important;color:#142333;margin:0 0 4px!important;}
+.mopc-ops-head p {font-size:14px!important;color:#627587;margin:0!important;line-height:1.6;}
+.mopc-ops-toolbar {display:flex;align-items:center;gap:9px;margin:12px 0 16px;flex-wrap:wrap;}
+.mopc-ops-toolbar input[type="search"] {flex:1;min-width:180px;font-size:14px;min-height:41px;border:1px solid #dae2ea;border-radius:9px;background:white;padding:9px 12px;}
+.mopc-ops-toolbar button,.mopc-ops-toolbar a {font-size:13px!important;min-height:41px;}
+.mopc-ops-scroll {overflow-x:auto;max-width:100%;}
+.mopc-ops-scroll table {min-width:800px;width:100%;border-collapse:collapse;}
+.mopc-ops-scroll th {background:#f6f8fa!important;color:#607183!important;font-size:13px!important;font-weight:800;padding:12px!important;white-space:nowrap;}
+.mopc-ops-scroll td {font-size:14px!important;color:#34495e;padding:12px!important;border-bottom:1px solid #eef1f4;line-height:1.5;vertical-align:middle;}
+.mopc-ops-scroll td strong {font-size:14px;color:#142333;}
+.mopc-ops-scroll a {color:#234966;font-weight:750;white-space:nowrap;}
+.mopc-ops-pill {display:inline-flex;border:1px solid #f0dfbb;border-radius:7px;background:#fff5e7;color:#8a621e;padding:5px 8px;font-size:12px;font-weight:750;white-space:nowrap;}
+.mopc-ops-pill.is-ok {border-color:#cdebd7;background:#eaf6ef;color:#16714a;}
+.mopc-ops-details {overflow-wrap:anywhere;white-space:normal;max-width:400px;direction:ltr;text-align:left;}
+@media(max-width:760px){
+  .mopc-ops .mopc-ops-kpis {grid-template-columns:1fr 1fr;gap:8px;}
+  .mopc-ops-kpis > div {padding:11px 12px;}
+  .mopc-ops-kpis strong {font-size:22px;}
+  .mopc-ops-toolbar input[type="search"]{flex-basis:100%;}
+}
