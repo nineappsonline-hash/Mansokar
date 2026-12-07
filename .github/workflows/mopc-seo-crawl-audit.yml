@@ -37,13 +37,13 @@ jobs:
           SEO_BASE_URL: https://mopc.store
           SEO_REPORT_PATH: reports/seo-live.json
           SEO_SWEEP_SIZE: "90"
-      # Extensive URL integrity run weekly, not for every daily sweep.
-      - name: Audit full sitemap URL integrity
+      # Bounded and rotating URL integrity run weekly, not for every daily sweep.
+      - name: Audit rotating sitemap URL integrity sample
         if: github.event_name == 'workflow_dispatch' || github.event.schedule == '50 5 * * 1'
         run: node scripts/audit-sitemap-integrity.mjs
         env:
           SEO_BASE_URL: https://mopc.store
-          SEO_MAX_URLS: "2000"
+          SEO_MAX_URLS: "500"
           SEO_SITEMAP_REPORT_PATH: reports/sitemap-integrity.json
       - name: Upload diagnostic JSON even if a check fails
         if: always()
