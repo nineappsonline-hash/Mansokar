@@ -180,6 +180,17 @@ test("automatic product metadata descriptions stay within the snippet budget", (
   }
 });
 
+test("zero-price listings cannot generate a misleading merchant offer", () => {
+  for (const price of [0, -1]) {
+    const product = { ...p, price, sale: null };
+    const structured = productStructuredData(product, "en", "https://mopc.store", ["/part.jpg"]);
+    assert.ok(structured, "published product may retain its informational Product node");
+    assert.equal(structured.offers, undefined, "nonpositive price must not become an Offer");
+  }
+  const promotionalZero = productStructuredData({ ...p, sale: 0 }, "en", "https://mopc.store", []);
+  assert.equal(promotionalZero?.offers, undefined);
+});
+
 test("product markup uses public identifiers, real images and EGP without claiming stock or finance", () => {
   const data = productStructuredData(p, "ar", "https://example.com", [
     "/part.jpg",
