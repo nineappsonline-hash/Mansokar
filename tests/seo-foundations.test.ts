@@ -24,7 +24,7 @@ import {
 } from "../src/lib/merchant-feed";
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
 import { publicProductSlug } from "../src/lib/public-product";
-import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference } from "../src/lib/seo-health";
+import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
   demo: false,
@@ -542,6 +542,27 @@ test("MPN collision warnings only compare indexable published products", () => {
   assert.ok(!demo[0].issues.includes("mpn_collision_review"));
   const live = review([a, b]);
   assert.ok(live.every((row) => row.issues.includes("mpn_collision_review")));
+});
+
+test("SEO audit flags vague product names but never invents replacements", () => {
+  assert.equal(genericCatalogName(" genuine parts "), true);
+  assert.equal(genericCatalogName("قطع غيار أصلية"), true);
+  assert.equal(genericCatalogName("فلتر زيت أوبل"), false);
+  assert.equal(genericCatalogName("Genuine GM thermostat"), false);
+  const vague = seoHealthRows(
+    [{ ...product, name: { ar: "قطع غيار أصلية", en: "Genuine Parts" } }],
+    [], [], [], "https://mopc.store",
+  )[0];
+  assert.ok(vague.issues.includes("generic_product_name"));
+  assert.equal(vague.name, "Genuine Parts");
+  const descriptive = seoHealthRows([product], [], [], [], "https://mopc.store")[0];
+  assert.ok(!descriptive.issues.includes("generic_product_name"));
+  assert.equal(
+    seoRemediationPriority({
+      status: "published", demo: false, eligibleAr: true,
+      issues: ["generic_product_name"],
+    }), "P2",
+  );
 });
 
 test("SEO remediation CSV prioritizes linked Chevrolet/Opel/Peugeot/MG over unassigned records", () => {
