@@ -1460,3 +1460,32 @@ test("Googlebot sitemap fetches use bounded shared edge caching without blocking
     assert.ok(code.includes("sitemapPublished()"));
   }
 });
+
+test("new bilingual buying guides have unique slugs, meaningful sections and indexed guide destinations", () => {
+  const guides = readFileSync("src/lib/buying-guides.ts", "utf8");
+  const inventory = readFileSync("src/lib/seo-inventory.ts", "utf8");
+  const sitemap = readFileSync("src/lib/sitemap-xml.ts", "utf8");
+  for (const slug of ["oem-and-manufacturer-part-numbers", "choose-brake-pads"]) {
+    assert.ok(guides.includes(`slug: "${slug}"`));
+  }
+  assert.ok(inventory.includes("...input.guides.map((g) => ("));
+  assert.ok(inventory.includes("path: `/guides/${g.slug}`"));
+  assert.ok(sitemap.includes('"guides"'));
+  const slugs = [...guides.matchAll(/slug: "([a-z0-9-]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(slugs).size, slugs.length);
+  assert.ok(guides.includes("رقم OEM"));
+  assert.ok(guides.includes("تيل الفرامل"));
+});
+
+test("sitemap integrity audit checks canonical and noindex on bounded deterministic sample", () => {
+  const audit = readFileSync("scripts/audit-sitemap-integrity.mjs", "utf8");
+  const workflow = readFileSync(".github/workflows/mopc-seo-crawl-audit.yml", "utf8");
+  assert.ok(audit.includes("const allUrls = [...seen].sort()"));
+  assert.ok(audit.includes("No indexable URLs found in any sitemap group"));
+  assert.ok(audit.includes("completeHttpCrawl: records.length === seen.size"));
+  assert.ok(audit.includes("actual === page && !metaNoindex"));
+  assert.ok(audit.includes("Promise.all(Array.from({ length: 3 }, worker))"));
+  assert.ok(workflow.includes("node scripts/audit-sitemap-integrity.mjs"));
+  assert.ok(workflow.includes("reports/sitemap-integrity.json"));
+  assert.ok(!workflow.includes("path: |\\n"));
+});
