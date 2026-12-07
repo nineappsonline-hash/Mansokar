@@ -8,6 +8,7 @@ import {
   type ProductApplication,
 } from "@/lib/product-applications";
 import { ApiForm } from "./forms";
+import { prepareCatalogImage, catalogUploadResponse } from "@/lib/catalog-photo-client";
 import type { Vehicle } from "@/lib/catalog";
 export function SimpleProductEditor({
   initial,
@@ -81,12 +82,12 @@ export function SimpleProductEditor({
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
           throw Error("صيغة الصورة لازم تكون JPG أو PNG أو WebP.");
         if (file.size > 5_000_000) throw Error("حجم الصورة أكبر من 5 ميجابايت.");
+        const prepared = await prepareCatalogImage(file);
         const form = new FormData();
-        form.append("image", file);
+        form.append("image", prepared);
         const response = await fetch("/api/upload?kind=catalog", { method: "POST", body: form });
-        const data = await response.json();
-        if (!response.ok || !data.path) throw Error(data.error || "تعذر رفع الصورة.");
-        setNewImages((current) => [...current, { path: data.path, url: data.url || "", name: file.name }]);
+        const data = await catalogUploadResponse(response);
+        setNewImages((current) => [...current, { path: data.path, url: data.url, name: file.name }]);
       } catch (error) {
         errors.push(file.name + ": " + (error instanceof Error ? error.message : "فشل رفع الصورة"));
       }
