@@ -410,6 +410,62 @@ export function SimpleProductEditor({
                   </div>
                 ))}
             </details>
+            <div className="stack" style={{ gap: 10 }}>
+              <strong>صور المنتج (سحب وإفلات)</strong>
+              {value.id ? (
+                <p className="muted">صور المنتجات المحفوظة تقدر ترفعها بالسحب والإفلات من تبويب «الصور» فوق.</p>
+              ) : (
+                <>
+                  <div
+                    role="group"
+                    aria-label="رفع صور المنتج بالسحب والإفلات"
+                    onDragOver={(event) => { event.preventDefault(); if (!imageBusy) setImageDragging(true); }}
+                    onDragLeave={() => setImageDragging(false)}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      setImageDragging(false);
+                      void addImages(Array.from(event.dataTransfer.files));
+                    }}
+                    style={{
+                      border: "2px dashed " + (imageDragging ? "#9b8252" : "#cdd5dd"),
+                      background: imageDragging ? "#f8f3e9" : "#f8fafb",
+                      padding: "18px 14px",
+                      borderRadius: 12,
+                      textAlign: "center",
+                    }}
+                  >
+                    <p>{imageBusy ? "جاري رفع الصور…" : "اسحب الصور هنا أو اختارها من جهازك"}</p>
+                    <p className="muted">JPG / PNG / WebP · حتى 5 ميجابايت للصورة · 10 صور كحد أقصى. هتتحفظ مع المنتج.</p>
+                    <input
+                      aria-label="اختيار صور للمنتج الجديد"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      disabled={imageBusy || newImages.length >= 10}
+                      onChange={(event) => {
+                        const files = Array.from(event.currentTarget.files ?? []);
+                        event.currentTarget.value = "";
+                        void addImages(files);
+                      }}
+                    />
+                  </div>
+                  {!!newImages.length && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                      {newImages.map((image) => (
+                        <div key={image.path} style={{ width: 110, border: "1px solid #dde3e9", borderRadius: 9, padding: 6 }}>
+                          {image.url && <img src={image.url} alt={image.name} style={{ width: "100%", height: 72, objectFit: "contain" }} />}
+                          <button type="button" disabled={imageBusy}
+                            onClick={() => setNewImages((items) => items.filter((item) => item.path !== image.path))}
+                            style={{ fontSize: 12, color: "#a33732" }}
+                          >إزالة</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {imageError && <p role="alert" style={{ color: "#a33732" }}>{imageError}</p>}
+                </>
+              )}
+            </div>
             <p>
               SKU, product URL, Arabic/English descriptions and SEO are
               generated when you save.
