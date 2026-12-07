@@ -16,8 +16,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Not configured" }, { status: 503 });
     const payload = (await request.json()) as Record<string, unknown>;
     const secret = process.env.EASYKASH_HMAC_SECRET;
-    if (!secret || !payload.signatureHash)
-      return NextResponse.json({ received: true, ignored: "unsigned" });
+    if (!secret)
+      return NextResponse.json({ error: "Webhook secret unavailable" }, { status: 503 });
+    if (!payload.signatureHash)
+      return NextResponse.json({ error: "Missing signature" }, { status: 401 });
     if (!verifyEasyKashSignature(payload, secret))
       return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     const reference = String(
@@ -52,9 +54,7 @@ export async function POST(request: Request) {
       : payload.transactionId
         ? String(payload.transactionId)
         : null;
-    const amount = payload.Amount
-      ? Math.round(Number(payload.Amount) * 100)
-      : Number(order.total);
+    const amount = Math.round(Number(payload.Amount) * 100);
     if (!Number.isFinite(amount) || amount !== Number(order.total))
       return NextResponse.json(
         { error: "Payment amount mismatch" },
@@ -79,9 +79,7 @@ export async function POST(request: Request) {
       duplicate: accepted === false,
     });
   } catch (error) {
-    return NextResponse.json({
-      received: true,
-      error: error instanceof Error ? error.message : "Webhook failed",
-    });
+    console.error("EasyKash webhook processing failed", error instanceof Error ? error.message : "Unknown failure");
+    return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
   }
 }
