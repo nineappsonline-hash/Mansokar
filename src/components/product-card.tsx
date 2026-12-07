@@ -6,8 +6,7 @@ import styles from "./product-card.module.css";
 import { FavoriteButton } from "./favorite-button";
 import Link from "next/link";
 import { ProductCardImage } from "./product-card-image";
-import { BadgeCheck, CarFront } from "lucide-react";
-import { vehicleBrandLogo } from "@/lib/vehicle-brand-logo";
+import { BadgeCheck } from "lucide-react";
 import { productImages } from "@/lib/db";
 import { partArt } from "@/lib/visuals";
 import {
@@ -174,7 +173,6 @@ export async function ProductCard({
                 const make = carCatalog.brands.find(
                   (item) => item.slug === model?.brand,
                 );
-                const logo = vehicleBrandLogo(make?.slug);
                 return (
                   <div key={row.id} className={styles.vehicleApplication}>
                     <div className={styles.vehicleIdentity}>
@@ -200,19 +198,6 @@ export async function ProductCard({
                         )}
                       </div>
                     </div>
-                    <span className={styles.vehicleMark} aria-hidden="true">
-                      {logo ? (
-                        <img
-                          src={logo}
-                          alt=""
-                          width={26}
-                          height={26}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <CarFront size={23} />
-                      )}
-                    </span>
                     </div>
                   </div>
                 );
