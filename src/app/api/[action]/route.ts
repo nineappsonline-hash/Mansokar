@@ -23,6 +23,7 @@ import {
   allRows,
 } from "@/lib/db";
 import { checkoutInput, productInput } from "@/lib/validation";
+import { canonicalCartItems } from "@/lib/cart";
 import { isProductImagePath, isRemoteImageUrl } from "@/lib/image-links";
 import { automaticProduct } from "@/lib/product-automation";
 import { applicationSpecs, readApplications } from "@/lib/product-applications";
@@ -351,9 +352,10 @@ export async function POST(
         )
         .max(40)
         .parse(b.items);
+      const migratedItems = canonicalCartItems(items);
       const { error } = await db.from("member_carts").upsert({
         user_id: user.id,
-        items,
+        items: migratedItems,
         updated_at: new Date().toISOString(),
       });
       if (error) throw error;
@@ -442,8 +444,9 @@ export async function POST(
         })
         .parse(b);
       const user = await currentUser();
+      const migratedItems = canonicalCartItems(input.items);
       const { data, error } = await db.rpc("checkout_quote", {
-        p_items: input.items,
+        p_items: migratedItems,
         p_customer: { phone: input.phone },
         p_area: input.area,
         p_coupon: input.coupon || null,
@@ -526,6 +529,7 @@ export async function POST(
     }
     if (action === "checkout") {
       const input = checkoutInput.parse(b);
+      const migratedItems = canonicalCartItems(input.items);
       const methods = availablePayments();
       if (!methods.includes(input.method))
         throw Error("Payment method is not available");
@@ -545,14 +549,14 @@ export async function POST(
         .select("demo")
         .in(
           "id",
-          input.items.map((i) => i.id),
+          migratedItems.map((i) => i.id),
         );
       if (productError) throw productError;
       for (const p of products ?? []) assertDemoAllowed(p.demo);
       const user = await currentUser();
       const { data, error } = await db.rpc("place_order", {
         p_key: input.key,
-        p_items: input.items,
+        p_items: migratedItems,
         p_customer: {
           review_total: input.review_total,
           delivery_notes: input.notes || "",
