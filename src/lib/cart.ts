@@ -19,9 +19,9 @@ export function canonicalCartItems(items: CartItem[]): CartItem[] {
     const old = mapped.get(id);
     if (old) {
       old.qty = Math.min(99, old.qty + item.qty);
-      old.make ||= item.make;
-      old.model ||= item.model;
-      old.year ||= item.year;
+      if (!old.make && item.make) old.make = item.make;
+      if (!old.model && item.model) old.model = item.model;
+      if (!old.year && item.year) old.year = item.year;
     } else {
       mapped.set(id, { ...item, id });
     }
