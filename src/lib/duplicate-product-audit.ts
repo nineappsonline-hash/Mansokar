@@ -48,7 +48,7 @@ export function duplicateProductReview(
     fitmentMap.set(fitment.product_id, records);
   }
   const normalized = (value: string) => value.trim().toLocaleLowerCase();
-  const groups = new Map<string, Product[]>();
+  const groups = new Map<string, (Product & { created_at?: string })[]>();
   for (const p of products) {
     if (p.demo || p.status !== "published" || !p.manufacturer?.trim() || !p.partNumber?.trim()) continue;
     const key = normalized(p.manufacturer) + "|" + normalized(p.partNumber);
