@@ -942,7 +942,7 @@
   top: 10px !important;
   z-index: 6;
 }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount {
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount {
   position: absolute !important;
   left: 10px !important;
   right: auto !important;
@@ -958,11 +958,11 @@
   direction: ltr;
   width: max-content !important;
   height: auto !important;
-  min-width: 65px;
-  min-height: 59px;
-  padding: 7px 10px 8px !important;
+  min-width: 53px;
+  min-height: 47px;
+  padding: 5px 7px 6px !important;
   border: 1.5px solid #d9ae5b !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   background: linear-gradient(145deg, #192a3c, #0b1725) !important;
   color: #fff !important;
   box-shadow: 0 3px 10px rgba(13, 29, 46, .20), inset 0 0 0 1px rgba(245, 217, 155, .17);
@@ -970,17 +970,17 @@
   white-space: nowrap;
   overflow: visible;
 }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount::before { content: none; }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount .discountLabel {
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount::before { content: none; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount .discountLabel {
   color: #fff;
-  font-size: 11px !important;
+  font-size: 10px !important;
   font-weight: 750;
   line-height: 1.25;
   letter-spacing: 0;
 }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount .discountValue {
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount .discountValue {
   color: #f1c568 !important;
-  font-size: 22px !important;
+  font-size: 18px !important;
   font-weight: 850;
   line-height: 1.16;
   letter-spacing: -.035em;
@@ -993,17 +993,17 @@
     inset-inline-end: auto !important;
     top: 7px !important;
   }
-  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount {
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount {
     left: 6px !important;
     right: auto !important;
     inset-inline-start: auto !important;
     inset-inline-end: auto !important;
     top: 7px !important;
-    min-width: 49px;
-    min-height: 45px;
-    border-radius: 8px !important;
-    padding: 4px 6px 5px !important;
+    min-width: 43px;
+    min-height: 39px;
+    border-radius: 7px !important;
+    padding: 3px 5px 4px !important;
   }
-  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount .discountLabel { font-size: 9px !important; }
-  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount .discountValue { font-size: 16px !important; }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount .discountLabel { font-size: 8px !important; }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .media > .discount .discountValue { font-size: 14px !important; }
 }
