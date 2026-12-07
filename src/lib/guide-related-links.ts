@@ -44,16 +44,22 @@ export function guideVerifiedProductIds(
 /** Links from product pages to editorial guides require real registered
  * product applications; a model mentioned in the title is not sufficient. */
 export function relatedGuideSlugsForModels(
-  models: { id: string; brand: string }[],
+  models: { id: string; brand: string; slug?: string }[],
   recordedModelIds: string[],
   guides: { slug: string }[],
 ) {
-  const byId = new Map(models.map((model) => [model.id, model.brand]));
-  const verifiedMakes = new Set(recordedModelIds.map((id) => byId.get(id)).filter(Boolean));
+  const byId = new Map(models.map((model) => [model.id, model]));
+  const verified = recordedModelIds.map((id) => byId.get(id)).filter(
+    (model): model is { id: string; brand: string; slug?: string } => Boolean(model),
+  );
   return guides
     .filter((guide) => {
       const make = guideMake(guide.slug);
-      return make !== undefined && verifiedMakes.has(make);
+      if (!make) return false;
+      const targets = guideTargetModelSlugs(guide.slug);
+      return verified.some((model) =>
+        model.brand === make && (!targets || (typeof model.slug === "string" && targets.has(model.slug))),
+      );
     })
     .map((guide) => guide.slug);
 }
