@@ -63,7 +63,7 @@ try {
       errors.push("invalid group " + sitemap + ": HTTP " + response.status);
       continue;
     }
-    for (const match of body.matchAll(/<url>([\\s\\S]*?)<\\/url>/g)) {
+    for (const match of body.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
       const entry = match[1];
       const rawPage = locs(entry)[0];
       if (!rawPage) { errors.push("sitemap URL entry has no loc in " + sitemap); continue; }
@@ -72,7 +72,7 @@ try {
       if (seen.has(page)) errors.push("duplicate sitemap URL: " + page);
       else seen.add(page);
       const locale = new URL(page).pathname.split("/")[1];
-      const alternates = [...entry.matchAll(/<xhtml:link\\b[^>]*\\/?\s*>/g)]
+      const alternates = [...entry.matchAll(/<xhtml:link\b[^>]*\/?\s*>/g)]
         .map((m) => ({ lang: xmlAttribute(m[0], "hreflang"), href: xmlAttribute(m[0], "href") }))
         .filter((a) => a.lang === "ar-EG" || a.lang === "en-EG");
       const alternateLanguages = new Set();
