@@ -1153,3 +1153,95 @@ html { scroll-padding-top: 96px; }
     display: none !important;
   }
 }
+
+
+/* MOPC micro-interactions v1 — CSS-only, low-cost and consistent.
+   Avoid scroll listeners, infinite animations and permanent layer promotion. */
+.mopc-cyan {
+  --mopc-motion-quick: 150ms;
+  --mopc-motion-normal: 240ms;
+  --mopc-motion-card: 280ms;
+  --mopc-motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Clickable surfaces: subtle elevation, with no layout movement. */
+  .mopc-cyan :is(.button, .purchase-add, .purchase-buy, .catalog-filter-trigger,
+     .premium-filter-more > summary, .header-tools button, .header-tools a) {
+    transition: transform var(--mopc-motion-normal) var(--mopc-motion-ease),
+      background-color var(--mopc-motion-quick) ease,
+      color var(--mopc-motion-quick) ease,
+      border-color var(--mopc-motion-quick) ease,
+      box-shadow var(--mopc-motion-normal) ease !important;
+  }
+  .mopc-cyan :is(.button, .purchase-add, .purchase-buy, .catalog-filter-trigger,
+     .premium-filter-more > summary):not(:disabled):hover {
+    transform: translate3d(0, -2px, 0);
+  }
+  .mopc-cyan :is(.button, .purchase-add, .purchase-buy, .catalog-filter-trigger,
+     .premium-filter-more > summary):not(:disabled):active {
+    transform: scale(.98);
+    transition-duration: 100ms !important;
+  }
+  /* Product and category cards use transform, not layout-shifting margins. */
+  .mopc-cyan :is(.premium-product-card, .product-card-reference, .cyan-brand-tile,
+     .category-image-links a) {
+    transition: transform var(--mopc-motion-card) var(--mopc-motion-ease),
+      border-color var(--mopc-motion-normal) ease,
+      box-shadow var(--mopc-motion-normal) ease !important;
+  }
+  .mopc-cyan :is(.premium-product-card, .product-card-reference):hover {
+    transform: translate3d(0, -3px, 0) !important;
+  }
+  .mopc-cyan :is(.cyan-brand-tile, .category-image-links a):hover {
+    transform: translate3d(0, -3px, 0);
+  }
+  .mopc-cyan :is(.premium-product-card, .product-card-reference) .product-art img {
+    transition: transform 320ms var(--mopc-motion-ease) !important;
+  }
+  /* Avoid enlarging genuine product photos; card motion provides feedback. */
+  .mopc-cyan :is(.premium-product-card, .product-card-reference):hover .product-art img {
+    transform: none !important;
+  }
+  .mopc-cyan :is(.premium-desktop-nav, .cyan-subnav, .header) a,
+  .mopc-cyan :is(.premium-desktop-nav, .cyan-subnav) summary {
+    transition: color var(--mopc-motion-quick) ease,
+      background-color var(--mopc-motion-quick) ease,
+      opacity var(--mopc-motion-quick) ease !important;
+  }
+  .mopc-cyan :is(.header-tools button, .header-tools a):hover {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+/* Fields and filter disclosure: subtle focus and icon motion. */
+.mopc-cyan :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  transition: border-color var(--mopc-motion-quick) ease,
+    box-shadow var(--mopc-motion-normal) ease,
+    background-color var(--mopc-motion-quick) ease !important;
+}
+.mopc-cyan :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus-visible {
+  border-color: #bda478;
+  box-shadow: 0 0 0 3px #c6b4942b;
+}
+.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger > svg:last-child {
+  transition: transform var(--mopc-motion-normal) var(--mopc-motion-ease);
+}
+/* No pointless hover animation on touchscreens or for accessibility users. */
+@media (hover: none), (pointer: coarse) {
+  .mopc-cyan :is(.premium-product-card, .product-card-reference, .cyan-brand-tile,
+     .category-image-links a):hover {
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mopc-cyan :is(.premium-product-card, .product-card-reference, .cyan-brand-tile,
+    .category-image-links a, .button, .purchase-add, .purchase-buy,
+    .catalog-filter-trigger, .premium-filter-more > summary, .header-tools a,
+    .header-tools button) {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .mopc-cyan .mopc-catalog-listing .catalog-filter-trigger > svg:last-child {
+    transition: none !important;
+  }
+}
