@@ -1,0 +1,55 @@
+name: MOPC five-model editorial SEO live audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-five-model-editorial-live.yml"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify live model Q&A, metadata and catalog links
+        run: |
+          node --input-type=module <<'EOF'
+          const root="https://mopc.store";
+          const targets=[
+            ["opel","astra-j","أسترا J","Astra J"],
+            ["opel","insignia-a","إنسيجنيا A","Insignia A"],
+            ["opel","grandland-x","جراند لاند X","Grandland X"],
+            ["chevrolet","cruze","كروز","Cruze"],
+            ["chevrolet","captiva","كابتيفا","Captiva"]
+          ];
+          const findings=[];
+          for(const [make,model,ar,en] of targets){
+            for(const locale of ["ar","en"]){
+              const url=`${root}/${locale}/brands/${make}/${model}`;
+              const res=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(28000)});
+              const html=await res.text();
+              const label=locale==="ar" ? ar:en;
+              const faq=locale==="ar"?"أسئلة شائعة":"Questions about";
+              const steps=locale==="ar"?"قبل ما تطلب القطعة":"Before ordering a part";
+              const title=html.match(/<title>([^<]+)<\/title>/i)?.[1]||"";
+              const canonical=html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/i)?.[1]||"";
+              const item={url,status:res.status,title,
+                introPresent:html.includes(label),
+                faqPresent:html.includes(faq),
+                stepsPresent:html.includes(steps),
+                hasPartLinks:html.includes("أرقام القطع")||html.includes("part number"),
+                canonical};
+              findings.push(item);
+              console.log(JSON.stringify(item));
+              if(res.status!==200||!item.introPresent||!item.faqPresent||!item.stepsPresent||
+                 !item.hasPartLinks||!title.toLowerCase().includes("parts") && locale==="en"||
+                 canonical!==url)
+                throw Error("Model editorial not available or uncanonical: "+url);
+            }
+          }
+          console.log(JSON.stringify({checked:findings.length,success:true}));
+          EOF
