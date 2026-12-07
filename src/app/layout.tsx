@@ -1,4 +1,5 @@
 import { siteCopy } from "@/lib/site-copy";
+import { CommerceFunnelTracker } from "@/components/commerce-funnel-tracker";
 import { siteOrigin } from "@/lib/site-url";
 import { siteIdentity } from "@/lib/site-identity";
 import { knownBrandRoute } from "@/lib/seo-brand-route";
@@ -96,6 +97,7 @@ export default async function RootLayout({
           />
         </noscript>
         {children}
+        <CommerceFunnelTracker />
       </body>
     </html>
   );
