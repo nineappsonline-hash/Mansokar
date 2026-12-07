@@ -374,10 +374,10 @@ for (const url of sampleUrls) {
       Number(product.offers.price) > 0
     )) throw Error("A Product snippet is missing a valid canonical EGP Offer; check orderability vs markup");
     if ([...metadataPriorityIds].some((id) => url.endsWith(`-p-${id}`))) {
-      const title = body.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim() || "";
-      const descriptionTag = (body.match(/<meta\\b[^>]*>/gi) || []).find((tag) =>
-        /\\bname=["']description["']/i.test(tag));
-      const description = descriptionTag?.match(/\\bcontent=["']([^"']*)/i)?.[1]?.trim() || "";
+      const title = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || "";
+      const descriptionTag = (body.match(/<meta\b[^>]*>/gi) || []).find((tag) =>
+        /\bname=["']description["']/i.test(tag));
+      const description = descriptionTag?.match(/\bcontent=["']([^"']*)/i)?.[1]?.trim() || "";
       const reference = products[0].mpn;
       if (title.length < 15 || title.length > 175 || description.length < 55 ||
           description.length > 180 || !reference ||
