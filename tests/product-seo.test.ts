@@ -121,6 +121,17 @@ test("generated long product titles retain maker, model and reference within 60 
   assert.equal(productSerpTitle(manual, "MOPC", true), `${manual} | MOPC`);
 });
 
+test("long automatic multi-model titles keep a readable first vehicle and part reference", () => {
+  const title = productSerpTitle(
+    "اويل سيل كرنك امامي 1.4 BGA | أوبل Insignia A، أوبل استرا j | OS1360",
+    "موبِك",
+  );
+  assert.ok(title.length <= 60, title);
+  assert.ok(title.includes("BGA"), title);
+  assert.ok(title.includes("أوبل Insignia A"), title);
+  assert.ok(title.includes("OS1360"), title);
+});
+
 test("one-model product SERP description stays concise while full fitment remains visible", async () => {
   const { publicProduct } = await import("../src/lib/public-product");
   const product = {
