@@ -188,3 +188,32 @@
     align-items: flex-start;
   }
 }
+
+
+/* Consistent categories editor for MOPC administration. */
+.layout {gap:13px;}
+.listPanel,.editorPanel {
+  padding:16px 18px;
+  border-radius:12px;
+  border-color:#e4e9ef;
+  box-shadow:0 6px 22px #14233309;
+}
+.editorColumn {gap:13px;}
+.heading {margin-bottom:9px;}
+.heading h2 {font-size:19px;color:#142333;font-weight:800;}
+.kicker {color:#8e7654;font-size:12px;}
+.intro,.hint {font-size:14px;line-height:1.6;color:#647487;}
+.newButton {background:#142333;color:#fff;border-color:#142333;border-radius:9px;font-size:13px;}
+.categoryList {gap:7px;margin-top:13px;}
+.categoryItem {padding:8px 10px;border-radius:9px;border-color:#e4e9ef;}
+.categoryItem:hover,.selected {border-color:#c6b494;background:#faf7f1;}
+.selected {box-shadow:inset 3px 0 #c6b494;}
+.thumb {width:54px;height:51px;background:white;border:1px solid #e4e9ef;border-radius:9px;}
+.thumb img {object-fit:contain;}
+.itemText strong {font-size:15px;color:#142333;}
+.itemText small,.count {font-size:13px;}
+.fields {gap:9px;}
+.editorPanel label {font-size:14px;color:#34495e;}
+.editorPanel input,.editorPanel textarea {font-size:14px;border-radius:9px;}
+.deleteArea {margin-top:12px;padding-top:12px;}
+@media(max-width:600px){.listPanel,.editorPanel{padding:13px;}}
