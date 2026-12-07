@@ -14,8 +14,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  # Keep only a single production publisher active; a fresh push after older runs
-  # finish retries the latest production code without overlapping deployments.
+  # Serialize production releases; trigger a fresh latest-source run once previous releases clear.
+  # GitHub may cancel an older pending request when several pushes arrive together.
   group: mopc-production-api
   cancel-in-progress: false
 jobs:
