@@ -578,6 +578,17 @@ test("private duplicate-product review never merges records and detects catalog 
   assert.ok(route.includes('"Cache-Control": "private, no-store"'));
   assert.ok(route.includes('allRows<DuplicateOrderReference>("order_items", "product_id")'));
   assert.ok(route.includes('allRows<DuplicateSavedCart>("member_carts", "items")'));
+  const reviewUi = readFileSync("src/components/admin-duplicate-product-review.tsx", "utf8");
+  const adminPage = readFileSync("src/app/admin/page.tsx", "utf8");
+  const seoPage = readFileSync("src/components/admin-seo.tsx", "utf8");
+  assert.ok(adminPage.includes('await requireAdmin()'));
+  assert.ok(adminPage.includes('<AdminSeo view={view} />'));
+  assert.ok(seoPage.includes('view === "duplicates"'));
+  assert.ok(reviewUi.includes('report.groups.slice(0, 100)'));
+  assert.ok(reviewUi.includes('group.historicalOrderLineCount'));
+  assert.ok(reviewUi.includes('group.savedCartLineCount'));
+  assert.ok(!reviewUi.includes('customer.email'));
+
 });
 
 test("MPN collision warnings only compare indexable published products", () => {
