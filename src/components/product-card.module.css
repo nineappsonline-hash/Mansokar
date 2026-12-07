@@ -771,3 +771,40 @@
   .vehicleModelRow strong {font-size:11px;}
   .vehicleModelRow .vehicleYears {font-size:9px;padding:1px 4px;}
 }
+
+
+/* Keep the extra-models link beside the car make, never as a third row. */
+.vehicleBrandRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.vehicleBrandRow > span {
+  color: #667d8d;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.vehicleBrandRow .more {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 650;
+  white-space: nowrap;
+  color: #354f64;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 540px) {
+  .vehicleBrandRow { gap: 5px; }
+  .vehicleBrandRow > span { font-size: 10px; }
+  .vehicleBrandRow .more { font-size: 11px; }
+}
