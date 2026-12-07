@@ -13,6 +13,13 @@ export function seoHealthRows(
 ) {
   const titles = new Map<string, number>(),
     mpns = new Map<string, number>();
+  // Index related records once; the admin audit can contain thousands of SKUs.
+  const photosByProduct = new Map<string, number>();
+  for (const image of images) {
+    photosByProduct.set(image.product_id, (photosByProduct.get(image.product_id) ?? 0) + 1);
+  }
+  const fittedProducts = new Set(fitments.map((f) => f.product_id));
+  const knownModels = new Set(modelIds);
   for (const p of products) {
     const title = p.name.ar.trim().toLowerCase();
     titles.set(title, (titles.get(title) || 0) + 1);
@@ -20,12 +27,10 @@ export function seoHealthRows(
     mpns.set(part, (mpns.get(part) || 0) + 1);
   }
   return products.map((p) => {
-    const photoCount = images.filter((i) => i.product_id === p.id).length;
+    const photoCount = photosByProduct.get(p.id) ?? 0;
     const linked =
-      fitments.some((f) => f.product_id === p.id) ||
-      readApplications(p.specs).some(
-        (a) => modelIds.includes(a.model_id),
-      );
+      fittedProducts.has(p.id) ||
+      readApplications(p.specs).some((a) => knownModels.has(a.model_id));
     const issues = [
       ...productQualityIssues(p, photoCount, linked),
       ...(!countryOfOrigin(p.specs.country_of_origin)
