@@ -115,6 +115,18 @@ export function seoHealthRows(
   });
 }
 export type SeoHealthRow = ReturnType<typeof seoHealthRows>[number];
+/** An actionable export queue: the four focus makes first, then P1 data
+ * blockers, then P2 content gaps. This is not a Google ranking prediction. */
+export function sortedSeoRemediationRows(rows: SeoHealthRow[]) {
+  const rank = { P1: 0, P2: 1, P3: 2 };
+  return [...rows].sort((a, b) =>
+    Number(b.priorityMakes.length > 0) - Number(a.priorityMakes.length > 0) ||
+    rank[a.priority] - rank[b.priority] ||
+    b.issues.length - a.issues.length ||
+    a.sku.localeCompare(b.sku),
+  );
+}
+
 export function csvReport(rows: Record<string, unknown>[]) {
   const keys = Object.keys(rows[0] || {});
   return (
