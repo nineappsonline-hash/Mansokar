@@ -17,7 +17,7 @@ const stable = (value: unknown): string => {
 };
 
 export function duplicateProductReview(
-  products: Product[], images: DuplicateReviewImage[], fitments: DuplicateReviewFitment[],
+  products: (Product & { created_at?: string })[], images: DuplicateReviewImage[], fitments: DuplicateReviewFitment[],
   orderItems: DuplicateOrderReference[] = [], savedCarts: DuplicateSavedCart[] = [],
 ) {
   // Historical orders reference original product IDs, even when metadata matches.
@@ -56,7 +56,12 @@ export function duplicateProductReview(
   }
   const groupsToReview = [...groups.entries()].filter(([, items]) => items.length > 1);
   const entries = groupsToReview.map(([key, items]) => {
-    const [base, ...rest] = [...items].sort((a,b) => a.id.localeCompare(b.id));
+    // Preserve historic order references first, then prefer the oldest
+    // published record. This is a suggested primary, NEVER an auto-merge.
+    const [base, ...rest] = [...items].sort((a,b) =>
+      (orderCounts.get(b.id) ?? 0) - (orderCounts.get(a.id) ?? 0) ||
+      (Date.parse(a.created_at ?? "") || 0) - (Date.parse(b.created_at ?? "") || 0) ||
+      a.id.localeCompare(b.id));
     const differences = new Set<string>();
     const photos = (p: Product) => [...new Set(photoMap.get(p.id) ?? [])].sort();
     const modelApplications = (p: Product) => readApplications(p.specs ?? {})
@@ -68,14 +73,19 @@ export function duplicateProductReview(
     compare("price", (p) => p.price);
     compare("sale", (p) => p.sale);
     compare("category", (p) => p.category);
-    compare("family", (p) => p.family);
+    // Importer-generated families often equal each product's SKU; they
+    // describe the record identity, not a true commercial part difference.
+    compare("family", (p) => p.family === p.sku ? "__imported_sku_family__" : p.family);
     compare("part_type", (p) => p.type);
     compare("condition", (p) => p.condition);
     compare("orderable", (p) => p.orderable);
     compare("arabic_name", (p) => p.name?.ar);
     compare("english_name", (p) => p.name?.en);
     compare("product_description", (p) => p.description);
-    compare("recorded_specs", (p) => p.specs);
+    // The legacy public slug is different for each distinct ID by design.
+    // Keep it for redirects; don't report it as a physical item difference.
+    compare("recorded_specs", (p) => Object.fromEntries(
+      Object.entries(p.specs ?? {}).filter(([k]) => k !== "public_slug")));
     compare("product_images", photos);
     compare("vehicle_fitments", fitted);
     compare("model_applications", modelApplications);
@@ -83,6 +93,12 @@ export function duplicateProductReview(
     const savedCartLineCount = items.reduce((sum, p) => sum + (cartCounts.get(p.id) ?? 0), 0);
     return {
       manufacturer: base.manufacturer, partNumber: base.partNumber, groupKey: key,
+      suggestedPrimaryId: base.id,
+      suggestedPrimarySku: base.sku,
+      suggestedPrimaryReason: (orderCounts.get(base.id) ?? 0) > 0
+        ? "historical_order_reference"
+        : "oldest_published_catalog_record",
+      requiresMerchantConfirmation: true,
       historicalOrderLineCount, savedCartLineCount,
       hasExistingReferences: historicalOrderLineCount > 0 || savedCartLineCount > 0,
       productCount: items.length,
@@ -107,7 +123,7 @@ export function duplicateProductReview(
     groupsWithNoDetectedCatalogDifferences: entries.filter((entry) => entry.differences.length === 0).length,
     groupsWithHistoricalOrderReferences: entries.filter((entry) => entry.historicalOrderLineCount > 0).length,
     groupsWithSavedCartReferences: entries.filter((entry) => entry.savedCartLineCount > 0).length,
-    note: "Read-only comparison. Customer information is never exported. Matching fields do NOT prove safe merger; preserve order references and saved carts, then verify inbound links, inventory source and suppliers.",
+    note: "Read-only primary suggestions; no changes to product status or URLs. SKU-based family and legacy public_slug are record identifiers, not proof of a different physical part. Matching business data does not prove safe merger; preserve orders, carts and inbound links.",
     groups: entries,
   };
 }
