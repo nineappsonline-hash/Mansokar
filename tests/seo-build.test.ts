@@ -1608,3 +1608,17 @@ test("production catalog guides include OEM references and brake safety advice i
   assert.ok(modelSection.includes("guides/choose-brake-pads"));
   assert.ok(modelSection.includes("/فرامل|brake/i.test(categoryName)"));
 });
+
+test("admin SEO CSV route validates filters and protects private catalog report", () => {
+  const route = readFileSync("src/app/api/admin-seo-report/route.ts", "utf8");
+  const ui = readFileSync("src/components/admin-seo-dashboard.tsx", "utf8");
+  assert.ok(route.includes("await requireAdmin()"));
+  assert.ok(route.indexOf("await requireAdmin()") < route.indexOf('params.get("make")'));
+  assert.ok(route.includes('["all", "priority", "unassigned", ...SEO_PRIORITY_MAKES]'));
+  assert.ok(route.includes('["all", "P1", "P2", "P3"]'));
+  assert.ok(route.includes("sortedSeoRemediationRows(rows)"));
+  assert.ok(route.includes('"Cache-Control": "private, no-store"'));
+  assert.ok(ui.includes("encodeURIComponent(make)"));
+  assert.ok(ui.includes('encodeURIComponent(priority || "all")'));
+  assert.ok(ui.includes('filtered.filter((r) => r.priority === "P1")'));
+});
