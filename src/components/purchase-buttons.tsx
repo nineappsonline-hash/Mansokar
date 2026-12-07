@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShoppingCart, Check, ArrowUpRight } from "lucide-react";
+import { ShoppingCart, Check, ArrowUpRight, Plus } from "lucide-react";
 import { addCartItem } from "@/lib/cart";
 import { trackCommerceEvent } from "./commerce-funnel-tracker";
 import type { Locale, Product } from "@/lib/catalog";
@@ -68,7 +68,7 @@ export function PurchaseButtons({
           {added ? (
             <Check size={18} aria-hidden="true" />
           ) : (
-            <ShoppingCart size={18} aria-hidden="true" />
+            compact ? <Plus size={20} strokeWidth={2.6} aria-hidden="true" /> : <ShoppingCart size={18} aria-hidden="true" />
           )}
           <span>{added ? w.addedToCart : w.add}</span>
         </button>}
