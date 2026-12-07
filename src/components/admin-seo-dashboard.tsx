@@ -5,19 +5,29 @@ import type { SeoHealthRow } from "@/lib/seo-health";
 export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
   const [q, setQ] = useState(""),
     [issue, setIssue] = useState(""),
+    [priority, setPriority] = useState(""),
     [page, setPage] = useState(1);
   const filtered = rows.filter(
     (r) =>
       (r.name + " " + r.sku).toLowerCase().includes(q.toLowerCase()) &&
-      (!issue || r.issues.includes(issue)),
-  );
+      (!issue || r.issues.includes(issue)) &&
+      (!priority || r.priority === priority),
+  ).sort((a, b) => {
+    const order = { P1: 0, P2: 1, P3: 2 };
+    return order[a.priority] - order[b.priority] ||
+      b.issues.length - a.issues.length ||
+      a.name.localeCompare(b.name);
+  });
   const issues = [...new Set(rows.flatMap((r) => r.issues))].sort();
   return (
     <section className="panel stack">
       <h2>Product SEO remediation</h2>
       <p>
-        The score measures data completeness, not search ranking. Unknown
-        inventory or condition is never guessed.
+        Fix P1 published products first (missing photos, fitment evidence, part
+        numbers, price, or indexable Arabic names). P2 covers translation,
+        duplicates and stock data. Priority is a remediation queue, not an
+        estimate of Google rankings or sales demand. Unknown fitment and
+        inventory are never guessed.
       </p>
       <div className="filters">
         <label>
@@ -47,12 +57,29 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
             ))}
           </select>
         </label>
+        <label>
+          Fix first
+          <select
+            value={priority}
+            onChange={(e) => {
+              setPriority(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All priorities</option>
+            <option value="P1">P1 · Critical catalog gaps</option>
+            <option value="P2">P2 · Search improvements</option>
+            <option value="P3">P3 · Other / unpublished</option>
+          </select>
+        </label>
         <a className="button secondary" href="/api/admin-seo-report">
           Export SEO audit CSV
         </a>
       </div>
       <p>
         {filtered.length} matching products ·{" "}
+        {rows.filter((r) => r.priority === "P1").length} P1 ·{" "}
+        {rows.filter((r) => r.priority === "P2").length} P2 ·{" "}
         {rows.filter((r) => r.eligibleAr).length} Arabic-eligible ·{" "}
         {rows.filter((r) => r.eligibleEn).length} English-eligible
       </p>
@@ -64,7 +91,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
             </Link>
           </h3>
           <p>
-            {r.score}/100 completeness · {r.status} · {r.photoCount} photos ·
+            {r.priority} priority · {r.score}/100 completeness · {r.status} · {r.photoCount} photos ·
             Last content update: {r.updatedAt || "unknown for legacy records"}
           </p>
           <p>
