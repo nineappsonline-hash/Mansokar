@@ -10,12 +10,14 @@ export function ApiForm({
   label,
   extra = {},
   disabled = false,
+  validate,
 }: {
   action: string;
   children?: React.ReactNode;
   label: string;
   extra?: Record<string, unknown>;
   disabled?: boolean;
+  validate?: () => string[];
 }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,9 +26,18 @@ export function ApiForm({
   return (
     <form
       className="stack"
+      noValidate={Boolean(validate)}
       onSubmit={async (e) => {
         e.preventDefault();
         if (busy || disabled) return;
+        if (validate) {
+          const issues = validate();
+          if (issues.length) {
+            setFailed(true);
+            setMessage("راجع البيانات دي قبل الحفظ: " + issues.join(" • "));
+            return;
+          }
+        }
         const locale =
           e.currentTarget.closest("[lang]")?.getAttribute("lang") === "ar"
             ? "ar"
