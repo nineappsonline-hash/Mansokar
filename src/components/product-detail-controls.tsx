@@ -195,16 +195,31 @@ export function Gallery({
   media = [],
   category = "filters",
   demo = true,
+  productLabel,
 }: {
   locale: Locale;
   media?: { url: string; alt: { ar: string; en: string } }[];
   category?: string;
   demo?: boolean;
+  productLabel?: string;
 }) {
   const [index, setIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [touch, setTouch] = useState(0);
+  const handleBrokenPhoto = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = event.currentTarget;
+    if (img.src.endsWith("/images/part-placeholder.svg")) return;
+    img.removeAttribute("srcset");
+    img.src = "/images/part-placeholder.svg";
+    img.alt = locale === "ar"
+      ? "صورة توضيحية عامة؛ صورة المنتج غير متاحة"
+      : "Generic placeholder; product photo unavailable";
+  };
+  const recordedAlt = (item: { alt: { ar: string; en: string } }) =>
+    item.alt?.[locale]?.trim() || productLabel ||
+      (locale === "ar" ? "صورة المنتج" : "Product image");
+
   const items = media.length
     ? media
     : [
@@ -245,7 +260,8 @@ export function Gallery({
       >
         <img
           src={items[index].url}
-          alt={items[index].alt[locale]}
+          alt={recordedAlt(items[index])}
+          onError={handleBrokenPhoto}
           width={800}
           height={600}
           loading="eager"
@@ -274,7 +290,8 @@ export function Gallery({
               {item.url.startsWith("/product-media/") && /^[0-9a-f-]{36}$/i.test(item.url.slice("/product-media/".length)) ? (
                 <Image
                   src={item.url}
-                  alt={item.alt[locale]}
+                  alt={recordedAlt(item)}
+                  onError={handleBrokenPhoto}
                   width={96}
                   height={72}
                   sizes="54px"
