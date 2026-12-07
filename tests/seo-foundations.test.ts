@@ -571,6 +571,22 @@ test("private duplicate-product review never merges records and detects catalog 
   assert.deepEqual(refs.groups[0].products.map((p) => p.historicalOrderLineCount), [2, 1]);
   assert.deepEqual(refs.groups[0].products.map((p) => p.savedCartCount), [1, 1]);
   assert.ok(!JSON.stringify(refs).includes("customer"));
+  const imported = duplicateProductReview([
+    { ...base, family: base.sku, created_at: "2026-11-01T00:00:00Z",
+      specs: { public_slug: "old-one-p-one" } },
+    { ...repeated, family: repeated.sku, created_at: "2026-10-31T00:00:00Z",
+      specs: { public_slug: "old-two-p-two" } },
+  ], [], [], [{ product_id: "one" }]);
+  assert.equal(imported.groups[0].suggestedPrimaryId, "one");
+  assert.equal(imported.groups[0].suggestedPrimaryReason, "historical_order_reference");
+  assert.deepEqual(imported.groups[0].differences, []);
+  const withoutOrders = duplicateProductReview([
+    { ...base, family: base.sku, created_at: "2026-11-01T00:00:00Z" },
+    { ...repeated, family: repeated.sku, created_at: "2026-10-31T00:00:00Z" },
+  ], [], []);
+  assert.equal(withoutOrders.groups[0].suggestedPrimaryId, "two");
+  assert.equal(withoutOrders.groups[0].suggestedPrimaryReason, "oldest_published_catalog_record");
+
 
   const route = readFileSync("src/app/api/admin/duplicate-product-review/route.ts", "utf8");
   assert.ok(route.includes("await requireAdmin()"));
