@@ -601,11 +601,14 @@ test("private duplicate-product review never merges records and detects catalog 
     { ...base, family: base.sku, created_at: "2026-11-01T00:00:00Z",
       specs: { public_slug: "old-one-p-one" } },
     { ...repeated, family: repeated.sku, created_at: "2026-10-31T00:00:00Z",
-      specs: { public_slug: "old-two-p-two" } },
+      specs: { public_slug: "old-two-p-two", seo_duplicate_of: "one" } },
   ], [], [], [{ product_id: "one" }]);
   assert.equal(imported.groups[0].suggestedPrimaryId, "one");
   assert.equal(imported.groups[0].suggestedPrimaryReason, "historical_order_reference");
   assert.deepEqual(imported.groups[0].differences, []);
+  assert.equal(imported.groupsWithSeoRedirects, 1);
+  assert.equal(imported.groups[0].seoAliasRecordCount, 1);
+  assert.equal(imported.groups[0].seoRedirectActive, true);
   const withoutOrders = duplicateProductReview([
     { ...base, family: base.sku, created_at: "2026-11-01T00:00:00Z" },
     { ...repeated, family: repeated.sku, created_at: "2026-10-31T00:00:00Z" },
