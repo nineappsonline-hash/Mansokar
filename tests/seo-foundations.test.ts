@@ -25,7 +25,7 @@ import {
 } from "../src/lib/merchant-feed";
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
 import { publicProductSlug } from "../src/lib/public-product";
-import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName } from "../src/lib/seo-health";
+import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName, filterSeoRemediationRows } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
   demo: false,
@@ -601,6 +601,26 @@ test("SEO audit flags vague product names but never invents replacements", () =>
       issues: ["generic_product_name"],
     }), "P2",
   );
+});
+
+test("SEO admin remediation exports honor indexability filters and part number searches", () => {
+  const a = { ...product, id: "export-a", sku: "AUDIT-1", partNumber: "OS1360",
+    manufacturer: "BGA", name: { ar: "اويل سيل كرنك", en: "Crank seal" } };
+  const b = { ...product, id: "export-b", sku: "AUDIT-2", partNumber: "23750331",
+    manufacturer: "GM", name: { ar: "Oil Filter", en: "Oil Filter" } };
+  const rows = seoHealthRows([a, b], [], [], [], "https://mopc.store");
+  const filters = { make: "all", priority: "all", issue: "", query: "",
+    indexability: "blocked_ar" };
+  assert.deepEqual(filterSeoRemediationRows(rows, filters).map((r) => r.sku), ["AUDIT-2"]);
+  const csv = csvReport(filterSeoRemediationRows(rows, filters));
+  assert.ok(csv.includes("AUDIT-2"));
+  assert.ok(!csv.includes("AUDIT-1"));
+  assert.deepEqual(filterSeoRemediationRows(rows, { ...filters, query: "OS1360",
+    indexability: "all" }).map((r) => r.sku), ["AUDIT-1"]);
+  assert.deepEqual(filterSeoRemediationRows(rows, { ...filters, query: "bga",
+    indexability: "all" }).map((r) => r.sku), ["AUDIT-1"]);
+  assert.equal(rows[0].partNumber, "OS1360");
+  assert.equal(rows[0].manufacturer, "BGA");
 });
 
 test("SEO remediation CSV prioritizes linked Chevrolet/Opel/Peugeot/MG over unassigned records", () => {
