@@ -45,7 +45,7 @@ export function seoHealthRows(
   const titleCounts = new Map<string, number>();
   const titleKey = (p: Product, locale: "ar" | "en") =>
     locale + "|" + productSearchCopy(publicProduct(p), locale).title
-      .replace(/\\s+/g, " ").trim().toLocaleLowerCase();
+      .replace(/\s+/g, " ").trim().toLocaleLowerCase();
   const mpns = new Map<string, number>();
   for (const p of products) {
     if (eligibleProduct(p, "ar")) {
