@@ -556,10 +556,28 @@ test("private duplicate-product review never merges records and detects catalog 
   assert.deepEqual(changed.groups[0].differences,
     ["price", "product_images", "vehicle_fitments"]);
   assert.equal(changed.groupsWithCatalogDifferences, 1);
+  const refs = duplicateProductReview(
+    [base, repeated], [], [],
+    [{ product_id: "one" }, { product_id: "one" }, { product_id: "two" }],
+    [{ items: [{ id: "two", qty: 1 }, { id: "two", qty: 2 }] },
+      { items: [{ id: "one", qty: 1 }] },
+      { items: [{ id: "different", qty: 1 }] }, { items: null }],
+  );
+  assert.equal(refs.groupsWithHistoricalOrderReferences, 1);
+  assert.equal(refs.groupsWithSavedCartReferences, 1);
+  assert.equal(refs.groups[0].historicalOrderLineCount, 3);
+  assert.equal(refs.groups[0].savedCartLineCount, 2);
+  assert.equal(refs.groups[0].hasExistingReferences, true);
+  assert.deepEqual(refs.groups[0].products.map((p) => p.historicalOrderLineCount), [2, 1]);
+  assert.deepEqual(refs.groups[0].products.map((p) => p.savedCartCount), [1, 1]);
+  assert.ok(!JSON.stringify(refs).includes("customer"));
+
   const route = readFileSync("src/app/api/admin/duplicate-product-review/route.ts", "utf8");
   assert.ok(route.includes("await requireAdmin()"));
   assert.ok(route.indexOf("await requireAdmin()") < route.indexOf("allRows<Product>"));
   assert.ok(route.includes('"Cache-Control": "private, no-store"'));
+  assert.ok(route.includes('allRows<DuplicateOrderReference>("order_items", "product_id")'));
+  assert.ok(route.includes('allRows<DuplicateSavedCart>("member_carts", "items")'));
 });
 
 test("MPN collision warnings only compare indexable published products", () => {
