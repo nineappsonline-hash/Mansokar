@@ -44,6 +44,11 @@ test("confirm reserves aggregate quantity once; next status does not repeat dedu
     await db.query("update public.orders set status='processing' where id=$1",[orderId]);
     assert.equal(await stock(db),7);
     assert.equal(await count(db),1);
+    await db.query("update public.orders set status='delivered' where id=$1",[orderId]);
+    await db.query("update public.orders set status='returned' where id=$1",[orderId]);
+    assert.equal(await stock(db),7);
+    const retained=await db.query<{released_at:string|null}>("select released_at from public.order_inventory_reservations");
+    assert.equal(retained.rows[0].released_at,null);
   } finally {await db.close();}
 });
 test("cancel releases reservation once, subsequent updates do not duplicate",async()=>{
@@ -74,16 +79,5 @@ test("unknown stock is not guessed or decremented",async()=>{
     await db.query("update public.orders set status='confirmed' where id=$1",[orderId]);
     assert.equal(await stock(db),null);
     assert.equal(await count(db),0);
-  } finally {await db.close();}
-});
-test("returned item is held for inspection, not automatically re-added to sellable stock",async()=>{
-  const db=await fixture();
-  try {
-    await db.query("update public.orders set status='confirmed' where id=$1",[orderId]);
-    await db.query("update public.orders set status='delivered' where id=$1",[orderId]);
-    await db.query("update public.orders set status='returned' where id=$1",[orderId]);
-    assert.equal(await stock(db),7);
-    const r=await db.query<{released_at:string|null}>("select released_at from public.order_inventory_reservations");
-    assert.equal(r.rows[0].released_at,null);
   } finally {await db.close();}
 });
