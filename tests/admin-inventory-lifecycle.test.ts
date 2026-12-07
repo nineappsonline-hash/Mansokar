@@ -54,7 +54,7 @@ test("cancel releases reservation once, subsequent updates do not duplicate",asy
     assert.equal(await stock(db),10);
     await db.query("update public.orders set status='cancelled' where id=$1",[orderId]);
     assert.equal(await stock(db),10);
-    const r=await db.query("select released_at from public.order_inventory_reservations");
+    const r=await db.query<{released_at:string|null}>("select released_at from public.order_inventory_reservations");
     assert.ok(r.rows[0].released_at);
   } finally {await db.close();}
 });
@@ -83,7 +83,7 @@ test("returned item is held for inspection, not automatically re-added to sellab
     await db.query("update public.orders set status='delivered' where id=$1",[orderId]);
     await db.query("update public.orders set status='returned' where id=$1",[orderId]);
     assert.equal(await stock(db),7);
-    const r=await db.query("select released_at from public.order_inventory_reservations");
+    const r=await db.query<{released_at:string|null}>("select released_at from public.order_inventory_reservations");
     assert.equal(r.rows[0].released_at,null);
   } finally {await db.close();}
 });
