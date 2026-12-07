@@ -41,6 +41,7 @@ import { relatedGuideSlugsForModels } from "@/lib/guide-related-links";
 import { BuyingGuide } from "@/components/buying-guide";
 import { InstallmentsGuide } from "@/components/installments-guide";
 import { productSearchCopy, productSerpTitle, productStructuredData, recordedPartReferences } from "@/lib/product-seo";
+import { compactMetaDescription } from "@/lib/seo-text";
 import { currentMerchantShippingDetails } from "@/lib/seo-shipping-data";
 import { builtInPolicy } from "@/lib/policy-content";
 import { ShippingEstimate } from "@/components/shipping-estimate";
@@ -509,13 +510,6 @@ export async function generateMetadata({
               },
             } as Record<string, { ar: string; en: string }>)[slug]?.[l];
   // Shorten search snippets only: keep the full product/CMS copy visible.
-  const compactMetaDescription = (value?: string) => {
-    const clean = value?.replace(/\\s+/g, " ").trim();
-    if (!clean || clean.length <= 160) return clean;
-    const slice = clean.slice(0, 157);
-    const lastSpace = slice.lastIndexOf(" ");
-    return (lastSpace >= 110 ? slice.slice(0, lastSpace) : slice).replace(/[،,;: .-]+$/u, "") + "…";
-  };
   const metaDescription =
     productCopy?.description?.trim() ||
     (slug === "installments"
