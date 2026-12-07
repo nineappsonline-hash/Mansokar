@@ -32,7 +32,6 @@ import {
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Ticket,
   Truck,
   Upload,
