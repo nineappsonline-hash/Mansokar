@@ -1,14 +1,5 @@
 import { test } from "node:test";
 import { compactMetaDescription } from "../src/lib/seo-text";
-test("metadata descriptions normalize whitespace and stay within the search snippet budget", () => {
-  assert.equal(compactMetaDescription("  قطع   غيار\nبيجو\t3008  "), "قطع غيار بيجو 3008");
-  assert.equal(compactMetaDescription(undefined), undefined);
-  const source = "قطع غيار بيجو 3008 مع مراجعة رقم القطعة والموتور وسنة الصنع. ".repeat(5);
-  const snippet = compactMetaDescription(source)!;
-  assert.ok(snippet.length <= 160, snippet);
-  assert.ok(!/\s{2,}/.test(snippet));
-  assert.ok(snippet.endsWith("…"));
-});
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -915,3 +906,14 @@ test("SEO image audit distinguishes invalid saved references from missing images
   const source = readFileSync("src/lib/seo-health-data.ts", "utf8");
   assert.ok(source.includes('"product_id,path,alt"'));
 });
+
+test("metadata descriptions normalize whitespace and stay within the search snippet budget", () => {
+  assert.equal(compactMetaDescription("  قطع   غيار\nبيجو\t3008  "), "قطع غيار بيجو 3008");
+  assert.equal(compactMetaDescription(undefined), undefined);
+  const source = "قطع غيار بيجو 3008 مع مراجعة رقم القطعة والموتور وسنة الصنع. ".repeat(5);
+  const snippet = compactMetaDescription(source)!;
+  assert.ok(snippet.length <= 160, snippet);
+  assert.ok(!/\s{2,}/.test(snippet));
+  assert.ok(snippet.endsWith("…"));
+});
+
