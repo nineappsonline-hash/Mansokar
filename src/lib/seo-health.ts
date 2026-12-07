@@ -97,8 +97,12 @@ export function seoHealthRows(
       const key = titleKey(p, "en");
       titleCounts.set(key, (titleCounts.get(key) ?? 0) + 1);
     }
-    const part = (p.manufacturer + "|" + p.partNumber).trim().toLowerCase();
-    mpns.set(part, (mpns.get(part) || 0) + 1);
+    // Only simultaneously indexable listings can compete for the same MPN.
+    // Historical drafts and demonstration products are not live SEO collisions.
+    if (eligibleProduct(p)) {
+      const part = (p.manufacturer + "|" + p.partNumber).trim().toLowerCase();
+      mpns.set(part, (mpns.get(part) || 0) + 1);
+    }
   }
   return products.map((p) => {
     const photoCount = photoCounts.get(p.id) ?? 0;
@@ -123,7 +127,7 @@ export function seoHealthRows(
         (titleCounts.get(titleKey(p, "en")) ?? 0) > 1)
         ? ["duplicate_title"]
         : []),
-      ...((mpns.get(
+      ...(eligibleProduct(p) && (mpns.get(
         (p.manufacturer + "|" + p.partNumber).trim().toLowerCase(),
       ) || 0) > 1
         ? ["mpn_collision_review"]
