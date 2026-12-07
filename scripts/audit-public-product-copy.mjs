@@ -19,8 +19,16 @@ const urls = [...new Set([...sitemap.html.matchAll(/<loc>\s*([^<]+)<\/loc>/g)]
    try { const u = new URL(s); return u.origin === origin && /^\/ar\/products\/[-a-z0-9]+$/i.test(u.pathname); }
    catch { return false; }
  }))].sort();
-const selected = urls.length <= limit ? urls : Array.from({ length: limit }, (_, i) =>
-  urls[Math.floor(i * urls.length / limit)]);
+// Always include generic-looking legacy slugs in the read-only audit. A
+// stratified sample alone may miss the exact products already visible in GSC.
+const priority = urls.filter((url) => /\/genuine-parts?-p-|\/spare-parts?-p-/i.test(url))
+  .slice(0, limit);
+const prioritized = new Set(priority);
+const others = urls.filter((url) => !prioritized.has(url));
+const remaining = Math.max(0, limit - priority.length);
+const sampled = others.length <= remaining ? others : Array.from({ length: remaining },
+  (_, i) => others[Math.floor(i * others.length / remaining)]);
+const selected = [...priority, ...sampled];
 const generic = new Set(["genuine parts", "genuine part", "spare parts",
  "spare part", "قطع غيار", "قطع غيار اصلية", "قطع غيار أصلية"]);
 const normalize = (s) => s.normalize("NFKC").trim().toLocaleLowerCase().replace(/[\s._–—-]+/g, " ");
@@ -76,7 +84,8 @@ const review = result.filter((r) => r.issues.length).sort((a, b) =>
   Number(b.issues.includes("generic_product_name")) - Number(a.issues.includes("generic_product_name")) ||
   b.issues.length - a.issues.length || a.url.localeCompare(b.url));
 const report = { checkedAt:new Date().toISOString(), totalArabicProducts:urls.length,
-  sampled: selected.length, complete: urls.length === selected.length,
+  sampled: selected.length, prioritizedGenericSlugs: priority.length,
+  complete: urls.length === selected.length,
   counts, results:result, note:"Public page data only; verify item identity and fitment with merchant before editing." };
 mkdirSync(dirname(output), { recursive:true });
 mkdirSync(dirname(csvOutput), { recursive:true });
@@ -86,6 +95,6 @@ const table = [["url","name","brand","mpn","sku","http_status","issues","note"],
   ...review.map((r) => [r.url,r.name,r.brand,r.mpn,r.sku,r.status,r.issues.join(" | "),r.note || ""])];
 writeFileSync(csvOutput, "\ufeff" + table.map((row) => row.map(cell).join(",")).join("\r\n"));
 console.log(JSON.stringify({ checkedAt:report.checkedAt, totalArabicProducts:urls.length,
-  sampled:selected.length, reviewRows:review.length, counts,
+  sampled:selected.length, prioritizedGenericSlugs:priority.length, reviewRows:review.length, counts,
   sampleReview:review.slice(0, 15).map((r) => ({url:r.url,name:r.name,mpn:r.mpn,issues:r.issues})) }, null, 2));
 if (!urls.length) process.exitCode = 1;
