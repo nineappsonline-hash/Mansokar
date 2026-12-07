@@ -1,25 +1,32 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import type { SeoHealthRow } from "@/lib/seo-health";
+import { SEO_PRIORITY_MAKES, type SeoHealthRow } from "@/lib/seo-health";
 export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
   const [q, setQ] = useState(""),
     [issue, setIssue] = useState(""),
+    [make, setMake] = useState("priority"),
     [page, setPage] = useState(1);
   const filtered = rows.filter(
     (r) =>
       (r.name + " " + r.sku).toLowerCase().includes(q.toLowerCase()) &&
-      (!issue || r.issues.includes(issue)),
+      (!issue || r.issues.includes(issue)) &&
+      (make === "all" || (make === "priority" ? r.priorityMakes.length > 0 :
+        make === "unassigned" ? r.priorityMakes.length === 0 : r.priorityMakes.includes(make as typeof SEO_PRIORITY_MAKES[number]))),
   );
   const issues = [...new Set(rows.flatMap((r) => r.issues))].sort();
+  const urgent = (r: SeoHealthRow) => ["missing_photos", "unknown_compatibility", "missing_mpn", "invalid_price"].filter((issue) => r.issues.includes(issue)).length;
+  const ordered = [...filtered].sort((a, b) => urgent(b) - urgent(a) || b.issues.length - a.issues.length);
+  const frequentIssues = issues.map((name) => ({ name, count: filtered.filter((r) => r.issues.includes(name)).length })).filter((i) => i.count).sort((a,b) => b.count - a.count);
   return (
     <section className="panel stack">
-      <h2>Product SEO remediation</h2>
+      <h2>مراجعة جودة SEO للمنتجات</h2>
       <p>
-        The score measures data completeness, not search ranking. Unknown
-        inventory or condition is never guessed.
+        بنركز على شيفروليه وأوبل وبيجو وMG. نسبة اكتمال البيانات مش ترتيب Google، والمنتجات بتتصنف حسب توافقاتها المسجلة فقط. مش بنفترض مخزون أو توافق.
       </p>
+      <div className="admin-nav" dir="rtl">{SEO_PRIORITY_MAKES.map((brand) => <strong key={brand}>{brand.toUpperCase()}: {rows.filter((r) => r.priorityMakes.includes(brand)).length} منتج</strong>)}</div>
       <div className="filters">
+        <label>الماركة<select value={make} onChange={(e) => { setMake(e.target.value); setPage(1); }}><option value="priority">الماركات الأربع</option>{SEO_PRIORITY_MAKES.map((brand) => <option key={brand} value={brand}>{brand.toUpperCase()}</option>)}<option value="all">كل المنتجات</option><option value="unassigned">بدون ربط بأربع ماركات</option></select></label>
         <label>
           Find product or SKU
           <input
@@ -59,13 +66,15 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         {rows.filter((r) => r.eligibleAr).length} Arabic-eligible ·{" "}
         {rows.filter((r) => r.eligibleEn).length} English-eligible
       </p>
-      {filtered.slice((page - 1) * 25, page * 25).map((r) => (
+      <p dir="rtl">أكثر المشاكل: {frequentIssues.slice(0, 5).map(({name,count}) => `${name.replaceAll("_", " ")} (${count})`).join(" · ") || "لا توجد"}</p>
+      {ordered.slice((page - 1) * 25, page * 25).map((r) => (
         <article key={r.id} className="panel stack">
           <h3>
             <Link href={`/admin?module=products&id=${r.id}`}>
               {r.sku} · {r.name}
             </Link>
           </h3>
+          <p dir="rtl">الماركات المرتبطة: {r.priorityMakes.join(" · ") || "غير مرتبطة بالماركات الأربع"}</p>
           <p>
             {r.score}/100 completeness · {r.status} · {r.photoCount} photos ·
             Last content update: {r.updatedAt || "unknown for legacy records"}

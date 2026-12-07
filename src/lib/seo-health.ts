@@ -1,4 +1,5 @@
 import type { Product } from "./catalog";
+export const SEO_PRIORITY_MAKES = ["chevrolet", "opel", "peugeot", "mg"] as const;
 import { readApplications } from "./product-applications";
 import { publicProduct, publicProductSlug } from "./public-product";
 import { productSearchCopy } from "./product-seo";
@@ -7,10 +8,23 @@ import { countryOfOrigin } from "./product-specifications";
 export function seoHealthRows(
   products: Product[],
   images: { product_id: string }[],
-  fitments: { product_id: string }[],
+  fitments: { product_id: string; vehicle_config_id?: string }[],
   modelIds: string[],
   base: string,
+  cars?: { models: { id: string; brand: string }[]; vehicles: { id: string; brand: string }[] },
 ) {
+  const photoCounts = new Map<string, number>();
+  const linkedFitments = new Map<string, Set<string>>();
+  const modelBrands = new Map((cars?.models ?? []).map((m) => [m.id, m.brand]));
+  const vehicleBrands = new Map((cars?.vehicles ?? []).map((v) => [v.id, v.brand]));
+  const knownModels = new Set(modelIds);
+  for (const photo of images) photoCounts.set(photo.product_id, (photoCounts.get(photo.product_id) ?? 0) + 1);
+  for (const fitment of fitments) {
+    const makes = linkedFitments.get(fitment.product_id) ?? new Set<string>();
+    const make = fitment.vehicle_config_id ? vehicleBrands.get(fitment.vehicle_config_id) : undefined;
+    if (make) makes.add(make);
+    linkedFitments.set(fitment.product_id, makes);
+  }
   const titles = new Map<string, number>(),
     mpns = new Map<string, number>();
   for (const p of products) {
@@ -20,14 +34,16 @@ export function seoHealthRows(
     mpns.set(part, (mpns.get(part) || 0) + 1);
   }
   return products.map((p) => {
-    const photoCount = images.filter((i) => i.product_id === p.id).length;
-    const linked =
-      fitments.some((f) => f.product_id === p.id) ||
-      readApplications(p.specs).some(
-        (a) => modelIds.includes(a.model_id),
-      );
+    const photoCount = photoCounts.get(p.id) ?? 0;
+    const applications = readApplications(p.specs);
+    const linked = linkedFitments.has(p.id) || applications.some((a) => knownModels.has(a.model_id));
+    const makes = new Set(linkedFitments.get(p.id) ?? []);
+    for (const app of applications) { const make = modelBrands.get(app.model_id); if (make) makes.add(make); }
+    const priorityMakes = SEO_PRIORITY_MAKES.filter((make) => makes.has(make));
     const issues = [
       ...productQualityIssues(p, photoCount, linked),
+      ...(!p.description?.ar?.trim() ? ["missing_arabic_description"] : []),
+      ...(!p.description?.en?.trim() ? ["missing_english_description"] : []),
       ...(!countryOfOrigin(p.specs.country_of_origin)
         ? ["unknown_origin"]
         : []),
@@ -51,6 +67,7 @@ export function seoHealthRows(
       status: p.status,
       demo: p.demo,
       photoCount,
+      priorityMakes,
       issues,
       score: Math.max(0, 100 - issues.length * 10),
       updatedAt: p.seo_updated_at || null,

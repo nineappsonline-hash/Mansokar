@@ -431,3 +431,27 @@ test("vehicle search RPC respects yearless All model applications", () => {
   assert.ok(!sql.includes("DELETE FROM public.products"));
   assert.ok(!sql.includes("UPDATE public.products"));
 });
+
+test("four-make SEO quality audit is based on saved applications, not product names", () => {
+  const namedOnly = { ...product, id: "named-only", name: { ar: "فلتر بيجو 301", en: "Peugeot filter 301" }, specs: {} };
+  const modelFit = { ...product, id: "model-fit", specs: { "car_years:peugeot-id": "" } };
+  const mgFit = { ...product, id: "mg-fit", specs: {} };
+  const result = seoHealthRows([namedOnly, modelFit, mgFit], [],
+    [{ product_id: "mg-fit", vehicle_config_id: "mg-vehicle" }],
+    ["peugeot-id"], "https://mopc.store", {
+      models: [{ id: "peugeot-id", brand: "peugeot" }],
+      vehicles: [{ id: "mg-vehicle", brand: "mg" }],
+    });
+  assert.deepEqual(result[0].priorityMakes, []);
+  assert.deepEqual(result[1].priorityMakes, ["peugeot"]);
+  assert.deepEqual(result[2].priorityMakes, ["mg"]);
+  assert.ok(result[0].issues.includes("unknown_compatibility"));
+  assert.ok(!result[1].issues.includes("unknown_compatibility"));
+  assert.ok(!result[2].issues.includes("unknown_compatibility"));
+});
+test("SEO audit highlights untranslated empty product descriptions without overwriting them", () => {
+  const r = seoHealthRows([{ ...product, id: "empty-copies",
+    description: { ar: "", en: "" } }], [], [], [], "https://mopc.store")[0];
+  assert.ok(r.issues.includes("missing_arabic_description"));
+  assert.ok(r.issues.includes("missing_english_description"));
+});
