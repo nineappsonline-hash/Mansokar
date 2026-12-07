@@ -1372,6 +1372,8 @@ export default async function Page({ params, searchParams }: Props) {
         {modelListing && listingModel && listingBrand && (
           <ModelSearchContent
             locale={locale}
+            make={listingBrand.slug}
+            model={listingModel.slug}
             name={`${locale === "ar" ? listingBrand.ar : listingBrand.name} ${targetModel(listingBrand.slug, listingModel.slug)?.name[locale] ?? listingModel.name[locale]}`}
             total={serverResults?.total ?? filtered.length}
             partLinks={page === 1 && !q.q && !q.year && !q.manufacturer && !q.type && !q.min && !q.max && !q.vehicle && !q.sort
