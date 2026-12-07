@@ -89,41 +89,6 @@ export async function Shell({
               </span>
             )}
           </Link>
-          <div className="header-search-box">
-            <SearchBox locale={locale} />
-          </div>
-          <div className="header-tools">
-            <Link
-              href={`/${locale}/cart`}
-              className="header-tool"
-              aria-label={w.cart}
-            >
-              <span>
-                <ShoppingCart size={29} />
-                <CartCount />
-              </span>
-              <b>{locale === "ar" ? "السلة" : "Cart"}</b>
-            </Link>
-            <Link
-              href={`/${locale}/favorites`}
-              className="header-tool"
-              aria-label={locale === "ar" ? "المفضلة" : "Favorites"}
-            >
-              <Heart size={29} />
-              <b>{locale === "ar" ? "المفضلة" : "Favorites"}</b>
-            </Link>
-            <Link
-              href={`/${locale}/account`}
-              className="header-tool"
-              aria-label={w.account}
-            >
-              <UserRound size={29} />
-              <b>{locale === "ar" ? "حسابي" : "Account"}</b>
-            </Link>
-            <Language locale={locale} />
-            <MobileNavigation locale={locale} brands={navBrands} />
-          </div>
-        </div>
         <div className="cyan-subnav">
           <nav
             className="shell"
@@ -158,6 +123,41 @@ export async function Shell({
               {w.catalog}
             </Link>
           </nav>
+        </div>
+          <div className="header-search-box">
+            <SearchBox locale={locale} />
+          </div>
+          <div className="header-tools">
+            <Link
+              href={`/${locale}/cart`}
+              className="header-tool"
+              aria-label={w.cart}
+            >
+              <span>
+                <ShoppingCart size={29} />
+                <CartCount />
+              </span>
+              <b>{locale === "ar" ? "السلة" : "Cart"}</b>
+            </Link>
+            <Link
+              href={`/${locale}/favorites`}
+              className="header-tool"
+              aria-label={locale === "ar" ? "المفضلة" : "Favorites"}
+            >
+              <Heart size={29} />
+              <b>{locale === "ar" ? "المفضلة" : "Favorites"}</b>
+            </Link>
+            <Link
+              href={`/${locale}/account`}
+              className="header-tool"
+              aria-label={w.account}
+            >
+              <UserRound size={29} />
+              <b>{locale === "ar" ? "حسابي" : "Account"}</b>
+            </Link>
+            <Language locale={locale} />
+            <MobileNavigation locale={locale} brands={navBrands} />
+          </div>
         </div>
       </header>
       {vehicle && (
