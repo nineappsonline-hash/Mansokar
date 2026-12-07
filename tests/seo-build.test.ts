@@ -1430,6 +1430,8 @@ test("live Product Offer smoke prioritizes canonical Google-demand SKUs and veri
   assert.ok(audit.includes("const legacyProductRedirects = ["));
   assert.ok(audit.includes("front-brake-pad-kit-gm-p-ca952d44-fa00-4638-ab40-46623e1274c3"));
   assert.ok(audit.includes("front-brake-pad-kit-gm-p-50bb4df8-1d0c-408e-9fdb-cbff878ce684"));
+  assert.ok(audit.includes("vacuum-pump-gm-p-b4e084f5-ba96-4fe2-a897-f715511a6816"));
+  assert.ok(audit.includes("vacuum-pump-gm-p-69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a"));
   assert.ok(audit.includes("Retired duplicate still listed in XML sitemap"));
   assert.ok(audit.includes("Canonical target missing from XML sitemap"));
   assert.ok(audit.includes("(?:ar|en)"));
@@ -1467,6 +1469,7 @@ test("GSC-priority product metadata is continuously checked on canonical live pa
     "c4c0ce8c-7060-4591-9e4e-64650dfc7f15",
     "44e8e971-c0d3-4578-a1aa-9dd7ef07d4fa",
     "ade32b1e-7b8d-429f-b0fc-c443f23be16b",
+    "69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a",
   ]) assert.ok(audit.includes(`"${id}"`), id);
   assert.ok(audit.includes("const metadataPriorityIds = new Set"));
   assert.ok(audit.includes("!title.includes(reference)"));
