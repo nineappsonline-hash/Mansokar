@@ -1953,6 +1953,41 @@ test("model-to-product part-number links use only published translated catalog m
   assert.ok(page.includes(": filtered, locale, 6)"));
 });
 
+test("model SEO commercial links show real EGP prices and never fabricate discounts", () => {
+  const item = {
+    ...demoProducts[0], demo: false, status: "published",
+    name: { ar: "ترموستات", en: "Thermostat" },
+    manufacturer: "GM", partNumber: "23753349", orderable: true,
+    price: 1500, sale: null as number | null,
+  };
+  const noSale = modelPartLinks([item], "ar")[0];
+  assert.equal(noSale.price, 1500);
+  assert.equal(noSale.originalPrice, undefined);
+  assert.equal(noSale.orderable, true);
+  const discounted = modelPartLinks([{ ...item, sale: 1200 }], "en")[0];
+  assert.equal(discounted.price, 1200);
+  assert.equal(discounted.originalPrice, 1500);
+  const bogusSale = modelPartLinks([{ ...item, sale: 2200 }], "ar")[0];
+  assert.equal(bogusSale.price, 1500);
+  assert.equal(bogusSale.originalPrice, undefined);
+  const zeroPrice = modelPartLinks([{ ...item, price: 0, sale: null }], "ar")[0];
+  assert.equal(zeroPrice.price, undefined);
+  assert.equal(zeroPrice.orderable, false);
+  const notOrderable = modelPartLinks([{ ...item, orderable: false }], "ar")[0];
+  assert.equal(notOrderable.price, 1500);
+  assert.equal(notOrderable.orderable, false);
+  const component = readFileSync("src/components/model-search-content.tsx", "utf8");
+  const css = readFileSync("src/components/seo-content.module.css", "utf8");
+  assert.ok(component.includes("partLinks.map((part)"));
+  assert.ok(component.includes("part.price !== undefined"));
+  assert.ok(component.includes("part.originalPrice !== undefined"));
+  assert.ok(component.includes('currency: "EGP"'));
+  assert.ok(component.includes("part.orderable"));
+  assert.ok(component.includes('href={part.href} key={part.href} className={styles.partCard}'));
+  assert.ok(css.includes(".partGrid"));
+  assert.ok(css.includes(".partCard:focus-visible"));
+});
+
 test("Search Console part demand only reorders genuine model results and expires", () => {
   const product = {
     ...demoProducts[0],
