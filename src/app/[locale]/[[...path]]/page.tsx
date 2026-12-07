@@ -898,6 +898,18 @@ export default async function Page({ params, searchParams }: Props) {
     if (!brand) notFound();
     if (path.length === 2) {
       const models = brand.models;
+      const inventoryCounts = configured()
+        ? await Promise.all(models.map(async (slug) => {
+            try {
+              const counts = await cachedModelCategoryTotals(brand.slug, slug, []);
+              return [slug, counts.modelTotal] as const;
+            } catch {
+              // Unavailable inventory statistics must never be shown as zero.
+              return [slug, undefined] as const;
+            }
+          }))
+        : [];
+      const modelInventory = new Map<string, number | undefined>(inventoryCounts);
       const modelYears = configured()
         ? await allRows<{ model_id: string; year: number }>(
             "vehicle_model_years",
@@ -918,6 +930,7 @@ export default async function Page({ params, searchParams }: Props) {
             );
             return {
               slug,
+              publishedProductCount: modelInventory.get(slug),
               name: model?.name ??
                 targetModel(brand.slug, slug)?.name ?? { ar: slug, en: slug },
               photo:
