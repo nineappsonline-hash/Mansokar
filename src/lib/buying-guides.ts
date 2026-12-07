@@ -254,8 +254,8 @@ export const buyingGuides = [
   {
     slug: "oem-and-manufacturer-part-numbers",
     title: text(
-      "رقم OEM ورقم الشركة المصنعة: إزاي تدور على قطعة الغيار؟",
-      "OEM vs manufacturer part numbers: how to find a spare part",
+      "رقم OEM ورقم الشركة: دليل البحث عن قطع الغيار",
+      "OEM vs manufacturer part numbers: finding parts",
     ),
     description: text(
       "افهم الفرق بين رقم قطعة العربية ورقم الشركة المنتجة للبديل، وإزاي تستخدم الأرقام مع بيانات شيفروليه وأوبل وبيجو وMG.",
