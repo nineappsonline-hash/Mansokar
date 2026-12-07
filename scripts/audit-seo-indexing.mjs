@@ -44,6 +44,14 @@ const linkCanonical = (html) => {
 };
 const hasNoindex = (html) => /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)
   || /<meta\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html);
+const robotsEvidence = (html, response) => ({
+  header: response.headers.get("x-robots-tag"),
+  metas: (html.match(/<meta\\b[^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi) || [])
+    .slice(0, 5).map((tag) => tag.slice(0, 220)),
+  otherMetaOrder: (html.match(/<meta\\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi) || [])
+    .slice(0, 5).map((tag) => tag.slice(0, 220)),
+});
+
 const structuredObjects = (html) => {
   const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
   return scripts.filter((value) => /\btype=["']application\/ld\+json["']/i.test(value))
@@ -99,6 +107,72 @@ await inspect("product sitemap", async () => {
   sitemapProducts = body;
   pass("product sitemap", "200; Arabic product URLs available");
 });
+let sitemapGuides = "";
+await inspect("guide sitemap", async () => {
+  const { response, body } = await fetchPage("/sitemaps/guides.xml");
+  if (response.status !== 200 || !body.includes("<urlset") ||
+      !body.includes("/ar/guides/oem-and-manufacturer-part-numbers") ||
+      !body.includes("/ar/guides/peugeot-2008-3008-parts-check"))
+    throw Error(`Guide sitemap is missing priority Arabic guides: HTTP ${response.status}`);
+  sitemapGuides = body;
+  pass("guide sitemap", "200; OEM and Peugeot guides listed in XML");
+});
+for (const slug of ["oem-and-manufacturer-part-numbers", "peugeot-2008-3008-parts-check"]) {
+  const path = `/ar/guides/${slug}`;
+  await inspect(`guide indexability ${slug}`, async () => {
+    const { response, body } = await fetchPage(path);
+    if (response.status !== 200) throw Error(`Guide HTTP ${response.status}`);
+    if (!sitemapGuides.includes(`<loc>${origin}${path}</loc>`))
+      throw Error("Guide not present in XML sitemap");
+    const canonical = linkCanonical(body);
+    if (!canonical || new URL(canonical, origin).href !== origin + path)
+      throw Error(`Guide canonical mismatch: ${canonical}`);
+    if (hasNoindex(body) || /\\bnoindex\\b/i.test(response.headers.get("x-robots-tag") || ""))
+      throw Error("Guide unexpectedly noindex");
+    const article = structuredObjects(body).find((item) => item?.["@type"] === "Article");
+    if (!article || article.mainEntityOfPage !== origin + path)
+      throw Error("Guide Article structured data missing or canonical mismatch");
+    pass(`guide indexability ${slug}`, "200; XML listed; canonical; indexable; Article schema");
+  });
+}
+
+// Bounded read-only media smoke checks. Never fetch arbitrary URLs from the
+// catalog: only the store origin and recognized public image CDNs are allowed.
+const trustedImageHost = (url) => {
+  const host = url.hostname.toLowerCase();
+  return url.protocol === "https:" && !url.username && !url.password &&
+    (url.origin === origin || host === "i.postimg.cc" ||
+      host.endsWith(".supabase.co") || host.endsWith(".r2.dev") ||
+      host === "imagedelivery.net" || host.endsWith(".imagedelivery.net") ||
+      host.endsWith(".cloudinary.com"));
+};
+const xmlImageUrls = [...new Set(
+  [...sitemapProducts.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)]
+    .map((match) => match[1].replaceAll("&amp;", "&")),
+)];
+const sampledImageUrls = xmlImageUrls.filter((value) => {
+  try { return trustedImageHost(new URL(value)); } catch { return false; }
+}).slice(0, 6);
+if (xmlImageUrls.length && !sampledImageUrls.length)
+  fail("image sitemap sample", "No image URLs on recognized public media hosts");
+for (const [index, url] of sampledImageUrls.entries()) {
+  await inspect(`product image ${index + 1}`, async () => {
+    const response = await fetch(url, {
+      redirect: "manual",
+      headers: { "User-Agent": "MOPC-SEO-Audit/1.0", Range: "bytes=0-1023" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    // Limit bandwidth: only status/headers are required for this smoke test.
+    await response.body?.cancel();
+    if (![200, 206].includes(response.status))
+      throw Error(`Image HTTP ${response.status}: ${new URL(url).hostname}`);
+    const contentType = response.headers.get("content-type") || "";
+    if (!/^image\/(?:jpeg|png|webp|gif|avif|svg\+xml)(?:\s*;|$)/i.test(contentType))
+      throw Error(`Unexpected image content type: ${contentType || "(missing)"}`);
+    pass(`product image ${index + 1}`, `${response.status}; ${contentType}; ${new URL(url).hostname}`);
+  });
+}
+
 await inspect("Arabic homepage canonical", async () => {
   const { response, body } = await fetchPage("/ar");
   const canonical = linkCanonical(body);
@@ -106,7 +180,7 @@ await inspect("Arabic homepage canonical", async () => {
     throw Error(`Homepage status or canonical unexpected: ${response.status}, ${canonical}`);
   if (!canonical) throw Error("Homepage canonical missing");
   if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-    throw Error("Arabic homepage unexpectedly noindex");
+    { console.error("ROBOTS EVIDENCE Arabic homepage", JSON.stringify(robotsEvidence(body, response))); throw Error("Arabic homepage unexpectedly noindex"); }
   pass("Arabic homepage canonical", "200; /ar canonical; indexable");
 });
 // Crawl a bounded bilingual sample of actual model pages advertised by XML.
@@ -119,10 +193,37 @@ const modelSitemapUrls = [...new Set(
         /^\/(?:ar|en)\/brands\/[^/]+\/[^/]+$/.test(pathname);
     }),
 )];
+// Visibility baseline: only count make/model pages actually published in the live sitemap.
+const priorityBrands = ["chevrolet", "opel", "peugeot", "mg"];
+const sitemapVehicleUrls = [...sitemapVehicles.matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map((match) => match[1].replaceAll("&amp;", "&"))
+  .filter((url) => { try { return new URL(url).origin === origin; } catch { return false; } });
+const brandCoverage = Object.fromEntries(priorityBrands.map((make) => {
+  const paths = sitemapVehicleUrls.map((url) => new URL(url).pathname);
+  const count = (locale, depth) => paths.filter((path) =>
+    path.startsWith("/" + locale + "/brands/" + make + "/") &&
+    path.split("/").length === depth).length;
+  return [make, {
+    brandLandingAr: paths.includes("/ar/brands/" + make),
+    brandLandingEn: paths.includes("/en/brands/" + make),
+    modelsAr: count("ar", 5),
+    modelsEn: count("en", 5),
+    modelCategoryPagesAr: count("ar", 6),
+    modelCategoryPagesEn: count("en", 6),
+  }];
+}));
+for (const [make, coverage] of Object.entries(brandCoverage))
+  console.log("PRIORITY BRAND " + make + ": " + JSON.stringify(coverage));
+// Check each priority make in Arabic and English, not just the first Chevrolet pages.
 const modelSample = [
-  ...modelSitemapUrls.filter((url) => new URL(url).pathname.startsWith("/ar/")).slice(0, 3),
-  ...modelSitemapUrls.filter((url) => new URL(url).pathname.startsWith("/en/")).slice(0, 3),
-];
+  ...new Set(priorityBrands.flatMap((make) =>
+    (["ar", "en"]).flatMap((locale) =>
+      modelSitemapUrls.filter((url) =>
+        new URL(url).pathname.startsWith(`/${locale}/brands/${make}/`)
+      ).slice(0, 1),
+    ),
+  )),
+].slice(0, sampleSize);
 if (sitemapVehicles && !modelSample.length)
   fail("vehicle samples", "Vehicle sitemap contains no model landing pages");
 let modelPagesPassed = 0;
@@ -135,7 +236,7 @@ for (const url of modelSample) {
     if (!canonical || new URL(canonical, origin).href !== url)
       throw Error(`Model canonical mismatch: ${canonical}`);
     if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-      throw Error("Model unexpectedly noindex");
+      { console.error("ROBOTS EVIDENCE Model", JSON.stringify(robotsEvidence(body, response))); throw Error("Model unexpectedly noindex"); }
     const collection = structuredObjects(body).find((item) =>
       item?.["@type"] === "CollectionPage" && item?.mainEntity?.["@type"] === "ItemList"
     );
@@ -172,7 +273,7 @@ for (const url of sampleUrls) {
     const canonical = linkCanonical(body);
     if (!canonical || new URL(canonical, origin).href !== url) throw Error(`Canonical mismatch ${canonical}`);
     if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
-      throw Error("Product unexpectedly noindex");
+      { console.error("ROBOTS EVIDENCE Product", JSON.stringify(robotsEvidence(body, response))); throw Error("Product unexpectedly noindex"); }
     const products = structuredObjects(body).flatMap(productsIn);
     if (!products.length) throw Error("No valid Product JSON-LD found");
     // A single valid Offer cannot hide another broken Product snippet.
@@ -194,6 +295,7 @@ if (!matches.length) fail("product samples", "No Arabic products in sitemap to s
 const report = {
   measuredAt: new Date().toISOString(), origin,
   note: "Read-only HTTP checks. Google URL Inspection is separate, and indexed snapshots can lag the live website.",
+  brandCoverage,
   modelPagesPassed, modelPagesAttempted: modelSample.length,
   eligibleProductSamplesPassed: sampled, eligibleProductSamplesAttempted: sampleUrls.length,
   checks,
