@@ -5,6 +5,20 @@ import { publicProduct, publicProductSlug } from "./public-product";
 import { productSearchCopy } from "./product-seo";
 import { eligibleProduct, productQualityIssues } from "./seo-policy";
 import { countryOfOrigin } from "./product-specifications";
+/** Data-quality fix order, not a search-ranking or traffic estimate. */
+export function seoRemediationPriority(input: {
+  status: string;
+  demo: boolean;
+  eligibleAr: boolean;
+  issues: string[];
+}) {
+  if (input.demo || input.status !== "published") return "P3" as const;
+  const blocking = new Set(["missing_arabic_name", "missing_mpn", "invalid_price", "missing_photos", "unknown_compatibility"]);
+  if (!input.eligibleAr || input.issues.some((issue) => blocking.has(issue))) return "P1" as const;
+  const improve = new Set(["missing_english_translation", "missing_arabic_description", "missing_english_description", "duplicate_title", "mpn_collision_review", "unknown_stock"]);
+  if (input.issues.some((issue) => improve.has(issue))) return "P2" as const;
+  return "P3" as const;
+}
 export function seoHealthRows(
   products: Product[],
   images: { product_id: string }[],
@@ -57,13 +71,22 @@ export function seoHealthRows(
         : []),
     ];
     const projected = publicProduct(p);
+    const eligibleAr = eligibleProduct(p, "ar");
+    const eligibleEn = eligibleProduct(p, "en");
+    const priority = seoRemediationPriority({
+      status: p.status,
+      demo: p.demo,
+      eligibleAr,
+      issues,
+    });
     return {
       id: p.id,
       sku: p.sku,
       name: p.name.en || p.name.ar,
       canonical: `${base}/ar/products/${publicProductSlug(p)}`,
-      eligibleAr: eligibleProduct(p, "ar"),
-      eligibleEn: eligibleProduct(p, "en"),
+      eligibleAr,
+      eligibleEn,
+      priority,
       status: p.status,
       demo: p.demo,
       photoCount,
