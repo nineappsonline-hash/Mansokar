@@ -3,6 +3,7 @@ import { seoHealthData } from "@/lib/seo-health-data";
 import { searchPages } from "@/lib/seo-pages";
 import { siteOrigin, TARGET_ORIGIN, indexingApproved } from "@/lib/site-url";
 import { AdminSeoDashboard } from "./admin-seo-dashboard";
+import { AdminDuplicateProductReview } from "./admin-duplicate-product-review";
 import { allRows, catalog, configured, vehicleCatalog } from "@/lib/db";
 import { peugeotInventoryAudit } from "@/lib/peugeot-inventory-audit";
 import type { Product } from "@/lib/catalog";
@@ -90,7 +91,8 @@ async function AdminPeugeotCoverage() {
   }
 }
 
-export async function AdminSeo() {
+export async function AdminSeo({ view }: { view?: string } = {}) {
+  if (view === "duplicates") return <AdminDuplicateProductReview />;
   const [rows, pages] = await Promise.all([seoHealthData(), searchPages()]);
   return (
     <div className="stack">
