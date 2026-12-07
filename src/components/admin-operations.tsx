@@ -64,18 +64,26 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
         .join(" ").toLocaleLowerCase("ar").includes(needle);
     }).sort((a,b) => b.created_at.localeCompare(a.created_at));
     const pending = all.filter(row => row.kind === "manual" && row.status === "pending").length;
+    const mismatches = all.filter(row => {
+      const orderStatus = orderMap.get(row.order_id)?.payment_status;
+      if (!orderStatus) return false;
+      return (row.kind === "gateway" && row.status === "paid" && orderStatus !== "paid")
+        || (row.kind === "manual" && row.status === "verified" && orderStatus !== "paid");
+    });
+    const flagged = new Set(mismatches.map(row => row.key));
     return <div className="stack mopc-ops">
       <div className="mopc-ops-kpis">
         <div><small>معاملات معروضة</small><strong>{all.length}</strong></div>
         <div><small>تحويلات تنتظر المراجعة</small><strong>{pending}</strong></div>
         <div><small>مدفوعات مسجلة</small><strong>{all.filter(r => r.kind === "gateway" && r.status === "paid").length}</strong></div>
+        <div><small>اختلافات تحتاج مراجعة</small><strong>{mismatches.length}</strong></div>
       </div>
       <section className="panel">
-        <Head title="مركز المدفوعات" detail="معاملات حقيقية من التحويلات اليدوية وسجل مزودي الدفع. اعتماد الإيصالات يتم من تفاصيل الطلب بعد التحقق من وصول المبلغ." />
+        <Head title="مركز المدفوعات" detail="معاملات فعلية من التحويلات اليدوية وبوابة الدفع. حالات عدم التطابق تحتاج مراجعة يدوية؛ هذه الصفحة لا تنفذ تسوية بنكية ولا تعتمد إيصالات تلقائيًا." />
         <Toolbar view="payments" value={search} placeholder="ابحث برقم الطلب أو الطريقة أو الحالة" />
         <div className="mopc-ops-scroll"><table><thead><tr>
           <th>التاريخ</th><th>الطلب</th><th>الطريقة</th><th>المبلغ</th>
-          <th>الحالة</th><th>الإيصال</th><th>الإجراء</th>
+          <th>حالة المعاملة</th><th>حالة الطلب</th><th>المراجعة</th><th>الإيصال</th><th>الإجراء</th>
         </tr></thead><tbody>{all.map(row => {
           const order = orderMap.get(row.order_id);
           return <tr key={row.key}>
@@ -84,6 +92,8 @@ export async function AdminOperations({ view, search = "" }: { view: View; searc
             <td>{paymentLabels[row.method] ?? cut(row.method)}</td>
             <td>{money(row.amount, "ar")}</td>
             <td><span className={`mopc-ops-pill ${row.status === "paid" || row.status === "verified" ? "is-ok" : ""}`}>{statusLabels[row.status] ?? cut(row.status)}</span></td>
+            <td>{statusLabels[order?.payment_status ?? ""] ?? cut(order?.payment_status)}</td>
+            <td>{flagged.has(row.key) ? <span className="mopc-ops-pill">اختلاف يحتاج مراجعة</span> : "—"}</td>
             <td>{row.kind === "manual" && row.proof_path
               ? <a href={`/api/payment-proof?id=${row.id}`} target="_blank" rel="noreferrer">فتح الإيصال ↗</a> : "—"}</td>
             <td><Link href={`/admin?module=orders&id=${encodeURIComponent(row.order_id)}`}>مراجعة الطلب ←</Link></td>
