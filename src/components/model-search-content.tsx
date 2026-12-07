@@ -29,6 +29,11 @@ export function ModelSearchContent({
   editorial?: ReturnType<typeof modelBuyingEditorial>;
 }) {
   const ar = locale === "ar";
+  const formatEgp = new Intl.NumberFormat(ar ? "ar-EG" : "en-EG", {
+    style: "currency",
+    currency: "EGP",
+    maximumFractionDigits: 0,
+  });
   return (
     <section
       className={styles.content}
@@ -108,21 +113,40 @@ export function ModelSearchContent({
       )}
       {partLinks.length > 0 && (
         <nav
-          className={styles.links}
-          aria-label={ar ? "أرقام القطع المتاحة لهذا الموديل" : "Available model part references"}
+          className={styles.partGrid}
+          aria-label={ar ? "أسعار وأرقام القطع المسجلة لهذا الموديل" : "Listed model part references and prices"}
         >
           <h3>
-            {ar ? `قطع غيار ${name} برقم القطعة` : `Browse ${name} parts by part number`}
+            {ar ? `قطع غيار ${name} بأرقامها وأسعارها` : `Browse ${name} parts by reference and price`}
           </h3>
           {partLinks.map((part) => (
-            <Link href={part.href} key={part.href}>
-              {part.label}
+            <Link href={part.href} key={part.href} className={styles.partCard}>
+              <span className={styles.partName}>{part.label}</span>
+              <span className={styles.partMeta}>
+                {ar ? "رقم القطعة" : "Part reference"}: {part.number}
+              </span>
+              {part.price !== undefined && (
+                <span className={styles.partPrice}>
+                  {formatEgp.format(part.price)}
+                  {part.originalPrice !== undefined && (
+                    <del className={styles.partOriginalPrice}>
+                      {formatEgp.format(part.originalPrice)}
+                    </del>
+                  )}
+                </span>
+              )}
+              <span className={styles.partAction}>
+                {part.orderable
+                  ? (ar ? "شوف التفاصيل واطلب" : "See details and order")
+                  : (ar ? "شوف التفاصيل وراجع التوافق" : "View details and verify fitment")}
+                <span aria-hidden="true"> ↗</span>
+              </span>
             </Link>
           ))}
-          <p>
+          <p className={styles.partDisclaimer}>
             {ar
-              ? "الروابط للمنتجات المنشورة والمسجلة في نتائج الموديل. راجع رقم القطعة وسنة الصنع والموتور قبل الطلب."
-              : "These links come from published products in the model's catalog results. Verify part number, year and engine before ordering."}
+              ? "الأسعار المعروضة بالجنيه المصري من الكتالوج الحالي، وقد تتغير. الروابط لقطع مسجلة للموديل؛ راجع الموتور والسنة ورقم القطعة قبل الطلب."
+              : "EGP prices reflect current catalog listings and can change. These products have recorded model associations; confirm engine, year and part reference before ordering."}
           </p>
         </nav>
       )}
