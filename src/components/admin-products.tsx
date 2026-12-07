@@ -223,7 +223,12 @@ export function AdminProducts({
         const modelYearFit = (applicationCarsByProduct.get(p.id) ?? []).some(
           matchesVehicle,
         );
-        if (!exactFit && !modelYearFit) return false;
+        const allYearsModelFit = (applicationsByProduct.get(p.id) ?? []).some((application) => {
+          if (application.years.length) return false;
+          const model = modelById.get(application.model_id);
+          return Boolean(model && (!carMake || model.brand === carMake) && (!carModel || model.slug === carModel));
+        });
+        if (!exactFit && !modelYearFit && !allYearsModelFit) return false;
       }
       return true;
     });
@@ -236,6 +241,7 @@ export function AdminProducts({
     fitmentsByProduct,
     images,
     itemBrand,
+    modelById,
     photoFilter,
     products,
     query,
