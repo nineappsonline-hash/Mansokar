@@ -64,6 +64,18 @@ try {
     }
   }
   if (!seen.size) errors.push("No indexable URLs found in any sitemap group");
+  // Guard the discoverability of editorial guides that should be linked and
+  // present in both language sitemaps after a verified production release.
+  const requiredGuides = [
+    "oem-and-manufacturer-part-numbers",
+    "choose-brake-pads",
+  ];
+  for (const slug of requiredGuides) {
+    for (const locale of ["ar", "en"]) {
+      const url = `${origin}/${locale}/guides/${slug}`;
+      if (!seen.has(url)) errors.push("missing guide in sitemap: " + url);
+    }
+  }
   const allUrls = [...seen].sort();
   // Sort before stratified sampling for reproducible coverage of the sitemap URL space.
   const chosen = allUrls.length <= maxUrls
