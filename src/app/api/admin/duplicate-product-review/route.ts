@@ -1,6 +1,6 @@
 import { allRows, configured, publicProductFields, requireAdmin } from "@/lib/db";
 import type { Product } from "@/lib/catalog";
-import { duplicateProductReview, type DuplicateReviewImage, type DuplicateReviewFitment } from "@/lib/duplicate-product-audit";
+import { duplicateProductReview, type DuplicateReviewImage, type DuplicateReviewFitment, type DuplicateOrderReference, type DuplicateSavedCart } from "@/lib/duplicate-product-audit";
 import { csvReport } from "@/lib/seo-health";
 
 export const dynamic = "force-dynamic";
@@ -14,12 +14,14 @@ export async function GET(request: Request) {
   const format = new URL(request.url).searchParams.get("format") || "json";
   if (!["json", "csv"].includes(format)) return Response.json({ error: "Invalid report format" }, { status: 400, headers });
   try {
-    const [products, images, fitments] = await Promise.all([
+    const [products, images, fitments, orderItems, savedCarts] = await Promise.all([
       allRows<Product>("products", publicProductFields),
       allRows<DuplicateReviewImage>("product_images", "product_id,path"),
       allRows<DuplicateReviewFitment>("product_fitments", "product_id,vehicle_config_id"),
+      allRows<DuplicateOrderReference>("order_items", "product_id"),
+      allRows<DuplicateSavedCart>("member_carts", "items"),
     ]);
-    const report = duplicateProductReview(products, images, fitments);
+    const report = duplicateProductReview(products, images, fitments, orderItems, savedCarts);
     if (format === "csv") {
       const rows = report.groups.flatMap((group) => group.products.map((p) => ({
         manufacturer: group.manufacturer,
@@ -35,6 +37,9 @@ export async function GET(request: Request) {
         photoCount: p.photoCount,
         fitmentCount: p.fitmentCount,
         applicationCount: p.applicationCount,
+        historicOrderLineCount: p.historicalOrderLineCount,
+        savedCartCount: p.savedCartCount,
+        hasExistingReferences: group.hasExistingReferences,
       })));
       return new Response(csvReport(rows), {
         headers: { ...headers, "Content-Type": "text/csv; charset=utf-8",
