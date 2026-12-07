@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShoppingCart, Check, ArrowUpRight } from "lucide-react";
 import { addCartItem } from "@/lib/cart";
+import { trackCommerceEvent } from "./commerce-funnel-tracker";
 import type { Locale, Product } from "@/lib/catalog";
 import { CarContext } from "@/lib/public-product";
 import { t } from "@/lib/i18n";
@@ -42,6 +43,7 @@ export function PurchaseButtons({
           ? { make: context.make, model: context.model, year: context.year }
           : undefined);
       addCartItem(product.id, quantity, buyNow, cartVehicle);
+      trackCommerceEvent("add_to_cart", { product_id: product.id, quantity });
       if (buyNow) {
         setBuying(true);
         router.push(`/${locale}/checkout`);
