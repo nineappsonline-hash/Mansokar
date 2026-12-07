@@ -65,6 +65,52 @@ export function SimpleProductEditor({
   const [makers, setMakers] = useState(manufacturers);
   const availableMakers = [...new Set([...manufacturers, ...makers])];
   const [addBrand, setAddBrand] = useState(false);
+  const [newImages, setNewImages] = useState<{ path: string; url: string; name: string }[]>([]);
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imageDragging, setImageDragging] = useState(false);
+  const [imageError, setImageError] = useState("");
+  async function addImages(files: File[]) {
+    if (!files.length || imageBusy) return;
+    const remaining = 10 - newImages.length;
+    if (remaining <= 0) { setImageError("الحد الأقصى 10 صور للمنتج."); return; }
+    setImageBusy(true);
+    setImageError("");
+    const errors: string[] = [];
+    for (const file of files.slice(0, remaining)) {
+      try {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+          throw Error("صيغة الصورة لازم تكون JPG أو PNG أو WebP.");
+        if (file.size > 5_000_000) throw Error("حجم الصورة أكبر من 5 ميجابايت.");
+        const form = new FormData();
+        form.append("image", file);
+        const response = await fetch("/api/upload?kind=catalog", { method: "POST", body: form });
+        const data = await response.json();
+        if (!response.ok || !data.path) throw Error(data.error || "تعذر رفع الصورة.");
+        setNewImages((current) => [...current, { path: data.path, url: data.url || "", name: file.name }]);
+      } catch (error) {
+        errors.push(file.name + ": " + (error instanceof Error ? error.message : "فشل رفع الصورة"));
+      }
+    }
+    if (files.length > remaining) errors.push("مسموح بـ10 صور للمنتج كحد أقصى.");
+    setImageError(errors.join(" • "));
+    setImageBusy(false);
+  }
+  function validationIssues() {
+    const issues: string[] = [];
+    if (!value.name.en?.trim()) issues.push("اسم قطعة الغيار بالإنجليزي");
+    if (!value.name.ar?.trim()) issues.push("اسم قطعة الغيار بالعربي");
+    if (!value.manufacturer?.trim()) issues.push("الشركة المصنعة");
+    if (!value.category) issues.push("فئة القطعة");
+    if (!value.partNumber?.trim()) issues.push("رقم القطعة");
+    if (value.price == null || !Number.isFinite(value.price) || value.price < 0)
+      issues.push("السعر الأساسي لازم يكون رقم صحيح غير سالب");
+    if (value.sale != null && value.price != null && value.sale >= value.price)
+      issues.push("سعر الخصم لازم يكون أقل من السعر الأساسي");
+    if (months !== "" && (!Number.isInteger(Number(months)) || Number(months) < 1 || Number(months) > 600))
+      issues.push("الضمان لازم يكون من شهر إلى 600 شهر، أو سيبه فارغ");
+    if (imageBusy) issues.push("استنى لما رفع الصور يخلص");
+    return issues;
+  }
   return (
     <section className="panel stack admin-product-editor" lang="ar" dir="rtl">
       <h2>
@@ -86,25 +132,25 @@ export function SimpleProductEditor({
           </p>
         )}
       {applications.some((a) => !a.years.length) && (
-        <p>اختار سنة واحدة على الأقل لكل موديل، أو احذف الموديل من القائمة.</p>
+        <p className="muted">أي موديل من غير سنين محددة هيتحفظ متوافق مع كل سنين الموديل.</p>
       )}
       <ApiForm
         action="admin-product"
-        label="حفظ المنتج"
-        disabled={
-          !value.name.en.trim() ||
-          !value.name.ar.trim() ||
-          !value.manufacturer.trim() ||
-          !value.category ||
-          !value.partNumber.trim() ||
-          applications.some((a) => !a.years.length)
-        }
+        label={imageBusy ? "جاري رفع الصور…" : "حفظ المنتج"}
+        disabled={imageBusy}
+        validate={validationIssues}
         extra={{
           json: JSON.stringify({
             ...value,
             automatic: true,
             fitments: ids,
             applications,
+            ...(!value.id && newImages.length ? {
+              images: newImages.map((image) => ({
+                path: image.path,
+                alt: { ar: value.name.ar.trim() || image.name, en: value.name.en.trim() || image.name },
+              })),
+            } : {}),
             specs: applicationSpecs(value.specs || {}, applications),
             warrantyMonths: months === "" ? null : Number(months),
             addBrand,
