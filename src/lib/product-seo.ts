@@ -6,6 +6,7 @@ import {
 import { countryOfOrigin } from "./product-specifications";
 import { validGtin } from "./merchant-feed";
 import { money, type Locale, type Product } from "./catalog";
+import { productSnippetPrice } from "./public-product";
 
 /** Additional catalog references are not automatically verified OEM identifiers. */
 export function recordedPartReferences(p: Pick<Product, "partNumber" | "partNumbers">) {
@@ -79,9 +80,10 @@ export function conciseSearchSnippet(value: string, limit = 155) {
 
 export function productSearchCopy(p: Product, locale: Locale) {
   const merchantDescription = p.seo?.description?.[locale]?.trim();
+  const price = productSnippetPrice(p, locale);
   const generatedDescription = locale === "ar"
-    ? `${p.name.ar} من ${p.manufacturer}، رقم القطعة ${p.partNumber}. السعر ${money(p.sale ?? p.price, locale)}. راجع سنة الصنع والموتور والتوافق قبل الطلب. ${p.description.ar}`
-    : `${p.name.en} by ${p.manufacturer}, part ${p.partNumber}. ${money(p.sale ?? p.price, locale)}. Check vehicle year, engine and compatibility before ordering. ${p.description.en}`;
+    ? `${p.name.ar} من ${p.manufacturer}، رقم القطعة ${p.partNumber}.${price} راجع سنة الصنع والموتور والتوافق قبل الطلب. ${p.description.ar}`
+    : `${p.name.en} by ${p.manufacturer}, part ${p.partNumber}.${price} Check vehicle year, engine and compatibility before ordering. ${p.description.en}`;
   return {
     title: p.seo?.title?.[locale]?.trim() ||
       `${p.name[locale]} | ${p.manufacturer} | ${p.partNumber}`,
@@ -174,6 +176,7 @@ export function productAnswers(p: Product, locale: Locale) {
   const restrictions = p.specs[`fitment_notes_${locale}`];
   const brandUnknown = p.manufacturer.trim() === "أصلي";
   const months = Number(p.specs.warranty_months);
+  const validPrice = Number.isSafeInteger(p.sale ?? p.price) && (p.sale ?? p.price) > 0;
   const recordedWarranty =
     Number.isInteger(months) && months > 0 && months <= 600
       ? ar
@@ -184,8 +187,12 @@ export function productAnswers(p: Product, locale: Locale) {
     {
       question: ar ? `سعر ${p.name.ar} كام؟` : `How much is ${p.name.en}?`,
       answer: ar
-        ? `السعر المعروض ${money(p.sale ?? p.price, locale)}. تكلفة التوصيل بتتحدد حسب المحافظة وبتظهر وقت تأكيد الطلب.`
-        : `The displayed price is ${money(p.sale ?? p.price, locale)}. Delivery charges depend on your area and are shown when ordering.`,
+        ? validPrice
+          ? `السعر المعروض ${money(p.sale ?? p.price, locale)}. تكلفة التوصيل بتتحدد حسب المحافظة وبتظهر وقت تأكيد الطلب.`
+          : "السعر غير متاح حاليًا للقطعة دي. اطلب تأكيد السعر قبل الشراء، وتكلفة التوصيل بتتحدد حسب المحافظة وقت الطلب."
+        : validPrice
+          ? `The displayed price is ${money(p.sale ?? p.price, locale)}. Delivery charges depend on your area and are shown when ordering.`
+          : "A valid price is not currently listed for this part. Request a price confirmation before ordering; delivery charges depend on your area.",
     },
     {
       question: ar
