@@ -4,6 +4,7 @@ import { catalog, fitmentFlags, productImages, vehicleCatalog } from "@/lib/db";
 import { fitmentLabel, type Locale } from "@/lib/catalog";
 import { publicProduct, carContext } from "@/lib/public-product";
 import { readApplications } from "@/lib/product-applications";
+import { canonicalProductId } from "@/lib/duplicate-product-aliases";
 export async function GET(request: Request) {
   try {
     await enforceRate(request, "products", 90);
@@ -15,9 +16,10 @@ export async function GET(request: Request) {
   if (ids.length > 40 || ids.some((id) => !/^[-_a-zA-Z0-9]{1,100}$/.test(id)))
     return Response.json({ error: "Invalid product IDs" }, { status: 400 });
   const locale: Locale = params.get("locale") === "ar" ? "ar" : "en";
-  const products = await catalog({ ids });
+  const lookupIds = [...new Set(ids.map(canonicalProductId))];
+  const products = await catalog({ ids: lookupIds });
   const imageRows = await Promise.all(
-    ids.map((id) => productImages(id).then((imgs) => ({ id, imgs }))),
+    lookupIds.map((id) => productImages(id).then((imgs) => ({ id, imgs }))),
   );
   const imageMap = new Map<string, string>();
   for (const { id, imgs } of imageRows) {
@@ -26,7 +28,7 @@ export async function GET(request: Request) {
   const id = (await cookies()).get("vehicle")?.value;
   const { vehicles, models, brands } = await vehicleCatalog();
   const vehicle = vehicles.find((v) => v.id === id);
-  const flags = await fitmentFlags(ids, vehicle?.id);
+  const flags = await fitmentFlags(lookupIds, vehicle?.id);
   // Canonical storefront compatibility lives in specs.car_years:<model_id>.
   // The legacy product_fitments table is empty for this catalog.
   const modelMap = new Map(models.map((model) => [model.id, model]));
