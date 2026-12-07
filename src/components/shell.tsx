@@ -67,14 +67,23 @@ export async function Shell({
       <a href="#main" className="skip">
         {locale === "ar" ? "انتقل للمحتوى" : "Skip to content"}
       </a>
-      <div className="premium-announcement" aria-label={locale === "ar" ? "مميزات المتجر" : "Store highlights"}>
-        <div className="premium-announcement-track">
-          <span>{locale === "ar" ? "توصيل لجميع محافظات مصر" : "Delivery across Egypt"}</span>
-          <span>{locale === "ar" ? "تسوق قطع الغيار حسب عربيتك" : "Find parts for your vehicle"}</span>
-          <span>{locale === "ar" ? "شيفروليه · أوبل · رينو · MG" : "Chevrolet · Opel · Renault · MG"}</span>
-          <span>{locale === "ar" ? "دعم في اختيار القطعة المناسبة" : "Expert parts assistance"}</span>
-          <span aria-hidden="true">{locale === "ar" ? "توصيل لجميع محافظات مصر" : "Delivery across Egypt"}</span>
-          <span aria-hidden="true">{locale === "ar" ? "تسوق قطع الغيار حسب عربيتك" : "Find parts for your vehicle"}</span>
+      <div className="premium-announcement premium-first-order" aria-label={locale === "ar" ? "خصم 5% لأول طلب بكود FIRST5" : "5% off your first order with code FIRST5"}>
+        <div className="premium-first-order-viewport">
+          <div className="premium-announcement-track">
+            {Array.from({ length: 2 }, (_, group) => (
+              <div className="premium-first-order-group" key={group} aria-hidden={group === 1 ? true : undefined}>
+                {Array.from({ length: 3 }, (_, item) => (
+                  <span className="premium-first-order-item" key={item} dir={locale === "ar" ? "rtl" : "ltr"}>
+                    <span className="premium-first-order-sparkle" aria-hidden="true">✦</span>
+                    <strong>{locale === "ar" ? "خصم 5% على أول طلب ليك" : "5% OFF YOUR FIRST ORDER"}</strong>
+                    <span className="premium-first-order-intro">{locale === "ar" ? "استخدم كود" : "Use code"}</span>
+                    <b className="premium-first-order-code" dir="ltr">FIRST5</b>
+                    <span className="premium-first-order-arrow" aria-hidden="true">✦</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
       <header className="header">
