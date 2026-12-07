@@ -72,6 +72,26 @@ export function ModelSearchContent({
           </p>
         </>
       )}
+      <section aria-label={ar ? `أسئلة شائعة عن قطع غيار ${name}` : `Frequently asked questions about ${name} parts`}>
+        <h3>{ar ? `هل كل قطع الغيار المعروضة لـ${name} مناسبة لكل السنوات؟` : `Do all listed ${name} parts fit every model year?`}</h3>
+        <p>
+          {ar
+            ? `لا. ظهور القطعة في نتائج ${name} مش تأكيد إنها مناسبة لكل سنة أو موتور أو فئة. لازم تقارن رقم القطعة وبيانات عربيتك بالتوافق المسجل، وتطلب مراجعة لو أي معلومة ناقصة.`
+            : `No. Appearing in ${name} search results does not confirm a fit for every year, engine or trim. Compare the part reference and exact vehicle details with recorded fitment, and request a review if information is missing.`}
+        </p>
+        <h3>{ar ? `إزاي أعرف سعر قطع غيار ${name}؟` : `How can I check ${name} spare-part prices?`}</h3>
+        <p>
+          {ar
+            ? `الأسعار الحالية بتظهر على صفحات المنتجات الموجودة في الكتالوج بالجنيه المصري. قارن سعر نفس رقم القطعة وماركة المُصنّع والكمية، وراجع تكلفة الشحن قبل تأكيد الطلب. مفيش سعر واحد لكل قطع الموديل.`
+            : `Current prices for listed items appear on their product pages in Egyptian pounds. Compare the same part number, manufacturer and pack quantity, and review delivery charges before ordering. There is no single price for every part on this model.`}
+        </p>
+        <h3>{ar ? `أعمل إيه لو مش لاقي قطعة لـ${name}؟` : `What if I cannot find a ${name} part?`}</h3>
+        <p>
+          {ar
+            ? `ابعت اسم القطعة أو رقمها وسنة الصنع والموتور من صفحة طلب مراجعة قطعة. عدم ظهور منتج في الكتالوج مش دليل إنه متوفر أو إن بديل مشابه مناسب لعربيتك.`
+            : `Send the part name or reference, model year and engine through the part-review page. A missing listing does not establish availability or prove that a similar alternative fits your vehicle.`}
+        </p>
+      </section>
       <h3>{ar ? "إزاي أتأكد من التوافق؟" : "How can I confirm fitment?"}</h3>
       <p>
         {ar
