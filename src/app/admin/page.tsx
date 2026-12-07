@@ -806,8 +806,16 @@ export default async function Admin({
         readApplications(p.specs ?? {}),
       ]),
     );
+    // Older products may use explicit product_fitments rather than specs.
+    const { data: legacyFitments, error: legacyFitmentsError } = productIds.length
+      ? await db.from("product_fitments")
+          .select("product_id,vehicle_config_id")
+          .in("product_id", productIds)
+      : { data: [], error: null };
+    if (legacyFitmentsError) throw legacyFitmentsError;
     const hasApplications = [...productApplications.values()].some((apps) => apps.length > 0);
-    const catalog = vehicleIds.length || hasApplications ? await vehicleCatalog() : null;
+    const catalog = vehicleIds.length || hasApplications || !!legacyFitments?.length
+      ? await vehicleCatalog() : null;
     const orderCompatibilityMap = new Map<string, string[]>();
     for (const [productId, apps] of productApplications) {
       const descriptions = apps.flatMap((app) => {
@@ -822,6 +830,15 @@ export default async function Admin({
         return [`${makeLabel} · ${modelLabel} · ${years}`];
       });
       orderCompatibilityMap.set(productId, descriptions);
+    }
+    for (const fitment of legacyFitments ?? []) {
+      const config = catalog?.vehicles.find((v) => v.id === fitment.vehicle_config_id);
+      if (!config) continue;
+      const brand = catalog?.brands.find((b) => b.slug === config.brand);
+      const model = catalog?.models.find((m) => m.brand === config.brand && m.slug === config.model);
+      const label = `${brand?.ar || brand?.name || config.brand} · ${model?.name?.ar || model?.name?.en || config.model} · ${config.year}`;
+      const known = orderCompatibilityMap.get(fitment.product_id) ?? [];
+      if (!known.includes(label)) orderCompatibilityMap.set(fitment.product_id, [...known, label]);
     }
     const orderVehicleMap = new Map<
       string,
