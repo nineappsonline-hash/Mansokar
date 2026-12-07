@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { emptyImportMessage, importFeedback } from "@/lib/import-feedback";
 import { ApiForm } from "./forms";
+import { prepareCatalogImage, catalogUploadResponse } from "@/lib/catalog-photo-client";
 import uploadStyles from "./product-upload.module.css";
 import {
   moveProductPhoto,
@@ -1139,14 +1140,14 @@ export function ImageManager({
           throw Error("اختار صور JPG أو PNG أو WebP.");
         if (file.size > 5_000_000)
           throw Error("الحد الأقصى لحجم الصورة 5 ميجابايت.");
+        const prepared = await prepareCatalogImage(file);
         const form = new FormData();
-        form.append("image", file);
+        form.append("image", prepared);
         const response = await fetch("/api/upload?kind=catalog", {
           method: "POST",
           body: form,
         });
-        const result = await response.json();
-        if (!response.ok) throw Error(result.error);
+        const result = await catalogUploadResponse(response);
         setImages((current) => [
           ...current,
           { path: result.path, url: result.url, alt: { ar: "", en: "" } },
