@@ -157,6 +157,8 @@ export function seoHealthRows(
     return {
       id: p.id,
       sku: p.sku,
+      manufacturer: p.manufacturer,
+      partNumber: p.partNumber,
       name: p.name.en || p.name.ar,
       canonical: `${base}/ar/products/${publicProductSlug(p)}`,
       eligibleAr,
@@ -177,6 +179,34 @@ export function seoHealthRows(
   });
 }
 export type SeoHealthRow = ReturnType<typeof seoHealthRows>[number];
+/** Share exactly the same filter rules between admin UI and CSV export.
+ * Brand is based only on verified catalog fitment, never the product title.
+ */
+export type SeoRemediationFilters = {
+  make: string;
+  priority: string;
+  issue: string;
+  query: string;
+  indexability: string;
+};
+export function filterSeoRemediationRows(rows: SeoHealthRow[], filters: SeoRemediationFilters) {
+  const query = filters.query.trim().toLocaleLowerCase();
+  return rows.filter((row) =>
+    (!query || [row.name, row.sku, row.partNumber, row.manufacturer]
+      .some((value) => value.toLocaleLowerCase().includes(query))) &&
+    (!filters.issue || row.issues.includes(filters.issue)) &&
+    (!filters.priority || filters.priority === "all" || row.priority === filters.priority) &&
+    (filters.indexability === "all" ||
+      (filters.indexability === "blocked_ar" && row.indexingBlockersAr.length > 0) ||
+      (filters.indexability === "blocked_en" && row.indexingBlockersEn.length > 0) ||
+      (filters.indexability === "eligible_ar" && row.eligibleAr)) &&
+    (filters.make === "all" ||
+      (filters.make === "priority" && row.priorityMakes.length > 0) ||
+      (filters.make === "unassigned" && row.priorityMakes.length === 0) ||
+      row.priorityMakes.includes(filters.make as typeof SEO_PRIORITY_MAKES[number])),
+  );
+}
+
 /** An actionable export queue: the four focus makes first, then P1 data
  * blockers, then P2 content gaps. This is not a Google ranking prediction. */
 export function sortedSeoRemediationRows(rows: SeoHealthRow[]) {
