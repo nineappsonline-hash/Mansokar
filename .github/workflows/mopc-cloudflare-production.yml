@@ -53,6 +53,27 @@ jobs:
           curl -fsSL --max-time 30 'https://mopc.store/api/health?ready=1' -o "$RUNNER_TEMP/mopc-health.json"
           jq -e . "$RUNNER_TEMP/mopc-health.json" >/dev/null
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "SUPABASE_SECRET_KEY", "PAYMENT_MODE", "COD_ENABLED" ] - [.result.bindings[].name] | length == 0)'
+      - name: Verify production SEO crawl gates and newly published guides
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --max-time 30 https://mopc.store/robots.txt -o "$RUNNER_TEMP/mopc-robots.txt"
+          grep -qi 'Sitemap:.*mopc.store/sitemap.xml' "$RUNNER_TEMP/mopc-robots.txt"
+          curl -fsSL --retry 2 --max-time 30 https://mopc.store/sitemap.xml -o "$RUNNER_TEMP/mopc-sitemap.xml"
+          grep -q '<sitemapindex' "$RUNNER_TEMP/mopc-sitemap.xml"
+          curl -fsSL --retry 2 --max-time 30 https://mopc.store/sitemaps/guides.xml -o "$RUNNER_TEMP/mopc-guides.xml"
+          grep -q 'oem-and-manufacturer-part-numbers' "$RUNNER_TEMP/mopc-guides.xml"
+          grep -q 'choose-brake-pads' "$RUNNER_TEMP/mopc-guides.xml"
+          for loc in ar en; do
+            for slug in oem-and-manufacturer-part-numbers choose-brake-pads; do
+              url="https://mopc.store/$loc/guides/$slug"
+              curl -fsSL --retry 2 --max-time 30 "$url" -o "$RUNNER_TEMP/mopc-$loc-$slug.html"
+              grep -q "rel=\"canonical\" href=\"$url\"" "$RUNNER_TEMP/mopc-$loc-$slug.html"
+              if grep -Eiq '<meta[^>]*name="robots"[^>]*noindex' "$RUNNER_TEMP/mopc-$loc-$slug.html"; then
+                echo "Unexpected noindex on $url" >&2
+                exit 1
+              fi
+            done
+          done
       - name: Restore previous version on failed deployment verification
         if: failure() && steps.deploy.outcome != 'skipped'
         run: |
