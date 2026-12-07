@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   if (!["json", "csv"].includes(format)) return Response.json({ error: "Invalid report format" }, { status: 400, headers });
   try {
     const [products, images, fitments, orderItems, savedCarts] = await Promise.all([
-      allRows<Product>("products", publicProductFields),
+      allRows<Product & {created_at?: string}>("products", publicProductFields + ",created_at"),
       allRows<DuplicateReviewImage>("product_images", "product_id,path"),
       allRows<DuplicateReviewFitment>("product_fitments", "product_id,vehicle_config_id"),
       allRows<DuplicateOrderReference>("order_items", "product_id"),
@@ -27,6 +27,10 @@ export async function GET(request: Request) {
         manufacturer: group.manufacturer,
         partNumber: group.partNumber,
         reviewStatus: group.reviewStatus,
+        suggestedPrimarySku: group.suggestedPrimarySku,
+        suggestedPrimaryId: group.suggestedPrimaryId,
+        suggestedPrimaryReason: group.suggestedPrimaryReason,
+        requiresMerchantConfirmation: group.requiresMerchantConfirmation,
         differingCatalogFields: group.differences.join(" | "),
         groupSize: group.productCount,
         sku: p.sku,
