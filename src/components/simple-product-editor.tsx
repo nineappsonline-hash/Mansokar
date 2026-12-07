@@ -63,9 +63,7 @@ export function SimpleProductEditor({
     return [...groups].map(([model_id, years]) => ({ model_id, years }));
   });
   const [months, setMonths] = useState(initial.specs?.warranty_months ?? "");
-  const [makers, setMakers] = useState(manufacturers);
-  const availableMakers = [...new Set([...manufacturers, ...makers])];
-  const [addBrand, setAddBrand] = useState(false);
+  const availableMakers = manufacturers;
   const [newImages, setNewImages] = useState<{ path: string; url: string; name: string }[]>([]);
   const [imageBusy, setImageBusy] = useState(false);
   const [imageDragging, setImageDragging] = useState(false);
@@ -152,7 +150,6 @@ export function SimpleProductEditor({
             } : {}),
             specs: applicationSpecs(value.specs || {}, applications),
             warrantyMonths: months === "" ? null : Number(months),
-            addBrand,
           }),
         }}
       >
@@ -184,7 +181,6 @@ export function SimpleProductEditor({
                 value={value.manufacturer}
                 onChange={(e) => {
                   setValue({ ...value, manufacturer: e.target.value });
-                  setAddBrand(false);
                 }}
               />
               <datalist id="item-brands">
@@ -195,16 +191,7 @@ export function SimpleProductEditor({
             </label>
             {value.manufacturer.trim() &&
               !availableMakers.includes(value.manufacturer.trim()) && (
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() => {
-                    setMakers([...makers, value.manufacturer.trim()]);
-                    setAddBrand(true);
-                  }}
-                >
-                  Add “{value.manufacturer.trim()}” as a new item brand
-                </button>
+                <small className="muted">الشركة الجديدة «{value.manufacturer.trim()}» هتتضاف تلقائيًا عند حفظ المنتج.</small>
               )}
             <label>
               فئة القطعة
