@@ -10,7 +10,7 @@ import { collectSearchPages, cmsTranslatedLocales, vehicleLandingLocales, search
 import { sitemapFitmentCounts } from "../src/lib/seo-fitment-counts";
 import { peugeotInventoryAudit, peugeotReviewCsv } from "../src/lib/peugeot-inventory-audit";
 import { buyingGuides } from "../src/lib/buying-guides";
-import { guideMake, guideTargetModelSlugs, guideVerifiedProductIds } from "../src/lib/guide-related-links";
+import { guideMake, guideTargetModelSlugs, guideVerifiedProductIds, relatedGuideSlugsForModels } from "../src/lib/guide-related-links";
 import { demoProducts } from "../src/lib/catalog";
 import { modelPartLinks } from "../src/lib/model-part-links";
 import { productSnippetPrice } from "../src/lib/public-product";
@@ -1772,6 +1772,30 @@ test("live SEO audit checks the five model buying guides in both languages", () 
   assert.ok(audit.includes('recentlyPublishedGuideSlugs.flatMap'));
   assert.ok(audit.includes('sitemapGuides.includes(`<loc>${origin}${path}</loc>`)'));
   assert.ok(audit.includes('article.mainEntityOfPage !== origin + path'));
+});
+
+test("product-to-guide links never confuse Opel models or Chevrolet models", () => {
+  const models = [
+    { id: "astra", brand: "opel", slug: "astra-j" },
+    { id: "insignia", brand: "opel", slug: "insignia-a" },
+    { id: "crossland", brand: "opel", slug: "crossland-x" },
+    { id: "cruze", brand: "chevrolet", slug: "cruze" },
+    { id: "captiva", brand: "chevrolet", slug: "captiva" },
+  ];
+  const guides = buyingGuides.map(({ slug }) => ({ slug }));
+  const forModel = (id: string) => relatedGuideSlugsForModels(models, [id], guides);
+  assert.ok(forModel("astra").includes("opel-astra-j-parts-check"));
+  assert.ok(!forModel("astra").includes("opel-insignia-a-parts-check"));
+  assert.ok(!forModel("astra").includes("opel-grandland-crossland-parts-prices"));
+  assert.ok(forModel("insignia").includes("opel-insignia-a-parts-check"));
+  assert.ok(!forModel("insignia").includes("opel-astra-j-parts-check"));
+  assert.ok(forModel("crossland").includes("opel-grandland-crossland-parts-prices"));
+  assert.ok(!forModel("crossland").includes("opel-insignia-a-parts-check"));
+  assert.ok(forModel("cruze").includes("chevrolet-cruze-parts-check"));
+  assert.ok(!forModel("cruze").includes("chevrolet-captiva-part-number-check"));
+  assert.ok(forModel("captiva").includes("chevrolet-captiva-part-number-check"));
+  assert.ok(!forModel("captiva").includes("chevrolet-cruze-parts-check"));
+  assert.deepEqual(forModel("missing"), []);
 });
 
 test("production catalog guides include OEM references and brake safety advice in both languages", () => {
