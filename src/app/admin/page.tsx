@@ -38,6 +38,7 @@ import {
   RelationsEditor,
 } from "@/components/admin-editor";
 import { money } from "@/lib/catalog";
+import { readApplications } from "@/lib/product-applications";
 import { AdminOrdersTable } from "@/components/admin-orders-table";
 import { isRemoteImageUrl } from "@/lib/image-links";
 const orderStatusLabels: Record<string, string> = {
@@ -792,7 +793,36 @@ export default async function Admin({
             : `/product-media/${photo.id}`,
         );
     }
-    const catalog = vehicleIds.length ? await vehicleCatalog() : null;
+    // An order may have no buyer-selected vehicle_config_id. In that case
+    // show the product's registered compatibility, clearly labeled as such,
+    // never as a car chosen by the buyer.
+    const { data: orderProductRows, error: orderProductError } = productIds.length
+      ? await db.from("products").select("id,specs").in("id", productIds)
+      : { data: [], error: null };
+    if (orderProductError) throw orderProductError;
+    const productApplications = new Map(
+      (orderProductRows ?? []).map((p) => [
+        p.id,
+        readApplications(p.specs ?? {}),
+      ]),
+    );
+    const hasApplications = [...productApplications.values()].some((apps) => apps.length > 0);
+    const catalog = vehicleIds.length || hasApplications ? await vehicleCatalog() : null;
+    const orderCompatibilityMap = new Map<string, string[]>();
+    for (const [productId, apps] of productApplications) {
+      const descriptions = apps.flatMap((app) => {
+        const model = catalog?.models.find((m) => m.id === app.model_id);
+        if (!model) return [];
+        const brand = catalog?.brands.find((b) => b.slug === model.brand);
+        const makeLabel = brand?.ar || brand?.name || model.brand;
+        const modelLabel = model.name?.ar || model.name?.en || model.slug;
+        const years = app.years.length
+          ? [...new Set(app.years)].sort((a, b) => a - b).join("، ")
+          : "كل السنين";
+        return [`${makeLabel} · ${modelLabel} · ${years}`];
+      });
+      orderCompatibilityMap.set(productId, descriptions);
+    }
     const orderVehicleMap = new Map<
       string,
       { brand: string; model: string; year: number }
@@ -932,6 +962,7 @@ export default async function Admin({
               orders={(data ?? []) as any}
               photos={Object.fromEntries(orderPhotoMap)}
               vehicles={Object.fromEntries(orderVehicleMap)}
+              compatibilities={Object.fromEntries(orderCompatibilityMap)}
               transfers={(transfers ?? []) as any}
             />
             {!safeOrderSearch && orderSearch && (
@@ -1055,9 +1086,17 @@ export default async function Admin({
                                 ماركة: {vehicle.brand} · موديل: {vehicle.model}{" "}
                                 · سنة: {vehicle.year}
                               </small>
+                            ) : (orderCompatibilityMap.get(item.product_id) ?? []).length ? (
+                              <small className="admin-order-vehicle">
+                                توافق القطعة (لم يحدد العميل عربية):{" "}
+                                {(orderCompatibilityMap.get(item.product_id) ?? []).slice(0, 2).join(" | ")}
+                                {(orderCompatibilityMap.get(item.product_id) ?? []).length > 2
+                                  ? ` · +${(orderCompatibilityMap.get(item.product_id) ?? []).length - 2} موديلات أخرى`
+                                  : ""}
+                              </small>
                             ) : (
                               <small className="admin-order-vehicle">
-                                بيانات العربية غير مسجلة للمنتج
+                                العربية غير محددة بالطلب ولا يوجد توافق مسجل للقطعة
                               </small>
                             );
                           })()}
