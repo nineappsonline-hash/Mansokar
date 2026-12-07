@@ -31,6 +31,8 @@ export async function GET(request: Request) {
         suggestedPrimaryId: group.suggestedPrimaryId,
         suggestedPrimaryReason: group.suggestedPrimaryReason,
         requiresMerchantConfirmation: group.requiresMerchantConfirmation,
+        seoRedirectActive: group.seoRedirectActive,
+        seoAliasRecordCount: group.seoAliasRecordCount,
         differingCatalogFields: group.differences.join(" | "),
         groupSize: group.productCount,
         sku: p.sku,
