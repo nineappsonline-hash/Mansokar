@@ -145,6 +145,16 @@ export function productStructuredData(
           url,
           priceCurrency: "EGP",
           price: ((p.sale ?? p.price) / 100).toFixed(2),
+          // The published MOPC return policy allows 14 days for standard
+          // returns, with separate protections for defective products.
+          // Link to the full terms instead of inventing method or shipping fees.
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "EG",
+            returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 14,
+            merchantReturnLink: new URL(`/${locale}/policies/returns`, base).href,
+          },
           // Orderability alone does not prove physical stock availability.
           ...(verifiedCondition(p)
             ? { itemCondition: verifiedCondition(p) }
