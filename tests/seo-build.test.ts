@@ -1681,7 +1681,7 @@ test("Opel and Captiva guides are bilingual, discoverable and link only their ve
       section.heading.ar.length > 12 && section.heading.en.length > 12 &&
       section.body.ar.length >= 80 && section.body.en.length >= 80));
   }
-  const samples = [
+  const samples: (typeof demoProducts)[number][] = [
     { ...demoProducts[0], id: "opel-grandland-part", specs: { "car_years:opel-grandland": "2020" } },
     { ...demoProducts[0], id: "opel-astra-part", specs: { "car_years:opel-astra": "2020" } },
     { ...demoProducts[0], id: "chevrolet-captiva-part", specs: { "car_years:chevy-captiva": "2020" } },
