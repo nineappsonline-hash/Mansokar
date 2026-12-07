@@ -16,6 +16,11 @@ const timeout = 15000;
 const errors = [];
 const seen = new Set();
 const records = [];
+const alternateReferences = [];
+const xmlAttribute = (tag, name) => {
+  const match = tag.match(new RegExp(name + '="([^"]+)"', "i"));
+  return match?.[1] ?? null;
+};
 const decode = (value) => value.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&apos;", "'");
 const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map((m) => decode(m[1].trim()));
 const checkUrl = (raw, label) => {
@@ -58,12 +63,37 @@ try {
       errors.push("invalid group " + sitemap + ": HTTP " + response.status);
       continue;
     }
-    for (const rawPage of locs(body)) {
+    for (const match of body.matchAll(/<url>([\\s\\S]*?)<\\/url>/g)) {
+      const entry = match[1];
+      const rawPage = locs(entry)[0];
+      if (!rawPage) { errors.push("sitemap URL entry has no loc in " + sitemap); continue; }
       const page = checkUrl(rawPage, "page");
       if (!page) continue;
       if (seen.has(page)) errors.push("duplicate sitemap URL: " + page);
       else seen.add(page);
+      const locale = new URL(page).pathname.split("/")[1];
+      const alternates = [...entry.matchAll(/<xhtml:link\\b[^>]*\\/?\s*>/g)]
+        .map((m) => ({ lang: xmlAttribute(m[0], "hreflang"), href: xmlAttribute(m[0], "href") }))
+        .filter((a) => a.lang === "ar-EG" || a.lang === "en-EG");
+      const alternateLanguages = new Set();
+      for (const alternate of alternates) {
+        if (alternateLanguages.has(alternate.lang))
+          errors.push("duplicate hreflang " + alternate.lang + ": " + page);
+        alternateLanguages.add(alternate.lang);
+        const href = alternate.href && checkUrl(decode(alternate.href), "hreflang");
+        if (href) alternateReferences.push({ source: page, href, lang: alternate.lang });
+        if (href && new URL(href).pathname.split("/")[1] !== alternate.lang.slice(0, 2))
+          errors.push("hreflang locale mismatch: " + page + " -> " + href);
+      }
+      if (["ar", "en"].includes(locale) && !alternateLanguages.has(locale + "-EG"))
+        errors.push("missing self hreflang on " + page);
     }
+  }
+  // Check references only after all sitemap groups have been collected. A
+  // localized URL may appear after its counterpart in the XML or another group.
+  for (const item of alternateReferences) {
+    if (!seen.has(item.href))
+      errors.push("hreflang target absent from sitemaps: " + item.source + " -> " + item.href);
   }
   if (!seen.size) errors.push("No indexable URLs found in any sitemap group");
   // Guard the discoverability of editorial guides that should be linked and
@@ -114,6 +144,7 @@ try {
   await Promise.all(Array.from({ length: 3 }, worker));
   const report = {
     checkedAt: new Date().toISOString(),
+    hreflangReferencesChecked: alternateReferences.length,
     origin, groups: groups.length, uniqueSitemapUrls: seen.size,
     urlsChecked: records.length, maxUrls, rotationStart, weekIndex,
     completeHttpCrawl: records.length === seen.size,
