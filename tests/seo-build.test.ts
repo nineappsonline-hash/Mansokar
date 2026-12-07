@@ -10,7 +10,7 @@ import { collectSearchPages, cmsTranslatedLocales, vehicleLandingLocales, search
 import { sitemapFitmentCounts } from "../src/lib/seo-fitment-counts";
 import { peugeotInventoryAudit, peugeotReviewCsv } from "../src/lib/peugeot-inventory-audit";
 import { buyingGuides } from "../src/lib/buying-guides";
-import { guideMake, guideVerifiedProductIds } from "../src/lib/guide-related-links";
+import { guideMake, guideTargetModelSlugs, guideVerifiedProductIds } from "../src/lib/guide-related-links";
 import { demoProducts } from "../src/lib/catalog";
 import { modelPartLinks } from "../src/lib/model-part-links";
 import { productSnippetPrice } from "../src/lib/public-product";
@@ -1664,6 +1664,57 @@ test("Peugeot guides link only to recorded model applications and include model-
   assert.ok(guideSource.includes("linkedProducts.slice(0, 4)"));
   assert.ok(guideSource.includes("model.brand === focusedMake"));
   assert.ok(guideSource.includes("guideVerifiedProductIds"));
+});
+
+test("Opel and Captiva guides are bilingual, discoverable and link only their verified models", () => {
+  const target = [
+    { slug: "opel-grandland-crossland-parts-prices", brand: "opel", models: ["grandland-x", "crossland-x"] },
+    { slug: "chevrolet-captiva-part-number-check", brand: "chevrolet", models: ["captiva"] },
+  ];
+  for (const item of target) {
+    const guide = buyingGuides.find((g) => g.slug === item.slug);
+    assert.ok(guide, item.slug);
+    assert.equal(guideMake(item.slug), item.brand);
+    assert.deepEqual([...guideTargetModelSlugs(item.slug)!], item.models);
+    assert.ok(guide!.sections.length >= 4);
+    assert.ok(guide!.sections.every((section) =>
+      section.heading.ar.length > 12 && section.heading.en.length > 12 &&
+      section.body.ar.length >= 80 && section.body.en.length >= 80));
+  }
+  const samples = [
+    { ...demoProducts[0], id: "opel-grandland-part", specs: { "car_years:opel-grandland": "2020" } },
+    { ...demoProducts[0], id: "opel-astra-part", specs: { "car_years:opel-astra": "2020" } },
+    { ...demoProducts[0], id: "chevrolet-captiva-part", specs: { "car_years:chevy-captiva": "2020" } },
+    { ...demoProducts[0], id: "unverified-part", specs: {} },
+  ];
+  const models = [
+    { id: "opel-grandland", brand: "opel", slug: "grandland-x" },
+    { id: "opel-astra", brand: "opel", slug: "astra-j" },
+    { id: "chevy-captiva", brand: "chevrolet", slug: "captiva" },
+  ];
+  assert.deepEqual(
+    [...guideVerifiedProductIds(samples, models, "opel", guideTargetModelSlugs("opel-grandland-crossland-parts-prices"))],
+    ["opel-grandland-part"],
+  );
+  assert.deepEqual(
+    [...guideVerifiedProductIds(samples, models, "chevrolet", guideTargetModelSlugs("chevrolet-captiva-part-number-check"))],
+    ["chevrolet-captiva-part"],
+  );
+  const component = readFileSync("src/components/model-search-content.tsx", "utf8");
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  const guideComponent = readFileSync("src/components/buying-guide.tsx", "utf8");
+  assert.ok(component.includes("guides/opel-grandland-crossland-parts-prices"));
+  assert.ok(component.includes("guides/chevrolet-captiva-part-number-check"));
+  assert.ok(page.includes("make={listingBrand.slug}"));
+  assert.ok(page.includes("model={listingModel.slug}"));
+  assert.ok(guideComponent.includes("targetModelSlugs.has(model.slug)"));
+  const pages = collectSearchPages({
+    brands: [], modelNames: [], categories: [], cms: [], products: [],
+    guides: buyingGuides.map(({ slug, title }) => ({ slug, title })),
+  });
+  const xml = sitemapXml(pages, "https://mopc.store", "guides");
+  for (const item of target) for (const locale of ["ar", "en"])
+    assert.ok(xml.includes(`<loc>https://mopc.store/${locale}/guides/${item.slug}</loc>`));
 });
 
 test("production catalog guides include OEM references and brake safety advice in both languages", () => {
