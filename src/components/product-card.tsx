@@ -122,9 +122,9 @@ export async function ProductCard({
         />
         {p.demo && <span className={styles.demo}>{w.demoProduct}</span>}
         {p.sale !== null && p.price > 0 && (
-          <b className={styles.discount}>
+          <b className={styles.discount} dir="ltr">
             −
-            {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en", {
+            {new Intl.NumberFormat("en-US", {
               style: "percent",
               maximumFractionDigits: 0,
             }).format((p.price - p.sale) / p.price)}
