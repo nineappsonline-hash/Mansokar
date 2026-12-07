@@ -1760,6 +1760,20 @@ test("Astra J, Insignia A and Cruze guides have bilingual useful content and mod
   }
 });
 
+test("live SEO audit checks the five model buying guides in both languages", () => {
+  const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
+  for (const slug of [
+    "opel-grandland-crossland-parts-prices",
+    "chevrolet-captiva-part-number-check",
+    "opel-astra-j-parts-check",
+    "opel-insignia-a-parts-check",
+    "chevrolet-cruze-parts-check",
+  ]) assert.ok(audit.includes(`"${slug}"`));
+  assert.ok(audit.includes('recentlyPublishedGuideSlugs.flatMap'));
+  assert.ok(audit.includes('sitemapGuides.includes(`<loc>${origin}${path}</loc>`)'));
+  assert.ok(audit.includes('article.mainEntityOfPage !== origin + path'));
+});
+
 test("production catalog guides include OEM references and brake safety advice in both languages", () => {
   for (const slug of ["oem-and-manufacturer-part-numbers", "choose-brake-pads"]) {
     const guide = buyingGuides.find((g) => g.slug === slug);
