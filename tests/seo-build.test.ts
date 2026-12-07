@@ -1432,6 +1432,16 @@ test("live Product Offer smoke prioritizes canonical Google-demand SKUs and veri
   assert.ok(audit.includes("front-brake-pad-kit-gm-p-50bb4df8-1d0c-408e-9fdb-cbff878ce684"));
   assert.ok(audit.includes("vacuum-pump-gm-p-b4e084f5-ba96-4fe2-a897-f715511a6816"));
   assert.ok(audit.includes("vacuum-pump-gm-p-69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a"));
+  for (const slug of [
+    "rear-brake-pad-kit-gm-p-c08cd07d-d6d3-45e2-b18b-1cf481ced25b",
+    "rear-brake-pad-kit-gm-p-0182b757-b427-457f-b28d-e49f0190a6a7",
+    "fuel-injectors-gm-p-c6d74820-01e1-433b-be48-9f187a956286",
+    "fuel-injectors-gm-p-8217ec55-b3fe-46bf-8abe-b4a5cc6a28d2",
+    "left-trunk-strut-gm-p-a3b45462-904d-4aab-8a01-94695986cacd",
+    "left-trunk-strut-gm-p-54c907f5-5846-42b7-b27f-9a4e14e28f72",
+  ]) assert.ok(audit.includes(slug), slug);
+  assert.ok(audit.includes('sitemapProducts.includes(`<loc>${origin}${oldPath}</loc>`)'));
+  assert.ok(audit.includes('sitemapProducts.includes(`<loc>${origin}${currentPath}</loc>`)'));
   assert.ok(audit.includes("Retired duplicate still listed in XML sitemap"));
   assert.ok(audit.includes("Canonical target missing from XML sitemap"));
   assert.ok(audit.includes("(?:ar|en)"));
