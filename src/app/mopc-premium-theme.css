@@ -634,3 +634,65 @@ html { scroll-padding-top: 96px; }
     gap:14px !important;
   }
 }
+
+
+/* Current catalog cards use ProductCard's isolated media/details/footer markup. */
+@media (min-width: 761px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .product-grid > .premium-product-card {
+    display: grid !important;
+    grid-template-columns: minmax(210px, 24%) minmax(0, 1fr) minmax(170px, 23%) !important;
+    grid-template-rows: auto !important;
+    grid-template-areas: "photo details footer" !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 180px !important;
+    height: auto !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="media"] {
+    grid-area: photo !important;
+    min-width: 0;
+    height: 100%;
+    border-inline-end: 1px solid #eef0f3;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="media"] > .product-art {
+    height: 100% !important;
+    min-height: 172px !important;
+    max-height: 245px !important;
+    padding: 14px 15px !important;
+    background: white !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="details"] {
+    grid-area: details !important;
+    padding: 18px 22px !important;
+    justify-content: center;
+    gap: 8px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="title"] {
+    font-size: clamp(17px, 1.3vw, 21px) !important;
+    line-height: 1.5 !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="footer"] {
+    grid-area: footer !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch;
+    justify-content: center;
+    gap: 16px;
+    border-top: 0 !important;
+    border-inline-start: 1px solid #e8edf0;
+    padding: 18px !important;
+    margin: 0 !important;
+    min-width: 0;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="price"] {
+    font-size: clamp(20px,1.8vw,26px);
+  }
+}
+@media (max-width: 760px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .product-grid > .premium-product-card {
+    width:100% !important;
+    min-width:0 !important;
+    max-width:none !important;
+  }
+}
