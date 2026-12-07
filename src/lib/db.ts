@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { demoProducts, demoFits, type Product } from "./catalog";
 import { publicProductId } from "./public-product";
+import { isDuplicateProductAlias } from "./duplicate-product-aliases";
 import { isRemoteImageUrl } from "./image-links";
 export function configured() {
   return Boolean(
@@ -112,9 +113,9 @@ export async function catalog(
       )
       .slice(0, options.limit ?? Infinity);
   if (options.all)
-    return allRows<Product>("products", publicProductFields, {
+    return (await allRows<Product>("products", publicProductFields, {
       status: "published",
-    });
+    })).filter((p) => !isDuplicateProductAlias(p.id));
   let query = service()
     .from("products")
     .select(publicProductFields)
@@ -132,7 +133,11 @@ export async function catalog(
     .order("created_at", { ascending: false })
     .limit(options.limit ?? 48);
   if (error) throw error;
-  return (data ?? []) as unknown as Product[];
+  const found = (data ?? []) as unknown as Product[];
+  // Keep explicit-ID lookups working for existing customer carts and order
+  // snapshots; hide alias records only from public discovery and listings.
+  return options.ids || options.slug ? found
+    : found.filter((p) => !isDuplicateProductAlias(p.id));
 }
 /** Share one published SKU lookup between generateMetadata and the product page. */
 export const catalogBySlug = cache((slug: string) => catalog({ slug }));
