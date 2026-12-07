@@ -180,3 +180,36 @@ test("saved coupon timestamps with a UTC offset remain editable", async () => {
     true,
   );
 });
+
+
+test("Buy now keeps the product in the persisted cart when checkout is abandoned", async () => {
+  const { addCartItem, readCanonicalCart } = await import("../src/lib/cart");
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+    removeItem: (key: string) => { values.delete(key); },
+  };
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true, value: { dispatchEvent: () => true },
+  });
+  try {
+    addCartItem("test-buy-now-item", 1, true);
+    assert.deepEqual(readCanonicalCart(), [{ id: "test-buy-now-item", qty: 1 }]);
+    // Returning from checkout (without submitting an order) must not erase it.
+    assert.deepEqual(JSON.parse(values.get("cart") || "[]"), [
+      { id: "test-buy-now-item", qty: 1 },
+    ]);
+    // The Buy Now action should not duplicate an item already in the cart.
+    addCartItem("test-buy-now-item", 1, true);
+    assert.equal(readCanonicalCart()[0].qty, 1);
+  } finally {
+    if (originalStorage) Object.defineProperty(globalThis, "localStorage", originalStorage);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
