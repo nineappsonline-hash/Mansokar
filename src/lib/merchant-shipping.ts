@@ -51,6 +51,14 @@ export function verifiedMerchantShippingDetails(
       },
       deliveryTime: {
         "@type": "ShippingDeliveryTime",
+        // Store policy excludes Fridays and official holidays from standard
+        // shipping workdays; schema dayOfWeek reflects regular weekdays.
+        businessDays: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["https://schema.org/Saturday", "https://schema.org/Sunday",
+            "https://schema.org/Monday", "https://schema.org/Tuesday",
+            "https://schema.org/Wednesday", "https://schema.org/Thursday"],
+        },
         transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 5, unitCode: "DAY" },
       },
     });
