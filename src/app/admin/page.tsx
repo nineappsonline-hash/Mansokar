@@ -2,6 +2,7 @@ import "./admin-overrides.css";
 import { orderSearchTerm } from "@/lib/admin-order-search";
 import { AdminCheckoutReadiness } from "@/components/admin-checkout-readiness";
 import { AdminOverview } from "@/components/admin-overview";
+import { AdminOperations } from "@/components/admin-operations";
 import { AdminCoupon } from "@/components/admin-coupon";
 import { AdminSeo } from "@/components/admin-seo";
 import { AdminProducts } from "@/components/admin-products";
@@ -139,6 +140,9 @@ export default async function Admin({
       "shipping",
       "cms",
       "orders",
+      "payments",
+      "inventory",
+      "audit",
       "messages",
       "inquiries",
       "vehicles",
@@ -156,6 +160,8 @@ export default async function Admin({
         <AdminCheckoutReadiness />
       </div>
     );
+  } else if (module === "payments" || module === "inventory" || module === "audit") {
+    content = <AdminOperations view={module} search={q ?? ""} />;
   } else if (module === "reports") {
     content = <AdminReports module={module} from={from} to={to} />;
   } else if (module === "seo") content = <AdminSeo view={view} />;
