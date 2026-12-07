@@ -341,6 +341,32 @@ test("SEO health recognizes compatibility with a known model even when no years 
   assert.ok(unknownModel.issues.includes("unknown_compatibility"));
 });
 
+test("orphan vehicle fitment rows cannot falsely clear product compatibility warnings", () => {
+  const example = { ...product, id: "orphan-product", specs: {} };
+  const orphan = seoHealthRows(
+    [example], [],
+    [{ product_id: example.id, vehicle_config_id: "missing-config" }],
+    ["astra-j"], "https://mopc.store",
+    {
+      models: [{ id: "astra-j", brand: "opel" }],
+      vehicles: [{ id: "known-config", brand: "opel" }],
+    },
+  )[0];
+  assert.ok(orphan.issues.includes("unknown_compatibility"));
+  assert.deepEqual(orphan.priorityMakes, []);
+  const verified = seoHealthRows(
+    [example], [],
+    [{ product_id: example.id, vehicle_config_id: "known-config" }],
+    ["astra-j"], "https://mopc.store",
+    {
+      models: [{ id: "astra-j", brand: "opel" }],
+      vehicles: [{ id: "known-config", brand: "opel" }],
+    },
+  )[0];
+  assert.ok(!verified.issues.includes("unknown_compatibility"));
+  assert.deepEqual(verified.priorityMakes, ["opel"]);
+});
+
 test("model-only applications remain eligible for vehicle sitemap pages without invented years", () => {
   assert.equal(hasModelApplication({ "car_years:model-id": "" }, "model-id"), true);
   assert.equal(hasModelApplication({ "car_years:model-id": "2019,2020" }, "model-id"), true);
