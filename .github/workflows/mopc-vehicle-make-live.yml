@@ -1,0 +1,35 @@
+name: MOPC vehicle make landing SEO live check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-vehicle-make-live.yml"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify real make/model pages show inventory and verified buying notes
+        run: |
+          node --input-type=module <<'EOF'
+          const origin="https://mopc.store";
+          const pages=[
+            ["/ar/brands/opel",["data-model-inventory","قطعة منشورة في الكتالوج","جراند لاند X","كروس لاند X","موكا"]],
+            ["/en/brands/chevrolet",["data-model-inventory","listed spare parts","Cruze","Captiva"]],
+            ["/ar/brands/opel/grandland-x",["جراند لاند","رقم القطعة"]],
+          ];
+          for (const [path,required] of pages) {
+            const response=await fetch(origin+path,{signal:AbortSignal.timeout(30000)});
+            const html=await response.text();
+            const missing=required.filter(term=>!html.includes(term));
+            const quantities=[...html.matchAll(/data-model-inventory[^>]*>([^<]+)</g)].map(m=>m[1]);
+            console.log(JSON.stringify({path,status:response.status,bytes:html.length,modelCounts:quantities.slice(0,8),missing}));
+            if (response.status!==200||missing.length)throw Error("Vehicle landing smoke failed: "+path);
+          }
+          EOF
