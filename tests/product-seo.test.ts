@@ -194,6 +194,26 @@ test("product markup uses public identifiers, real images and EGP without claimi
   );
 });
 
+test("real MOPC product offers cite the verified Egyptian return policy without invented shipping prices or reviews", () => {
+  const item = { ...p, demo: false, status: "published" as const, orderable: true };
+  for (const locale of ["ar", "en"] as const) {
+    const data = productStructuredData(item, locale, "https://mopc.store", [])!;
+    const policy = data.offers?.hasMerchantReturnPolicy;
+    assert.deepEqual(policy, {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "EG",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 14,
+      merchantReturnLink: `https://mopc.store/${locale}/policies/returns`,
+    });
+    assert.equal("shippingDetails" in (data.offers ?? {}), false);
+    assert.equal("aggregateRating" in data, false);
+    assert.equal("review" in data, false);
+  }
+  const unavailable = productStructuredData({ ...item, orderable: false }, "ar", "https://mopc.store", [])!;
+  assert.equal(unavailable.offers, undefined);
+});
+
 test("orderable stocked SKU exposes truthful Product Offer without invented ratings", () => {
   const stocked = {
     ...p,
