@@ -1194,7 +1194,7 @@
   font-size: 16px;
   min-height: 44px;
 }
-.signInForm button[type="submit"] {
+.signInForm form button {
   min-height: 44px;
   font-size: 15px;
   font-weight: 800;
