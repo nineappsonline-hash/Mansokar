@@ -23,15 +23,20 @@ jobs:
             headers: { "User-Agent": "MOPC-SEO-Indexing-Diagnostic/1.0" },
           });
           const html = await response.text();
-          const robotsMeta = [...html.matchAll(/<meta\\b[^>]*name=["']robots["'][^>]*>/gi)]
-            .map((m) => m[0]).slice(0, 3);
-          const canonical = html.match(/<link\\b[^>]*rel=["']canonical["'][^>]*>/i)?.[0] ?? "not found";
+          // Attributes can appear in any order in Next.js metadata tags.
+          const metaTags = [...html.matchAll(/<meta\\b[^>]*>/gi)].map((m) => m[0]);
+          const robotsMeta = metaTags.filter((tag) =>
+            /\\bname\\s*=\\s*["'](?:robots|googlebot)["']/i.test(tag)).slice(0, 3);
+          const canonical = [...html.matchAll(/<link\\b[^>]*>/gi)]
+            .map((m) => m[0])
+            .find((tag) => /\\brel\\s*=\\s*["']canonical["']/i.test(tag)) ?? "not found";
           console.log(JSON.stringify({
             checkedAt: new Date().toISOString(),
             url, status: response.status,
             redirectLocation: response.headers.get("location"),
             xRobotsTag: response.headers.get("x-robots-tag"),
-            robotsMeta, canonical,
+            robotsMeta, canonical, htmlBytes: Buffer.byteLength(html),
+            contentType: response.headers.get("content-type"),
             currentHttpNoindex: /\\bnoindex\\b/i.test(response.headers.get("x-robots-tag") ?? "")
               || robotsMeta.some((v) => /noindex/i.test(v)),
             note: "Current server observation, not the historical Google Search Console index state",
