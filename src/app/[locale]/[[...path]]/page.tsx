@@ -26,6 +26,7 @@ import {
   carContext,
 } from "@/lib/public-product";
 import { CatalogCarFilters } from "@/components/catalog-car-filters";
+import { CatalogCategoryCarousel } from "@/components/catalog-category-carousel";
 import { readApplications } from "@/lib/product-applications";
 import { StoreQuestions } from "@/components/store-questions";
 import { searchPages } from "@/lib/seo-pages";
@@ -1212,18 +1213,19 @@ export default async function Page({ params, searchParams }: Props) {
           </>
         )}
         {(modelListing || route === "catalog") && (modelListing ? Boolean(indexableModelCategoryPaths?.size) : categories.length > 0) && (
-          <nav
-            className="category-image-links"
-            aria-label={
-              locale === "ar" ? "تصفح حسب الفئة" : "Browse by category"
-            }
-          >
+          <CatalogCategoryCarousel locale={locale}>
             {categories
               .filter((item) => !modelListing || indexableModelCategoryPaths?.has(
                 `/brands/${listingBrand!.slug}/${listingModel!.slug}/${item.slug}`,
               ))
               .map((item) => {
               const image = categoryImages[item.slug];
+              const title = item.name.ar.toLowerCase();
+              const categoryFallback =
+                /فرامل|brake/.test(title + item.slug) ? "/images/brakes.svg" :
+                /حساس|sensor|بوجيه|اشعال|ignition/.test(title + item.slug) ? "/images/ignition.svg" :
+                /جوان|تبريد|cooling|gasket/.test(title + item.slug) ? "/images/cooling.svg" :
+                "/images/part.svg";
               const params = new URLSearchParams();
               if (modelListing) {
                 if (q.year) params.set("year", q.year);
@@ -1241,12 +1243,12 @@ export default async function Page({ params, searchParams }: Props) {
                     ? `/${locale}/brands/${listingBrand!.slug}/${listingModel!.slug}/${item.slug}${q.year ? `?year=${encodeURIComponent(q.year)}` : ""}`
                     : `/${locale}/${route}?${params}`}
                 >
-                  {image && <img src={image.url} alt="" loading="lazy" />}
+                  <img src={image?.url || categoryFallback} alt="" loading="lazy" decoding="async" />
                   <span>{item.name[locale]}</span>
                 </Link>
               );
             })}
-          </nav>
+          </CatalogCategoryCarousel>
         )}
         <details className="catalog-filter-drawer">
           <summary className="catalog-filter-trigger">
