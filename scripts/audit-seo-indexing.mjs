@@ -136,6 +136,43 @@ for (const slug of ["oem-and-manufacturer-part-numbers", "peugeot-2008-3008-part
   });
 }
 
+// Bounded read-only media smoke checks. Never fetch arbitrary URLs from the
+// catalog: only the store origin and recognized public image CDNs are allowed.
+const trustedImageHost = (url) => {
+  const host = url.hostname.toLowerCase();
+  return url.protocol === "https:" && !url.username && !url.password &&
+    (url.origin === origin || host === "i.postimg.cc" ||
+      host.endsWith(".supabase.co") || host.endsWith(".r2.dev") ||
+      host === "imagedelivery.net" || host.endsWith(".imagedelivery.net") ||
+      host.endsWith(".cloudinary.com"));
+};
+const xmlImageUrls = [...new Set(
+  [...sitemapProducts.matchAll(/<image:loc>([^<]+)<\\/image:loc>/g)]
+    .map((match) => match[1].replaceAll("&amp;", "&")),
+)];
+const sampledImageUrls = xmlImageUrls.filter((value) => {
+  try { return trustedImageHost(new URL(value)); } catch { return false; }
+}).slice(0, 6);
+if (xmlImageUrls.length && !sampledImageUrls.length)
+  fail("image sitemap sample", "No image URLs on recognized public media hosts");
+for (const [index, url] of sampledImageUrls.entries()) {
+  await inspect(`product image ${index + 1}`, async () => {
+    const response = await fetch(url, {
+      redirect: "manual",
+      headers: { "User-Agent": "MOPC-SEO-Audit/1.0", Range: "bytes=0-1023" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    // Limit bandwidth: only status/headers are required for this smoke test.
+    await response.body?.cancel();
+    if (![200, 206].includes(response.status))
+      throw Error(`Image HTTP ${response.status}: ${new URL(url).hostname}`);
+    const contentType = response.headers.get("content-type") || "";
+    if (!/^image\\/(?:jpeg|png|webp|gif|avif|svg\\+xml)(?:\\s*;|$)/i.test(contentType))
+      throw Error(`Unexpected image content type: ${contentType || "(missing)"}`);
+    pass(`product image ${index + 1}`, `${response.status}; ${contentType}; ${new URL(url).hostname}`);
+  });
+}
+
 await inspect("Arabic homepage canonical", async () => {
   const { response, body } = await fetchPage("/ar");
   const canonical = linkCanonical(body);
