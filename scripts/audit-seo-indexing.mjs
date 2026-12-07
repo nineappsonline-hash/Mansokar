@@ -12,7 +12,7 @@ import { dirname } from "node:path";
 const origin = new URL(process.env.SEO_BASE_URL || "https://mopc.store").origin;
 const output = process.env.SEO_REPORT_PATH || "reports/seo-live.json";
 const checks = [];
-const sampleSize = 10;
+const sampleSize = 16;
 // Prioritize canonical SKUs whose legacy URLs actually appeared in Search Console.
 // Never select retired duplicate IDs: they must redirect, not remain in the sitemap.
 const indexedProductIds = [
@@ -21,6 +21,8 @@ const indexedProductIds = [
   "051ea3e7-bd79-4468-909e-fba534d128ef", // Engine Mount
   "69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a", // Vacuum Pump
   "c4c0ce8c-7060-4591-9e4e-64650dfc7f15", // Coolant tank
+  "44e8e971-c0d3-4578-a1aa-9dd7ef07d4fa", // Opel Front Brake Pads, historical GSC rich-result issue
+  "50bb4df8-1d0c-408e-9fdb-cbff878ce684", // GM Front Brake Pad Kit, canonical survivor of GSC-indexed duplicate
 ];
 const timeoutMs = 20000;
 const fail = (label, reason) => checks.push({ label, status: "FAIL", reason });
@@ -180,6 +182,7 @@ const legacyProductRedirects = [
   ["ar", "thermostat-gm-p-dd33f9e5-f912-4b77-b474-5114fb4c4192", "thermostat-gm-p-3c6a9936-e039-415c-ab64-c6ba9ee855ba"],
   ["en", "turbo-intercooler-gm-p-1f840aa9-ea09-4d10-b996-2282152fb18a", "turbo-intercooler-gm-p-42725f15-86e7-4bed-bf04-daf1c0526a93"],
   ["en", "engine-mount-gm-p-c22fe3b5-9481-438d-b9e4-66934a019674", "engine-mount-gm-p-051ea3e7-bd79-4468-909e-fba534d128ef"],
+  ["en", "front-brake-pad-kit-gm-p-ca952d44-fa00-4638-ab40-46623e1274c3", "front-brake-pad-kit-gm-p-50bb4df8-1d0c-408e-9fdb-cbff878ce684"],
 ];
 for (const [locale, oldSlug, currentSlug] of legacyProductRedirects) {
   await inspect(`legacy SKU redirect ${oldSlug}`, async () => {
