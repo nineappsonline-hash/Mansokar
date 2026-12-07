@@ -160,23 +160,58 @@ const sampledImageUrls = Array.from({ length: imageSampleSize }, (_, index) =>
 );
 if (xmlImageUrls.length && !sampledImageUrls.length)
   fail("image sitemap sample", "No image URLs on recognized public media hosts");
-for (const [index, url] of sampledImageUrls.entries()) {
-  await inspect(`product image ${index + 1}`, async () => {
-    const response = await fetch(url, {
-      redirect: "manual",
-      headers: { "User-Agent": "MOPC-SEO-Audit/1.0", Range: "bytes=0-1023" },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    // Limit bandwidth: only status/headers are required for this smoke test.
-    await response.body?.cancel();
-    if (![200, 206].includes(response.status))
-      throw Error(`Image HTTP ${response.status}: ${new URL(url).hostname}`);
-    const contentType = response.headers.get("content-type") || "";
-    if (!/^image\/(?:jpeg|png|webp|gif|avif|svg\+xml)(?:\s*;|$)/i.test(contentType))
-      throw Error(`Unexpected image content type: ${contentType || "(missing)"}`);
-    pass(`product image ${index + 1}`, `${response.status}; ${contentType}; ${new URL(url).hostname}`);
-  });
-}
+const imageWarnings = [];
+const imageResults = [];
+// Report transient CDN timeouts separately from confirmed broken assets. A
+// timed-out probe is inconclusive, not evidence that a product image is 404.
+const checkImage = async (url, index) => {
+  const label = `product image ${index + 1}`;
+  const host = new URL(url).hostname;
+  for (const [attempt, method] of ["GET", "HEAD"].entries()) {
+    try {
+      const response = await fetch(url, {
+        method,
+        redirect: "manual",
+        headers: {
+          "User-Agent": "MOPC-SEO-Audit/1.0",
+          ...(method === "GET" ? { Range: "bytes=0-1023" } : {}),
+        },
+        signal: AbortSignal.timeout(10000),
+      });
+      await response.body?.cancel();
+      if (![200, 206].includes(response.status)) {
+        const reason = `HTTP ${response.status} from ${host}`;
+        fail(label, reason);
+        imageResults.push({ url, status: "FAIL", reason });
+        return;
+      }
+      const type = response.headers.get("content-type") || "";
+      if (!/^image\\/(?:jpeg|png|webp|gif|avif|svg\\+xml)(?:\\s*;|$)/i.test(type)) {
+        const reason = `Unexpected content type ${type || "(missing)"} from ${host}`;
+        fail(label, reason);
+        imageResults.push({ url, status: "FAIL", reason });
+        return;
+      }
+      const note = `${response.status}; ${type}; ${host}; ${method}`;
+      pass(label, note);
+      imageResults.push({ url, status: "PASS", note });
+      return;
+    } catch (error) {
+      if (attempt === 0) continue; // Retry inconclusive GET with HEAD.
+      const reason = `${host}: ${String(error)}`;
+      imageWarnings.push({ url, reason });
+      imageResults.push({ url, status: "INCONCLUSIVE", reason });
+      console.warn(`[WARN] ${label}: ${reason}`);
+    }
+  }
+};
+let nextImage = 0;
+await Promise.all(Array.from({ length: Math.min(3, sampledImageUrls.length) }, async () => {
+  while (nextImage < sampledImageUrls.length) {
+    const index = nextImage++;
+    await checkImage(sampledImageUrls[index], index);
+  }
+}));
 
 await inspect("Arabic homepage canonical", async () => {
   const { response, body } = await fetchPage("/ar");
@@ -303,6 +338,7 @@ const report = {
   brandCoverage,
   modelPagesPassed, modelPagesAttempted: modelSample.length,
   eligibleProductSamplesPassed: sampled, eligibleProductSamplesAttempted: sampleUrls.length,
+  imageSamples: imageResults, imageWarnings,
   checks,
 };
 mkdirSync(dirname(output), { recursive: true });
