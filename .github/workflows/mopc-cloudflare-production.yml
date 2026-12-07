@@ -39,7 +39,18 @@ jobs:
         run: echo "MOPC source revision=$GITHUB_SHA worker=mopc-production"
       - run: npm ci
       - run: npm run typecheck
+      # Node 24 V8 currently crashes in PGlite WASM (jit_page.has_value).
+      # Run database tests with the stable Node 22 engine; retain Node 24
+      # for the existing vinext build and Cloudflare deployment.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
       - run: npm test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
       - run: npm run build:vinext
       - name: Deploy existing worker through Cloudflare API
         id: deploy
