@@ -72,6 +72,11 @@ test("five target model pages have unique bilingual advice and SEO metadata with
   assert.ok(page.includes('path.length === 3 && page === 1'));
   assert.ok(page.includes("focusedEditorial?.intro.ar"));
   assert.ok(page.includes("focusedEditorial?.intro.en"));
+  assert.ok(page.includes('target?.name.en ?? model?.name.en'));
+  assert.ok(page.includes('target?.name.ar ?? model?.name.ar'));
+  assert.ok(!page.includes('spare parts & prices in Egypt | MOPC`'));
+  assert.ok(!page.includes('وأسعارها في مصر | MOPC`'));
+
   assert.ok(page.includes("modelBuyingEditorial(listingBrand.slug, listingModel.slug)"));
   assert.ok(component.includes("editorial.questions.map("));
   assert.ok(component.includes("editorial.reviewSteps.map("));
