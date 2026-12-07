@@ -24,6 +24,7 @@ import {
   feedExclusionReasons,
 } from "../src/lib/merchant-feed";
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
+import { duplicateProductReview } from "../src/lib/duplicate-product-audit";
 import { publicProductSlug } from "../src/lib/public-product";
 import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName, filterSeoRemediationRows } from "../src/lib/seo-health";
 const product = {
@@ -531,6 +532,34 @@ test("SEO health flags identical published search titles, not shared generic par
   );
   assert.ok(!archived[0].issues.includes("duplicate_title"),
     "Unpublished products do not cause false positive indexable title collisions");
+});
+
+test("private duplicate-product review never merges records and detects catalog differences", () => {
+  const base = { ...product, id: "one", manufacturer: "GM", partNumber: "23866812",
+    price: 62400, sale: null, specs: {}, sku: "SKU-A" };
+  const repeated = { ...base, id: "two", sku: "SKU-B" };
+  const differentPart = { ...base, id: "other", partNumber: "23866813" };
+  const draft = { ...base, id: "draft", status: "draft" as const };
+  const shared = duplicateProductReview([base, repeated, differentPart, draft],
+    [{ product_id: "one", path: "same.webp" }, { product_id: "two", path: "same.webp" }],
+    [{ product_id: "one", vehicle_config_id: "cap-2020" },
+      { product_id: "two", vehicle_config_id: "cap-2020" }]);
+  assert.equal(shared.duplicateGroups, 1);
+  assert.equal(shared.productRecords, 2);
+  assert.equal(shared.groupsWithNoDetectedCatalogDifferences, 1);
+  assert.equal(shared.groups[0].reviewStatus, "catalog_data_matches_check_orders_and_links");
+  assert.equal(base.sku, "SKU-A", "Audit is read-only");
+  const changed = duplicateProductReview([base, { ...repeated, price: 62500 }],
+    [{ product_id: "one", path: "same.webp" }, { product_id: "two", path: "different.webp" }],
+    [{ product_id: "one", vehicle_config_id: "cap-2020" },
+      { product_id: "two", vehicle_config_id: "cap-2021" }]);
+  assert.deepEqual(changed.groups[0].differences,
+    ["price", "product_images", "vehicle_fitments"]);
+  assert.equal(changed.groupsWithCatalogDifferences, 1);
+  const route = readFileSync("src/app/api/admin/duplicate-product-review/route.ts", "utf8");
+  assert.ok(route.includes("await requireAdmin()"));
+  assert.ok(route.indexOf("await requireAdmin()") < route.indexOf("allRows<Product>"));
+  assert.ok(route.includes('"Cache-Control": "private, no-store"'));
 });
 
 test("MPN collision warnings only compare indexable published products", () => {
