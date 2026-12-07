@@ -72,7 +72,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         </label>
         <a
           className="button secondary"
-          href={`/api/admin-seo-report?make=${encodeURIComponent(make)}&priority=${encodeURIComponent(priority || "all")}`}
+          href={`/api/admin-seo-report?make=${encodeURIComponent(make)}&priority=${encodeURIComponent(priority || "all")}&issue=${encodeURIComponent(issue)}&q=${encodeURIComponent(q)}`}
         >
           تصدير المنتجات المطابقة للفلتر CSV
         </a>
