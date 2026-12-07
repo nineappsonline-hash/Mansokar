@@ -67,6 +67,30 @@ export const targetBrands: TargetBrand[] = [
         ),
       },
       {
+        slug: "grandland-x",
+        name: note("جراند لاند X", "Grandland X"),
+        note: note(
+          "قبل شراء قطع أوبل جراند لاند X، طابق رقم القطعة مع سنة العربية والموتور وناقل الحركة. اشتراك الاسم مع جراند لاند لا يعني توافق كل النسخ.",
+          "Before buying Grandland X parts, match the manufacturer part number against the model year, engine and transmission. The Grandland name alone does not prove interchangeability.",
+        ),
+      },
+      {
+        slug: "crossland-x",
+        name: note("كروس لاند X", "Crossland X"),
+        note: note(
+          "حدد كروس لاند X وسنة الصنع والموتور بدقة، وراجع رقم القطعة ومكان التركيب. ما تعتمدش على تشابه الاسم مع كروس لاند الأحدث.",
+          "Specify the Crossland X model year and engine, then verify part number and mounting position. A similar name to newer Crossland models does not guarantee fitment.",
+        ),
+      },
+      {
+        slug: "mokka",
+        name: note("موكا", "Mokka"),
+        note: note(
+          "قطع أوبل موكا بتختلف حسب الجيل والموتور وسنة التصنيع. تأكد من رقم القطعة والتوصيلات قبل طلب المكونات الميكانيكية والكهربائية.",
+          "Opel Mokka parts vary by generation, engine and model year. Confirm part number and connectors before ordering mechanical or electrical components.",
+        ),
+      },
+      {
         slug: "grandland",
         name: note("جراند لاند", "Grandland"),
         note: note(
