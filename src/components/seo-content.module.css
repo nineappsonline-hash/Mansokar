@@ -134,3 +134,26 @@
     transform: none;
   }
 }
+
+.emptyCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 1px solid #087392;
+  border-radius: 12px;
+  background: #087392;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.emptyCta:hover,
+.emptyCta:focus-visible {
+  background: #065b74;
+  color: #fff;
+}
+.emptyCta:focus-visible {
+  outline: 3px solid #90d7e9;
+  outline-offset: 3px;
+}
