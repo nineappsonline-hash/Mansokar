@@ -317,6 +317,16 @@ test("indexing is enabled only by explicit launch configuration and never for pr
 });
 
 
+test("Arabic SEO quality audit flags English-only product names even when nonempty", () => {
+  const translated = { ...product, name: { ar: "Oil Filter", en: "Oil Filter" } };
+  const result = seoHealthRows([translated], [], [], [], "https://mopc.store")[0];
+  assert.equal(result.eligibleAr, false);
+  assert.ok(result.issues.includes("missing_arabic_name"));
+  assert.equal(result.priority, "P1");
+  const valid = seoHealthRows([product], [], [], [], "https://mopc.store")[0];
+  assert.ok(!valid.issues.includes("missing_arabic_name"));
+});
+
 test("SEO health recognizes compatibility with a known model even when no years are specified", () => {
   const modelOnly = {
     ...product,
