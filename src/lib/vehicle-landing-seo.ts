@@ -18,11 +18,11 @@ export function modelCategorySearchCopy(input: {
   if (locale === "ar") {
     const isGeneric = category.trim() === "قطع غيار";
     const title = isGeneric
-      ? `قسم قطع الغيار ${fullName}`
+      ? `قطع غيار ${fullName} وأسعارها`
       : `${category} ${fullName} | قطع غيار`;
     return {
       title,
-      description: `تصفح ${category} ${fullName} في موبِك من المنتجات المسجلة للموديل. قارن اسم القطعة ورقمها وماركتها، وراجع سنة الصنع والموتور قبل الطلب.`,
+      description: `تصفح ${isGeneric ? "قطع غيار" : category} ${fullName} المسجلة في موبِك. قارن الأسعار المعروضة وأرقام القطع وماركاتها، وتأكد من سنة الصنع والموتور والتوافق قبل الطلب.`,
     };
   }
   return {
