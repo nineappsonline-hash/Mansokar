@@ -16,7 +16,7 @@ permissions:
 concurrency:
   # Serialize production releases. If GitHub supersedes a queued push,
   # run the latest production SHA once the active publisher completes.
-  # This run publishes the latest payment settings and signed webhook handling.
+  # Deploy latest DirectPay redirect verification and merchant-login rejection.
   group: mopc-production-api
   cancel-in-progress: false
 jobs:
