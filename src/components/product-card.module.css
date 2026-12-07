@@ -931,92 +931,79 @@
 }
 
 
-/* Physical positioning independent of RTL: previous logical right/left rules
-   conflicted and pinned both controls to the same (left) corner. */
+/* Black Friday badge — navy and champagne gold, opposite wishlist corner.
+   Use physical positioning in Arabic and English to avoid logical RTL collisions. */
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card :global(.favorite-toggle) {
   position: absolute !important;
-  inset-inline-start: auto !important;
-  inset-inline-end: auto !important;
   left: auto !important;
   right: 10px !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: auto !important;
   top: 10px !important;
   z-index: 6;
 }
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount {
   position: absolute !important;
+  left: 10px !important;
+  right: auto !important;
   inset-inline-start: auto !important;
   inset-inline-end: auto !important;
-  right: auto !important;
-  left: 10px !important;
   top: 10px !important;
   z-index: 4;
   display: inline-flex !important;
-  direction: ltr;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 0;
+  direction: ltr;
   width: max-content !important;
-  max-width: calc(100% - 65px);
   height: auto !important;
-  min-height: 30px;
-  padding: 6px 10px !important;
+  min-width: 65px;
+  min-height: 59px;
+  padding: 7px 10px 8px !important;
+  border: 1.5px solid #d9ae5b !important;
+  border-radius: 10px !important;
+  background: linear-gradient(145deg, #192a3c, #0b1725) !important;
   color: #fff !important;
-  background: linear-gradient(115deg, #a21f2a 0%, #dc3c39 58%, #a8212c 100%) !important;
-  border: 1px solid #e75a4b;
-  border-radius: 8px !important;
-  box-shadow: 0 3px 9px rgba(139, 31, 35, 0.21), inset 0 1px rgba(255,255,255,.24);
-  font-size: 15px !important;
-  font-weight: 850 !important;
-  letter-spacing: .01em;
-  line-height: 1.2;
+  box-shadow: 0 3px 10px rgba(13, 29, 46, .20), inset 0 0 0 1px rgba(245, 217, 155, .17);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: visible;
 }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: 2px;
-  background: #ffdb8c;
-  border-radius: 3px;
-  opacity: .95;
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount::before { content: none; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount .discountLabel {
+  color: #fff;
+  font-size: 11px !important;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: 0;
 }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount svg {
-  display: block;
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: #ffdf9a;
-}
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount span {
-  display: inline;
-  font: inherit;
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount .discountValue {
+  color: #f1c568 !important;
+  font-size: 22px !important;
+  font-weight: 850;
+  line-height: 1.16;
+  letter-spacing: -.035em;
 }
 @media (max-width: 540px) {
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card :global(.favorite-toggle) {
-    top: 7px !important;
-    right: 7px !important;
     left: auto !important;
+    right: 7px !important;
     inset-inline-start: auto !important;
     inset-inline-end: auto !important;
+    top: 7px !important;
   }
   :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount {
-    top: 7px !important;
-    left: 7px !important;
+    left: 6px !important;
     right: auto !important;
     inset-inline-start: auto !important;
     inset-inline-end: auto !important;
-    min-height: 27px;
-    gap: 3px;
-    font-size: 12px !important;
-    padding: 5px 6px !important;
-    max-width: calc(100% - 45px);
+    top: 7px !important;
+    min-width: 49px;
+    min-height: 45px;
+    border-radius: 8px !important;
+    padding: 4px 6px 5px !important;
   }
-  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount svg {
-    width: 13px;
-    height: 13px;
-  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount .discountLabel { font-size: 9px !important; }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card .photo .discount .discountValue { font-size: 16px !important; }
 }
