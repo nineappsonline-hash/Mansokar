@@ -89,7 +89,11 @@ export function AdminProducts({
     if (selectedId) params.set("id", selectedId);
     if (nextView !== "products") params.set("view", nextView);
     if (nextTab !== "details") params.set("tab", nextTab);
-    router.replace("/admin?" + params.toString(), { scroll: false });
+    // Tab/view changes must not trigger a Next.js server navigation.
+    // Re-fetching the server editor element remounts SimpleProductEditor and
+    // discards unsaved names, prices, images and vehicle selections.
+    // Keep the URL shareable without remounting the current form.
+    window.history.replaceState(window.history.state, "", "/admin?" + params.toString());
   }
 
   const vehicleById = useMemo(
