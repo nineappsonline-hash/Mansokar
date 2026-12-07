@@ -938,6 +938,13 @@ export async function POST(
           const sku =
             existing?.data?.sku ||
             `MS-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+          // Never misrepresent a store-generated reference as a verified OEM number.
+          // Reuse an existing identifier on edits; generate once from the unique SKU.
+          const partNumberInput = typeof parsed.partNumber === "string" ? parsed.partNumber.trim() : "";
+          const partNumber = partNumberInput ||
+            (typeof existing?.data?.partNumber === "string" && existing.data.partNumber.trim()) ||
+            `MOPC-${sku}`;
+          parsed.partNumber = partNumber;
           const manufacturer = z
             .string()
             .trim()
@@ -966,7 +973,7 @@ export async function POST(
               })
               .parse(parsed.name),
             manufacturer,
-            partNumber: parsed.partNumber,
+            partNumber,
             vehicles: applicationNames?.length
               ? applicationNames
               : (selected as any),
@@ -1738,7 +1745,12 @@ export async function POST(
     }
     return NextResponse.json({ error: "Unknown operation" }, { status: 404 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Request failed";
+    const objectError = error && typeof error === "object" ? error as {
+      message?: unknown; code?: unknown; details?: unknown; hint?: unknown;
+    } : null;
+    const message = error instanceof Error ? error.message
+      : typeof objectError?.message === "string" ? objectError.message
+      : "Request failed";
     const status =
       message === "Unauthorized"
         ? 401
@@ -1751,7 +1763,12 @@ export async function POST(
               : 400;
     return NextResponse.json(
       {
-        error: apiError(error, responseLocale, action.startsWith("admin-")),
+        error: action.startsWith("admin-") && objectError && !(error instanceof Error)
+          ? [message, typeof objectError.details === "string" ? objectError.details : "",
+             typeof objectError.hint === "string" ? objectError.hint : "",
+             typeof objectError.code === "string" ? `(${objectError.code})` : ""]
+              .filter(Boolean).join(" — ")
+          : apiError(error, responseLocale, action.startsWith("admin-")),
       },
       { status, headers: { "Cache-Control": "no-store" } },
     );
