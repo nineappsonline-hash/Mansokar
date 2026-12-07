@@ -437,4 +437,37 @@ export const buyingGuides = [
       },
     ],
   },
+  {
+    slug: "opel-astra-j-parts-check",
+    title: text("قطع غيار أوبل أسترا J: مقارنة الأرقام والأسعار", "Opel Astra J parts: part numbers, fitment and prices"),
+    description: text("خطوات شراء قطع غيار أوبل أسترا J في مصر: تحديد الجيل والموتور ورقم القطعة ومقارنة الأسعار بدقة.", "A practical checklist for Astra J parts in Egypt: generation, engine, manufacturer reference and price comparison."),
+    sections: [
+      { heading: text("أسترا J ولا أسترا H؟", "Astra J or Astra H?"), body: text("قبل البحث عن قطعة غيار، أكد الجيل المكتوب في بيانات العربية وسنة الإنتاج. بعض مسميات أسترا متشابهة لكن ده مش دليل إن رقم القطعة أو مكان تركيبها واحد. ما تعتمدش على سنة الصنع فقط لو الجيل أو الموتور غير واضح.", "Confirm the car's generation and build year first. Astra generations can have similar names without sharing part numbers or fitting positions. Do not rely on the model year alone when the engine or generation is unclear.") },
+      { heading: text("راجع الموتور والفتيس ومكان التركيب", "Check engine, gearbox and fitting side"), body: text("القطعة الميكانيكية أو حساس الموتور ممكن يختلف حسب سعة الموتور ونوع الفتيس. وفي الفرامل والعفشة مهم تعرف القطعة أمامي ولا خلفي، يمين ولا شمال، وتطابق رقمها مع القديم أو كتالوج موثوق.", "Mechanical parts and sensors can vary by engine or transmission. For brakes and suspension, check front or rear, left or right, and compare the reference against the removed component or trustworthy documentation.") },
+      { heading: text("إزاي تقارن أسعار قطع أسترا J؟", "How to compare Astra J part prices"), body: text("قارن نفس رقم القطعة وماركة المنتج وحالة العبوة ومحتويات الطقم، وبعدها قارن السعر بالجنيه المصري وتكلفة التوصيل. نفس اسم القطعة في منتجين مختلفين مش بالضرورة يعني نفس المواصفات.", "Compare the identical part reference, item brand, packaging and kit contents before comparing EGP prices and delivery. Two listings with a similar part name need not have identical specifications.") },
+      { heading: text("لو رقم القطعة مش متاح", "When a part reference is missing"), body: text("دوّن بيانات العربية والموتور والسنة وصوّر ملصق القطعة القديمة لو موجود. اطلب مراجعة من MOPC بدل اختيار قطعة من أسترا تانية بمجرد تشابه الصورة أو الوصف.", "Prepare the car details, engine, year and old-part label if available. Request an MOPC review rather than choosing a component from a different Astra generation based on appearance or description.") },
+    ],
+  },
+  {
+    slug: "opel-insignia-a-parts-check",
+    title: text("دليل قطع غيار أوبل إنسيجنيا A: الموتور وأرقام القطع", "Opel Insignia A spare parts: engines and reference checks"),
+    description: text("راجع جيل إنسيجنيا A والموتور والفتيس ورقم القطعة قبل مقارنة أسعار قطع الغيار في مصر.", "Check Insignia A generation, engine, transmission and part numbers before comparing spare-parts prices in Egypt."),
+    sections: [
+      { heading: text("حدد جيل إنسيجنيا بدقة", "Identify the exact Insignia generation"), body: text("اسم إنسيجنيا لوحده مش كفاية للتوافق. تأكد إن العربية إنسيجنيا A، وحدد سنة التصنيع ونوع الموتور والفتيس من بيانات السيارة. اختلاف الجيل أو مواصفات التجهيز ممكن يغير رقم القطعة المطلوبة.", "The Insignia model name alone is insufficient for fitment. Confirm the car is Insignia A, then check build year, engine and transmission against the vehicle documentation. A different generation or configuration can require a different part.") },
+      { heading: text("طابق رقم المصنع مع القطعة", "Match the manufacturer reference"), body: text("لو بتدور على خرطوم تبريد أو جوان أو حساس أو قطعة فتيس، استخدم رقم القطعة المسجل وقارنه ببيانات القطعة القديمة. اتأكد من موضع التركيب والوصلات، وما تفترضش إن تشابه الاسم أو الشكل يعني تطابق.", "For coolant pipes, seals, sensors or transmission parts, match the recorded reference against the old component. Check fitting side and connections. Similar names or shapes are not proof of compatibility.") },
+      { heading: text("مقارنة السعر لازم تكون لنفس المواصفات", "Compare prices only for equivalent specifications"), body: text("قبل مقارنة سعر قطعتين، راجع الماركة ورقم القطعة وهل المعروض طقم كامل أو قطعة منفردة، وهل السعر شامل الكمية المطلوبة. الأسعار المعروضة بالجنيه المصري وقد تختلف حسب المنتج وتكاليف الشحن.", "Compare item maker, reference, pack quantity and whether a listing is a full kit or single component. Listed prices are in EGP, and shipping charges can vary by order.") },
+      { heading: text("إيه اللي تعملُه لو مش لاقي القطعة؟", "What if the exact part is not listed?"), body: text("ابعت رقم القطعة القديمة وسنة العربية وبيانات الموتور لفريق MOPC واطلب مراجعة التوافق. ما تستخدمش رقم بديل إلا بعد التحقق منه من مصدر مناسب.", "Send the old part reference, vehicle year and engine details to the MOPC team for a compatibility review. Do not assume an alternative reference works without appropriate verification.") },
+    ],
+  },
+  {
+    slug: "chevrolet-cruze-parts-check",
+    title: text("قطع غيار شيفروليه كروز: اختيار الفرامل والعفشة والموتور", "Chevrolet Cruze parts: brake, suspension and engine checks"),
+    description: text("دليل اختيار قطع غيار كروز حسب سنة العربية والموتور ورقم القطعة والجهة ومحتويات الطقم قبل مقارنة الأسعار.", "A Cruze spare-parts checklist covering model year, engine, part number, fitting side and kit contents before comparing prices."),
+    sections: [
+      { heading: text("حدد سنة ومواصفات كروز", "Confirm Cruze model year and configuration"), body: text("حدد سنة التصنيع والموتور وناقل الحركة قبل اختيار أي قطعة. نفس اسم شيفروليه كروز مش ضمان إن القطع متطابقة بين كل السنوات أو الفئات أو الأسواق؛ استخدم بيانات عربيتك الفعلية.", "Record the exact model year, engine and transmission. A Chevrolet Cruze label does not prove parts are interchangeable across model years, equipment or markets; use the car's actual specification.") },
+      { heading: text("راجع تيل الفرامل وأجزاء العفشة", "Check brake pads and suspension components"), body: text("في الفرامل والعفشة راجع هل القطعة أمامية أو خلفية، يمين أو شمال، وهل المعروض طقم أو قطعة واحدة. قارن رقم المصنع والمقاسات مع القطعة القديمة، وخلي فني مختص يراجع أنظمة السلامة قبل التركيب.", "For brakes and suspension, check front versus rear, left versus right and whether the listing is a set or a single part. Verify reference and dimensions against the removed item, and use a qualified technician for safety-critical components.") },
+      { heading: text("الموتور والفتيس ممكن يغيروا الاختيار", "Engine and gearbox can change the part choice"), body: text("في الحساسات وقواعد الموتور وأنظمة التبريد، رقم القطعة ومواصفات الموتور والفتيس أهم من اسم الموديل وحده. لو البيانات ناقصة، اطلب مراجعة قبل الشراء بدل اعتماد التوافق من شكل المنتج.", "For sensors, mounts and cooling components, the manufacturer reference and engine/gearbox specification matter more than the model name alone. If details are incomplete, request a review rather than inferring fitment from appearance.") },
+      { heading: text("قارن السعر بعد التأكد من التوافق", "Compare price after confirming fitment"), body: text("قارن نفس رقم القطعة والماركة ومحتويات العبوة أولًا، وبعدها السعر الحالي بالجنيه وتكاليف التوصيل عند إتمام الطلب. احتفظ برقم القطعة والفاتورة للرجوع لها عند الاستلام.", "First compare matching references, item brands and package contents, then the current EGP price and delivery at checkout. Keep the part number and invoice to check the received item.") },
+    ],
+  },
 ];
