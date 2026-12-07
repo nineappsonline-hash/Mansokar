@@ -192,9 +192,18 @@ export async function ProductCard({
                   <div key={row.id} className={styles.vehicleApplication}>
                     <div className={styles.vehicleIdentity}>
                     <div className={styles.vehicleName}>
-                      {make && (
-                        <span>{locale === "ar" ? make.ar : make.name}</span>
-                      )}
+                      <div className={styles.vehicleBrandRow}>
+                        {make && (
+                          <span>{locale === "ar" ? make.ar : make.name}</span>
+                        )}
+                        {vehicleRows.length > 1 && (
+                          <Link className={styles.more} href={href} prefetch={false}>
+                            {locale === "ar"
+                              ? `+${vehicleRows.length - 1} موديلات أخرى`
+                              : `+${vehicleRows.length - 1} more models`}
+                          </Link>
+                        )}
+                      </div>
                       <div className={styles.vehicleModelRow}>
                         <strong>{model?.name[locale] ?? row.name}</strong>
                         {row.years && (
@@ -221,13 +230,6 @@ export async function ProductCard({
                   </div>
                 );
               })}
-              {vehicleRows.length > 1 && (
-                <Link className={styles.more} href={href} prefetch={false}>
-                  {locale === "ar"
-                    ? `+${vehicleRows.length - 1} موديلات أخرى`
-                    : `+${vehicleRows.length - 1} more models`}
-                </Link>
-              )}
             </div>
           </div>
         ) : (
