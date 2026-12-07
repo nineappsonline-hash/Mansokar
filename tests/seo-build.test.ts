@@ -1710,6 +1710,9 @@ test("broken ecommerce images render a neutral placeholder without replacing pro
   assert.ok(picture.includes("onError={onError}"));
   assert.ok(card.includes("media.alt?.[locale]?.trim()"));
   assert.ok(card.includes("missingAlt={missingAlt}"));
+  assert.ok(card.includes("const hasRecordedPhoto = Boolean(media?.url?.trim())"));
+  assert.ok(card.includes("const photoAlt = hasRecordedPhoto"));
+
   assert.ok(controls.includes("const handleBrokenPhoto ="));
   assert.ok(controls.includes('img.removeAttribute("srcset")'));
   assert.ok(controls.includes('img.src = "/images/part-placeholder.svg"'));
