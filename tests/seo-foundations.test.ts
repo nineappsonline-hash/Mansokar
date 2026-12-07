@@ -24,7 +24,7 @@ import {
 } from "../src/lib/merchant-feed";
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
 import { publicProductSlug } from "../src/lib/public-product";
-import { csvReport, seoHealthRows, seoRemediationPriority } from "../src/lib/seo-health";
+import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
   demo: false,
@@ -494,4 +494,15 @@ test("SEO health flags identical published search titles, not shared generic par
   );
   assert.ok(!archived[0].issues.includes("duplicate_title"),
     "Unpublished products do not cause false positive indexable title collisions");
+});
+
+test("SEO remediation CSV prioritizes linked Chevrolet/Opel/Peugeot/MG over unassigned records", () => {
+  const base = seoHealthRows([product], [], [], [], "https://mopc.store")[0];
+  const noMake = { ...base, sku: "OTHER", priorityMakes: [], priority: "P1" as const };
+  const targetP2 = { ...base, sku: "FOCUS-2", priorityMakes: ["opel"] as typeof base.priorityMakes, priority: "P2" as const };
+  const targetP1 = { ...base, sku: "FOCUS-1", priorityMakes: ["mg"] as typeof base.priorityMakes, priority: "P1" as const };
+  const source = [noMake, targetP2, targetP1];
+  const sorted = sortedSeoRemediationRows(source);
+  assert.deepEqual(sorted.map((row) => row.sku), ["FOCUS-1", "FOCUS-2", "OTHER"]);
+  assert.equal(source[0].sku, "OTHER", "Export ordering must not mutate dashboard data");
 });
