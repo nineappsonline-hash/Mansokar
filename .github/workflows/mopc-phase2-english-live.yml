@@ -1,0 +1,50 @@
+name: MOPC phase2 304 English product schema and sitemap
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-phase2-english-live.yml"
+      - "reports/mopc-english-phase2-304-manifest.json"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate 304 stable URLs and live English Product JSON-LD
+        run: |
+          node --input-type=module <<'EOF'
+          import { readFileSync } from "node:fs";
+          const manifest=JSON.parse(readFileSync("reports/mopc-english-phase2-304-manifest.json","utf8"));
+          const products=manifest.products;
+          if(products.length!==304 || new Set(products.map(p=>p.id)).size!==304)
+            throw Error("Incomplete translation manifest");
+          const sitemap=await fetch("https://mopc.store/sitemaps/products.xml?phase2=20261207",
+            {signal:AbortSignal.timeout(30000),headers:{"Cache-Control":"no-cache"}});
+          if(sitemap.status!==200)throw Error("Sitemap status: "+sitemap.status);
+          const xml=await sitemap.text();
+          const loc=new Set([...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(x=>x[1].trim()));
+          const missing=products.filter(p=>!loc.has("https://mopc.store/en/products/"+p.slug));
+          console.log(JSON.stringify({expectedProducts:304,sitemapTotal:loc.size,
+            stableEnglishUrlsPresent:304-missing.length,missing:missing.slice(0,5)}));
+          if(missing.length)throw Error(missing.length+" stable product URLs missing in sitemap");
+          for(const p of [products[0],products[1],products[2],products[3],products[4],products[10],products[20],products[75],products[150],products[300]]){
+            const url="https://mopc.store/en/products/"+p.slug;
+            const res=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(24000)});
+            if(res.status!==200)throw Error(url+" HTTP "+res.status);
+            const html=await res.text();
+            const blocks=[...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+              .flatMap(m=>{try{return [JSON.parse(m[1])]}catch{return []}});
+            const product=blocks.find(x=>x["@type"]==="Product");
+            console.log(JSON.stringify({url,name:product?.name,mpn:product?.mpn,http:res.status}));
+            if(product?.name!==p.nameEn || product?.mpn!==p.mpn)
+              throw Error("Wrong live English copy on "+url);
+            if(/[\u0621-\u064a]/.test(product.name))throw Error("Arabic in English product name");
+          }
+          EOF
