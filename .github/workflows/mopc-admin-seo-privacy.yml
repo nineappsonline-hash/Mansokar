@@ -1,0 +1,27 @@
+name: MOPC private SEO report access smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit-admin-seo-privacy.mjs"
+      - ".github/workflows/mopc-admin-seo-privacy.yml"
+  schedule:
+    - cron: "15 6 * * 2"
+permissions:
+  contents: read
+jobs:
+  check-private-report-boundaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate test syntax
+        run: node --check scripts/audit-admin-seo-privacy.mjs
+      - name: Verify no anonymous SEO-report data export
+        run: node scripts/audit-admin-seo-privacy.mjs
+        env:
+          SEO_BASE_URL: https://mopc.store
