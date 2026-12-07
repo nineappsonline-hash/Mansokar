@@ -102,7 +102,6 @@ export function SimpleProductEditor({
     if (!value.name.ar?.trim()) issues.push("اسم قطعة الغيار بالعربي");
     if (!value.manufacturer?.trim()) issues.push("الشركة المصنعة");
     if (!value.category) issues.push("فئة القطعة");
-    if (!value.partNumber?.trim()) issues.push("رقم القطعة");
     if (value.price == null || !Number.isFinite(value.price) || value.price < 0)
       issues.push("السعر الأساسي لازم يكون رقم صحيح غير سالب");
     if (value.sale != null && value.price != null && value.sale >= value.price)
@@ -125,8 +124,7 @@ export function SimpleProductEditor({
         (!value.name.en.trim() ||
           !value.name.ar.trim() ||
           !value.manufacturer.trim() ||
-          !value.category ||
-          !value.partNumber.trim()) && (
+          !value.category) && (
           <p>
             كمّل الحقول المطلوبة في بيانات المنتج قبل الحفظ. تقدر تختار العربيات
             والسنين دلوقتي.
@@ -252,9 +250,10 @@ export function SimpleProductEditor({
               />
             </label>
             <label>
-              رقم القطعة
+              رقم القطعة (اختياري – هيتولد رقم مرجعي داخلي تلقائيًا لو فاضي)
               <input
-                required
+                placeholder="اختياري — مثل رقم الشركة المصنعة"
+
                 maxLength={100}
                 value={value.partNumber}
                 onChange={(e) =>
