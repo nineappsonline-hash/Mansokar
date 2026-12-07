@@ -103,7 +103,9 @@ export function seoHealthRows(
   return products.map((p) => {
     const photoCount = photoCounts.get(p.id) ?? 0;
     const applications = readApplications(p.specs);
-    const linked = linkedFitments.has(p.id) || applications.some((a) => knownModels.has(a.model_id));
+    // Orphan fitment records do not prove compatibility: require a known vehicle.
+    const linked = Boolean(linkedFitments.get(p.id)?.size) ||
+      applications.some((a) => knownModels.has(a.model_id));
     const makes = new Set(linkedFitments.get(p.id) ?? []);
     for (const app of applications) { const make = modelBrands.get(app.model_id); if (make) makes.add(make); }
     const priorityMakes = SEO_PRIORITY_MAKES.filter((make) => makes.has(make));
