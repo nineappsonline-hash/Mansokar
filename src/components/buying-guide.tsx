@@ -149,8 +149,8 @@ export async function BuyingGuide({
         {focusedMake && linkedProducts.length === 0 && (
           <p role="status">
             {locale === "ar"
-              ? "مفيش روابط قطع مؤكدة مرتبطة بموديلات الدليل في العينة الحالية. ابعت بيانات عربيتك ورقم القطعة عشان نراجع التوافق قبل الطلب."
-              : "No confirmed model/part links for this guide were found in the current sample. Send your vehicle details and part reference for a compatibility review."}
+              ? "العينة الحالية ما فيهاش روابط منتجات مؤكدة للموديلات دي. تقدر تتصفح صفحة الموديل، أو تبعت بيانات عربيتك ورقم القطعة للمراجعة قبل الطلب."
+              : "The current product sample has no verified item links for these models. Browse the model page or send your vehicle details and part reference for a compatibility review."}
             {" "}
             <Link href={`/${locale}/request-part`}>
               {locale === "ar" ? "اطلب مراجعة القطعة" : "Request a part review"}
