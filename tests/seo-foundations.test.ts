@@ -28,6 +28,7 @@ import { duplicateProductReview } from "../src/lib/duplicate-product-audit";
 import { publicProductSlug } from "../src/lib/public-product";
 import { DUPLICATE_PRODUCT_ALIASES, LEGACY_DUPLICATE_PRODUCT_SLUGS, duplicateProductRedirectPath, isDuplicateProductAlias, canonicalProductId } from "../src/lib/duplicate-product-aliases";
 import { canonicalCartItems } from "../src/lib/cart";
+import { targetModel, brandModelBuyingNotes } from "../src/lib/vehicle-coverage";
 import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName, filterSeoRemediationRows } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
@@ -36,6 +37,29 @@ const product = {
   specs: {},
   name: { ar: "فلتر زيت", en: "Oil filter" },
 };
+test("published Opel model pages get curated non-generic fitment notes and live model counts", () => {
+  const published = [
+    { slug: "grandland-x", name: { ar: "جراند لاند", en: "Grandland X" } },
+    { slug: "crossland-x", name: { ar: "كروس لاند", en: "Crossland X" } },
+    { slug: "mokka", name: { ar: "موكا", en: "Mokka" } },
+  ];
+  const notes = brandModelBuyingNotes("opel", published);
+  assert.equal(notes.length, 3);
+  for (const model of published) {
+    const n = targetModel("opel", model.slug)?.note;
+    assert.ok(n?.ar.length && n.en.length);
+    assert.ok(notes.some((x) => x.slug === model.slug));
+  }
+  assert.equal(targetModel("opel", "fake-model"), undefined);
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  const cards = readFileSync("src/components/model-year-cards.tsx", "utf8");
+  assert.ok(page.includes("cachedModelCategoryTotals(brand.slug, slug, [])"));
+  assert.ok(page.includes("publishedProductCount: modelInventory.get(slug)"));
+  assert.ok(cards.includes("typeof model.publishedProductCount"));
+  assert.ok(cards.includes("No parts currently listed for this model"));
+  assert.ok(page.includes("return [slug, undefined] as const"));
+});
+
 test("duplicate product aliases redirect old SEO URLs to stable canonical products without affecting order IDs", () => {
   const entries = Object.entries(DUPLICATE_PRODUCT_ALIASES);
   assert.equal(entries.length, 119);
