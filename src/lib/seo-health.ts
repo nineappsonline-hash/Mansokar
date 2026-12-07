@@ -23,7 +23,7 @@ export function seoRemediationPriority(input: {
  * guessing the missing part name or rewriting canonical product URLs. */
 export function genericCatalogName(name: string) {
   const normalized = name.normalize("NFKC").trim().toLocaleLowerCase()
-    .replace(/[\\s._–—-]+/g, " ");
+    .replace(/[\s._–—-]+/g, " ");
   return new Set([
     "genuine parts", "genuine part", "spare parts", "spare part",
     "قطع غيار", "قطع غيار اصلية", "قطع غيار أصلية",
