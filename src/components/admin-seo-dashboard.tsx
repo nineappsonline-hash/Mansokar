@@ -6,6 +6,8 @@ const issueLabels: Record<string, string> = {
   generic_product_name: "اسم منتج عام وغير وصفي",
   missing_arabic_name: "اسم عربي ناقص أو غير مترجم",
   missing_english_translation: "ترجمة إنجليزية ناقصة",
+  demo_product: "منتج تجريبي — غير مؤهل للفهرسة",
+  not_published: "المنتج غير منشور",
   missing_manufacturer: "الشركة المصنعة غير مسجلة — تمنع فهرسة المنتج",
   missing_mpn: "رقم القطعة ناقص",
   missing_photos: "بدون صور صالحة",
@@ -28,6 +30,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
   const [q, setQ] = useState(""),
     [issue, setIssue] = useState(""),
     [priority, setPriority] = useState(""),
+    [indexability, setIndexability] = useState("all"),
     [make, setMake] = useState("priority"),
     [page, setPage] = useState(1);
   const filtered = rows.filter(
@@ -35,6 +38,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
       (r.name + " " + r.sku).toLowerCase().includes(q.toLowerCase()) &&
       (!issue || r.issues.includes(issue)) &&
       (!priority || r.priority === priority) &&
+      (indexability === "all" || (indexability === "blocked_ar" && r.indexingBlockersAr.length > 0) || (indexability === "blocked_en" && r.indexingBlockersEn.length > 0) || (indexability === "eligible_ar" && r.eligibleAr)) &&
       (make === "all" || (make === "priority" ? r.priorityMakes.length > 0 :
         make === "unassigned" ? r.priorityMakes.length === 0 : r.priorityMakes.includes(make as typeof SEO_PRIORITY_MAKES[number]))),
   );
@@ -83,6 +87,12 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
             ))}
           </select>
         </label>
+        <label>أهلية الفهرسة<select value={indexability} onChange={(e) => { setIndexability(e.target.value); setPage(1); }}>
+          <option value="all">كل الحالات</option>
+          <option value="blocked_ar">مستبعد من الفهرسة بالعربي حسب بيانات المنتج</option>
+          <option value="blocked_en">مستبعد من الفهرسة بالإنجليزي حسب بيانات المنتج</option>
+          <option value="eligible_ar">مؤهل للفهرسة بالعربي حسب بيانات المنتج</option>
+        </select></label>
         <label>
           أولوية الإصلاح
           <select value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}>
@@ -146,9 +156,14 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
             </p>
             <p style={{ overflowWrap: "anywhere" }}>{r.canonical}</p>
             <p>
-              Locale eligibility: Arabic {r.eligibleAr ? "yes" : "no"} · English{" "}
-              {r.eligibleEn ? "yes" : "no"}. Final indexability also depends on
-              launch approval and public host configuration.
+              أهلية الصفحة حسب بيانات المنتج: عربي {r.eligibleAr ? "مؤهل" : "غير مؤهل"} · إنجليزي{" "}
+              {r.eligibleEn ? "مؤهل" : "غير مؤهل"}.
+            <br />
+            أسباب استبعاد العربي: {r.indexingBlockersAr.map(issueLabel).join(" · ") || "لا توجد عوائق في بيانات المنتج"}
+            <br />
+            أسباب استبعاد الإنجليزي: {r.indexingBlockersEn.map(issueLabel).join(" · ") || "لا توجد عوائق في بيانات المنتج"}
+            <br />
+            هذا فحص لبيانات المنتج فقط؛ حالة Google الفعلية تعتمد أيضًا على إعدادات النشر وHTTP headers وزحف Google.
             </p>
           </details>
           <div className="admin-nav">
