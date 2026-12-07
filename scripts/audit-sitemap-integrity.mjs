@@ -63,8 +63,9 @@ try {
       else seen.add(page);
     }
   }
-  const allUrls = [...seen];
-  // A sorted URL sample is reproducible between runs and covers the whole catalog's URL space.
+  if (!seen.size) errors.push("No indexable URLs found in any sitemap group");
+  const allUrls = [...seen].sort();
+  // Sort before stratified sampling for reproducible coverage of the sitemap URL space.
   const chosen = allUrls.length <= maxUrls
     ? allUrls
     : Array.from({ length: maxUrls }, (_, index) => allUrls[Math.floor(index * allUrls.length / maxUrls)]);
