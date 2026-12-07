@@ -55,7 +55,7 @@ test("make hub only links real non-duplicate model category pages with published
     inventory: new Map([
       ["astra-j", { modelTotal: 25,
         categoryTotals: { brakes: 7, engine: 4, empty: 0 } }],
-      ["mokka", { modelTotal: 0, categoryTotals: { brakes: 0 } }],
+      ["mokka", { modelTotal: 0, categoryTotals: { brakes: 0, engine: 0, empty: 0 } }],
     ]),
   });
   assert.equal(groups.length, 1);
