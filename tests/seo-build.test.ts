@@ -885,7 +885,9 @@ test("buying guides use bounded published product candidates rather than full in
   assert.ok(guide.includes("catalog({ limit: 96 })"));
   assert.ok(guide.includes("unstable_cache("));
   assert.ok(guide.includes("revalidate: 120"));
-  assert.ok(guide.includes("modelIdsWithYears"));
+  assert.ok(guide.includes("modelIdsWithPublishedParts"));
+  assert.ok(guide.includes("readApplications(p.specs).map((application) => application.model_id)"));
+  assert.ok(!guide.includes("application.years.length > 0"));
   assert.ok(!guide.includes("catalog({ all: true })"));
 });
 
@@ -1499,4 +1501,11 @@ test("vehicle landing snippets explain identifiers, EGP prices and unverified fi
   assert.ok(page.includes("Compare part numbers, makers and displayed EGP prices"));
   assert.ok(page.includes("الجيل والموتور والتوافق قبل الطلب"));
   assert.ok(page.includes("verify model year, generation, engine and fitment before ordering"));
+});
+
+test("vehicle model pages link to appropriate part-number and brake buying guides", () => {
+  const content = readFileSync("src/components/model-search-content.tsx", "utf8");
+  assert.ok(content.includes("guides/oem-and-manufacturer-part-numbers"));
+  assert.ok(content.includes("guides/choose-brake-pads"));
+  assert.ok(content.includes("/فرامل|brake/i.test(categoryName)"));
 });
