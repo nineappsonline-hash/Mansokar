@@ -5,18 +5,25 @@ import { SEO_PRIORITY_MAKES, type SeoHealthRow } from "@/lib/seo-health";
 export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
   const [q, setQ] = useState(""),
     [issue, setIssue] = useState(""),
+    [priority, setPriority] = useState(""),
     [make, setMake] = useState("priority"),
     [page, setPage] = useState(1);
   const filtered = rows.filter(
     (r) =>
       (r.name + " " + r.sku).toLowerCase().includes(q.toLowerCase()) &&
       (!issue || r.issues.includes(issue)) &&
+      (!priority || r.priority === priority) &&
       (make === "all" || (make === "priority" ? r.priorityMakes.length > 0 :
         make === "unassigned" ? r.priorityMakes.length === 0 : r.priorityMakes.includes(make as typeof SEO_PRIORITY_MAKES[number]))),
   );
   const issues = [...new Set(rows.flatMap((r) => r.issues))].sort();
   const urgent = (r: SeoHealthRow) => ["missing_photos", "unknown_compatibility", "missing_mpn", "invalid_price"].filter((issue) => r.issues.includes(issue)).length;
-  const ordered = [...filtered].sort((a, b) => urgent(b) - urgent(a) || b.issues.length - a.issues.length);
+  const ordered = [...filtered].sort((a, b) =>
+    ({ P1: 0, P2: 1, P3: 2 })[a.priority] -
+    ({ P1: 0, P2: 1, P3: 2 })[b.priority] ||
+    urgent(b) - urgent(a) ||
+    b.issues.length - a.issues.length,
+  );
   const frequentIssues = issues.map((name) => ({ name, count: filtered.filter((r) => r.issues.includes(name)).length })).filter((i) => i.count).sort((a,b) => b.count - a.count);
   return (
     <section className="panel stack">
@@ -54,6 +61,15 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
             ))}
           </select>
         </label>
+        <label>
+          أولوية الإصلاح
+          <select value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}>
+            <option value="">كل الأولويات</option>
+            <option value="P1">P1 · مشاكل أساسية</option>
+            <option value="P2">P2 · تحسينات المحتوى</option>
+            <option value="P3">P3 · باقي المنتجات</option>
+          </select>
+        </label>
         <a className="button secondary" href="/api/admin-seo-report">
           Export SEO audit CSV
         </a>
@@ -76,7 +92,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
           </h3>
           <p dir="rtl">الماركات المرتبطة: {r.priorityMakes.join(" · ") || "غير مرتبطة بالماركات الأربع"}</p>
           <p>
-            {r.score}/100 completeness · {r.status} · {r.photoCount} photos ·
+            {r.priority} · {r.score}/100 completeness · {r.status} · {r.photoCount} photos ·
             Last content update: {r.updatedAt || "unknown for legacy records"}
           </p>
           <p>
