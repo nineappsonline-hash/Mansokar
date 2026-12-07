@@ -1458,6 +1458,22 @@ test("weekly sitemap integrity audit exists on production and reports honest par
   assert.ok(liveWorkflow.includes('SEO_SWEEP_SIZE: "90"'));
 });
 
+test("GSC-priority product metadata is continuously checked on canonical live pages", () => {
+  const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
+  for (const id of [
+    "051ea3e7-bd79-4468-909e-fba534d128ef",
+    "3c6a9936-e039-415c-ab64-c6ba9ee855ba",
+    "42725f15-86e7-4bed-bf04-daf1c0526a93",
+    "c4c0ce8c-7060-4591-9e4e-64650dfc7f15",
+    "44e8e971-c0d3-4578-a1aa-9dd7ef07d4fa",
+    "ade32b1e-7b8d-429f-b0fc-c443f23be16b",
+  ]) assert.ok(audit.includes(`"${id}"`), id);
+  assert.ok(audit.includes("const metadataPriorityIds = new Set"));
+  assert.ok(audit.includes("!title.includes(reference)"));
+  assert.ok(audit.includes("!description.includes(reference)"));
+  assert.ok(audit.includes("Priority product search title or description missing reference"));
+});
+
 test("daily SEO monitor rotates product schema samples without extending deployment smoke", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
   const workflow = readFileSync(".github/workflows/mopc-seo-crawl-audit.yml", "utf8");
