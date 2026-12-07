@@ -26,7 +26,8 @@ import {
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
 import { duplicateProductReview } from "../src/lib/duplicate-product-audit";
 import { publicProductSlug } from "../src/lib/public-product";
-import { DUPLICATE_PRODUCT_ALIASES, duplicateProductRedirectPath, isDuplicateProductAlias } from "../src/lib/duplicate-product-aliases";
+import { DUPLICATE_PRODUCT_ALIASES, LEGACY_DUPLICATE_PRODUCT_SLUGS, duplicateProductRedirectPath, isDuplicateProductAlias, canonicalProductId } from "../src/lib/duplicate-product-aliases";
+import { canonicalCartItems } from "../src/lib/cart";
 import { csvReport, seoHealthRows, seoRemediationPriority, sortedSeoRemediationRows, usableImageReference, genericCatalogName, filterSeoRemediationRows } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
@@ -49,6 +50,24 @@ test("duplicate product aliases redirect old SEO URLs to stable canonical produc
       `/en/products/${canonicalSlug}`);
     assert.equal(isDuplicateProductAlias(id), true);
   }
+  for (const [oldSlug, canonicalSlug] of Object.entries(LEGACY_DUPLICATE_PRODUCT_SLUGS)) {
+    assert.equal(duplicateProductRedirectPath("/ar/products/" + oldSlug),
+      "/ar/products/" + canonicalSlug);
+  }
+  assert.ok(Object.keys(LEGACY_DUPLICATE_PRODUCT_SLUGS).length >= 119);
+  const [oldId, canonicalSlug] = entries[0];
+  const newId = canonicalSlug.slice(-36);
+  assert.equal(canonicalProductId(oldId), newId);
+  assert.equal(canonicalProductId(newId), newId);
+  const migrated = canonicalCartItems([
+    { id: oldId, qty: 2 }, { id: newId, qty: 3 },
+    { id: oldId, qty: 1 }, { id: "unrelated", qty: 1 },
+  ]);
+  assert.deepEqual(migrated, [{ id: newId, qty: 6 }, { id: "unrelated", qty: 1 }]);
+  const action = readFileSync("src/app/api/[action]/route.ts", "utf8");
+  const checkout = readFileSync("src/components/checkout-form.tsx", "utf8");
+  assert.ok(action.includes("p_items: migratedItems"));
+  assert.ok(checkout.includes("items: readCanonicalCart()"));
   assert.equal(duplicateProductRedirectPath("/ar/products/unrelated"), null);
   assert.equal(duplicateProductRedirectPath("/admin"), null);
   assert.equal(duplicateProductRedirectPath("/api/cart"), null);
