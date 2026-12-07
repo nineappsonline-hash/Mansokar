@@ -920,3 +920,236 @@ html { scroll-padding-top: 96px; }
     max-height: none !important;
   }
 }
+
+
+/* Catalog filters: an accessible collapsed button on ALL viewports. */
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-drawer {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 12px 0 18px;
+  border: 0;
+  background: transparent;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 11px 18px;
+  border: 1px solid #192f42;
+  border-radius: 11px;
+  background: #142333;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+  box-shadow: 0 5px 14px #14233319;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger::-webkit-details-marker {
+  display: none;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger:hover {
+  background: #2b4356;
+  color: #fff;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger:focus-visible {
+  outline: 3px solid #c6b494;
+  outline-offset: 3px;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger > svg:last-child {
+  transition: transform .2s ease;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-drawer[open] .catalog-filter-trigger > svg:last-child {
+  transform: rotate(180deg);
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-drawer > .premium-catalog-filters {
+  margin-top: 12px;
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-drawer {
+    margin: 10px 0 14px;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+}
+/* Mobile horizontal product cards: same photo/details/purchase column order
+   as desktop, resized so a single card fits without horizontal scrolling. */
+@media (max-width: 760px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .product-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+    width: 100%;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .product-grid > div {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .product-grid > div > .premium-product-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 27%) minmax(0, 43%) minmax(0, 30%) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    grid-template-areas: "photo details footer" !important;
+    gap: 0 !important;
+    width: 100% !important;
+    height: 150px !important;
+    min-height: 150px !important;
+    max-height: 150px !important;
+    padding: 5px !important;
+    align-items: center !important;
+    overflow: hidden !important;
+    border-radius: 11px !important;
+    box-sizing: border-box;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="media"] {
+    grid-area: photo !important;
+    width: 100% !important;
+    height: 138px !important;
+    min-height: 0 !important;
+    max-height: 138px !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    background: #f7f8fa !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="media"] > .product-art {
+    height: 138px !important;
+    min-height: 0 !important;
+    max-height: 138px !important;
+    width: 100% !important;
+    padding: 3px !important;
+    background: #f7f8fa !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="media"] > .product-art img {
+    display: block !important;
+    height: 100% !important;
+    max-height: 130px !important;
+    width: 100% !important;
+    object-fit: contain !important;
+    transform: none !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="details"] {
+    grid-area: details !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 6px 7px !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="title"] {
+    font-size: clamp(11px, 3.1vw, 15px) !important;
+    font-weight: 800 !important;
+    line-height: 1.4 !important;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] {
+    font-size: 10px !important;
+    gap: 3px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="partNumber"] {
+    display: none !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="vehicles"] {
+    margin: 2px 0 0 !important;
+    padding: 5px 0 0 !important;
+    border-top: 1px solid #e8edf0 !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="vehicleMark"] {
+    width: 18px !important;
+    height: 18px !important;
+    flex-basis: 18px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="vehicleMark"] img {
+    max-width: 18px !important;
+    max-height: 18px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="vehicleName"] strong {
+    font-size: 10px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="vehicleYears"] {
+    font-size: 9px !important;
+    padding: 1px 3px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="footer"] {
+    grid-area: footer !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    height: calc(100% - 10px) !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    margin: 5px 0 !important;
+    padding: 5px 5px !important;
+    border: 0 !important;
+    border-inline-start: 1px solid #dfe6eb !important;
+    text-align: center !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="footer"] [class*="price"] {
+    font-size: clamp(13px, 3.8vw, 18px) !important;
+    line-height: 1.35 !important;
+    text-align: center !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="footer"] .purchase-controls,
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="footer"] .purchase-buttons {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card > [class*="footer"] .purchase-buy {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: auto !important;
+    padding: 6px 3px !important;
+    font-size: clamp(9px, 2.5vw, 12px) !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="quickAdd"] {
+    bottom: 4px !important;
+    inset-inline-end: 4px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="quickAdd"] .purchase-add {
+    width: 29px !important;
+    height: 29px !important;
+    min-width: 29px !important;
+    min-height: 29px !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card .favorite-toggle {
+    top: 7px !important;
+    inset-inline-end: auto !important;
+    inset-inline-start: 7px !important;
+    width: 27px !important;
+    height: 27px !important;
+    min-height: 27px !important;
+  }
+}
+@media (max-width: 365px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .product-grid > div > .premium-product-card {
+    grid-template-columns: minmax(0, 25%) minmax(0, 43%) minmax(0, 32%) !important;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="vehicleYears"] {
+    display: none !important;
+  }
+}
