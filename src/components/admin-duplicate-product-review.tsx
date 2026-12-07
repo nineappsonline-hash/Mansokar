@@ -36,6 +36,7 @@ export async function AdminDuplicateProductReview() {
         <strong>مجموعات تحتاج مراجعة: {report.duplicateGroups}</strong>
         <strong>السجلات داخل المجموعات: {report.productRecords}</strong>
         <strong>مجموعات بها اختلافات: {report.groupsWithCatalogDifferences}</strong>
+        <strong>مجموعات تم توحيد روابطها للبحث: {report.groupsWithSeoRedirects}</strong>
         <strong>مجموعات لها طلبات سابقة: {report.groupsWithHistoricalOrderReferences}</strong>
         <strong>مجموعات مرتبطة بسلات محفوظة: {report.groupsWithSavedCartReferences}</strong>
       </div>
@@ -50,6 +51,8 @@ export async function AdminDuplicateProductReview() {
             {report.groups.slice(0, 100).map((group) => <tr key={group.groupKey}>
               <td><strong>{group.manufacturer}</strong><br /><bdi dir="ltr">{group.partNumber}</bdi></td>
               <td>
+                {group.seoRedirectActive ? "✅ تم توحيد روابط المجموعة لمحركات البحث" : "لم يتم توحيد روابط المجموعة بعد"}
+                <br />
                 {group.differences.length ? group.differences.join(" · ") : "لا توجد اختلافات تجارية في الحقول المفحوصة"}
                 <br /><strong>السجل الأساسي المقترح:</strong> <bdi dir="ltr">{group.suggestedPrimarySku}</bdi>
                 <br /><small>{group.suggestedPrimaryReason === "historical_order_reference"
