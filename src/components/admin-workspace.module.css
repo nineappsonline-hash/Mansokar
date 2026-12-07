@@ -1177,3 +1177,31 @@
   .workspace:not(.signIn) .navGroup a,
   .workspace:not(.signIn) .newProduct { transition: none; transform: none; }
 }
+
+
+/* Final login readability review — compact but readable on mobile. */
+.signInNote {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #536579;
+  margin-top: 17px;
+}
+.signInForm label {
+  font-size: 14px;
+  font-weight: 700;
+}
+.signInForm input {
+  font-size: 16px;
+  min-height: 44px;
+}
+.signInForm button[type="submit"] {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 800;
+}
+@media(max-width:760px){
+  .signInIntro h1 {font-size:clamp(29px,8vw,36px);line-height:1.3;letter-spacing:0}
+  .signInIntro {padding:22px 20px;}
+  .signInForm {padding:20px 16px;}
+  .signInNote {font-size:12px;align-items:flex-start}
+}
