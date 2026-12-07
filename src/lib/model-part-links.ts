@@ -30,6 +30,11 @@ export type ModelPartLink = {
   href: string;
   label: string;
   number: string;
+  /** Verified EGP listing price; absent for free/unknown-price items. */
+  price?: number;
+  /** Original price only when there is a genuine lower current sale. */
+  originalPrice?: number;
+  orderable: boolean;
 };
 
 /**
@@ -59,10 +64,18 @@ export function modelPartLinks(
     const href = `/${locale}/products/${slug}`;
     if (seen.has(href)) continue;
     seen.add(href);
+    const listedPrice = Number.isFinite(part.price) && part.price > 0
+      ? part.price : undefined;
+    const realSale = listedPrice !== undefined && part.sale !== null &&
+      Number.isFinite(part.sale) && part.sale > 0 && part.sale < listedPrice
+      ? part.sale : undefined;
     links.push({
       href,
       label: `${name} · ${part.manufacturer} · ${number}`,
       number,
+      price: realSale ?? listedPrice,
+      originalPrice: realSale !== undefined ? listedPrice : undefined,
+      orderable: Boolean(part.orderable && (realSale ?? listedPrice) !== undefined),
     });
     if (links.length >= limit) break;
   }
