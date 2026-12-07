@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { addCartItem } from "@/lib/cart";
+import { trackCommerceEvent } from "./commerce-funnel-tracker";
 import { partArt } from "@/lib/visuals";
 import { money, type Locale, type Product, type Vehicle } from "@/lib/catalog";
 import type { CarContext } from "@/lib/public-product";
@@ -86,6 +87,7 @@ export function ProductActions({
                     }
                   : undefined,
             );
+            trackCommerceEvent("add_to_cart", { product_id: product.id, quantity: qty });
             setAdded(true);
           } catch {
             setMessage(t(locale).cartStorageError);
