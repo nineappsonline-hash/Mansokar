@@ -158,7 +158,7 @@ export default async function Admin({
     );
   } else if (module === "reports") {
     content = <AdminReports module={module} from={from} to={to} />;
-  } else if (module === "seo") content = <AdminSeo />;
+  } else if (module === "seo") content = <AdminSeo view={view} />;
   else if (module === "analytics") {
     const { data, error } = await db
       .from("analytics_events")
