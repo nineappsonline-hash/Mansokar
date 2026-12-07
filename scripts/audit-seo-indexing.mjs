@@ -150,9 +150,14 @@ const xmlImageUrls = [...new Set(
   [...sitemapProducts.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)]
     .map((match) => match[1].replaceAll("&amp;", "&")),
 )];
-const sampledImageUrls = xmlImageUrls.filter((value) => {
+const safeImageUrls = xmlImageUrls.filter((value) => {
   try { return trustedImageHost(new URL(value)); } catch { return false; }
-}).slice(0, 6);
+});
+// Sample across the entire image sitemap instead of only its earliest SKUs.
+const imageSampleSize = Math.min(12, safeImageUrls.length);
+const sampledImageUrls = Array.from({ length: imageSampleSize }, (_, index) =>
+  safeImageUrls[Math.floor(index * safeImageUrls.length / imageSampleSize)],
+);
 if (xmlImageUrls.length && !sampledImageUrls.length)
   fail("image sitemap sample", "No image URLs on recognized public media hosts");
 for (const [index, url] of sampledImageUrls.entries()) {
