@@ -83,18 +83,32 @@ await Promise.all(Array.from({ length: Math.min(3, selected.length) }, async () 
 }));
 // Detect exact metadata duplication among successful pages in the same
 // sample. These are review flags, not automatic claims of duplicate products.
+const duplicateTitleGroups = [];
 for (const field of ["title", "description"]) {
-  const counts = new Map();
+  const groups = new Map();
   for (const row of result) {
     if (row.status !== 200 || !row[field]) continue;
     const normalized = normalize(row[field]);
     if (normalized.length < 15) continue;
-    counts.set(normalized, (counts.get(normalized) || 0) + 1);
+    const group = groups.get(normalized) || [];
+    group.push(row);
+    groups.set(normalized, group);
   }
-  for (const row of result) {
-    if (row.status !== 200 || !row[field]) continue;
-    if ((counts.get(normalize(row[field])) || 0) > 1)
+  for (const [value, group] of groups) {
+    if (group.length < 2) continue;
+    for (const row of group)
       row.issues.push(field === "title" ? "duplicate_meta_title" : "duplicate_meta_description");
+    if (field === "title") {
+      const references = [...new Set(group.map((r) =>
+        [normalize(r.brand || ""), normalize(r.mpn || "")].join("|")))];
+      const classification = references.length === 1
+        ? "same_recorded_mpn_review" : "different_recorded_mpn_title_collision";
+      duplicateTitleGroups.push({
+        title: group[0].title, count: group.length, classification,
+        references: group.map((r) => ({ url:r.url, sku:r.sku, mpn:r.mpn, brand:r.brand })),
+      });
+      for (const row of group) row.issues.push(classification);
+    }
   }
 }
 const issues = result.flatMap((r) => r.issues);
@@ -104,6 +118,7 @@ const review = result.filter((r) => r.issues.length).sort((a, b) =>
   Number(b.issues.includes("generic_product_name")) - Number(a.issues.includes("generic_product_name")) ||
   b.issues.length - a.issues.length || a.url.localeCompare(b.url));
 const report = { checkedAt:new Date().toISOString(), totalArabicProducts:urls.length,
+  duplicateTitleGroups,
   sampled: selected.length, prioritizedGenericSlugs: priority.length,
   complete: urls.length === selected.length,
   counts, results:result, note:"Public page data only; verify item identity and fitment with merchant before editing." };
@@ -116,5 +131,7 @@ const table = [["url","name","brand","mpn","sku","title","description","http_sta
 writeFileSync(csvOutput, "\ufeff" + table.map((row) => row.map(cell).join(",")).join("\r\n"));
 console.log(JSON.stringify({ checkedAt:report.checkedAt, totalArabicProducts:urls.length,
   sampled:selected.length, prioritizedGenericSlugs:priority.length, reviewRows:review.length, counts,
+  duplicateTitleGroups:duplicateTitleGroups.length,
+  duplicateTitleGroupsPreview:duplicateTitleGroups.slice(0, 10).map((g) => ({ title:g.title, count:g.count, classification:g.classification, references:g.references.slice(0,4) })),
   sampleReview:review.slice(0, 15).map((r) => ({url:r.url,name:r.name,mpn:r.mpn,issues:r.issues})) }, null, 2));
 if (!urls.length) process.exitCode = 1;
