@@ -1309,3 +1309,25 @@ html { scroll-padding-top: 96px; }
     padding: 0 !important;
   }
 }
+
+
+/* Win over older responsive media rules that capped the image at 142/130px. */
+.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .product-grid > div > .premium-product-card > [class*="media"] > .product-art > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
+  scale: none !important;
+}
+@media (hover: hover) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .product-grid > div > .premium-product-card:hover > [class*="media"] > .product-art > img {
+    transform: none !important;
+    scale: none !important;
+  }
+}
