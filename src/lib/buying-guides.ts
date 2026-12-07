@@ -273,4 +273,86 @@ export const buyingGuides = [
       { heading: text("لو المنتج مش مرتبط بموديلك", "If the model has no confirmed listing"), body: text("لو البحث على الموقع مش مظهرش قطعة مؤكدة لبيجو بتاعتك، جهّز رقم القطعة وبيانات العربية واستخدم طلب قطعة غير متوفرة. غياب قطعة عن كتالوج المتجر مش معناه إنها غير موجودة في السوق، ومش مبرر لشراء قطعة بدون تحقق.", "If the catalog shows no confirmed product for your Peugeot, prepare the part reference and vehicle details and use the part request form. Absence from this store's catalog does not prove the part is unavailable elsewhere and should not lead to ordering an unverified alternative.") },
     ],
   },
+  {
+    slug: "oem-and-manufacturer-part-numbers",
+    title: text(
+      "رقم OEM ورقم الشركة المصنعة: إزاي تدور على قطعة الغيار؟",
+      "OEM vs manufacturer part numbers: how to find a spare part",
+    ),
+    description: text(
+      "افهم الفرق بين رقم قطعة العربية ورقم الشركة المنتجة للبديل، وإزاي تستخدم الأرقام مع بيانات شيفروليه وأوبل وبيجو وMG.",
+      "Learn the difference between vehicle OEM references and aftermarket manufacturer numbers, and how to verify a match before ordering.",
+    ),
+    sections: [
+      {
+        heading: text("يعني إيه رقم OEM؟", "What is an OEM reference?"),
+        body: text(
+          "رقم OEM بيكون مرجع مستخدم في كتالوج الشركة المصنّعة للعربية لتحديد قطعة أو إصدار منها. الرقم وحده مش إثبات إن القطعة اللي بتشتريها أصلية، وممكن الشركة تغيّره أو تستبدله برقم أحدث. راجع مصدر الرقم ونوع العربية وتجهيزاتها قبل الطلب.",
+          "An OEM reference is an identifier used in a vehicle manufacturer's parts catalog for a particular part or revision. The number alone is not proof that the item offered is genuine. References can be superseded, so verify the source and exact vehicle configuration.",
+        ),
+      },
+      {
+        heading: text("إيه رقم الشركة المصنعة للقطعة؟", "What is an aftermarket manufacturer number?"),
+        body: text(
+          "الشركة اللي بتصنع قطعة بديلة ممكن تديها رقم خاص بيها مختلف عن رقم OEM. ممكن كتالوج المورد يذكر الأرقام المتبادلة كمرجع للبحث، لكن وجود رقم متقاطع مش ضمان للتوافق مع كل موتور أو جيل أو سنة.",
+          "An aftermarket manufacturer can assign its own part number, different from the vehicle OEM reference. Supplier catalogs may publish cross-references, but a shared reference is not confirmation of fitment across every engine, generation or model year.",
+        ),
+      },
+      {
+        heading: text("أبحث وأطابق إزاي؟", "How do I search and verify a match?"),
+        body: text(
+          "ابدأ برقم القطعة القديمة إن كان واضح، واكتبه من غير ما تفترض إن كل الشرطات أو الحروف ملهاش أهمية. راجع ماركة القطعة، الموديل والجيل والموتور وسنة الصنع ومكان التركيب. لو فيه اختلاف بين الأرقام، اطلب تأكيد من كتالوج معتمد أو من فريق المتجر قبل الدفع.",
+          "Start with the number printed on the removed part, if legible. Preserve letters and separators until the manufacturer's formatting rules are known. Compare part maker, vehicle model, generation, engine, year and fitting position. Resolve conflicting references using authoritative catalog information or store review before purchase.",
+        ),
+      },
+      {
+        heading: text("ماذا لو الرقم مش موجود؟", "What if the part number is missing?"),
+        body: text(
+          "ابعت بيانات العربية ورقم الشاسيه بشكل خاص فقط لو مطلوب، وصور واضحة للقطعة والملصق والوصلات. ما تختارش قطعة لمجرد إن صورتها شبه القديمة، وما تعتبرش أي توافق غير موثق مؤكد.",
+          "Provide the vehicle configuration and clear images of the part, labels and connectors; share a VIN privately only when needed. Similar appearance does not establish compatibility, and an unverified match should remain unconfirmed.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "choose-brake-pads",
+    title: text(
+      "إزاي تختار تيل الفرامل المناسب لعربيتك؟",
+      "How to choose compatible brake pads for your car",
+    ),
+    description: text(
+      "قبل ما تشتري تيل فرامل، راجع نوع الطقم، المحور، رقم القطعة ومواصفات العربية بدل الاعتماد على اسم الموديل بس.",
+      "Check axle, part number, vehicle configuration and package contents before choosing brake pads.",
+    ),
+    sections: [
+      {
+        heading: text("تيل أمامي ولا خلفي؟", "Front or rear brake pads?"),
+        body: text(
+          "حدد الأول هل محتاج تيل أمامي ولا خلفي؛ الطقمين مش بالضرورة نفس المقاس أو الشكل. راجع محتويات العبوة وهل السعر لطقم كامل ولا جزء منه، وقارن رقم القطعة قبل ما تطلب.",
+          "Identify whether you need front or rear pads. Sets are not necessarily interchangeable. Check package quantity, whether the price is for a complete axle set, and the manufacturer's part number.",
+        ),
+      },
+      {
+        heading: text("هل الماركة والموديل والسنة كفاية؟", "Are make, model and year enough?"),
+        body: text(
+          "مش دايمًا. بعض العربيات من نفس الموديل والسنة ليها أنظمة فرامل أو مقاسات مختلفة حسب الجيل أو الموتور أو الفئة. لازم التأكد من كتالوج القطعة ومواصفات العربية، وممكن تحتاج بيانات إضافية عن نظام الفرامل.",
+          "Not always. Vehicles sharing a make, model and year may have different braking systems or pad dimensions depending on generation, engine or equipment. Confirm the exact vehicle and brake system with reliable manufacturer data.",
+        ),
+      },
+      {
+        heading: text("أراجع إيه قبل التركيب؟", "What should I check before fitting?"),
+        body: text(
+          "طابق رقم القطعة وشكلها وأبعادها حسب بيانات الشركة المصنعة، وتأكد إن العبوة سليمة ومحتوياتها مطابقة للطلب. ما تعتمدش على تشابه الشكل وحده، وخلي فني مؤهل يفحص نظام الفرامل ويركب القطع المناسبة.",
+          "Match the manufacturer's part number, dimensions and approved application data, and inspect the packaging and supplied components. Appearance alone is insufficient. Have a qualified technician inspect the braking system and fit the correct parts.",
+        ),
+      },
+      {
+        heading: text("لو التوافق مش مؤكد أعمل إيه؟", "What if compatibility is uncertain?"),
+        body: text(
+          "ما تستخدمش التيل قبل التأكد من التوافق. ابعت بيانات العربية ورقم القطعة القديمة لفريق المتجر للمراجعة. معلومات الصفحة للمساعدة في الشراء، ومش بديل عن فحص فني للفرامل.",
+          "Do not install unverified pads. Ask the store to review the vehicle configuration and previous part number. Buying guidance is not a substitute for a professional brake-system inspection.",
+        ),
+      },
+    ],
+  },
 ];
