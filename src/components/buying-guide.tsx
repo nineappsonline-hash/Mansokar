@@ -27,14 +27,17 @@ export async function BuyingGuide({
     vehicleCatalog(),
   ]);
   const eligible = products.filter((p) => eligibleProduct(p, locale));
-  const modelIdsWithYears = new Set(
+  // Model-wide application records deliberately have no years. They are
+  // legitimate saved applications and must not disappear from editorial links.
+  // Do not claim any engine-specific fitment from these model links.
+  const modelIdsWithPublishedParts = new Set(
     eligible.flatMap((p) =>
-      readApplications(p.specs)
-        .filter((application) => application.years.length > 0)
-        .map((application) => application.model_id),
+      readApplications(p.specs).map((application) => application.model_id),
     ),
   );
-  const related = models.filter((model) => modelIdsWithYears.has(model.id));
+  const related = models.filter((model) =>
+    modelIdsWithPublishedParts.has(model.id),
+  );
   return (
     <article className="shell section narrow stack">
       <script
