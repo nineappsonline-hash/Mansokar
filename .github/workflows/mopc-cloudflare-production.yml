@@ -1,0 +1,60 @@
+name: MOPC Cloudflare production deployment
+on:
+  push:
+    branches: ['cloudflare/production-cod']
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'cloudflare.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/mopc-cloudflare-production.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mopc-production-api
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/cloudflare/production-cod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: "2fda69f448335e2fec6e419396108206"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Check credentials and existing production target
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          grep -q 'name: "mopc-production"' cloudflare.config.ts
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "SUPABASE_SECRET_KEY", "PAYMENT_MODE", "COD_ENABLED" ] - [.result.bindings[].name] | length == 0)'
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/deployments" | jq -er '.result.deployments[0].versions[0].version_id' > "$RUNNER_TEMP/previous-worker-version"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:vinext
+      - name: Deploy existing worker through Cloudflare API
+        id: deploy
+        run: npx cf deploy --force
+      - name: Verify production and developer attribution
+        run: |
+          curl -fsSL --max-time 60 https://mopc.store/ar -o "$RUNNER_TEMP/mopc-home.html"
+          grep -q 'https://nineapps.online' "$RUNNER_TEMP/mopc-home.html"
+          curl -fsSL --max-time 30 'https://mopc.store/api/health?ready=1' -o "$RUNNER_TEMP/mopc-health.json"
+          jq -e . "$RUNNER_TEMP/mopc-health.json" >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "SUPABASE_SECRET_KEY", "PAYMENT_MODE", "COD_ENABLED" ] - [.result.bindings[].name] | length == 0)'
+      - name: Restore previous version on failed deployment verification
+        if: failure() && steps.deploy.outcome != 'skipped'
+        run: |
+          VERSION=$(cat "$RUNNER_TEMP/previous-worker-version")
+          jq -n --arg v "$VERSION" '{strategy:"percentage",versions:[{version_id:$v,percentage:100}]}' | curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data-binary @- "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/deployments" | jq -e '.success'
