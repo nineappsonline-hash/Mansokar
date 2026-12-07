@@ -355,4 +355,86 @@ export const buyingGuides = [
       },
     ],
   },
+  {
+    slug: "opel-grandland-crossland-parts-prices",
+    title: text(
+      "أسعار قطع غيار أوبل جراند لاند وكروسلاند: إزاي تقارن صح؟",
+      "Opel Grandland and Crossland spare parts: compare prices and references"
+    ),
+    description: text(
+      "دليل عملي لمقارنة أسعار قطع غيار جراند لاند وكروسلاند في مصر باستخدام أرقام القطع وبيانات السيارة، من غير افتراض إن القطعة تنفع للموديلين.",
+      "Compare Opel Grandland and Crossland parts in Egypt by reference, brand and vehicle configuration without assuming parts fit both models."
+    ),
+    sections: [
+      {
+        heading: text("ابدأ بأوبل جراند لاند ولا كروسلاند؟", "Start with Grandland or Crossland?"),
+        body: text(
+          "جراند لاند وكروسلاند موديلين مختلفين. اختار موديل عربيتك بالضبط وسنة التصنيع والموتور، وبعدين شوف المنتجات المسجلة له في الكتالوج. ظهور قطعة للموديل مش تأكيد إنها مناسبة لكل فئة أو سنة، وتشابه الاسم أو الشركة مش دليل إنها مشتركة بين الموديلين.",
+          "Grandland and Crossland are different models. Select the exact vehicle, year and engine, then browse parts recorded for it. A listing does not prove fitment for every trim or year. A shared manufacturer or similar-looking part does not mean interchangeability."
+        ),
+      },
+      {
+        heading: text("إزاي تقارن السعر بالجنيه المصري؟", "How to compare prices in EGP"),
+        body: text(
+          "قارن نفس رقم القطعة وماركتها ومحتويات العبوة قبل مقارنة السعر. تيل الفرامل اللي بييجي طقم مش زي قطعة مفردة، والقطعة الأمامية مش بالضرورة نفس الخلفية. السعر الظاهر في MOPC مرتبط بالمنتج الحالي؛ تكلفة التوصيل وأي خصم يظهروا حسب الطلب وقت إتمام الشراء.",
+          "Compare identical part references, item makers and pack quantities before comparing prices. A brake-pad kit is not equivalent to a single component; front and rear locations may differ. MOPC displays the product's current price in EGP; check delivery charges and any discount at checkout."
+        ),
+      },
+      {
+        heading: text("ليه رقم القطعة أهم من اسم العربية؟", "Why the part number matters more than the model name"),
+        body: text(
+          "رقم القطعة المسجل على المنتج هو نقطة البداية للمطابقة مع القطعة القديمة أو مستندات العربية. راجع كمان نوع الموتور والفتيس وسنة الإنتاج وموضع التركيب، واطلب تأكيد التوافق لو البيانات مش كافية. ما تشتريش قطعة لمجرد إن البائع كتب عليها جراند لاند أو كروسلاند.",
+          "Use the listed part reference as the starting point and compare it with the original item or vehicle documentation. Also verify engine, gearbox, production year and fitting side. Request a compatibility review if details are incomplete rather than relying on a model name alone."
+        ),
+      },
+      {
+        heading: text("إيه اللي تعمله لو القطعة مش موجودة؟", "What if the required part is not listed?"),
+        body: text(
+          "جهّز اسم الموديل وسنة التصنيع والموتور ورقم القطعة القديمة لو متاح، واطلب مراجعة من فريق MOPC. عدم ظهور منتج لسيارتك لا يعني إن منتج موديل تاني مناسب بديلًا.",
+          "Prepare your make, model, year, engine and the old part reference where available, then request an MOPC part review. No result for your vehicle is not evidence that a part from a different model is a safe substitute."
+        ),
+      },
+    ],
+  },
+  {
+    slug: "chevrolet-captiva-part-number-check",
+    title: text(
+      "قطع غيار شيفروليه كابتيفا: ازاي تطابق رقم القطعة والجيل؟",
+      "Chevrolet Captiva spare parts: checking part numbers and generations"
+    ),
+    description: text(
+      "قبل شراء قطع كابتيفا، اتأكد من الجيل وسنة العربية والموتور ورقم القطعة ومكان التركيب، وقارن السعر بعد التأكد من التطابق.",
+      "Check Captiva generation, model year, engine, part number and fitting location before comparing spare-parts prices."
+    ),
+    sections: [
+      {
+        heading: text("هل كل أجيال كابتيفا بتستخدم نفس القطع؟", "Do all Captiva generations share parts?"),
+        body: text(
+          "مش شرط. موديلات كابتيفا المختلفة ممكن تستخدم قطع وموتورات وتصميمات مختلفة. استخدم سنة التصنيع والجيل الفعلي وبيانات العربية، مش اسم كابتيفا وحده، قبل ما تختار قطعة.",
+          "Not necessarily. Captiva generations may have different engines and components. Identify the exact generation and build year using the vehicle's documentation rather than assuming all Captiva listings are interchangeable."
+        ),
+      },
+      {
+        heading: text("إزاي تستخدم رقم القطعة في البحث؟", "How to search using a part reference"),
+        body: text(
+          "دوّن الرقم الموجود على القطعة القديمة أو العبوة وقارنه برقم المنتج في MOPC. الرقم ممكن يساعدك تميّز بين قطع بنفس الاسم، لكن لازم تراجع تفاصيل الموتور والفتيس ومكان التركيب. لو الرقم مش واضح اطلب مراجعة بدل التخمين.",
+          "Record the number shown on the original part or packaging, then compare it with the reference on MOPC. A part number helps distinguish similarly named components, but verify engine, transmission and fitting position too. If the reference is uncertain, request a review."
+        ),
+      },
+      {
+        heading: text("إيه الفرق بين طقم فرامل وقطعة منفردة؟", "Brake kit versus a single component"),
+        body: text(
+          "تأكد هل المعروض طقم ولا قطعة منفردة، وراجع الأمامي والخلفي واليمين والشمال حسب نوع القطعة. قبل مقارنة الأسعار بالجنيه، طابق ماركة القطعة ورقمها وكمية العبوة؛ اسم فرامل كابتيفا لوحده مش كفاية.",
+          "Check whether the listing is a full kit or a single part, and confirm front/rear and left/right positions when relevant. Compare manufacturer, reference and package quantity before comparing EGP prices. The phrase Captiva brakes alone is insufficient."
+        ),
+      },
+      {
+        heading: text("لو رقم القطعة متغير أو مش موجود؟", "What if the reference changed or is missing?"),
+        body: text(
+          "ممكن تلاقي أرقام بديلة في بعض الكتالوجات، لكن ما تفترضش إن الرقمين متوافقين بدون مرجع موثوق. ابعت رقم القطعة القديمة وبيانات العربية لفريق MOPC للمراجعة قبل الطلب.",
+          "Some catalogs may show alternative references, but do not assume they are interchangeable without reliable documentation. Send the old number and vehicle details to MOPC for a check before ordering."
+        ),
+      },
+    ],
+  },
 ];
