@@ -3,7 +3,7 @@ name: MOPC production SEO crawl smoke audit
 on:
   workflow_dispatch:
   schedule:
-    - cron: "20 5 * * 1"
+    - cron: "20 5 * * *"
 
 permissions:
   contents: read
@@ -11,7 +11,7 @@ permissions:
 jobs:
   live-seo-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,6 +21,7 @@ jobs:
         run: npm run seo:live-audit
         env:
           SEO_BASE_URL: https://mopc.store
+          SEO_SWEEP_SIZE: "90"
           SEO_REPORT_PATH: reports/seo-live.json
       - name: Upload diagnostic JSON (even when checks fail)
         if: always()
