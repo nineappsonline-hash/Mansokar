@@ -1,11 +1,27 @@
 import { requireAdmin } from "@/lib/db";
 import { seoHealthData } from "@/lib/seo-health-data";
-import { csvReport, sortedSeoRemediationRows } from "@/lib/seo-health";
+import { csvReport, sortedSeoRemediationRows, SEO_PRIORITY_MAKES } from "@/lib/seo-health";
 export const dynamic = "force-dynamic";
-export async function GET() {
+export async function GET(request: Request) {
   try {
     await requireAdmin();
-    return new Response(csvReport(sortedSeoRemediationRows(await seoHealthData())), {
+    const params = new URL(request.url).searchParams;
+    const make = params.get("make") || "all";
+    const priority = params.get("priority") || "all";
+    if (!["all", "priority", "unassigned", ...SEO_PRIORITY_MAKES].includes(make) ||
+        !["all", "P1", "P2", "P3"].includes(priority)) {
+      return Response.json({ error: "Invalid SEO report filters" }, {
+        status: 400, headers: { "Cache-Control": "private, no-store" },
+      });
+    }
+    const rows = (await seoHealthData()).filter((row) =>
+      (make === "all" ||
+        (make === "priority" && row.priorityMakes.length > 0) ||
+        (make === "unassigned" && row.priorityMakes.length === 0) ||
+        row.priorityMakes.includes(make as typeof SEO_PRIORITY_MAKES[number])) &&
+      (priority === "all" || row.priority === priority),
+    );
+    return new Response(csvReport(sortedSeoRemediationRows(rows)), {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": 'attachment; filename="mopc-seo-audit.csv"',
