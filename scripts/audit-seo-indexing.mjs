@@ -173,6 +173,39 @@ for (const [index, url] of sampledImageUrls.entries()) {
   });
 }
 
+// Check verified post-deduplication redirects for Google-indexed legacy SKUs.
+// A redirect alone is not enough: its destination must be crawlable and canonical.
+const legacyProductRedirects = [
+  ["ar", "thermostat-gm-p-dd33f9e5-f912-4b77-b474-5114fb4c4192", "thermostat-gm-p-3c6a9936-e039-415c-ab64-c6ba9ee855ba"],
+  ["en", "turbo-intercooler-gm-p-1f840aa9-ea09-4d10-b996-2282152fb18a", "turbo-intercooler-gm-p-42725f15-86e7-4bed-bf04-daf1c0526a93"],
+  ["en", "engine-mount-gm-p-c22fe3b5-9481-438d-b9e4-66934a019674", "engine-mount-gm-p-051ea3e7-bd79-4468-909e-fba534d128ef"],
+];
+for (const [locale, oldSlug, currentSlug] of legacyProductRedirects) {
+  await inspect(`legacy SKU redirect ${oldSlug}`, async () => {
+    const oldPath = `/${locale}/products/${oldSlug}`;
+    const currentPath = `/${locale}/products/${currentSlug}`;
+    const { response } = await fetchPage(oldPath + "?utm_source=seo-audit", "manual");
+    const location = response.headers.get("location");
+    if (response.status !== 308 || !location)
+      throw Error(`Expected HTTP 308 from ${oldPath}; got ${response.status}`);
+    const redirected = new URL(location, origin);
+    if (redirected.origin !== origin || redirected.pathname !== currentPath ||
+        redirected.searchParams.get("utm_source") !== "seo-audit")
+      throw Error(`Wrong redirect target: ${location}`);
+    const { response: target, body } = await fetchPage(currentPath);
+    if (target.status !== 200) throw Error(`Canonical SKU HTTP ${target.status}`);
+    const canonical = linkCanonical(body);
+    if (!canonical || new URL(canonical, origin).href !== origin + currentPath)
+      throw Error(`Canonical SKU has wrong rel=canonical: ${canonical}`);
+    if (hasNoindex(body) || /\\bnoindex\\b/i.test(target.headers.get("x-robots-tag") || ""))
+      throw Error("Canonical SKU is noindex");
+    const products = structuredObjects(body).flatMap(productsIn);
+    if (!products.length || !products.every((product) => product.url === origin + currentPath))
+      throw Error("Canonical SKU Product JSON-LD URL missing or mismatched");
+    pass(`legacy SKU redirect ${oldSlug}`, "308; query preserved; canonical target 200; indexable Product JSON-LD");
+  });
+}
+
 await inspect("Arabic homepage canonical", async () => {
   const { response, body } = await fetchPage("/ar");
   const canonical = linkCanonical(body);
@@ -284,7 +317,7 @@ for (const url of sampleUrls) {
       product.offers.url === url &&
       product.offers.priceCurrency === "EGP" &&
       Number.isFinite(Number(product.offers.price)) &&
-      Number(product.offers.price) >= 0
+      Number(product.offers.price) > 0
     )) throw Error("A Product snippet is missing a valid canonical EGP Offer; check orderability vs markup");
     sampled++;
     pass(label, `200; canonical; indexable; ${products.length} valid Product/Offer EGP snippet(s)`);
