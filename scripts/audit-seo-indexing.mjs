@@ -308,13 +308,21 @@ const effectiveSampleSize = Number.isSafeInteger(requestedSweepSize) &&
   requestedSweepSize >= sampleSize && requestedSweepSize <= 100
   ? requestedSweepSize : sampleSize;
 const sweepDay = Math.floor(Date.now() / 86400000);
-const sweepOffset = unique.length
-  ? ((sweepDay * effectiveSampleSize) % unique.length) : 0;
-const rotatingProductUrls = unique.slice(sweepOffset).concat(unique.slice(0, sweepOffset));
-const sampleUrls = [...new Set([
+const reservedProductUrls = [...new Set([
   ...indexed,
   ...unique.filter((url) => new URL(url).pathname.startsWith("/ar/products/")).slice(0, 2),
   ...unique.filter((url) => new URL(url).pathname.startsWith("/en/products/")).slice(0, 2),
+])];
+// Advance by the *rotating* slots, not by the total including fixed priority
+// checks, or a fresh daily batch leaves unvisited gaps between windows.
+const rotatingSlots = Math.max(1, effectiveSampleSize - Math.min(
+  reservedProductUrls.length, effectiveSampleSize,
+));
+const sweepOffset = unique.length
+  ? ((sweepDay * rotatingSlots) % unique.length) : 0;
+const rotatingProductUrls = unique.slice(sweepOffset).concat(unique.slice(0, sweepOffset));
+const sampleUrls = [...new Set([
+  ...reservedProductUrls,
   ...rotatingProductUrls,
 ])].slice(0, effectiveSampleSize);
 let sampled = 0;
@@ -351,7 +359,7 @@ const report = {
   brandCoverage,
   modelPagesPassed, modelPagesAttempted: modelSample.length,
   productUrlsInSitemap: unique.length,
-  sweepSize: effectiveSampleSize, sweepOffset,
+  sweepSize: effectiveSampleSize, rotatingSlots, sweepOffset,
   eligibleProductSamplesPassed: sampled, eligibleProductSamplesAttempted: sampleUrls.length,
   checks,
 };
