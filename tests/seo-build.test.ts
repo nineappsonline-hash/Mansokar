@@ -1643,8 +1643,12 @@ test("admin SEO CSV route validates filters and protects private catalog report"
   assert.ok(ui.includes('encodeURIComponent(priority || "all")'));
   assert.ok(ui.includes("encodeURIComponent(issue)"));
   assert.ok(ui.includes("encodeURIComponent(q)"));
-  assert.ok(route.includes("row.issues.includes(issue)"));
-  assert.ok(route.includes('(row.name + " " + row.sku).toLocaleLowerCase().includes(query)'));
+  const shared = readFileSync("src/lib/seo-health.ts", "utf8");
+  assert.ok(route.includes("filterSeoRemediationRows(await seoHealthData()"));
+  assert.ok(ui.includes("filterSeoRemediationRows(rows"));
+  assert.ok(shared.includes("row.issues.includes(filters.issue)"));
+  assert.ok(shared.includes("row.partNumber, row.manufacturer"));
+  assert.ok(ui.includes("encodeURIComponent(indexability)"));
   assert.ok(route.includes("issue.length > 80 || query.length > 100"));
   assert.ok(ui.includes('filtered.filter((r) => r.priority === "P1")'));
 });
