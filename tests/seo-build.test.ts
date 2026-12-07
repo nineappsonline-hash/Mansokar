@@ -658,9 +658,11 @@ test("vehicle sitemap keeps model landing but omits duplicated all-in-one-catego
 test("model-category snippets distinguish filtered listings from complete model overview", () => {
   const a = modelCategorySearchCopy({ locale: "ar", make: "شيفروليه", model: "كروز", category: "قطع غيار" });
   const b = modelCategorySearchCopy({ locale: "en", make: "Chevrolet", model: "Cruze", category: "Spare parts" });
-  assert.ok(a.title.includes("قسم قطع الغيار شيفروليه كروز"));
+  assert.equal(a.title, "قطع غيار شيفروليه كروز وأسعارها");
+  assert.ok(a.description.includes("الأسعار المعروضة"));
+  assert.ok(a.description.includes("الموتور والتوافق"));
   assert.ok(!a.title.includes("قطع غيار قطع غيار"));
-  assert.ok(a.description.includes("من المنتجات المسجلة للموديل"));
+  assert.ok(a.description.includes("المسجلة في موبِك"));
   assert.ok(b.title.includes("Chevrolet Cruze Spare parts"));
   assert.ok(b.description.includes("Compare part numbers"));
   assert.ok(b.description.length <= 160, b.description);
