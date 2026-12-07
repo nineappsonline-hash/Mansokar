@@ -1,0 +1,39 @@
+name: MOPC corrected English product sitemap audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "reports/mopc-verified-english-products-2026-12-07.json"
+      - ".github/workflows/mopc-verified-english-sitemap.yml"
+permissions:
+  contents: read
+jobs:
+  verify-english-sitemap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify all 193 corrected English product URLs appear in live sitemap
+        run: |
+          node --input-type=module <<'EOF'
+          import { readFileSync } from "node:fs";
+          const manifest = JSON.parse(readFileSync("reports/mopc-verified-english-products-2026-12-07.json","utf8"));
+          if (manifest.urls.length!==193 || new Set(manifest.urls).size!==193)
+            throw Error("Unexpected product translation manifest size");
+          const res=await fetch("https://mopc.store/sitemaps/products.xml?validated_en=20261207",{
+            signal:AbortSignal.timeout(30000),
+            headers:{"Cache-Control":"no-cache"}
+          });
+          if(res.status!==200)throw Error("Product sitemap HTTP "+res.status);
+          const xml=await res.text();
+          const indexed=new Set([...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)]
+            .map(m=>m[1].replaceAll("&amp;","&").trim()));
+          const missing=manifest.urls.filter(url=>!indexed.has(url));
+          console.log(JSON.stringify({sitemapUrls:indexed.size,translatedUrls:manifest.urls.length,
+            found:manifest.urls.length-missing.length,missing:missing.slice(0,12)}));
+          if(missing.length)throw Error(missing.length+" corrected English product URLs missing from sitemap");
+          EOF
