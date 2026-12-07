@@ -774,3 +774,33 @@
   text-decoration:none;
 }
 .mopc-ops-download:hover { background:#faf6ee;border-color:#c6b494; }
+
+
+/* Subtle admin-wide font reduction for operational dashboards, not storefront. */
+.admin-overview-redesign { font-size: 14px !important; }
+.admin-overview-redesign .admin-overview-section h2,
+.admin-overview-redesign > section h2,
+.mopc-ops-head h2 { font-size: 18px !important; }
+.admin-overview-redesign .admin-metric-label,
+.mopc-ops-kpis small { font-size: 12px !important; }
+.admin-overview-redesign .admin-metric-value { font-size: clamp(25px, 2.4vw, 31px) !important; }
+.admin-overview-redesign .notice,
+.admin-overview-redesign .admin-dashboard-orders td,
+.admin-orders-list-head p,
+.admin-orders-filters label,
+.mopc-orders-table td,
+.mopc-ops-scroll td,
+.mopc-ops-head p { font-size: 13px !important; }
+.admin-orders-list-head h2 { font-size: 20px !important; }
+.admin-orders-filters input,
+.admin-orders-filters select,
+.admin-orders-filters button,
+.mopc-orders-table td > strong,
+.mopc-order-product strong { font-size: 13px !important; }
+.mopc-orders-table th,
+.mopc-ops-scroll th { font-size: 12px !important; }
+.mopc-ops-kpis strong { font-size: 23px; }
+@media (max-width: 760px) {
+  .admin-overview-redesign .admin-metric-value { font-size: 25px !important; }
+  .mopc-ops-kpis strong { font-size: 21px; }
+}
