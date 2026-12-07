@@ -23,6 +23,7 @@ const indexedProductIds = [
   "c4c0ce8c-7060-4591-9e4e-64650dfc7f15", // Coolant tank
   "44e8e971-c0d3-4578-a1aa-9dd7ef07d4fa", // Opel Front Brake Pads, historical GSC rich-result issue
   "50bb4df8-1d0c-408e-9fdb-cbff878ce684", // GM Front Brake Pad Kit, canonical survivor of GSC-indexed duplicate
+  "ade32b1e-7b8d-429f-b0fc-c443f23be16b", // Insignia A coolant pipe, zero-click GSC impressions
 ];
 // These canonical products have first-party Google impressions and recently
 // refreshed editorial SEO snippets. Ensure the live HTML exposes them.
