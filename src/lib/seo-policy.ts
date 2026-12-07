@@ -83,6 +83,7 @@ export function productQualityIssues(
   return [
     ...(!translatedProduct(p, "ar") ? ["missing_arabic_name"] : []),
     ...(!translatedProduct(p, "en") ? ["missing_english_translation"] : []),
+    ...(!p.manufacturer?.trim() ? ["missing_manufacturer"] : []),
     ...(!p.partNumber?.trim() ? ["missing_mpn"] : []),
     ...(!photoCount ? ["missing_photos"] : []),
     ...(!hasFitment ? ["unknown_compatibility"] : []),
