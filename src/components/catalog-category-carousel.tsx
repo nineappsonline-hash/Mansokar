@@ -16,7 +16,7 @@ export function CatalogCategoryCarousel({
     const track = trackRef.current;
     if (!track) return;
     const amount = Math.max(220, Math.round(track.clientWidth * 0.7));
-    track.scrollBy({ left: direction * amount, behavior: "smooth" });
+    track.scrollBy({ left: direction * amount, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   return (
     <div className="catalog-category-carousel" dir={locale === "ar" ? "rtl" : "ltr"}>
