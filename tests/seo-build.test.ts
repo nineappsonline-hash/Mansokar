@@ -1620,5 +1620,10 @@ test("admin SEO CSV route validates filters and protects private catalog report"
   assert.ok(route.includes('"Cache-Control": "private, no-store"'));
   assert.ok(ui.includes("encodeURIComponent(make)"));
   assert.ok(ui.includes('encodeURIComponent(priority || "all")'));
+  assert.ok(ui.includes("encodeURIComponent(issue)"));
+  assert.ok(ui.includes("encodeURIComponent(q)"));
+  assert.ok(route.includes("row.issues.includes(issue)"));
+  assert.ok(route.includes('(row.name + " " + row.sku).toLocaleLowerCase().includes(query)'));
+  assert.ok(route.includes("issue.length > 80 || query.length > 100"));
   assert.ok(ui.includes('filtered.filter((r) => r.priority === "P1")'));
 });
