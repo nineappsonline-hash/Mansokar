@@ -43,7 +43,7 @@ export function availablePayments(): PaymentMethod[] {
   // Card and installment checkout share the existing configured card gateway.
   // Never advertise them when no gateway credentials have been provided.
   if (process.env.EASYKASH_API_KEY && process.env.PAYMENT_MODE !== "manual_only") {
-    methods.push("card", "installments");
+    methods.push("card");
   }
   return methods;
 }
