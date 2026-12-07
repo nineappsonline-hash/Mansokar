@@ -23,25 +23,29 @@ export async function POST(request: Request) {
       !(qty === null || (Number.isSafeInteger(qty) && Number(qty) >= 0 && Number(qty) <= 10000000)) ||
       !Number.isSafeInteger(threshold) || Number(threshold) < 0 || Number(threshold) > 1000000)
       return Response.json({ error: "راجع الكمية وحد التنبيه، والأرقام لازم تكون صحيحة وموجبة" }, { status: 400, headers });
-    const db = service();
-    const { data: product, error: productError } = await db.from("products")
-      .select("id").eq("id", productId).maybeSingle();
-    if (productError) throw productError;
-    if (!product)
-      return Response.json({ error: "المنتج غير موجود" }, { status: 404, headers });
-    const { data: previous, error: previousError } = await db.from("product_inventory")
-      .select("quantity,low_stock_threshold").eq("product_id", productId).maybeSingle();
-    if (previousError) throw previousError;
-    const row = { product_id: productId, quantity: qty, low_stock_threshold: threshold, updated_at: new Date().toISOString(), updated_by: admin.id };
-    const { error: writeError } = await db.from("product_inventory").upsert(row, { onConflict: "product_id" });
-    if (writeError) throw writeError;
-    const { error: auditError } = await db.from("admin_audit_logs").insert({
-      user_id: admin.id, action: "admin-inventory-update",
-      details: { product_id: productId, before: previous ?? null, after: { quantity: qty, low_stock_threshold: threshold } },
+    const expectedQty = body.expectedQuantity;
+    const expectedThreshold = body.expectedThreshold;
+    if (!(expectedQty === null || (Number.isSafeInteger(expectedQty) &&
+      Number(expectedQty) >= 0 && Number(expectedQty) <= 10000000)) ||
+      !Number.isSafeInteger(expectedThreshold) || Number(expectedThreshold) < 0 ||
+      Number(expectedThreshold) > 1000000)
+      return Response.json({ error: "بيانات الجرد القديمة غير صالحة؛ حدّث الصفحة" }, { status: 400, headers });
+    // Atomic read/compare/write/audit under a product row lock: a newly confirmed
+    // order cannot be overwritten by an admin using an old browser tab.
+    const { error: writeError } = await service().rpc("admin_set_counted_inventory", {
+      p_actor: admin.id,
+      p_product: productId,
+      p_quantity: qty,
+      p_threshold: threshold,
+      p_expected_quantity: expectedQty,
+      p_expected_threshold: expectedThreshold,
     });
-    if (auditError) {
-      console.error("Admin inventory audit write failed", auditError.message);
-      return Response.json({ error: "تم تحديث المخزون لكن تعذّر تسجيل العملية في السجل؛ راجع سجل النظام" }, { status: 500, headers });
+    if (writeError) {
+      if (writeError.message.includes("Inventory changed since page load"))
+        return Response.json({ error: "المخزون اتغير من وقت فتح الصفحة. اعمل تحديث للصفحة قبل الحفظ" }, { status: 409, headers });
+      if (writeError.message.includes("Unknown product"))
+        return Response.json({ error: "المنتج غير موجود" }, { status: 404, headers });
+      throw writeError;
     }
     return Response.json({ ok: true }, { headers });
   } catch (error) {
