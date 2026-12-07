@@ -80,9 +80,12 @@ export async function ProductCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const w = t(locale);
   const fitment = vehicle ? fitmentLabel(vehicle, !!confirmed, locale) : "";
-  const photo =
-    media?.url ??
-    (p.demo ? partArt(p.category) : "/images/part-placeholder.svg");
+  const hasRecordedPhoto = Boolean(media?.url?.trim());
+  const photo = hasRecordedPhoto
+    ? media!.url.trim()
+    : p.demo
+      ? partArt(p.category)
+      : "/images/part-placeholder.svg";
   // Oversized postimg PNGs should be served through Next's on-demand
   // optimizer. Leave other remote hosts untouched to preserve their own
   // transforms and avoid additional quota/cost for already-compressed WebP.
@@ -90,8 +93,8 @@ export async function ProductCard({
   const missingAlt = locale === "ar"
     ? "صورة توضيحية عامة؛ صورة المنتج غير متاحة"
     : "Generic placeholder; product photo unavailable";
-  const photoAlt = media
-    ? (media.alt?.[locale]?.trim() ||
+  const photoAlt = hasRecordedPhoto
+    ? (media?.alt?.[locale]?.trim() ||
         `${p.name[locale]} · ${p.manufacturer} · ${p.partNumber}`)
     : p.demo
       ? locale === "ar"
