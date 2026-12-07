@@ -94,6 +94,7 @@ export function productStructuredData(
   locale: Locale,
   base: string,
   images: string[],
+  shippingDetails: Record<string, unknown>[] = [],
 ) {
   if (p.demo || p.status !== "published") return null;
   const url = new URL(`/${locale}/products/${p.slug}`, base).href;
@@ -145,6 +146,7 @@ export function productStructuredData(
           url,
           priceCurrency: "EGP",
           price: ((p.sale ?? p.price) / 100).toFixed(2),
+          ...(shippingDetails.length ? { shippingDetails } : {}),
           // The published MOPC return policy allows 14 days for standard
           // returns, with separate protections for defective products.
           // Link to the full terms instead of inventing method or shipping fees.
