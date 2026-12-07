@@ -161,7 +161,7 @@ export default async function Admin({
       </div>
     );
   } else if (module === "payments" || module === "inventory" || module === "audit") {
-    content = <AdminOperations view={module} search={q ?? ""} />;
+    content = <AdminOperations view={module} search={q ?? ""} page={page ?? "1"} />;
   } else if (module === "reports") {
     content = <AdminReports module={module} from={from} to={to} />;
   } else if (module === "seo") content = <AdminSeo view={view} />;
