@@ -24,6 +24,16 @@ const indexedProductIds = [
   "44e8e971-c0d3-4578-a1aa-9dd7ef07d4fa", // Opel Front Brake Pads, historical GSC rich-result issue
   "50bb4df8-1d0c-408e-9fdb-cbff878ce684", // GM Front Brake Pad Kit, canonical survivor of GSC-indexed duplicate
 ];
+// These canonical products have first-party Google impressions and recently
+// refreshed editorial SEO snippets. Ensure the live HTML exposes them.
+const metadataPriorityIds = new Set([
+  "051ea3e7-bd79-4468-909e-fba534d128ef",
+  "3c6a9936-e039-415c-ab64-c6ba9ee855ba",
+  "42725f15-86e7-4bed-bf04-daf1c0526a93",
+  "c4c0ce8c-7060-4591-9e4e-64650dfc7f15",
+  "44e8e971-c0d3-4578-a1aa-9dd7ef07d4fa",
+  "ade32b1e-7b8d-429f-b0fc-c443f23be16b",
+]);
 const timeoutMs = 20000;
 const fail = (label, reason) => checks.push({ label, status: "FAIL", reason });
 const pass = (label, note) => checks.push({ label, status: "PASS", note });
@@ -363,6 +373,17 @@ for (const url of sampleUrls) {
       Number.isFinite(Number(product.offers.price)) &&
       Number(product.offers.price) > 0
     )) throw Error("A Product snippet is missing a valid canonical EGP Offer; check orderability vs markup");
+    if ([...metadataPriorityIds].some((id) => url.endsWith(`-p-${id}`))) {
+      const title = body.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim() || "";
+      const descriptionTag = (body.match(/<meta\\b[^>]*>/gi) || []).find((tag) =>
+        /\\bname=["']description["']/i.test(tag));
+      const description = descriptionTag?.match(/\\bcontent=["']([^"']*)/i)?.[1]?.trim() || "";
+      const reference = products[0].mpn;
+      if (title.length < 15 || title.length > 175 || description.length < 55 ||
+          description.length > 180 || !reference ||
+          !title.includes(reference) || !description.includes(reference))
+        throw Error(`Priority product search title or description missing reference ${reference}; lengths ${title.length}/${description.length}`);
+    }
     sampled++;
     pass(label, `200; canonical; indexable; ${products.length} valid Product/Offer EGP snippet(s)`);
   });
