@@ -1254,3 +1254,82 @@
 @media (prefers-reduced-motion: reduce) {
   .checkout-page .payment-method-card { transition: none; }
 }
+
+
+/* Three real-brand image payment options, matching one unified card/installment gateway. */
+.checkout-page .payment-methods {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+.checkout-page .payment-method-card {
+  width: 100%;
+  min-width: 0;
+}
+.checkout-page .payment-method-choice {
+  min-height: 160px;
+  padding: 14px 9px;
+  gap: 7px;
+}
+.checkout-page .payment-method-icon {
+  display: flex;
+  width: min(100%, 132px);
+  height: 66px;
+  margin-inline: auto;
+  align-items: center;
+  justify-content: center;
+}
+.checkout-page .checkout-payment-brands {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+.checkout-page .checkout-payment-brands img {
+  width: min(52%, 68px);
+  height: 48px;
+  object-fit: contain;
+}
+.checkout-page .checkout-payment-brands img:last-child {
+  width: min(42%, 55px);
+}
+.checkout-page .checkout-payment-logo {
+  display: block;
+  width: 100px;
+  max-width: 100%;
+  height: 62px;
+  object-fit: contain;
+}
+.checkout-page .checkout-payment-wallet-logo {
+  width: 92px;
+  height: 60px;
+  border-radius: 7px;
+  object-fit: contain;
+}
+.checkout-page .payment-method-title { font-size: 13.5px; }
+.checkout-page .payment-method-sub { font-size: 11px; }
+@media (max-width: 640px) {
+  .checkout-page .payment-methods {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  .checkout-page .payment-method-choice {
+    min-height: 146px;
+    padding: 10px 5px;
+  }
+  .checkout-page .payment-method-icon {
+    width: 100%;
+    height: 51px;
+  }
+  .checkout-page .checkout-payment-brands { gap: 2px; }
+  .checkout-page .checkout-payment-brands img { height: 35px; }
+  .checkout-page .checkout-payment-logo {
+    width: 78px;
+    height: 48px;
+  }
+  .checkout-page .checkout-payment-wallet-logo { width: 76px; height: 47px; }
+  .checkout-page .payment-method-title { font-size: 11.5px; }
+  .checkout-page .payment-method-sub { font-size: 10px; line-height: 1.3; }
+}
