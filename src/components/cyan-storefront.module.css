@@ -1739,3 +1739,113 @@
 .theme:global(.mopc-cyan) :global(.footer) { background: #101d29; }
 .theme:global(.mopc-cyan) :global(.cyan-newsletter) { background-color: #142838; }
 .theme:global(.mopc-cyan) :global(.footer a:hover) { color: #b79a6a; }
+
+
+/* Unified desktop storefront header: logo, primary links, search and account tools. */
+@media (min-width: 1180px) {
+  .theme:global(.mopc-cyan) {
+    :global(.header-inner) {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr) minmax(175px, 245px) max-content;
+      gap: clamp(9px, 1.15vw, 20px);
+      align-items: center;
+      min-height: 82px;
+      padding-block: 10px;
+    }
+    :global(.header-inner > .cyan-subnav) {
+      min-width: 0;
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: #fff;
+    }
+    :global(.header-inner > .cyan-subnav > nav) {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      gap: clamp(4px, .55vw, 11px);
+      display: flex;
+      justify-content: center;
+      flex-wrap: nowrap;
+    }
+    :global(.header-inner .cyan-subnav nav > a),
+    :global(.header-inner .brand-nav-menu > summary) {
+      color: #f7f9fc;
+      font-size: clamp(14px, .95vw, 17px);
+      font-weight: 750;
+      padding: 9px 3px;
+      gap: 5px;
+      border-radius: 7px;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    :global(.header-inner .cyan-subnav nav > a svg),
+    :global(.header-inner .brand-nav-menu > summary svg) {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+    :global(.header-inner .cyan-subnav .nav-active) {
+      background: transparent;
+      color: #fff;
+      box-shadow: none;
+      text-decoration: underline;
+      text-decoration-color: #b79a6a;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 8px;
+    }
+    :global(.header-inner .cyan-subnav nav > a:hover),
+    :global(.header-inner .brand-nav-menu > summary:hover) {
+      color: #dec89f;
+    }
+    :global(.header-inner .brand-nav-menu > div a) { color: #07152f; }
+    :global(.header-search-box) { min-width: 0; }
+    :global(.header-tools) { gap: clamp(8px, .9vw, 14px); }
+    :global(.header .store-logo-image) { width: clamp(115px, 9vw, 152px); }
+  }
+}
+/* Compact laptops: retain a usable search row and a dedicated links row. */
+@media (min-width: 761px) and (max-width: 1179px) {
+  .theme:global(.mopc-cyan) {
+    :global(.header-inner) {
+      display: grid;
+      grid-template-columns: max-content minmax(180px, 1fr) max-content;
+      grid-template-rows: auto auto;
+      gap: 5px 18px;
+      padding-block: 12px 7px;
+    }
+    :global(.header-inner > .logo) { grid-column: 1; grid-row: 1; }
+    :global(.header-inner > .header-search-box) { grid-column: 2; grid-row: 1; }
+    :global(.header-inner > .header-tools) { grid-column: 3; grid-row: 1; }
+    :global(.header-inner > .cyan-subnav) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+    }
+    :global(.header-inner > .cyan-subnav > nav) {
+      width: 100%;
+      max-width: none;
+      justify-content: center;
+      padding: 2px 0;
+      gap: 10px;
+      min-height: 36px;
+    }
+    :global(.header-inner .cyan-subnav nav > a),
+    :global(.header-inner .brand-nav-menu > summary) {
+      color: #fff;
+      font-size: 15px;
+      padding: 5px 10px;
+      background: transparent;
+    }
+    :global(.header-inner .cyan-subnav .nav-active) {
+      background: transparent;
+      color: #dec89f;
+      box-shadow: none;
+    }
+  }
+}
