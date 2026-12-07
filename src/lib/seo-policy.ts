@@ -81,7 +81,7 @@ export function productQualityIssues(
   hasFitment = false,
 ) {
   return [
-    ...(!p.name?.ar?.trim() ? ["missing_arabic_name"] : []),
+    ...(!translatedProduct(p, "ar") ? ["missing_arabic_name"] : []),
     ...(!translatedProduct(p, "en") ? ["missing_english_translation"] : []),
     ...(!p.partNumber?.trim() ? ["missing_mpn"] : []),
     ...(!photoCount ? ["missing_photos"] : []),
