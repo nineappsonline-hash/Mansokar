@@ -1248,14 +1248,11 @@ export default async function Page({ params, searchParams }: Props) {
             })}
           </nav>
         )}
-        <details
-          open={!modelListing}
-          className={modelListing ? "model-product-filters" : undefined}
-        >
-          <summary hidden={!modelListing}>
-            {locale === "ar"
-              ? "بحث وتصفية المنتجات"
-              : "Search & filter products"}
+        <details className="catalog-filter-drawer">
+          <summary className="catalog-filter-trigger">
+            <SlidersHorizontal size={19} aria-hidden="true" />
+            <span>{locale === "ar" ? "تصفية المنتجات" : "Filter products"}</span>
+            <ChevronDown size={18} aria-hidden="true" />
           </summary>
           <form className="catalog-filters panel premium-catalog-filters">
             <div className="premium-filter-header">
