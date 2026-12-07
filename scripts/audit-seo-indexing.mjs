@@ -12,14 +12,15 @@ import { dirname } from "node:path";
 const origin = new URL(process.env.SEO_BASE_URL || "https://mopc.store").origin;
 const output = process.env.SEO_REPORT_PATH || "reports/seo-live.json";
 const checks = [];
-const sampleSize = 8;
-// Known Google-indexed SKUs are checked while they remain in the live sitemap.
-// An intentionally retired listing must not trigger a false monitoring error.
+const sampleSize = 10;
+// Prioritize canonical SKUs whose legacy URLs actually appeared in Search Console.
+// Never select retired duplicate IDs: they must redirect, not remain in the sitemap.
 const indexedProductIds = [
-  "c4c0ce8c-7060-4591-9e4e-64650dfc7f15",
-  "dd33f9e5-f912-4b77-b474-5114fb4c4192",
-  "1f840aa9-ea09-4d10-b996-2282152fb18a",
-  "c1c18d2f-fd78-4f94-aca8-42d55e132175",
+  "3c6a9936-e039-415c-ab64-c6ba9ee855ba", // Thermostat
+  "42725f15-86e7-4bed-bf04-daf1c0526a93", // Turbo Intercooler
+  "051ea3e7-bd79-4468-909e-fba534d128ef", // Engine Mount
+  "69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a", // Vacuum Pump
+  "c4c0ce8c-7060-4591-9e4e-64650dfc7f15", // Coolant tank
 ];
 const timeoutMs = 20000;
 const fail = (label, reason) => checks.push({ label, status: "FAIL", reason });
@@ -184,6 +185,13 @@ for (const [locale, oldSlug, currentSlug] of legacyProductRedirects) {
   await inspect(`legacy SKU redirect ${oldSlug}`, async () => {
     const oldPath = `/${locale}/products/${oldSlug}`;
     const currentPath = `/${locale}/products/${currentSlug}`;
+    // Sitemaps must advertise the surviving SKU and never the duplicate.
+    if (sitemapProducts) {
+      if (sitemapProducts.includes(`<loc>${origin}${oldPath}</loc>`))
+        throw Error(`Retired duplicate still listed in XML sitemap: ${oldPath}`);
+      if (!sitemapProducts.includes(`<loc>${origin}${currentPath}</loc>`))
+        throw Error(`Canonical target missing from XML sitemap: ${currentPath}`);
+    }
     const { response } = await fetchPage(oldPath + "?utm_source=seo-audit", "manual");
     const location = response.headers.get("location");
     if (response.status !== 308 || !location)
