@@ -1,0 +1,38 @@
+name: MOPC public product copy review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit-public-product-copy.mjs"
+      - ".github/workflows/mopc-product-copy-review.yml"
+  schedule:
+    - cron: "40 6 * * 3"
+permissions:
+  contents: read
+jobs:
+  review-public-products:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate syntax
+        run: node --check scripts/audit-public-product-copy.mjs
+      - name: Generate public product-content review CSV and JSON
+        run: node scripts/audit-public-product-copy.mjs
+        env:
+          SEO_BASE_URL: https://mopc.store
+          SEO_PRODUCT_COPY_SAMPLE: "200"
+      - name: Upload private review artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mopc-product-copy-review
+          path: |
+            reports/product-copy-review.json
+            reports/product-copy-review.csv
+          retention-days: 30
+          if-no-files-found: warn
