@@ -90,6 +90,12 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         {" · "}P2 ({filtered.filter((r) => r.priority === "P2").length})
         {" · "}P3 ({filtered.filter((r) => r.priority === "P3").length})
       </p>
+      <div className="admin-nav" dir="rtl" aria-label="ملخص مشاكل صور المنتجات">
+        <strong>بدون صورة صالحة: {filtered.filter((r) => r.issues.includes("missing_photos")).length}</strong>
+        <strong>مسار صورة غير صالح: {filtered.filter((r) => r.issues.includes("invalid_image_reference")).length}</strong>
+        <strong>نص بديل عربي ناقص: {filtered.filter((r) => r.issues.includes("missing_image_alt_ar")).length}</strong>
+        <strong>نص بديل إنجليزي ناقص: {filtered.filter((r) => r.issues.includes("missing_image_alt_en")).length}</strong>
+      </div>
       <p dir="rtl">أكثر المشاكل: {frequentIssues.slice(0, 5).map(({name,count}) => `${name.replaceAll("_", " ")} (${count})`).join(" · ") || "لا توجد"}</p>
       {ordered.slice((page - 1) * 25, page * 25).map((r) => (
         <article key={r.id} className="panel stack">
