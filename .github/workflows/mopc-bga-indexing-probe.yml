@@ -36,6 +36,16 @@ jobs:
             redirectLocation: response.headers.get("location"),
             xRobotsTag: response.headers.get("x-robots-tag"),
             robotsMeta, canonical, htmlBytes: Buffer.byteLength(html),
+            canonicalTokenIndex: html.toLowerCase().indexOf("canonical"),
+            robotsTokenIndex: html.toLowerCase().indexOf("robots"),
+            canonicalContext: (() => {
+              const i = html.toLowerCase().indexOf("canonical");
+              return i < 0 ? null : html.slice(Math.max(0, i - 90), i + 180);
+            })(),
+            robotsContext: (() => {
+              const i = html.toLowerCase().indexOf("robots");
+              return i < 0 ? null : html.slice(Math.max(0, i - 90), i + 180);
+            })(),
             contentType: response.headers.get("content-type"),
             currentHttpNoindex: /\\bnoindex\\b/i.test(response.headers.get("x-robots-tag") ?? "")
               || robotsMeta.some((v) => /noindex/i.test(v)),
