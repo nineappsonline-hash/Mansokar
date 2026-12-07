@@ -2,6 +2,27 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SEO_PRIORITY_MAKES, type SeoHealthRow } from "@/lib/seo-health";
+const issueLabels: Record<string, string> = {
+  generic_product_name: "اسم منتج عام وغير وصفي",
+  missing_arabic_name: "اسم عربي ناقص أو غير مترجم",
+  missing_english_translation: "ترجمة إنجليزية ناقصة",
+  missing_mpn: "رقم القطعة ناقص",
+  missing_photos: "بدون صور صالحة",
+  invalid_image_reference: "مسار صورة غير صالح",
+  missing_image_alt_ar: "النص البديل العربي للصورة ناقص",
+  missing_image_alt_en: "النص البديل الإنجليزي للصورة ناقص",
+  missing_arabic_description: "وصف عربي ناقص",
+  missing_english_description: "وصف إنجليزي ناقص",
+  unknown_compatibility: "توافق السيارات غير مؤكد",
+  unknown_stock: "حالة المخزون غير مؤكدة",
+  invalid_price: "السعر غير صالح",
+  unknown_condition: "حالة القطعة غير مسجلة",
+  unknown_origin: "بلد المنشأ غير مسجل",
+  duplicate_title: "عنوان بحث مكرر",
+  mpn_collision_review: "رقم قطعة مكرر يحتاج مراجعة",
+};
+const issueLabel = (issue: string) => issueLabels[issue] || issue.replaceAll("_", " ");
+
 export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
   const [q, setQ] = useState(""),
     [issue, setIssue] = useState(""),
@@ -56,7 +77,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
             <option value="">All products</option>
             {issues.map((v) => (
               <option key={v} value={v}>
-                {v.replaceAll("_", " ")}
+                {issueLabel(v)}
               </option>
             ))}
           </select>
@@ -91,12 +112,13 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         {" · "}P3 ({filtered.filter((r) => r.priority === "P3").length})
       </p>
       <div className="admin-nav" dir="rtl" aria-label="ملخص مشاكل صور المنتجات">
+        <strong>أسماء عامة تحتاج تعديل: {filtered.filter((r) => r.issues.includes("generic_product_name")).length}</strong>
         <strong>بدون صورة صالحة: {filtered.filter((r) => r.issues.includes("missing_photos")).length}</strong>
         <strong>مسار صورة غير صالح: {filtered.filter((r) => r.issues.includes("invalid_image_reference")).length}</strong>
         <strong>نص بديل عربي ناقص: {filtered.filter((r) => r.issues.includes("missing_image_alt_ar")).length}</strong>
         <strong>نص بديل إنجليزي ناقص: {filtered.filter((r) => r.issues.includes("missing_image_alt_en")).length}</strong>
       </div>
-      <p dir="rtl">أكثر المشاكل: {frequentIssues.slice(0, 5).map(({name,count}) => `${name.replaceAll("_", " ")} (${count})`).join(" · ") || "لا توجد"}</p>
+      <p dir="rtl">أكثر المشاكل: {frequentIssues.slice(0, 5).map(({name,count}) => `${issueLabel(name)} (${count})`).join(" · ") || "لا توجد"}</p>
       {ordered.slice((page - 1) * 25, page * 25).map((r) => (
         <article key={r.id} className="panel stack">
           <h3>
@@ -110,7 +132,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
             Last content update: {r.updatedAt || "unknown for legacy records"}
           </p>
           <p>
-            {r.issues.map((v) => v.replaceAll("_", " ")).join(" · ") ||
+            {r.issues.map((v) => issueLabel(v)).join(" · ") ||
               "No detected data gaps"}
           </p>
           <details>
