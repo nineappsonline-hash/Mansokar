@@ -1516,6 +1516,7 @@ export default async function Page({ params, searchParams }: Props) {
                 media={media}
                 category={p.category}
                 demo={p.demo}
+                productLabel={`${p.name[locale]} · ${p.manufacturer} · ${p.partNumber}`}
               />
               {media.length === 0 && (
                 <p className="image-caption">
