@@ -1918,7 +1918,9 @@ test("model-to-product part-number links use only published translated catalog m
   const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
   assert.ok(model.includes("partLinks.map((part)"));
   assert.ok(page.includes("page === 1 && !q.q && !q.year"));
-  assert.ok(page.includes("modelPartLinks(filtered, locale, 6)"));
+  assert.ok(page.includes("modelPartLinks((await modelSeoCandidatesPromise).length"));
+  assert.ok(page.includes("application.model_id === listingModel.id"));
+  assert.ok(page.includes(": filtered, locale, 6)"));
 });
 
 test("Search Console part demand only reorders genuine model results and expires", () => {
