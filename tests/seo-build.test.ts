@@ -1444,9 +1444,11 @@ test("daily SEO monitor rotates product schema samples without extending deploym
   assert.ok(audit.includes('Math.floor(Date.now() / 86400000)'));
   assert.ok(audit.includes('rotatingProductUrls'));
   assert.ok(audit.includes('...indexed,'));
+  assert.ok(audit.includes('const rotatingSlots = Math.max(1, effectiveSampleSize - Math.min('));
+  assert.ok(audit.includes('sweepDay * rotatingSlots'));
   assert.ok(audit.includes('...rotatingProductUrls,'));
   assert.ok(audit.includes('productUrlsInSitemap: unique.length'));
-  assert.ok(audit.includes('sweepSize: effectiveSampleSize, sweepOffset'));
+  assert.ok(audit.includes('sweepSize: effectiveSampleSize, rotatingSlots, sweepOffset'));
   assert.ok(workflow.includes('cron: "20 5 * * *"'));
   assert.ok(workflow.includes('SEO_SWEEP_SIZE: "90"'));
   assert.ok(workflow.includes('if: always()'));
