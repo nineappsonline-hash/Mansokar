@@ -1,0 +1,40 @@
+name: MOPC BGA live indexing diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/mopc-bga-indexing-probe.yml"
+permissions:
+  contents: read
+jobs:
+  inspect-current-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Read current BGA product response (no data changes)
+        run: |
+          node --input-type=module <<'EOF'
+          const url = "https://mopc.store/ar/products/1-4-bga-p-4b7f984a-cabf-4815-874d-157544b78a17";
+          const response = await fetch(url, {
+            redirect: "manual", signal: AbortSignal.timeout(15000),
+            headers: { "User-Agent": "MOPC-SEO-Indexing-Diagnostic/1.0" },
+          });
+          const html = await response.text();
+          const robotsMeta = [...html.matchAll(/<meta\\b[^>]*name=["']robots["'][^>]*>/gi)]
+            .map((m) => m[0]).slice(0, 3);
+          const canonical = html.match(/<link\\b[^>]*rel=["']canonical["'][^>]*>/i)?.[0] ?? "not found";
+          console.log(JSON.stringify({
+            checkedAt: new Date().toISOString(),
+            url, status: response.status,
+            redirectLocation: response.headers.get("location"),
+            xRobotsTag: response.headers.get("x-robots-tag"),
+            robotsMeta, canonical,
+            currentHttpNoindex: /\\bnoindex\\b/i.test(response.headers.get("x-robots-tag") ?? "")
+              || robotsMeta.some((v) => /noindex/i.test(v)),
+            note: "Current server observation, not the historical Google Search Console index state",
+          }, null, 2));
+          if (response.status !== 200) process.exitCode = 1;
+          EOF
