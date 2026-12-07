@@ -430,6 +430,14 @@ export async function generateMetadata({
             ? `تسوق ${pageMeta?.title?.ar || "قطع غيار السيارات"} في مصر من موبِك. راجع رقم القطعة وماركتها وتوافقها مع موديل عربيتك قبل الطلب.`
             : `Browse ${pageMeta?.title?.en || "car spare parts"} at MOPC Egypt. Check part numbers, brands and vehicle compatibility before ordering.`
           : undefined;
+  // Shorten search snippets only: keep the full product/CMS copy visible.
+  const compactMetaDescription = (value?: string) => {
+    const clean = value?.replace(/\\s+/g, " ").trim();
+    if (!clean || clean.length <= 160) return clean;
+    const slice = clean.slice(0, 157);
+    const lastSpace = slice.lastIndexOf(" ");
+    return (lastSpace >= 110 ? slice.slice(0, lastSpace) : slice).replace(/[،,;: .-]+$/u, "") + "…";
+  };
   const metaDescription =
     productCopy?.description?.trim() ||
     (slug === "installments"
@@ -449,7 +457,7 @@ export async function generateMetadata({
           ...yearKeywords,
         ]
       : undefined,
-    description: metaDescription,
+    description: compactMetaDescription(metaDescription),
     title:
       productHeadline
         ? { absolute: productHeadline }
