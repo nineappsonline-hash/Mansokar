@@ -124,8 +124,7 @@ export function AdminSignIn({ children }: { children: React.ReactNode }) {
             إدارة متجرك\n            <br />\n            <span>في مكان واحد.</span>
           </h1>
           <p>
-            Manage your catalog, orders and customer experience from your MOPC
-            workspace.
+            تابع منتجاتك وطلباتك ومدفوعاتك من لوحة إدارة منظمة وسهلة الاستخدام.
           </p>
         </div>
         <small>كل أدوات الإدارة في مكان واحد.</small>
@@ -296,7 +295,7 @@ export function AdminWorkspace({
               لوحة الإدارة <ChevronRight size={14} /> <strong>{title}</strong>
             </span>
           </div>
-          <Link href="/en" target="_blank" rel="noopener noreferrer">
+          <Link href="/ar" target="_blank" rel="noopener noreferrer">
             عرض المتجر <ArrowUpRight size={16} />
           </Link>
         </header>
