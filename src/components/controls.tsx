@@ -1,6 +1,6 @@
 "use client";
 import commerce from "./commerce.module.css";
-import { addCartItem } from "@/lib/cart";
+import { addCartItem, readCanonicalCart, canonicalCartItems } from "@/lib/cart";
 import { partArt } from "@/lib/visuals";
 import { groupVehicleYears } from "@/lib/vehicle-year-ranges";
 import { useEffect, useState, useRef } from "react";
@@ -31,6 +31,7 @@ type CartLine = {
   year?: number;
 };
 function read<T>(key: string, fallback: T): T {
+  if (key === "cart") return readCanonicalCart() as T;
   try {
     return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
   } catch {
@@ -864,7 +865,7 @@ export function CartSync() {
         if (!active || !data.authenticated) return;
         authenticated = true;
         const merged = read<CartLine[]>("cart", []);
-        for (const server of data.items ?? []) {
+        for (const server of canonicalCartItems(data.items ?? [])) {
           const local = merged.find((x) => x.id === server.id);
           if (local) local.qty = Math.max(local.qty, server.qty);
           else merged.push(server);
