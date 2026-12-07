@@ -1417,15 +1417,19 @@ test("Merchant Center public feed serves only approved products and keeps admin 
 
 test("live Product Offer smoke prioritizes canonical Google-demand SKUs and verifies duplicate redirects", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
-  assert.ok(audit.includes("const sampleSize = 10;"));
+  assert.ok(audit.includes("const sampleSize = 16;"));
   assert.ok(audit.includes("const indexedProductIds = ["));
   for (const canonicalId of [
     "3c6a9936-e039-415c-ab64-c6ba9ee855ba",
     "42725f15-86e7-4bed-bf04-daf1c0526a93",
     "051ea3e7-bd79-4468-909e-fba534d128ef",
     "69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a",
+    "44e8e971-c0d3-4578-a1aa-9dd7ef07d4fa",
+    "50bb4df8-1d0c-408e-9fdb-cbff878ce684",
   ]) assert.ok(audit.includes(canonicalId));
   assert.ok(audit.includes("const legacyProductRedirects = ["));
+  assert.ok(audit.includes("front-brake-pad-kit-gm-p-ca952d44-fa00-4638-ab40-46623e1274c3"));
+  assert.ok(audit.includes("front-brake-pad-kit-gm-p-50bb4df8-1d0c-408e-9fdb-cbff878ce684"));
   assert.ok(audit.includes("Retired duplicate still listed in XML sitemap"));
   assert.ok(audit.includes("Canonical target missing from XML sitemap"));
   assert.ok(audit.includes("(?:ar|en)"));
@@ -1438,7 +1442,7 @@ test("live Product Offer smoke prioritizes canonical Google-demand SKUs and veri
 test("daily SEO monitor rotates product schema samples without extending deployment smoke", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
   const workflow = readFileSync(".github/workflows/mopc-seo-crawl-audit.yml", "utf8");
-  assert.ok(audit.includes('const sampleSize = 10;'));
+  assert.ok(audit.includes('const sampleSize = 16;'));
   assert.ok(audit.includes('process.env.SEO_SWEEP_SIZE || sampleSize'));
   assert.ok(audit.includes('requestedSweepSize <= 100'));
   assert.ok(audit.includes('Math.floor(Date.now() / 86400000)'));
