@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     return new Response(csvReport(sortedSeoRemediationRows(rows)), {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="mopc-seo-audit.csv"',
+        "Content-Disposition": `attachment; filename="mopc-seo-audit-${make}-${priority}.csv"`,
         "Cache-Control": "private, no-store",
       },
     });
