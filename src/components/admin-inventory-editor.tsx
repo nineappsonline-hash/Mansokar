@@ -23,6 +23,8 @@ export function AdminInventoryEditor({ productId, quantity, threshold }: {
           productId,
           quantity: qty.trim() === "" ? null : Number(qty),
           threshold: Number(limit),
+          expectedQuantity: quantity,
+          expectedThreshold: threshold,
         }),
       });
       const data = await response.json();
