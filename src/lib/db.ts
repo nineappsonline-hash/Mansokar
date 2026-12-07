@@ -6,7 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { demoProducts, demoFits, type Product } from "./catalog";
 import { publicProductId } from "./public-product";
-import { isDuplicateProductAlias } from "./duplicate-product-aliases";
+import { isDuplicateProductAlias, canonicalProductId } from "./duplicate-product-aliases";
 import { isRemoteImageUrl } from "./image-links";
 export function configured() {
   return Boolean(
@@ -122,11 +122,11 @@ export async function catalog(
     .eq("status", "published");
   if (options.ids) {
     if (!options.ids.length) return [];
-    query = query.in("id", options.ids.slice(0, 40));
+    query = query.in("id", [...new Set(options.ids.slice(0, 40).map(canonicalProductId))]);
   }
   if (options.slug) {
     const id = publicProductId(options.slug);
-    query = id ? query.eq("id", id) : query.eq("slug", options.slug);
+    query = id ? query.eq("id", canonicalProductId(id)) : query.eq("slug", options.slug);
   }
   if (options.family) query = query.eq("family", options.family);
   const { data, error } = await query
