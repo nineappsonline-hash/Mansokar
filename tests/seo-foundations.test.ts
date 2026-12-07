@@ -465,3 +465,33 @@ test("production SEO priority queue keeps verified make filters and flags publis
   assert.ok(Array.isArray(sample.priorityMakes));
   assert.ok(csvReport([sample]).includes('"priority"'));
 });
+
+test("SEO health flags identical published search titles, not shared generic part names", () => {
+  const a = {
+    ...product, id: "title-a", sku: "SEO-TITLE-A", manufacturer: "Maker A",
+    partNumber: "PART-A", name: { ar: "فلتر زيت", en: "Oil filter" },
+    seo: undefined,
+  };
+  const b = {
+    ...product, id: "title-b", sku: "SEO-TITLE-B", manufacturer: "Maker B",
+    partNumber: "PART-B", name: { ar: "فلتر زيت", en: "Oil filter" },
+    seo: undefined,
+  };
+  const audit = (items: (typeof a)[]) =>
+    seoHealthRows(items, [], [], [], "https://mopc.store");
+  const distinct = audit([a, b]);
+  assert.ok(distinct.every((r) => !r.issues.includes("duplicate_title")),
+    "Different maker/part identifiers distinguish real product search titles");
+  const manualA = { ...a, seo: { title: { ar: "فلتر زيت سيارة", en: "Oil filter for car" } } };
+  const manualB = { ...b, seo: { title: { ar: "  فلتر   زيت سيارة ", en: "Oil filter for car" } } };
+  const collisions = seoHealthRows(
+    [manualA, manualB], [], [], [], "https://mopc.store",
+  );
+  assert.ok(collisions.every((r) => r.issues.includes("duplicate_title")));
+  const archived = seoHealthRows(
+    [manualA, { ...manualB, status: "draft" as const }],
+    [], [], [], "https://mopc.store",
+  );
+  assert.ok(!archived[0].issues.includes("duplicate_title"),
+    "Unpublished products do not cause false positive indexable title collisions");
+});
