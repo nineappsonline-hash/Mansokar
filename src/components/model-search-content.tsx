@@ -53,6 +53,12 @@ export function ModelSearchContent({
             ? "مفيش قطع منشورة مرتبطة بهذا الموديل حاليًا. تواصل معنا برقم القطعة وبيانات العربية للمراجعة؛ عدم وجود رابط توافق لا يعني أن القطعة مناسبة."
             : "No published parts are linked to this model yet. Send the part number and vehicle details for review; a missing compatibility record does not mean a part fits."}
       </p>
+      {total === 0 && (
+        <Link href={`/${locale}/request-part`} className={styles.emptyCta}>
+          {ar ? `اطلب مراجعة قطعة غيار ${name}` : `Request a ${name} part review`}
+          <span aria-hidden="true"> ↗</span>
+        </Link>
+      )}
       {buyingNote && (
         <section aria-label={ar ? "نصائح لموديل العربية" : "Model-specific buying advice"}>
           <h3>{ar ? `إيه اللي تراجعه قبل شراء قطع ${name}؟` : `What to check for ${name} parts`}</h3>
