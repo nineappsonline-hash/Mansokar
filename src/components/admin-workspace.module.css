@@ -1205,3 +1205,33 @@
   .signInForm {padding:20px 16px;}
   .signInNote {font-size:12px;align-items:flex-start}
 }
+
+
+/* Compact admin typography: slightly smaller text, unchanged control hit areas. */
+.workspace:not(.signIn) { font-size: 14px; }
+.workspace:not(.signIn) .navGroup a { font-size: 13px; }
+.workspace:not(.signIn) .navGroup > p { font-size: 11px; }
+.workspace:not(.signIn) .navSearch input { font-size: 13px !important; }
+.workspace:not(.signIn) .breadcrumb { font-size: 13px; }
+.workspace:not(.signIn) .topbar > a { font-size: 12px; }
+.workspace:not(.signIn) .heading h1 { font-size: clamp(22px, 2.1vw, 26px); }
+.workspace:not(.signIn) .heading p { font-size: 13px; }
+.workspace:not(.signIn) .newProduct { font-size: 13px; }
+.workspace:not(.signIn) .module h2 { font-size: 18px; }
+.workspace:not(.signIn) .module h3 { font-size: 15px; }
+.workspace:not(.signIn) .module p,
+.workspace:not(.signIn) .module label { font-size: 13px; }
+.workspace:not(.signIn) .module input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.workspace:not(.signIn) .module select,
+.workspace:not(.signIn) .module textarea,
+.workspace:not(.signIn) .module :global(.button),
+.workspace:not(.signIn) .module :global(.notice),
+.workspace:not(.signIn) .module table,
+.workspace:not(.signIn) .module td { font-size: 13px; }
+.workspace:not(.signIn) .module th { font-size: 12px; }
+@media (max-width: 760px) {
+  .workspace:not(.signIn) .heading h1 { font-size: 22px; }
+  .workspace:not(.signIn) .navGroup a { font-size: 13px; }
+  .workspace:not(.signIn) .module th { font-size: 12px; }
+  .workspace:not(.signIn) .module td { font-size: 13px; }
+}
