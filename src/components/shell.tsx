@@ -72,7 +72,7 @@ export async function Shell({
           <div className="premium-announcement-track">
             {Array.from({ length: 2 }, (_, group) => (
               <div className="premium-first-order-group" key={group} aria-hidden={group === 1 ? true : undefined}>
-                {Array.from({ length: 3 }, (_, item) => (
+                {Array.from({ length: 5 }, (_, item) => (
                   <span className="premium-first-order-item" key={item} dir={locale === "ar" ? "rtl" : "ltr"}>
                     <span className="premium-first-order-sparkle" aria-hidden="true">✦</span>
                     <strong>{locale === "ar" ? "خصم 5% على أول طلب ليك" : "5% OFF YOUR FIRST ORDER"}</strong>
