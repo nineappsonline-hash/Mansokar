@@ -57,7 +57,7 @@ export function ProductApplications({
     <div className="stack admin-product-applications" lang="ar" dir="rtl">
       <h2>العربيات والسنين المتوافقة مع القطعة</h2>
       <p>
-        اختار موديل واحد أو أكتر، وبعدها حدد السنوات من وإلى أو اختار كل سنة بشكل منفصل. تقدر تربط نفس القطعة بأكتر من ماركة وموديل.
+        اختار موديل واحد أو أكتر. لو سبت السنين فاضية، القطعة هتكون متوافقة مع كل سنين الموديل. ولو عاوز سنين محددة، اختارها من وإلى أو بشكل منفصل.
       </p>
       <fieldset className="stack">
         <legend>١. اختار الماركة والموديل</legend>
@@ -116,7 +116,8 @@ export function ProductApplications({
       </fieldset>
       <p>
         {applications.length} موديلات مختارة ·{" "}
-        {applications.reduce((n, a) => n + a.years.length, 0)} سنة توافق
+        {applications.reduce((n, a) => n + a.years.length, 0)} سنة محددة · {" "}
+        {applications.filter((a) => !a.years.length).length} موديل لكل السنين
       </p>
       {applications.map((a) => {
         const model = models.find((m) => m.id === a.model_id);
@@ -266,10 +267,10 @@ function YearPicker({
         السنين المختارة:{" "}
         {selected.length
           ? [...selected].sort((a, b) => a - b).join(", ")
-          : "لسه مفيش"}
+          : "كل السنين (بدون تحديد)"}
       </p>
       <button type="button" onClick={() => onChange([])}>
-        مسح السنين
+        كل السنين (مسح التحديد)
       </button>
     </>
   );
