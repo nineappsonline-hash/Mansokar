@@ -1474,6 +1474,21 @@ test("GSC-priority product metadata is continuously checked on canonical live pa
   assert.ok(audit.includes("Priority product search title or description missing reference"));
 });
 
+test("model SEO part-reference anchors use wider recorded inventory without altering card pagination", () => {
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  const links = readFileSync("src/lib/model-part-links.ts", "utf8");
+  assert.ok(page.includes("const modelSeoCandidatesPromise ="));
+  assert.ok(page.includes("path.length === 3 && Number(q.page || 1) === 1"));
+  assert.ok(page.includes("size: 96,"));
+  assert.ok(page.includes("application.model_id === listingModel.id"));
+  assert.ok(page.includes("modelPartLinks((await modelSeoCandidatesPromise).length"));
+  assert.ok(page.includes(": filtered, locale, 6)"));
+  assert.ok(page.includes("serverResults?.products ??"));
+  assert.ok(links.includes("eligibleProduct(part, locale)"));
+  assert.ok(links.includes("publicProductSlug(part)"));
+  assert.ok(links.includes("GSC_PART_REFERENCE_WINDOW_END"));
+});
+
 test("daily SEO monitor rotates product schema samples without extending deployment smoke", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
   const workflow = readFileSync(".github/workflows/mopc-seo-crawl-audit.yml", "utf8");
