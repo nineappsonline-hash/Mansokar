@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demoProducts } from "../src/lib/catalog";
+import { governorates } from "../src/lib/shipping";
+import { verifiedMerchantShippingDetails, type MerchantShippingArea } from "../src/lib/merchant-shipping";
 import {
   productAnswers,
   productSearchCopy,
@@ -192,6 +194,47 @@ test("product markup uses public identifiers, real images and EGP without claimi
     ),
     null,
   );
+});
+
+test("merchant shipping schema uses only verified nationwide Egyptian rates and business days", () => {
+  const now = new Date("2026-12-07T12:00:00Z");
+  const rows: MerchantShippingArea[] = governorates.flatMap((g, i) => [
+    { id: `s-${g.code}`, name: g.en, governorate: g.en, enabled: true,
+      amount: i % 2 ? 9000 : 15000, service_type: "standard",
+      delivery_min_hours: 48, delivery_max_hours: 120, business_days: true },
+    { id: `e-${g.code}`, name: g.en, governorate: g.en, enabled: true,
+      amount: 15000, service_type: "express",
+      delivery_min_hours: null, delivery_max_hours: 48, business_days: false },
+  ]);
+  const parsed = verifiedMerchantShippingDetails(rows, now);
+  assert.equal(parsed.length, 2);
+  const standard = parsed[0] as any;
+  const express = parsed[1] as any;
+  assert.equal(standard.shippingDestination.addressCountry, "EG");
+  assert.deepEqual(standard.shippingRate, {
+    "@type": "MonetaryAmount", currency: "EGP",
+    minValue: "90.00", maxValue: "150.00",
+  });
+  assert.equal(standard.shippingDestination.addressRegion, undefined);
+  assert.ok(standard.deliveryTime.businessDays.dayOfWeek.includes("https://schema.org/Saturday"));
+  assert.ok(!standard.deliveryTime.businessDays.dayOfWeek.includes("https://schema.org/Friday"));
+  assert.equal(express.shippingRate.value, "150.00");
+  assert.equal(express.deliveryTime.transitTime.maxValue, 2);
+  assert.deepEqual(verifiedMerchantShippingDetails(rows.filter((r) =>
+    r.id !== "e-cairo"), now).map((d: any) => d.name), [standard.name],
+  "Express is omitted when a single governorate lacks the service");
+  assert.deepEqual(verifiedMerchantShippingDetails(rows.map((r) =>
+    r.id === "s-cairo" ? { ...r, enabled: false } : r), now)
+    .map((d: any) => d.name), [express.name],
+  "Do not claim a nationwide standard service if one region is disabled");
+  const priceChanged = rows.map((r) =>
+    r.id === "e-cairo" ? { ...r, amount: 20000 } : r);
+  assert.deepEqual(verifiedMerchantShippingDetails(priceChanged, now)
+    .map((d: any) => d.name), [standard.name],
+  "Express price is omitted if a national price is no longer uniform");
+  const offer = productStructuredData(p, "ar", "https://mopc.store", [], parsed)!;
+  assert.equal(offer.offers?.shippingDetails?.length, 2);
+  assert.equal(productStructuredData({ ...p, orderable: false }, "ar", "https://mopc.store", [], parsed)!.offers, undefined);
 });
 
 test("real MOPC product offers cite the verified Egyptian return policy without invented shipping prices or reviews", () => {
