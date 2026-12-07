@@ -1,0 +1,41 @@
+name: MOPC make buying guide links production check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mopc-make-buying-guides-live.yml"
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify make-to-guide links on live Arabic and English pages
+        run: |
+          node --input-type=module <<'EOF'
+          const root="https://mopc.store";
+          const guideSlugs=["check-part-compatibility","oem-and-manufacturer-part-numbers","identify-vehicle-configuration"];
+          for(const make of ["opel","chevrolet","mg","peugeot"]) {
+            for(const locale of ["ar","en"]) {
+              const url=`${root}/${locale}/brands/${make}`;
+              const res=await fetch(url,{signal:AbortSignal.timeout(25000)});
+              if(res.status!==200)throw Error("Bad make page "+url+": "+res.status);
+              const html=await res.text();
+              const missing=guideSlugs.filter(slug=>
+                !html.includes(`href="/${locale}/guides/${slug}"`));
+              console.log(JSON.stringify({make,locale,status:res.status,guideLinks:guideSlugs.length-missing.length,missing}));
+              if(missing.length)throw Error("Missing editorial guide links: "+url);
+            }
+          }
+          for(const locale of ["ar","en"]) for(const slug of guideSlugs){
+            const url=`${root}/${locale}/guides/${slug}`;
+            const res=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(25000)});
+            console.log(JSON.stringify({guide:url,http:res.status}));
+            if(res.status!==200)throw Error("Editorial guide link broken: "+url);
+          }
+          EOF
