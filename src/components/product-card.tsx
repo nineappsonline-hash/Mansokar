@@ -6,7 +6,7 @@ import styles from "./product-card.module.css";
 import { FavoriteButton } from "./favorite-button";
 import Link from "next/link";
 import { ProductCardImage } from "./product-card-image";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, BadgePercent } from "lucide-react";
 import { productImages } from "@/lib/db";
 import { partArt } from "@/lib/visuals";
 import {
@@ -122,12 +122,14 @@ export async function ProductCard({
         />
         {p.demo && <span className={styles.demo}>{w.demoProduct}</span>}
         {p.sale !== null && p.price > 0 && (
-          <b className={styles.discount} dir="ltr">
-            −
-            {new Intl.NumberFormat("en-US", {
-              style: "percent",
-              maximumFractionDigits: 0,
-            }).format((p.price - p.sale) / p.price)}
+          <b className={styles.discount} dir="ltr" aria-label={`Save ${Math.round((p.price - p.sale) / p.price * 100)} percent`}>
+            <BadgePercent size={15} strokeWidth={2.4} aria-hidden="true" />
+            <span>
+              −{new Intl.NumberFormat("en-US", {
+                style: "percent",
+                maximumFractionDigits: 0,
+              }).format((p.price - p.sale) / p.price)}
+            </span>
           </b>
         )}
       </Link>
