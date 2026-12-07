@@ -132,19 +132,6 @@ export async function ProductCard({
           </b>
         )}
       </Link>
-      <div className={styles.quickAdd}>
-        <PurchaseButtons
-          product={{ id: p.id, orderable: p.orderable }}
-          label={p.name[locale]}
-          locale={locale}
-          compact
-          vehicle={vehicle
-            ? { make: vehicle.brand, model: vehicle.model, year: vehicle.year }
-            : context
-              ? { make: context.make, model: context.model, year: context.year }
-              : undefined}
-        />
-      </div>
       </div>
       <div className={styles.details}>
         <div className={styles.identity}>
@@ -242,9 +229,29 @@ export async function ProductCard({
         {fitment && <p className={styles.fitment}>{fitment}</p>}
       </div>
       <div className={styles.footer}>
-        <div className={styles.price}>
-          <span>{money(p.sale ?? p.price, locale)}</span>
-          {p.sale !== null && <del>{money(p.price, locale)}</del>}
+        <div className={styles.priceRow}>
+          <div className={styles.price}>
+            <span>{money(p.sale ?? p.price, locale)}</span>
+            {p.sale !== null && p.sale < p.price && (
+              <span className={styles.oldPrice}>
+                <span>{locale === "ar" ? "بدلًا من" : "Was"}</span>
+                <del>{money(p.price, locale)}</del>
+              </span>
+            )}
+          </div>
+          <div className={styles.priceAdd}>
+            <PurchaseButtons
+              product={{ id: p.id, orderable: p.orderable }}
+              label={p.name[locale]}
+              locale={locale}
+              compact
+              vehicle={vehicle
+                ? { make: vehicle.brand, model: vehicle.model, year: vehicle.year }
+                : context
+                  ? { make: context.make, model: context.model, year: context.year }
+                  : undefined}
+            />
+          </div>
         </div>
         <PurchaseButtons
           showAdd={false}
