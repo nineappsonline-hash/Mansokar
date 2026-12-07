@@ -18,6 +18,7 @@ export function modelPartLinks(
   locale: Locale,
   limit = 6,
 ): ModelPartLink[] {
+  if (!Number.isSafeInteger(limit) || limit <= 0) return [];
   const links: ModelPartLink[] = [];
   const seen = new Set<string>();
   for (const part of products) {
