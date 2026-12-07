@@ -58,9 +58,11 @@ test("five target model pages have unique bilingual advice and SEO metadata with
       assert.ok(question.answer.en.length > 25);
     }
     intros.add(editorial.intro.ar);
-    assert.ok(!/guaranteed compatibility|ينفع لكل القطع|fits every engine/i.test(
-      JSON.stringify(editorial),
-    ));
+    assert.ok(editorial.reviewSteps.some((step) =>
+      /رقم القطعة|part number|reference number|reference/i.test(
+        step.ar + " " + step.en,
+      ),
+    ), "Every guide must instruct actual part-reference verification");
   }
   assert.equal(intros.size, 5, "Each model should have original editorial copy");
   assert.equal(modelBuyingEditorial("opel", "unknown-model"), undefined);
