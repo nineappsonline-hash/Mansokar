@@ -431,3 +431,29 @@ test("vehicle search RPC respects yearless All model applications", () => {
   assert.ok(!sql.includes("DELETE FROM public.products"));
   assert.ok(!sql.includes("UPDATE public.products"));
 });
+
+test("SEO health counts photo records and model fitments without double-counting records", () => {
+  const first = { ...product, id: "seo-health-a", sku: "SEO-A" };
+  const second = {
+    ...product,
+    id: "seo-health-b",
+    sku: "SEO-B",
+    name: { ar: "فلتر هواء", en: "Air filter" },
+    partNumber: "SEO-B-PART",
+    specs: { "car_years:model-a": "" },
+  };
+  const rows = seoHealthRows(
+    [first, second],
+    [{ product_id: first.id }, { product_id: first.id }, { product_id: "unknown" }],
+    [{ product_id: first.id }, { product_id: first.id }],
+    ["model-a"],
+    "https://mopc.store",
+  );
+  assert.equal(rows[0].photoCount, 2);
+  assert.equal(rows[1].photoCount, 0);
+  assert.ok(!rows[0].issues.includes("unknown_compatibility"));
+  assert.ok(!rows[1].issues.includes("unknown_compatibility"));
+  assert.ok(rows[1].issues.includes("missing_photos"));
+  assert.ok(rows[0].issues.every((issue) => issue !== "missing_photos"));
+  assert.equal(rows.length, 2);
+});
