@@ -6,7 +6,7 @@
  * npm run seo:live-audit
  * SEO_BASE_URL=https://mopc.store SEO_REPORT_PATH=reports/seo-live.json npm run seo:live-audit
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const origin = new URL(process.env.SEO_BASE_URL || "https://mopc.store").origin;
@@ -213,6 +213,43 @@ const legacyProductRedirects = [
   ["en", "fuel-injectors-gm-p-c6d74820-01e1-433b-be48-9f187a956286", "fuel-injectors-gm-p-8217ec55-b3fe-46bf-8abe-b4a5cc6a28d2"],
   ["ar", "left-trunk-strut-gm-p-a3b45462-904d-4aab-8a01-94695986cacd", "left-trunk-strut-gm-p-54c907f5-5846-42b7-b27f-9a4e14e28f72"],
 ];
+// Audit every retired ID for sitemap contamination on every run, while
+// rotating a bounded live 308 + canonical sample to avoid 119 extra HTTP
+// requests per deployment. The aliases are the production redirect source.
+const aliasSource = readFileSync(new URL("../src/lib/duplicate-product-aliases.ts", import.meta.url), "utf8");
+const aliasBlock = aliasSource.match(/export const DUPLICATE_PRODUCT_ALIASES:[\\s\\S]*?Object\\.freeze\\(\\{([\\s\\S]*?)\\}\\);/);
+const allRetiredAliases = aliasBlock
+  ? [...aliasBlock[1].matchAll(/"([0-9a-f-]{36})": "([-a-z0-9]+)"/g)]
+      .map((m) => ({ id: m[1], target: m[2] }))
+      .sort((a, b) => a.id.localeCompare(b.id))
+  : [];
+if (allRetiredAliases.length < 100) {
+  fail("consolidated alias registry", `Expected ≥100 verified aliases, got ${allRetiredAliases.length}`);
+} else {
+  const leaking = allRetiredAliases.filter(({ id }) => sitemapProducts.includes(`-p-${id}</loc>`));
+  if (leaking.length) {
+    fail("retired SKU sitemap exclusion", `Retired IDs in product sitemap: ${leaking.slice(0, 8).map((item) => item.id).join(", ")}`);
+  } else {
+    pass("retired SKU sitemap exclusion", `${allRetiredAliases.length} merged product IDs absent from XML sitemap`);
+  }
+  const rotationSize = 12;
+  const dayIndex = Math.floor(Date.now() / 86400000);
+  const offset = (dayIndex * rotationSize) % allRetiredAliases.length;
+  const rotating = [
+    ...allRetiredAliases.slice(offset, offset + rotationSize),
+    ...allRetiredAliases.slice(0, Math.max(0, offset + rotationSize - allRetiredAliases.length)),
+  ];
+  const known = new Set(legacyProductRedirects.map(([locale, oldSlug]) =>
+    `${locale}/${oldSlug.slice(-36)}`));
+  for (const { id, target } of rotating) {
+    // Any -p-<UUID> permalink must resolve to its recorded surviving SKU.
+    // This synthetic readable prefix tests the same actual ID-based routing
+    // used by historical product permalinks without guessing old slug text.
+    const locale = dayIndex % 2 ? "ar" : "en";
+    if (!known.has(`${locale}/${id}`))
+      legacyProductRedirects.push([locale, `retired-product-p-${id}`, target]);
+  }
+}
 for (const [locale, oldSlug, currentSlug] of legacyProductRedirects) {
   await inspect(`legacy SKU redirect ${oldSlug}`, async () => {
     const oldPath = `/${locale}/products/${oldSlug}`;
