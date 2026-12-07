@@ -217,7 +217,7 @@ const legacyProductRedirects = [
 // rotating a bounded live 308 + canonical sample to avoid 119 extra HTTP
 // requests per deployment. The aliases are the production redirect source.
 const aliasSource = readFileSync(new URL("../src/lib/duplicate-product-aliases.ts", import.meta.url), "utf8");
-const aliasBlock = aliasSource.match(/export const DUPLICATE_PRODUCT_ALIASES:[\\s\\S]*?Object\\.freeze\\(\\{([\\s\\S]*?)\\}\\);/);
+const aliasBlock = aliasSource.match(/export const DUPLICATE_PRODUCT_ALIASES:[\s\S]*?Object\.freeze\(\{([\s\S]*?)\}\);/);
 const allRetiredAliases = aliasBlock
   ? [...aliasBlock[1].matchAll(/"([0-9a-f-]{36})": "([-a-z0-9]+)"/g)]
       .map((m) => ({ id: m[1], target: m[2] }))
