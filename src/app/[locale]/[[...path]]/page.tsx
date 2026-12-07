@@ -386,6 +386,17 @@ export async function generateMetadata({
         en: "Learn how to check part numbers, compatibility, item brand and country of origin, and compare prices before buying.",
       },
     };
+  // An editorial guide has a verified title longer than the SERP budget.
+  // Adjust its search headline only; retain the authored H1 and guide text.
+  if (slug === "guides/peugeot-2008-3008-parts-check" && pageMeta) {
+    pageMeta = {
+      ...pageMeta,
+      title: {
+        ar: "قطع غيار بيجو 2008 و3008: دليل اختيار القطعة",
+        en: "Peugeot 2008 and 3008 parts: fitment guide",
+      },
+    };
+  }
   // Independent HTML sitemap pages have different link sets and canonicals.
   // Give each paginated page its own search metadata rather than duplicating page 1.
   const sitemapPage = slug === "site-map" ? Number(filters.page) : 1;
