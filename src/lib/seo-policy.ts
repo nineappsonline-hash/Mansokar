@@ -22,6 +22,20 @@ export function eligibleProduct(p: Product, locale?: Locale) {
       : translatedProduct(p, "ar") || translatedProduct(p, "en"))
   );
 }
+/** Same catalog-level eligibility gates as eligibleProduct. This does not
+ * diagnose deployment headers or Google's historical crawl snapshots. */
+export function productIndexingBlockers(p: Product, locale: Locale): string[] {
+  return [
+    ...(p.demo ? ["demo_product"] : []),
+    ...(p.status !== "published" ? ["not_published"] : []),
+    ...(!p.manufacturer?.trim() ? ["missing_manufacturer"] : []),
+    ...(!p.partNumber?.trim() ? ["missing_mpn"] : []),
+    ...(!Number.isSafeInteger(p.price) || p.price < 0 ? ["invalid_price"] : []),
+    ...(!translatedProduct(p, locale)
+      ? [locale === "ar" ? "missing_arabic_name" : "missing_english_translation"]
+      : []),
+  ];
+}
 export function canonicalPage(
   path: string,
   filters: Record<string, string | undefined>,
