@@ -69,8 +69,8 @@ export function seoHealthRows(
       photoCounts.set(photo.product_id, (photoCounts.get(photo.product_id) ?? 0) + 1);
     }
     if (hasAlt) {
-      if (!photo.alt?.ar?.trim()) issues.add("missing_image_alt_ar");
-      if (!photo.alt?.en?.trim()) issues.add("missing_image_alt_en");
+      if (typeof photo.alt?.ar !== "string" || !photo.alt.ar.trim()) issues.add("missing_image_alt_ar");
+      if (typeof photo.alt?.en !== "string" || !photo.alt.en.trim()) issues.add("missing_image_alt_en");
     }
     imageIssues.set(photo.product_id, issues);
   }
