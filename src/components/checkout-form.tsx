@@ -84,42 +84,19 @@ function TransferReceiptInput({ locale }: { locale: Locale }) {
 }
 
 // Lightweight original vector symbols for the four available payment choices.
-function PaymentArtwork({ method }: { method: "card" | "instapay" | "wallet" | "installments" }) {
+// Authentic payment-brand marks; descriptive text is always present alongside images.
+function PaymentArtwork({ method }: { method: "card" | "instapay" | "wallet" }) {
   if (method === "card") return (
-    <svg className="checkout-payment-art" viewBox="0 0 112 70" role="img" aria-label="Visa and Mastercard">
-      <rect x="10" y="10" width="92" height="50" rx="9" fill="#eef3fa" stroke="#bccad9" strokeWidth="1.5"/>
-      <rect x="10" y="21" width="92" height="9" fill="#193551"/>
-      <rect x="18" y="38" width="25" height="8" rx="2" fill="#d7bc84"/>
-      <text x="69" y="49" textAnchor="middle" fontSize="16" fontWeight="900" fontStyle="italic" fill="#174f9b">VISA</text>
-    </svg>
+    <span className="checkout-payment-brands" aria-label="Visa and Mastercard">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Visa_Brandmark_2021.svg/330px-Visa_Brandmark_2021.svg.png" width="67" height="40" alt="Visa" loading="lazy" decoding="async" />
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Mastercard_2019_logo.svg/330px-Mastercard_2019_logo.svg.png" width="56" height="38" alt="Mastercard" loading="lazy" decoding="async" />
+    </span>
   );
   if (method === "instapay") return (
-    <svg className="checkout-payment-art" viewBox="0 0 112 70" role="img" aria-label="InstaPay">
-      <circle cx="56" cy="34" r="27" fill="#f5f0fa"/>
-      <path d="M32 43 48 22h19L51 43H32Z" fill="#6b369a"/>
-      <path d="M48 50 67 24h15L63 50H48Z" fill="#ed9735"/>
-      <path d="M46 28h29" stroke="#54308d" strokeWidth="5" strokeLinecap="round"/>
-      <text x="56" y="65" textAnchor="middle" fontSize="12" fontWeight="800" fill="#493078">InstaPay</text>
-    </svg>
-  );
-  if (method === "wallet") return (
-    <svg className="checkout-payment-art" viewBox="0 0 112 70" role="img" aria-label="Electronic wallet">
-      <rect x="23" y="17" width="67" height="41" rx="8" fill="#e5e9f3" stroke="#6b7790" strokeWidth="2"/>
-      <path d="M27 19V14q0-4 5-4h47" stroke="#263c5e" strokeWidth="4" strokeLinecap="round"/>
-      <rect x="65" y="30" width="29" height="18" rx="5" fill="#ad915f"/>
-      <circle cx="75" cy="39" r="3" fill="#fff"/>
-      <path d="M33 28h21" stroke="#bac4d5" strokeWidth="4" strokeLinecap="round"/>
-    </svg>
+    <img className="checkout-payment-logo" src="https://upload.wikimedia.org/wikipedia/commons/2/20/InstaPay_Logo.png" width="86" height="65" alt="InstaPay" loading="lazy" decoding="async" />
   );
   return (
-    <svg className="checkout-payment-art" viewBox="0 0 112 70" role="img" aria-label="Installment plans">
-      <rect x="27" y="12" width="58" height="49" rx="8" fill="#f3f5f8" stroke="#52677f" strokeWidth="2"/>
-      <path d="M27 27h58" stroke="#52677f" strokeWidth="2"/>
-      <path d="M42 8v11M70 8v11" stroke="#52677f" strokeWidth="5" strokeLinecap="round"/>
-      <circle cx="69" cy="46" r="14" fill="#cba560"/>
-      <text x="69" y="51" textAnchor="middle" fontSize="16" fontWeight="800" fill="#fff">%</text>
-      <path d="M37 39h17M37 48h13" stroke="#8ea1b2" strokeWidth="3" strokeLinecap="round"/>
-    </svg>
+    <img className="checkout-payment-logo checkout-payment-wallet-logo" src="https://media.elbalad.news/2024/10/large/956/3/532.jpeg" width="98" height="70" alt="Vodafone Cash" loading="lazy" decoding="async" />
   );
 }
 
@@ -716,13 +693,13 @@ export function Checkout({
                         <span className="payment-method-info">
                           <span className="payment-method-title">
                             {locale === "ar"
-                              ? "بطاقات فيزا وماستركارد"
-                              : "Visa / Mastercard"}
+                              ? "فيزا والتقسيط"
+                              : "Cards & installments"}
                           </span>
                           <span className="payment-method-sub">
                             {locale === "ar"
-                              ? "ادفع بالبطاقة البنكية من خلال بوابة الدفع"
-                              : "Pay securely with a bank card"}
+                              ? "ادفع بالبطاقة أو اختار التقسيط من بوابة الدفع"
+                              : "Pay by card or choose an available installment plan"}
                           </span>
                         </span>
                       </label>
@@ -804,31 +781,7 @@ export function Checkout({
 
                     </div>
                   )}
-                  {methods.includes("installments") && (
-                    <div className={`payment-method-card${method === "installments" ? " selected" : ""}`}>
-                      <label className="payment-method-choice">
-                        <input
-                          className="payment-radio"
-                          type="radio"
-                          name="method"
-                          value="installments"
-                          required
-                          checked={method === "installments"}
-                          onChange={() => {
-                            setMethod("installments");
-                            window.dispatchEvent(new CustomEvent("analytics-event", { detail: { event: "add_payment_info" } }));
-                          }}
-                        />
-                        <span className="payment-method-icon"><PaymentArtwork method="installments" /></span>
-                        <span className="payment-method-info">
-                          <span className="payment-method-title">{locale === "ar" ? "شركات التقسيط" : "Installment plans"}</span>
-                          <span className="payment-method-sub">
-                            {locale === "ar" ? "اختار خطة التقسيط المتاحة عند الانتقال لبوابة الدفع." : "Choose an available installment plan in the payment gateway."}
-                          </span>
-                        </span>
-                      </label>
-                    </div>
-                  )}
+
                 </>
               ) : (
                 <p className="notice checkout-notice">
