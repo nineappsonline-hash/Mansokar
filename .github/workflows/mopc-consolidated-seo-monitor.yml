@@ -1,0 +1,40 @@
+name: MOPC consolidated product SEO weekly monitor
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * 2"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/monitor-duplicate-seo.mjs"
+      - ".github/workflows/mopc-consolidated-seo-monitor.yml"
+permissions:
+  contents: read
+jobs:
+  verify-production-seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: cloudflare/production-cod
+          path: production
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Syntax check monitor
+        run: node --check scripts/monitor-duplicate-seo.mjs
+      - name: Verify all 119 merged product redirects and canonical sitemap URLs
+        run: node scripts/monitor-duplicate-seo.mjs
+        env:
+          SEO_BASE_URL: https://mopc.store
+          SEO_ALIASES_FILE: production/src/lib/duplicate-product-aliases.ts
+      - name: Upload review report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mopc-consolidated-product-seo-monitor
+          path: reports/duplicate-seo-monitor.json
+          retention-days: 30
+          if-no-files-found: warn
