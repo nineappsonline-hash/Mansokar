@@ -300,11 +300,23 @@ const unique = [...new Set(matches)];
 const indexed = indexedProductIds.flatMap((id) =>
   unique.filter((url) => url.endsWith(`-p-${id}`)),
 );
+// Deploy smoke stays tiny. Scheduled sweep rotates through the complete
+// published product sitemap, in both languages, without fetching every page
+// during every deployment. Each UTC day advances by the scheduled batch size.
+const requestedSweepSize = Number(process.env.SEO_SWEEP_SIZE || sampleSize);
+const effectiveSampleSize = Number.isSafeInteger(requestedSweepSize) &&
+  requestedSweepSize >= sampleSize && requestedSweepSize <= 100
+  ? requestedSweepSize : sampleSize;
+const sweepDay = Math.floor(Date.now() / 86400000);
+const sweepOffset = unique.length
+  ? ((sweepDay * effectiveSampleSize) % unique.length) : 0;
+const rotatingProductUrls = unique.slice(sweepOffset).concat(unique.slice(0, sweepOffset));
 const sampleUrls = [...new Set([
   ...indexed,
   ...unique.filter((url) => new URL(url).pathname.startsWith("/ar/products/")).slice(0, 2),
   ...unique.filter((url) => new URL(url).pathname.startsWith("/en/products/")).slice(0, 2),
-])].slice(0, sampleSize);
+  ...rotatingProductUrls,
+])].slice(0, effectiveSampleSize);
 let sampled = 0;
 for (const url of sampleUrls) {
   const label = `product markup ${new URL(url).pathname.split("/").at(-1)}`;
@@ -338,6 +350,8 @@ const report = {
   note: "Read-only HTTP checks. Google URL Inspection is separate, and indexed snapshots can lag the live website.",
   brandCoverage,
   modelPagesPassed, modelPagesAttempted: modelSample.length,
+  productUrlsInSitemap: unique.length,
+  sweepSize: effectiveSampleSize, sweepOffset,
   eligibleProductSamplesPassed: sampled, eligibleProductSamplesAttempted: sampleUrls.length,
   checks,
 };
