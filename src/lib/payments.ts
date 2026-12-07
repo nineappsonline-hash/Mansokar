@@ -37,13 +37,14 @@ export interface PaymentAdapter {
   refund(reference: string, amount: number): Promise<void>;
 }
 export function availablePayments(): PaymentMethod[] {
-  // Temporary launch mode: cash on delivery only, no external gateway.
-  if (process.env.PAYMENT_MODE === "cod_only")
-    return process.env.COD_ENABLED === "true" ? ["cod"] : [];
-  const methods: PaymentMethod[] = [];
-  if (process.env.EASYKASH_API_KEY) methods.push("card");
-  methods.push("instapay", "wallet");
-  if (process.env.COD_ENABLED === "true") methods.push("cod");
+  // Cash on delivery is disabled at every entrypoint, regardless of legacy
+  // Cloudflare PAYMENT_MODE/COD_ENABLED values.
+  const methods: PaymentMethod[] = ["instapay", "wallet"];
+  // Card and installment checkout share the existing configured card gateway.
+  // Never advertise them when no gateway credentials have been provided.
+  if (process.env.EASYKASH_API_KEY && process.env.PAYMENT_MODE !== "manual_only") {
+    methods.push("card", "installments");
+  }
   return methods;
 }
 export function isManualPayment(
