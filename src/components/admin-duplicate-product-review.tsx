@@ -10,7 +10,7 @@ export async function AdminDuplicateProductReview() {
   let report: ReturnType<typeof duplicateProductReview>;
   try {
     const [products, images, fitments, orderItems, savedCarts] = await Promise.all([
-      allRows<Product>("products", publicProductFields),
+      allRows<Product & {created_at?: string}>("products", publicProductFields + ",created_at"),
       allRows<DuplicateReviewImage>("product_images", "product_id,path"),
       allRows<DuplicateReviewFitment>("product_fitments", "product_id,vehicle_config_id"),
       allRows<DuplicateOrderReference>("order_items", "product_id"),
@@ -49,7 +49,14 @@ export async function AdminDuplicateProductReview() {
           <tbody>
             {report.groups.slice(0, 100).map((group) => <tr key={group.groupKey}>
               <td><strong>{group.manufacturer}</strong><br /><bdi dir="ltr">{group.partNumber}</bdi></td>
-              <td>{group.differences.length ? group.differences.join(" · ") : "لا توجد اختلافات في الحقول المفحوصة — يتطلب مراجعة يدوية"}</td>
+              <td>
+                {group.differences.length ? group.differences.join(" · ") : "لا توجد اختلافات تجارية في الحقول المفحوصة"}
+                <br /><strong>السجل الأساسي المقترح:</strong> <bdi dir="ltr">{group.suggestedPrimarySku}</bdi>
+                <br /><small>{group.suggestedPrimaryReason === "historical_order_reference"
+                  ? "الأولوية لسجل مرتبط بطلب سابق"
+                  : "الأولوية للسجل الأقدم"}
+                  {" — اقتراح فقط، يتطلب اعتمادًا ومراجعة الروابط."}</small>
+              </td>
               <td>بنود طلبات: {group.historicalOrderLineCount}<br />سلات محفوظة: {group.savedCartLineCount}</td>
               <td>{group.products.map((p) => <div key={p.id} style={{ marginBottom: 12 }}>
                 <strong>{p.name}</strong><br />
