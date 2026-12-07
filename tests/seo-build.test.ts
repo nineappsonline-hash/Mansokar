@@ -1415,17 +1415,24 @@ test("Merchant Center public feed serves only approved products and keeps admin 
   assert.ok(readiness.includes("await requireAdmin()"));
 });
 
-test("live Product Offer smoke checks prioritize known Google-indexed SKUs in both languages", () => {
+test("live Product Offer smoke prioritizes canonical Google-demand SKUs and verifies duplicate redirects", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
-  assert.ok(audit.includes("const sampleSize = 8;"));
+  assert.ok(audit.includes("const sampleSize = 10;"));
   assert.ok(audit.includes("const indexedProductIds = ["));
-  assert.ok(audit.includes('c4c0ce8c-7060-4591-9e4e-64650dfc7f15'));
-  assert.ok(audit.includes('1f840aa9-ea09-4d10-b996-2282152fb18a'));
+  for (const canonicalId of [
+    "3c6a9936-e039-415c-ab64-c6ba9ee855ba",
+    "42725f15-86e7-4bed-bf04-daf1c0526a93",
+    "051ea3e7-bd79-4468-909e-fba534d128ef",
+    "69223d8e-aa5c-41e4-aac8-9f7aa6c25b8a",
+  ]) assert.ok(audit.includes(canonicalId));
+  assert.ok(audit.includes("const legacyProductRedirects = ["));
+  assert.ok(audit.includes("Retired duplicate still listed in XML sitemap"));
+  assert.ok(audit.includes("Canonical target missing from XML sitemap"));
   assert.ok(audit.includes("(?:ar|en)"));
   assert.ok(audit.includes("const sampleUrls = [...new Set(["));
   assert.ok(audit.includes("for (const url of sampleUrls)"));
   assert.ok(audit.includes("eligibleProductSamplesAttempted: sampleUrls.length"));
-  assert.ok(!audit.includes("method: \"POST\""));
+  assert.ok(!audit.includes('method: "POST"'));
 });
 
 test("scheduled SEO smoke validates XML-discovered model pages and their real Product ItemLists", () => {
