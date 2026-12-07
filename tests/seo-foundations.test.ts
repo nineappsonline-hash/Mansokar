@@ -24,7 +24,7 @@ import {
 } from "../src/lib/merchant-feed";
 import { browserAnalyticsInput } from "../src/lib/analytics-input";
 import { publicProductSlug } from "../src/lib/public-product";
-import { csvReport, seoHealthRows } from "../src/lib/seo-health";
+import { csvReport, seoHealthRows, seoRemediationPriority } from "../src/lib/seo-health";
 const product = {
   ...demoProducts[0],
   demo: false,
@@ -454,4 +454,14 @@ test("SEO audit highlights untranslated empty product descriptions without overw
     description: { ar: "", en: "" } }], [], [], [], "https://mopc.store")[0];
   assert.ok(r.issues.includes("missing_arabic_description"));
   assert.ok(r.issues.includes("missing_english_description"));
+});
+
+test("production SEO priority queue keeps verified make filters and flags publish-ready issues", () => {
+  assert.equal(seoRemediationPriority({ status: "published", demo: false, eligibleAr: true, issues: ["missing_photos"] }), "P1");
+  assert.equal(seoRemediationPriority({ status: "published", demo: false, eligibleAr: true, issues: ["missing_english_translation"] }), "P2");
+  assert.equal(seoRemediationPriority({ status: "draft", demo: false, eligibleAr: false, issues: ["missing_photos"] }), "P3");
+  const sample = seoHealthRows([product], [], [], [], "https://mopc.store")[0];
+  assert.equal(sample.priority, "P1");
+  assert.ok(Array.isArray(sample.priorityMakes));
+  assert.ok(csvReport([sample]).includes('"priority"'));
 });
