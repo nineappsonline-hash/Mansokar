@@ -2,7 +2,7 @@ import {
   productCardVehicles,
   type CardCarCatalog,
 } from "./product-card-vehicles";
-import type { Product, Text } from "./catalog";
+import { money, type Product, type Text } from "./catalog";
 import { countryOfOrigin } from "./product-specifications";
 import { readApplications } from "./product-applications";
 export type CarContext = {
@@ -61,6 +61,15 @@ export function carContext(
       en: `${brand.name} ${model.name.en}${year ? " " + year : ""}`,
     },
   };
+}
+/** Only include actual catalog prices in automatically generated search copy.
+ * Never display a zero/invalid amount as an advertised checkout price. */
+export function productSnippetPrice(p: Pick<Product, "price" | "sale">, locale: "ar" | "en") {
+  const price = p.sale ?? p.price;
+  if (!Number.isSafeInteger(price) || price <= 0) return "";
+  return locale === "ar"
+    ? ` السعر المعروض ${money(price, locale)}.`
+    : ` Displayed price ${money(price, locale)}.`;
 }
 export function publicProduct(
   p: Product,
@@ -187,8 +196,8 @@ export function publicProduct(
         : automaticTitle;
       const automaticDescription =
         locale === "ar"
-          ? `${p.name.ar} من ماركة ${p.manufacturer} لعربيات ${vehicleText}. رقم القطعة ${p.partNumber}. راجع رقم القطعة والتوافق قبل الشراء من موبِك في مصر.`
-          : `${p.name.en} by ${p.manufacturer} for ${vehicleText}. Part number ${p.partNumber}. Check the part number and compatibility before purchasing from MOPC in Egypt.`;
+          ? `${p.name.ar} من ماركة ${p.manufacturer} لعربيات ${vehicleText}. رقم القطعة ${p.partNumber}.${productSnippetPrice(p, locale)} راجع رقم القطعة والتوافق قبل الشراء من موبِك في مصر.`
+          : `${p.name.en} by ${p.manufacturer} for ${vehicleText}. Part number ${p.partNumber}.${productSnippetPrice(p, locale)} Check the part number and compatibility before purchasing from MOPC in Egypt.`;
       const manualDescription =
         p.seo?.manual && !context
           ? p.seo.description?.[locale]?.trim()
@@ -205,8 +214,8 @@ export function publicProduct(
       const searchDescription =
         !manualDescription && cars.length === 1
           ? locale === "ar"
-            ? `${p.name.ar} من ${p.manufacturer} لـ${vehicleText}. رقم القطعة ${p.partNumber}. راجع التوافق قبل الشراء.`
-            : `${p.name.en} by ${p.manufacturer} for ${vehicleText}. Part ${p.partNumber}. Check compatibility before ordering.`
+            ? `${p.name.ar} من ${p.manufacturer} لـ${vehicleText}. رقم القطعة ${p.partNumber}.${productSnippetPrice(p, locale)} راجع التوافق قبل الشراء.`
+            : `${p.name.en} by ${p.manufacturer} for ${vehicleText}. Part ${p.partNumber}.${productSnippetPrice(p, locale)} Check compatibility before ordering.`
           : description;
       projected.seo.description = {
         ...projected.seo.description,
