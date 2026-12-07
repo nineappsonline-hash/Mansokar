@@ -1447,6 +1447,12 @@ test("weekly sitemap integrity audit exists on production and reports honest par
   assert.ok(audit.includes('Number.isSafeInteger(requestedMaxUrls)'));
   assert.ok(audit.includes('const rotationStart ='));
   assert.ok(audit.includes('weekIndex * maxUrls'));
+  assert.ok(audit.includes('const alternateReferences = []'));
+  assert.ok(audit.includes('hreflang target absent from sitemaps'));
+  assert.ok(audit.includes('missing self hreflang on'));
+  assert.ok(audit.includes('duplicate hreflang'));
+  assert.ok(audit.includes('hreflang locale mismatch'));
+  assert.ok(audit.includes('hreflangReferencesChecked: alternateReferences.length'));
   assert.ok(audit.includes('response.url === page'));
   assert.ok(audit.includes('if (errors.length) process.exitCode = 1'));
   assert.ok(liveWorkflow.includes('SEO_SWEEP_SIZE: "90"'));
