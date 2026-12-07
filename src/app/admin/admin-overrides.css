@@ -719,3 +719,41 @@
 .mopc-inventory-edit button:disabled {opacity:.6;cursor:wait}
 .mopc-inventory-message {flex-basis:100%;font-size:12px;color:#355874}
 .mopc-ops-scroll th:nth-child(6),.mopc-ops-scroll th:nth-child(7) {min-width:78px}
+
+
+/* Shared operations pagination and movement history — compact and readable. */
+.mopc-ops-pagination {
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:14px 16px 4px;
+  border-top:1px solid #e7ecf1;
+  font-size:14px;
+  color:#5e7285;
+}
+.mopc-ops-pagination a,
+.mopc-ops-pagination span[aria-disabled] {
+  min-height:38px;
+  padding:7px 13px;
+  display:inline-flex;
+  align-items:center;
+  border-radius:8px;
+  border:1px solid #dce4ea;
+  color:#142333;
+  text-decoration:none;
+  background:white;
+  font-weight:750;
+}
+.mopc-ops-pagination a:hover {
+  border-color:#c6b494;
+  background:#faf7f1;
+}
+.mopc-ops-pagination span[aria-disabled] {
+  color:#93a0ac;
+  background:#f7f8fa;
+}
+@media(max-width:620px) {
+  .mopc-ops-pagination{justify-content:center;font-size:13px;gap:8px}
+}
