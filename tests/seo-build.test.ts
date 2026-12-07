@@ -12,6 +12,7 @@ import { peugeotInventoryAudit, peugeotReviewCsv } from "../src/lib/peugeot-inve
 import { buyingGuides } from "../src/lib/buying-guides";
 import { guideMake, guideVerifiedProductIds } from "../src/lib/guide-related-links";
 import { demoProducts } from "../src/lib/catalog";
+import { productSnippetPrice } from "../src/lib/public-product";
 import { brandModelBuyingNotes, targetModel } from "../src/lib/vehicle-coverage";
 import { brandModelListSchema } from "../src/lib/brand-model-schema";
 import { modelCategorySearchCopy } from "../src/lib/vehicle-landing-seo";
@@ -1628,4 +1629,16 @@ test("admin SEO CSV route validates filters and protects private catalog report"
   assert.ok(route.includes('(row.name + " " + row.sku).toLocaleLowerCase().includes(query)'));
   assert.ok(route.includes("issue.length > 80 || query.length > 100"));
   assert.ok(ui.includes('filtered.filter((r) => r.priority === "P1")'));
+});
+
+test("GSC-led product snippet uses only verified positive displayed catalog price", () => {
+  assert.match(productSnippetPrice({ price: 17500, sale: null }, "ar"), /175.*EGP|EGP.*175/);
+  assert.match(productSnippetPrice({ price: 17500, sale: 15000 }, "en"), /150.*EGP|EGP.*150/);
+  assert.equal(productSnippetPrice({ price: 0, sale: null }, "ar"), "");
+  assert.equal(productSnippetPrice({ price: -100, sale: null }, "en"), "");
+  assert.equal(productSnippetPrice({ price: 15000, sale: Number.NaN }, "en"), "");
+  const source = readFileSync("src/lib/public-product.ts", "utf8");
+  assert.ok(source.includes("${productSnippetPrice(p, locale)}"));
+  assert.ok(source.includes("const manualDescription ="));
+  assert.ok(source.includes("const searchDescription ="));
 });
