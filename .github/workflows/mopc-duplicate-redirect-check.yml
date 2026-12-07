@@ -21,6 +21,8 @@ jobs:
           const origin = "https://mopc.store";
           const oldSlug = "air-cleaner-housing-gm-p-04444d1f-bdaa-4a1f-8d8e-6a59c793ebbb";
           const keeperSlug = "air-cleaner-housing-gm-p-abf9e341-ab0e-48b3-af5c-f46309736ff3";
+          const legacySkuSlug = "air-cleaner-housing-gm-ms-56865cd506684bd2";
+          const oldId = "04444d1f-bdaa-4a1f-8d8e-6a59c793ebbb";
           for (const locale of ["ar", "en"]) {
             const oldUrl = origin + "/" + locale + "/products/" + oldSlug;
             const expected = origin + "/" + locale + "/products/" + keeperSlug;
@@ -36,5 +38,19 @@ jobs:
             console.log(JSON.stringify({ locale, canonicalStatus:canonical.status,
               canonicalUrl:expected, canonicalRobots:canonical.headers.get("x-robots-tag") }));
             if (canonical.status !== 200) throw Error("Canonical page unavailable for " + locale);
+            const legacy = await fetch(origin + "/" + locale + "/products/" + legacySkuSlug,
+              { redirect: "manual", signal: AbortSignal.timeout(20000) });
+            const legacyLocation = legacy.headers.get("location");
+            console.log(JSON.stringify({ locale, legacyStatus:legacy.status, legacyLocation }));
+            if (legacy.status !== 308 || !legacyLocation ||
+                new URL(legacyLocation, origin).href !== expected)
+              throw Error("Legacy SKU slug did not redirect for " + locale);
           }
+          const cart = await fetch(origin + "/api/products?ids=" + oldId + "&locale=ar",
+            {signal: AbortSignal.timeout(20000)});
+          const details = await cart.json();
+          console.log(JSON.stringify({cartApiStatus:cart.status,
+            matchedCanonicalId:details.products?.[0]?.id}));
+          if (cart.status !== 200 || details.products?.[0]?.id !== keeperSlug.slice(-36))
+            throw Error("Old cart product ID was not resolved to keeper");
           EOF
