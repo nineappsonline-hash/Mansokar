@@ -4,6 +4,7 @@ on:
     branches: ['cloudflare/production-cod']
     paths:
       - 'src/**'
+      - 'public/**'
       - 'tests/**'
       - 'cloudflare.config.ts'
       - 'package.json'
