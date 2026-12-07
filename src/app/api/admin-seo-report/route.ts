@@ -8,8 +8,12 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const make = params.get("make") || "all";
     const priority = params.get("priority") || "all";
+    const issue = params.get("issue") || "";
+    const query = (params.get("q") || "").trim().toLocaleLowerCase();
     if (!["all", "priority", "unassigned", ...SEO_PRIORITY_MAKES].includes(make) ||
-        !["all", "P1", "P2", "P3"].includes(priority)) {
+        !["all", "P1", "P2", "P3"].includes(priority) ||
+        issue.length > 80 || query.length > 100 ||
+        (issue && !/^[a-z_]+$/.test(issue))) {
       return Response.json({ error: "Invalid SEO report filters" }, {
         status: 400, headers: { "Cache-Control": "private, no-store" },
       });
@@ -19,7 +23,9 @@ export async function GET(request: Request) {
         (make === "priority" && row.priorityMakes.length > 0) ||
         (make === "unassigned" && row.priorityMakes.length === 0) ||
         row.priorityMakes.includes(make as typeof SEO_PRIORITY_MAKES[number])) &&
-      (priority === "all" || row.priority === priority),
+      (priority === "all" || row.priority === priority) &&
+      (!issue || row.issues.includes(issue)) &&
+      (!query || (row.name + " " + row.sku).toLocaleLowerCase().includes(query)),
     );
     return new Response(csvReport(sortedSeoRemediationRows(rows)), {
       headers: {
