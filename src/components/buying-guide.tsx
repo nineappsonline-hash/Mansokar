@@ -7,7 +7,7 @@ import { unstable_cache } from "next/cache";
 import { eligibleProduct } from "@/lib/seo-policy";
 import { publicProduct } from "@/lib/public-product";
 import { readApplications } from "@/lib/product-applications";
-import { guideMake, guideVerifiedProductIds } from "@/lib/guide-related-links";
+import { guideMake, guideTargetModelSlugs, guideVerifiedProductIds } from "@/lib/guide-related-links";
 // Guides show at most four SKU links and eight model links. Avoid scanning
 // the complete inventory on every article request; refresh published candidates
 // regularly so links remain representative of the live catalog.
@@ -29,10 +29,11 @@ export async function BuyingGuide({
   ]);
   const eligible = products.filter((p) => eligibleProduct(p, locale));
   const focusedMake = guideMake(guide.slug);
+  const targetModelSlugs = guideTargetModelSlugs(guide.slug);
   // Numeric vehicle model names and model-wide applications are valid.
   // Never infer compatibility from a marketing title.
   const verifiedIds = focusedMake
-    ? guideVerifiedProductIds(eligible, models, focusedMake)
+    ? guideVerifiedProductIds(eligible, models, focusedMake, targetModelSlugs)
     : undefined;
   const linkedProducts = focusedMake
     ? eligible.filter((p) => verifiedIds?.has(p.id))
@@ -44,7 +45,8 @@ export async function BuyingGuide({
   );
   const related = models.filter((model) =>
     modelIdsWithApplications.has(model.id) &&
-    (!focusedMake || model.brand === focusedMake),
+    (!focusedMake || model.brand === focusedMake) &&
+    (!targetModelSlugs || targetModelSlugs.has(model.slug)),
   );
   return (
     <article className="shell section narrow stack">
@@ -139,8 +141,8 @@ export async function BuyingGuide({
         {focusedMake && related.length === 0 && linkedProducts.length === 0 && (
           <p role="status">
             {locale === "ar"
-              ? "مفيش روابط قطع بموديلات بيجو مؤكدة في العينة الحالية. ابعت بيانات عربيتك ورقم القطعة عشان نراجع التوافق قبل الطلب."
-              : "No confirmed Peugeot model/part links were found in the current sample. Send your vehicle details and part reference for a compatibility review."}
+              ? "مفيش روابط قطع مؤكدة مرتبطة بموديلات الدليل في العينة الحالية. ابعت بيانات عربيتك ورقم القطعة عشان نراجع التوافق قبل الطلب."
+              : "No confirmed model/part links for this guide were found in the current sample. Send your vehicle details and part reference for a compatibility review."}
             {" "}
             <Link href={`/${locale}/request-part`}>
               {locale === "ar" ? "اطلب مراجعة القطعة" : "Request a part review"}
