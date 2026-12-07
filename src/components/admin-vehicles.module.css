@@ -300,3 +300,60 @@
 .intro.intro p {
   color: #516175;
 }
+
+
+/* Premium compact vehicle & fitment management */
+.intro {
+  padding: 14px 17px;
+  gap: 12px;
+  background: #f5f7fa;
+  border-color:#e4e9ef;
+  border-radius: 11px;
+  color:#34495e;
+}
+.intro h2,.stepHeading h2 {
+  color:#142333;
+  font-size:18px;
+  font-weight:800;
+  line-height:1.4;
+}
+.intro p,.stepHeading p { font-size:14px; color:#647487; line-height:1.55; }
+.stepHeading { gap:9px; }
+.stepHeading > span { width:29px; height:29px; background:#f4ecdf; color:#82663b; }
+.makes { gap:9px; }
+.makes > button {
+  padding:12px 13px;
+  text-align:right;
+  background:white;
+  border-color:#e2e8ee;
+  border-radius:10px;
+  transition:border-color 180ms ease, background-color 180ms ease;
+}
+.makes > button:hover,.modelList > button:hover { border-color:#c6b494; }
+.makes > button[aria-pressed="true"] {
+  background:#faf7f1;
+  border-color:#c6b494;
+  box-shadow:0 0 0 1px #c6b494;
+}
+.makes strong,.modelList strong { color:#142333; font-size:15px; font-weight:800; }
+.makes small,.modelList small { font-size:13px; margin-top:2px; line-height:1.5; }
+.makes small[lang="ar"],.modelList small[lang="ar"] {font-size:14px;line-height:1.5;text-align:right;}
+.columns { gap:13px; }
+.modelList { gap:6px; }
+.modelList > button {
+  padding:10px 12px;
+  border-color:#e3e9ef;
+  background:white;
+  border-radius:9px;
+  text-align:right;
+}
+.modelList > button > span { font-size:12px; }
+.modelList > button[aria-pressed="true"] { background:#faf7f1; border-color:#c6b494; }
+.inlineForm {padding:13px 16px;border-radius:10px;background:#f9fafb;border-color:#e4e9ef;}
+.yearList { border-radius:10px; border-color:#e3e9ef; }
+.yearList > div { padding:11px 13px; gap:11px; }
+.year { background:#f2f4f7;color:#34495e;font-size:14px; }
+.yearList strong {font-size:14px;color:#142333;}
+.yearList small,.yearList button {font-size:12px;}
+.deleteButton {font-size:13px;border-radius:8px;}
+@media(prefers-reduced-motion: reduce){.makes > button{transition:none;}}
