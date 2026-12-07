@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { SEO_PRIORITY_MAKES, type SeoHealthRow } from "@/lib/seo-health";
+import { SEO_PRIORITY_MAKES, filterSeoRemediationRows, type SeoHealthRow } from "@/lib/seo-health";
 const issueLabels: Record<string, string> = {
   generic_product_name: "اسم منتج عام وغير وصفي",
   missing_arabic_name: "اسم عربي ناقص أو غير مترجم",
@@ -33,15 +33,9 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
     [indexability, setIndexability] = useState("all"),
     [make, setMake] = useState("priority"),
     [page, setPage] = useState(1);
-  const filtered = rows.filter(
-    (r) =>
-      (r.name + " " + r.sku).toLowerCase().includes(q.toLowerCase()) &&
-      (!issue || r.issues.includes(issue)) &&
-      (!priority || r.priority === priority) &&
-      (indexability === "all" || (indexability === "blocked_ar" && r.indexingBlockersAr.length > 0) || (indexability === "blocked_en" && r.indexingBlockersEn.length > 0) || (indexability === "eligible_ar" && r.eligibleAr)) &&
-      (make === "all" || (make === "priority" ? r.priorityMakes.length > 0 :
-        make === "unassigned" ? r.priorityMakes.length === 0 : r.priorityMakes.includes(make as typeof SEO_PRIORITY_MAKES[number]))),
-  );
+  const filtered = filterSeoRemediationRows(rows, {
+    make, priority, issue, query: q, indexability,
+  });
   const issues = [...new Set(rows.flatMap((r) => r.issues))].sort();
   const urgent = (r: SeoHealthRow) => ["missing_photos", "unknown_compatibility", "missing_mpn", "invalid_price"].filter((issue) => r.issues.includes(issue)).length;
   const ordered = [...filtered].sort((a, b) =>
@@ -61,7 +55,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
       <div className="filters">
         <label>الماركة<select value={make} onChange={(e) => { setMake(e.target.value); setPage(1); }}><option value="priority">الماركات الأربع</option>{SEO_PRIORITY_MAKES.map((brand) => <option key={brand} value={brand}>{brand.toUpperCase()}</option>)}<option value="all">كل المنتجات</option><option value="unassigned">بدون ربط بأربع ماركات</option></select></label>
         <label>
-          Find product or SKU
+          ابحث باسم المنتج أو SKU أو رقم القطعة أو الشركة المصنعة
           <input
             value={q}
             onChange={(e) => {
@@ -104,7 +98,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
         </label>
         <a
           className="button secondary"
-          href={`/api/admin-seo-report?make=${encodeURIComponent(make)}&priority=${encodeURIComponent(priority || "all")}&issue=${encodeURIComponent(issue)}&q=${encodeURIComponent(q)}`}
+          href={`/api/admin-seo-report?make=${encodeURIComponent(make)}&priority=${encodeURIComponent(priority || "all")}&issue=${encodeURIComponent(issue)}&q=${encodeURIComponent(q)}&indexability=${encodeURIComponent(indexability)}`}
         >
           تصدير المنتجات المطابقة للفلتر CSV
         </a>
