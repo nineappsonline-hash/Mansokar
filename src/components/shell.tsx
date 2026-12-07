@@ -99,6 +99,39 @@ export async function Shell({
               </span>
             )}
           </Link>
+          <nav
+            className="premium-desktop-nav"
+            aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}
+          >
+            <Link className={home ? "nav-active" : ""} href={`/${locale}`}>
+              <Home size={22} />
+              {locale === "ar" ? "الرئيسية" : "Home"}
+            </Link>
+            <details className="brand-nav-menu">
+              <summary>
+                {locale === "ar" ? "تصفح حسب الماركة" : "Shop by make"}
+                <ChevronDown size={19} />
+              </summary>
+              <div>
+                {navBrands.map((b) => (
+                  <Link key={b.slug} href={`/${locale}/brands/${b.slug}`}>
+                    {locale === "ar" ? b.ar : b.name}
+                  </Link>
+                ))}
+              </div>
+            </details>
+            <Link href={`/${locale}/offers`}>
+              <Tags size={22} />
+              {w.offers}
+            </Link>
+            <Link href={`/${locale}/garage`}>
+              <CarFront size={22} />
+              {w.garage}
+            </Link>
+            <Link className="cyan-nav-catalog" href={`/${locale}/catalog`}>
+              {w.catalog}
+            </Link>
+          </nav>
           <div className="header-search-box">
             <SearchBox locale={locale} />
           </div>
@@ -133,39 +166,6 @@ export async function Shell({
             <Language locale={locale} />
             <MobileNavigation locale={locale} brands={navBrands} />
           </div>
-          <nav
-            className="premium-desktop-nav"
-            aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}
-          >
-            <Link className={home ? "nav-active" : ""} href={`/${locale}`}>
-              <Home size={22} />
-              {locale === "ar" ? "الرئيسية" : "Home"}
-            </Link>
-            <details className="brand-nav-menu">
-              <summary>
-                {locale === "ar" ? "تصفح حسب الماركة" : "Shop by make"}
-                <ChevronDown size={19} />
-              </summary>
-              <div>
-                {navBrands.map((b) => (
-                  <Link key={b.slug} href={`/${locale}/brands/${b.slug}`}>
-                    {locale === "ar" ? b.ar : b.name}
-                  </Link>
-                ))}
-              </div>
-            </details>
-            <Link href={`/${locale}/offers`}>
-              <Tags size={22} />
-              {w.offers}
-            </Link>
-            <Link href={`/${locale}/garage`}>
-              <CarFront size={22} />
-              {w.garage}
-            </Link>
-            <Link className="cyan-nav-catalog" href={`/${locale}/catalog`}>
-              {w.catalog}
-            </Link>
-          </nav>
         </div>
       </header>
       {vehicle && (
