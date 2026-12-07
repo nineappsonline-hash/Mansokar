@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import type { Locale, Vehicle } from "@/lib/catalog";
 import { money } from "@/lib/catalog";
 import { readCanonicalCart } from "@/lib/cart";
+import { trackCommerceEvent } from "./commerce-funnel-tracker";
 import { t } from "@/lib/i18n";
 import {
   InstallmentProviders,
@@ -356,6 +357,8 @@ export function Checkout({
             });
             const data = await response.json();
             if (!response.ok) throw Error(data.error);
+            // Order accepted by checkout API; payment completion is NOT implied.
+            trackCommerceEvent("order_submitted");
             localStorage.setItem("cart", "[]");
             window.dispatchEvent(new Event("store-change"));
             sessionStorage.removeItem("checkout-key");
