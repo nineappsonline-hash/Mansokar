@@ -2,14 +2,6 @@ name: MOPC Cloudflare production deployment
 on:
   push:
     branches: ['cloudflare/production-cod']
-    paths:
-      - 'src/**'
-      - 'public/**'
-      - 'tests/**'
-      - 'cloudflare.config.ts'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/mopc-cloudflare-production.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,8 +9,8 @@ concurrency:
   # Serialize production releases. If GitHub supersedes a queued push,
   # run the latest production SHA once the active publisher completes.
   # Deploy latest DirectPay redirect verification and merchant-login rejection.
-  group: mopc-production-api
-  cancel-in-progress: false
+  group: mopc-production-api-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   deploy:
     if: github.ref == 'refs/heads/cloudflare/production-cod'
