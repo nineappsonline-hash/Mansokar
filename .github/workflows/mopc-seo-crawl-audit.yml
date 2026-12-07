@@ -2,6 +2,11 @@ name: MOPC production SEO crawl smoke audit
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit-seo-indexing.mjs"
+      - ".github/workflows/mopc-seo-crawl-audit.yml"
   schedule:
     - cron: "20 5 * * 1"
 
