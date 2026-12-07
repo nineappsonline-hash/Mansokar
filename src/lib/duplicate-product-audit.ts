@@ -4,6 +4,8 @@ import { readApplications } from "./product-applications";
 /** Admin-only review logic. No deletion, canonical change, or redirect is made. */
 export type DuplicateReviewImage = { product_id: string; path?: string | null };
 export type DuplicateReviewFitment = { product_id: string; vehicle_config_id: string };
+export type DuplicateOrderReference = { product_id: string };
+export type DuplicateSavedCart = { items: unknown };
 
 const stable = (value: unknown): string => {
   if (Array.isArray(value)) return JSON.stringify(value.map(stable));
@@ -16,7 +18,23 @@ const stable = (value: unknown): string => {
 
 export function duplicateProductReview(
   products: Product[], images: DuplicateReviewImage[], fitments: DuplicateReviewFitment[],
+  orderItems: DuplicateOrderReference[] = [], savedCarts: DuplicateSavedCart[] = [],
 ) {
+  // Historical orders reference original product IDs, even when metadata matches.
+  const orderCounts = new Map<string, number>();
+  for (const item of orderItems) {
+    if (typeof item.product_id !== "string") continue;
+    orderCounts.set(item.product_id, (orderCounts.get(item.product_id) ?? 0) + 1);
+  }
+  const cartCounts = new Map<string, number>();
+  for (const cart of savedCarts) {
+    if (!Array.isArray(cart.items)) continue;
+    const ids = new Set<string>();
+    for (const item of cart.items) {
+      if (item && typeof item === "object" && typeof item.id === "string") ids.add(item.id);
+    }
+    for (const id of ids) cartCounts.set(id, (cartCounts.get(id) ?? 0) + 1);
+  }
   const photoMap = new Map<string, string[]>();
   const fitmentMap = new Map<string, string[]>();
   for (const image of images) {
@@ -61,8 +79,12 @@ export function duplicateProductReview(
     compare("product_images", photos);
     compare("vehicle_fitments", fitted);
     compare("model_applications", modelApplications);
+    const historicalOrderLineCount = items.reduce((sum, p) => sum + (orderCounts.get(p.id) ?? 0), 0);
+    const savedCartLineCount = items.reduce((sum, p) => sum + (cartCounts.get(p.id) ?? 0), 0);
     return {
       manufacturer: base.manufacturer, partNumber: base.partNumber, groupKey: key,
+      historicalOrderLineCount, savedCartLineCount,
+      hasExistingReferences: historicalOrderLineCount > 0 || savedCartLineCount > 0,
       productCount: items.length,
       differences: [...differences].sort(),
       reviewStatus: differences.size ? "catalog_data_differs_manual_review" : "catalog_data_matches_check_orders_and_links",
@@ -71,6 +93,8 @@ export function duplicateProductReview(
         status: p.status, orderable: p.orderable,
         photoCount: photos(p).length, fitmentCount: fitted(p).length,
         applicationCount: modelApplications(p).length,
+        historicalOrderLineCount: orderCounts.get(p.id) ?? 0,
+        savedCartCount: cartCounts.get(p.id) ?? 0,
       })),
     };
   }).sort((a,b) => b.differences.length - a.differences.length ||
@@ -81,7 +105,9 @@ export function duplicateProductReview(
     productRecords: entries.reduce((sum, entry) => sum + entry.productCount, 0),
     groupsWithCatalogDifferences: entries.filter((entry) => entry.differences.length > 0).length,
     groupsWithNoDetectedCatalogDifferences: entries.filter((entry) => entry.differences.length === 0).length,
-    note: "Read-only catalog comparison. Matching fields do NOT prove safe merger; verify order references, inventory source, inbound URLs and supplier details separately.",
+    groupsWithHistoricalOrderReferences: entries.filter((entry) => entry.historicalOrderLineCount > 0).length,
+    groupsWithSavedCartReferences: entries.filter((entry) => entry.savedCartLineCount > 0).length,
+    note: "Read-only comparison. Customer information is never exported. Matching fields do NOT prove safe merger; preserve order references and saved carts, then verify inbound links, inventory source and suppliers.",
     groups: entries,
   };
 }
