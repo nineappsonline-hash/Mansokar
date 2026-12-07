@@ -1435,6 +1435,23 @@ test("live Product Offer smoke prioritizes canonical Google-demand SKUs and veri
   assert.ok(!audit.includes('method: "POST"'));
 });
 
+test("daily SEO monitor rotates product schema samples without extending deployment smoke", () => {
+  const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
+  const workflow = readFileSync(".github/workflows/mopc-seo-crawl-audit.yml", "utf8");
+  assert.ok(audit.includes('const sampleSize = 10;'));
+  assert.ok(audit.includes('process.env.SEO_SWEEP_SIZE || sampleSize'));
+  assert.ok(audit.includes('requestedSweepSize <= 100'));
+  assert.ok(audit.includes('Math.floor(Date.now() / 86400000)'));
+  assert.ok(audit.includes('rotatingProductUrls'));
+  assert.ok(audit.includes('...indexed,'));
+  assert.ok(audit.includes('...rotatingProductUrls,'));
+  assert.ok(audit.includes('productUrlsInSitemap: unique.length'));
+  assert.ok(audit.includes('sweepSize: effectiveSampleSize, sweepOffset'));
+  assert.ok(workflow.includes('cron: "20 5 * * *"'));
+  assert.ok(workflow.includes('SEO_SWEEP_SIZE: "90"'));
+  assert.ok(workflow.includes('if: always()'));
+});
+
 test("scheduled SEO smoke validates XML-discovered model pages and their real Product ItemLists", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
   assert.ok(audit.includes('fetchPage("/sitemaps/vehicles.xml")'));
