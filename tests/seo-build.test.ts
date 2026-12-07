@@ -1798,6 +1798,18 @@ test("product-to-guide links never confuse Opel models or Chevrolet models", () 
   assert.deepEqual(forModel("missing"), []);
 });
 
+test("guide-to-model navigation survives sparse product sampling without inferring fitment", () => {
+  const source = readFileSync("src/components/buying-guide.tsx", "utf8");
+  assert.ok(source.includes("const guideModels = targetModelSlugs && focusedMake"));
+  assert.ok(source.includes("model.brand === focusedMake && targetModelSlugs.has(model.slug)"));
+  assert.ok(source.includes("{guideModels.slice(0, 8).map((m) => ("));
+  assert.ok(source.includes("const linkedProducts = focusedMake"));
+  assert.ok(source.includes("verifiedIds?.has(p.id)"));
+  assert.ok(source.includes("{focusedMake && linkedProducts.length === 0 && ("));
+  // No title-text or manufacturer-only matching should be used to infer SKU fitment.
+  assert.ok(!source.includes("p.name.en.includes("));
+});
+
 test("production catalog guides include OEM references and brake safety advice in both languages", () => {
   for (const slug of ["oem-and-manufacturer-part-numbers", "choose-brake-pads"]) {
     const guide = buyingGuides.find((g) => g.slug === slug);
