@@ -58,12 +58,12 @@ export function paymentMethodLabel(
 ) {
   const labels: Record<string, { ar: string; en: string }> = {
     card: {
-      ar: "بطاقات الائتمان والتقسيط",
-      en: "Credit cards & installments",
+      ar: "بطاقات فيزا وماستركارد",
+      en: "Visa / Mastercard",
     },
     installments: {
-      ar: "بطاقات الائتمان والتقسيط",
-      en: "Credit cards & installments",
+      ar: "شركات التقسيط",
+      en: "Installment plans",
     },
     instapay: { ar: "إنستاباي", en: "InstaPay" },
     wallet: { ar: "محفظة إلكترونية", en: "E-wallet" },
