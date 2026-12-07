@@ -5,6 +5,7 @@ import { productCardVehicles } from "@/lib/product-card-vehicles";
 import compatibilityStyles from "@/components/product-compatibility.module.css";
 import { siteCopy } from "@/lib/site-copy";
 import { ModelSearchContent } from "@/components/model-search-content";
+import { modelPartLinks } from "@/lib/model-part-links";
 import {
   canonicalPage,
   categoryLandingIndexable,
@@ -1261,6 +1262,7 @@ export default async function Page({ params, searchParams }: Props) {
             locale={locale}
             name={`${locale === "ar" ? listingBrand.ar : listingBrand.name} ${listingModel.name[locale]}`}
             total={serverResults?.total ?? filtered.length}
+            partLinks={page === 1 ? modelPartLinks(filtered, locale, 6) : []}
             categoryName={modelListing && path.length === 4 ? currentCategory?.name[locale] : undefined}
             modelHref={modelListing ? `/${locale}/brands/${listingBrand.slug}/${listingModel.slug}` : undefined}
             buyingNote={targetModel(listingBrand.slug, listingModel.slug)?.note[locale]}
