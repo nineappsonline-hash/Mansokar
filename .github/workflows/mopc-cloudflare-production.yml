@@ -14,6 +14,8 @@ on:
 permissions:
   contents: read
 concurrency:
+  # Keep only a single production publisher active; a fresh push after older runs
+  # finish retries the latest production code without overlapping deployments.
   group: mopc-production-api
   cancel-in-progress: false
 jobs:
