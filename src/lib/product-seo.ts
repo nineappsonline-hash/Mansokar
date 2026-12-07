@@ -49,6 +49,16 @@ export function productSerpTitle(
     .replace(/\s+with\s+/gi, " w/")
     .replace(/\s+\|\s+/g, "|");
   if (compact.length <= 60) return compact;
+  // Keep the first listed vehicle when an automatically generated headline
+  // includes multiple car models. The full compatibility data stays visible.
+  const titleParts = compact.split("|");
+  if (titleParts.length >= 3) {
+    const vehiclePart = titleParts[1];
+    if (vehiclePart.includes("،")) {
+      const shorter = [titleParts[0], vehiclePart.split("،")[0], ...titleParts.slice(2)].join("|");
+      if (shorter.length <= 60) return shorter;
+    }
+  }
   if (noYearRanges.length < base.length) return noYearRanges;
   // Only drop the store suffix if it would consume search-result title space;
   // product names and references remain intact.
