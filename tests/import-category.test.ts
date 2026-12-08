@@ -29,6 +29,16 @@ test("Arabic category column is read rather than silently dropped", () => {
   const prepared = prepareItemRows(rows, [], [], categories);
   assert.equal(prepared[0].category, "brakes");
 });
+test("Excel category_ar is used when category column is blank, matching the uploaded file", () => {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Products");
+  sheet.addRow(["name_ar", "name_en", "item_brand", "sale_price", "part_number", "category", "category_ar", "category_en"]);
+  sheet.addRow(["مساعد", "", "GM", 250, "PART-512", "", "أجزاء الفرامل", "Brake Parts"]);
+  const rows = parseItemSheet(sheet);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].category, "أجزاء الفرامل");
+  assert.equal(prepareItemRows(rows, [], [], categories)[0].category, "brakes");
+});
 test("Missing categories do not silently become spare-parts", () => {
   const base = {
     spreadsheet: true, sku: "TEST-1", name: { ar: "فلتر", en: "Filter" },
