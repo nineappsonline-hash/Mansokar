@@ -35,7 +35,7 @@ export function CategoryZipUploader({ categories }: { categories: Category[] }) 
       if (file.size > 30_000_000) throw Error("ملف ZIP أكبر من 30 ميجابايت.");
       const JSZip = (await import("jszip")).default;
       const zip = await JSZip.loadAsync(file);
-      const entries = new Map<string, { name: string; data: JSZip.JSZipObject }>();
+      const entries = new Map<string, { name: string; data: { async(type: "blob"): Promise<Blob> } }>();
       zip.forEach((name, data) => {
         if (!data.dir) entries.set(name.split("/").pop()!.normalize("NFKC").trim().toLowerCase(), { name, data });
       });
