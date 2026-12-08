@@ -62,6 +62,18 @@ jobs:
           curl -fsSL --max-time 30 'https://mopc.store/api/health?ready=1' -o "$RUNNER_TEMP/mopc-health.json"
           jq -e . "$RUNNER_TEMP/mopc-health.json" >/dev/null
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "SUPABASE_SECRET_KEY", "PAYMENT_MODE", "COD_ENABLED" ] - [.result.bindings[].name] | length == 0)'
+      - name: Verify all public category WebP images
+        run: |
+          set -euo pipefail
+          for slug in oils-fluids spare-parts brakes ignition gaskets-seals sensors clutch-transmission fuel-system cooling belts-bearings suspension filters mechanical-parts wipers; do
+            url="https://mopc.store/images/categories/$slug.webp"
+            curl -fsSL --retry 2 --max-time 30 "$url" -o "$RUNNER_TEMP/mopc-category-$slug.webp"
+            python3 - "$RUNNER_TEMP/mopc-category-$slug.webp" <<'PY'
+          import sys, pathlib
+          data = pathlib.Path(sys.argv[1]).read_bytes()
+          assert len(data) > 1000 and data[:4] == b"RIFF" and data[8:12] == b"WEBP", sys.argv[1]
+          PY
+          done
       - name: Verify image upload endpoint returns structured JSON errors
         run: |
           set -euo pipefail
