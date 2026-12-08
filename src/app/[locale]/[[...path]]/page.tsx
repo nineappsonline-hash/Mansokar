@@ -1250,7 +1250,7 @@ export default async function Page({ params, searchParams }: Props) {
                     aspectRatio: "1672 / 941",
                   }}
                 >
-                  <span className="category-card-title">{item.name[locale]}</span>
+                  <div className="category-card-title">{item.name[locale]}</div>
                 </Link>
               );
             })}
