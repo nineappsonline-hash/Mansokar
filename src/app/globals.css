@@ -5656,3 +5656,40 @@ body {
   z-index: 1;
   text-shadow: 0 1px 3px rgba(0,0,0,.45);
 }
+
+
+/* Every category banner must fill the entire clickable card, not render as
+   a small intrinsic image inside it. The absolute fill is independent of RTL. */
+.catalog-category-carousel .category-image-links a {
+  position: relative;
+  isolation: isolate;
+  background: #10243c;
+}
+.catalog-category-carousel .category-image-links a .category-card-visual {
+  position: absolute !important;
+  display: block !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  z-index: -1;
+  transition: transform .25s ease;
+}
+.catalog-category-carousel .category-image-links a:hover .category-card-visual {
+  transform: scale(1.045);
+}
+.catalog-category-carousel .category-image-links a::after {
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(9,22,37,.06), rgba(9,22,37,.12) 40%, rgba(9,22,37,.72) 100%);
+}
+.catalog-category-carousel .category-image-links a .category-card-title {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: transparent !important;
+  padding: 25px 10px 11px;
+  text-align: right;
+}
