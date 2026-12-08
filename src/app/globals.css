@@ -5818,3 +5818,20 @@ body {
     padding: 24px 10px 8px !important;
   }
 }
+
+
+/* Readable category titles across desktop and mobile. Keep the bottom-right
+   anchor and only enlarge the typography, without altering product cards. */
+.catalog-category-carousel nav.category-image-links > a.catalog-category-photo-card > div.category-card-title {
+  font-size: 22px !important;
+  line-height: 1.2 !important;
+  font-weight: 850 !important;
+  padding: 32px 13px 11px !important;
+  text-wrap: balance;
+}
+@media (max-width: 700px) {
+  .catalog-category-carousel nav.category-image-links > a.catalog-category-photo-card > div.category-card-title {
+    font-size: 19px !important;
+    padding: 28px 11px 9px !important;
+  }
+}
