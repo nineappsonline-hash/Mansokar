@@ -1238,14 +1238,18 @@ export default async function Page({ params, searchParams }: Props) {
               return (
                 <Link
                   key={item.slug}
-                  className={category === item.slug ? "active" : ""}
+                  className={`catalog-category-photo-card${category === item.slug ? " active" : ""}`}
                   href={modelListing
                     ? `/${locale}/brands/${listingBrand!.slug}/${listingModel!.slug}/${item.slug}${q.year ? `?year=${encodeURIComponent(q.year)}` : ""}`
                     : `/${locale}/${route}?${params}`}
+                  style={{
+                    backgroundImage: `linear-gradient(0deg, rgba(7,20,34,.72) 0%, rgba(7,20,34,.05) 55%), url(${JSON.stringify(image?.url || categoryFallback)})`,
+                    backgroundPosition: "center center",
+                    backgroundSize: "cover",
+                    backgroundRepeat: "no-repeat",
+                    aspectRatio: "1672 / 941",
+                  }}
                 >
-                  <div className="category-card-visual" aria-hidden="true"
-                    style={{ backgroundImage: `url(${JSON.stringify(image?.url || categoryFallback)})` }}
-                  />
                   <span className="category-card-title">{item.name[locale]}</span>
                 </Link>
               );
