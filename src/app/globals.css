@@ -5719,7 +5719,7 @@ body {
 .catalog-category-carousel .category-image-links a.catalog-category-photo-card::after {
   content: none !important;
 }
-.catalog-category-carousel .category-image-links a.catalog-category-photo-card > span.category-card-title {
+.catalog-category-carousel .category-image-links a.catalog-category-photo-card > div.category-card-title {
   box-sizing: border-box !important;
   position: relative !important;
   inset: auto !important;
@@ -5749,7 +5749,7 @@ body {
     flex-basis: 175px !important;
     width: 175px !important;
   }
-  .catalog-category-carousel .category-image-links a.catalog-category-photo-card > span.category-card-title {
+  .catalog-category-carousel .category-image-links a.catalog-category-photo-card > div.category-card-title {
     font-size: 16px !important;
     padding: 20px 10px 9px !important;
   }
@@ -5762,7 +5762,7 @@ body {
 .catalog-category-carousel .category-image-links a.catalog-category-photo-card {
   position: relative !important;
 }
-.catalog-category-carousel .category-image-links a.catalog-category-photo-card > span.category-card-title {
+.catalog-category-carousel .category-image-links a.catalog-category-photo-card > div.category-card-title {
   position: absolute !important;
   inset: auto 0 0 auto !important;
   top: auto !important;
@@ -5783,8 +5783,38 @@ body {
   background: linear-gradient(to top, rgba(6,17,29,.90), rgba(6,17,29,.58) 48%, transparent) !important;
 }
 @media (max-width: 700px) {
-  .catalog-category-carousel .category-image-links a.catalog-category-photo-card > span.category-card-title {
+  .catalog-category-carousel .category-image-links a.catalog-category-photo-card > div.category-card-title {
     padding: 26px 10px 9px !important;
     font-size: 16px !important;
+  }
+}
+
+/* Final card-title positioning: DIV is deliberately used instead of SPAN
+   to avoid generic .category-image-links span selectors across themes. */
+.catalog-category-carousel nav.category-image-links > a.catalog-category-photo-card > div.category-card-title {
+  position: absolute !important;
+  inset: auto 0 0 0 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 32px 12px 9px !important;
+  color: #fff !important;
+  text-align: right !important;
+  direction: rtl;
+  font-size: 18px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  transform: none !important;
+  background: linear-gradient(to top, rgba(7, 19, 32, .9), rgba(7,19,32,.55) 42%, transparent) !important;
+  z-index: 3 !important;
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .catalog-category-carousel nav.category-image-links > a.catalog-category-photo-card > div.category-card-title {
+    font-size: 16px !important;
+    padding: 24px 10px 8px !important;
   }
 }
