@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { ApiForm } from "./forms";
 import { CategoryImageEditor } from "./category-image-editor";
+import { CategoryZipUploader } from "./category-zip-uploader";
 import styles from "./admin-categories.module.css";
 
 type Category = {
@@ -78,6 +79,7 @@ export function AdminCategories({
   }
   return (
     <div className={styles.layout}>
+      <div style={{ gridColumn: "1 / -1" }}><CategoryZipUploader categories={categories} /></div>
       <section className={styles.listPanel}>
         <div className={styles.heading}>
           <div>
