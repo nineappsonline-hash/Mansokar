@@ -1,6 +1,35 @@
 import { automaticProduct } from "./product-automation";
 import { applicationSpecs } from "./product-applications";
 import { z } from "zod";
+export type ImportCategory = {
+  slug: string;
+  name: { ar: string; en: string };
+};
+
+export function resolveImportedCategory(
+  raw: string | undefined,
+  categories: ImportCategory[],
+): string | undefined {
+  const name = (raw || "").normalize("NFKC")
+    .trim()
+    .replace(/[ـ\\u064b-\\u065f]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/\\s+/g, " ")
+    .toLocaleLowerCase();
+  if (!name) return undefined;
+  return categories.find((category) =>
+    [category.slug, category.name.ar, category.name.en].some((value) =>
+      value.normalize("NFKC").trim()
+        .replace(/[ـ\\u064b-\\u065f]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/\\s+/g, " ")
+        .toLocaleLowerCase() === name,
+    )
+  )?.slug;
+}
+
 export function prepareItemRows(
   rows: any[],
   models: {
@@ -10,6 +39,7 @@ export function prepareItemRows(
     name: { ar: string; en: string };
   }[],
   existing: any[],
+  categories: ImportCategory[] = [],
 ) {
   return rows.map((row, index) => {
     if (!row.spreadsheet) return row;
@@ -47,6 +77,12 @@ export function prepareItemRows(
       model_id,
       years,
     }));
+    const rawCategory = String(row.category || "").trim();
+    const resolvedCategory = resolveImportedCategory(rawCategory, categories);
+    if (rawCategory && !resolvedCategory)
+      throw Error(`Row ${index + 2}: unknown category "${rawCategory}". Use a category name from the Categories sheet, in Arabic or English, or its code.`);
+    if (!rawCategory && !old?.category)
+      throw Error(`Row ${index + 2}: missing category. Fill "القسم" or "category" with a saved category name. No products were imported.`);
     const sku = old?.sku || row.sku;
     const auto = automaticProduct({
       name: row.name,
@@ -77,7 +113,7 @@ export function prepareItemRows(
       warranty: row.specs.warranty_months
         ? auto.warranty
         : (row.warranty ?? old?.warranty ?? null),
-      category: row.category || old?.category || "spare-parts",
+      category: resolvedCategory || old?.category,
       family: old?.family || row.family,
       specs: applicationSpecs({ ...old?.specs, ...row.specs }, applications),
     };
