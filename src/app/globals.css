@@ -5693,3 +5693,63 @@ body {
   padding: 25px 10px 11px;
   text-align: right;
 }
+
+
+/* MOPC category banners: source artwork is 1672x941. Apply the artwork to
+   the CARD ITSELF, not a nested visual layer that may be resized by RTL
+   catalog rules. Keep one readable label, no split navy panel. */
+.catalog-category-carousel .category-image-links a.catalog-category-photo-card {
+  display: flex !important;
+  position: relative !important;
+  flex: 0 0 clamp(175px, 17vw, 230px) !important;
+  width: clamp(175px, 17vw, 230px) !important;
+  aspect-ratio: 1672 / 941 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  align-items: flex-end !important;
+  justify-content: stretch !important;
+  overflow: hidden !important;
+  border-radius: 12px !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+}
+.catalog-category-carousel .category-image-links a.catalog-category-photo-card::before,
+.catalog-category-carousel .category-image-links a.catalog-category-photo-card::after {
+  content: none !important;
+}
+.catalog-category-carousel .category-image-links a.catalog-category-photo-card > span.category-card-title {
+  box-sizing: border-box !important;
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  flex: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 12px 10px 9px !important;
+  margin: 0 !important;
+  transform: none !important;
+  background: transparent !important;
+  color: #fff !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  line-height: 1.3 !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,.8) !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  z-index: 1 !important;
+}
+@media (max-width: 700px) {
+  .catalog-category-carousel .category-image-links a.catalog-category-photo-card {
+    flex-basis: 175px !important;
+    width: 175px !important;
+  }
+  .catalog-category-carousel .category-image-links a.catalog-category-photo-card > span.category-card-title {
+    font-size: 12px !important;
+    padding: 8px 7px 7px !important;
+  }
+}
