@@ -357,7 +357,15 @@ export function categoryImageFromSeo(seo: unknown): CategoryImage | null {
   const image = (seo as Record<string, unknown>).image;
   if (!image || typeof image !== "object") return null;
   const { path, alt } = image as { path?: unknown; alt?: unknown };
-  if (typeof path !== "string" || !/^[a-f0-9-]+\.jpg$/.test(path)) return null;
+  if (typeof path !== "string" || !(
+    /^[a-f0-9-]+\.jpg$/.test(path) ||
+    (/^https:\/\//.test(path) && (() => {
+      try {
+        const host = new URL(path).hostname.toLowerCase();
+        return host === "i.postimg.cc" || host === "ik.imagekit.io";
+      } catch { return false; }
+    })())
+  )) return null;
   if (!alt || typeof alt !== "object") return null;
   const localized = alt as Record<string, unknown>;
   if (typeof localized.ar !== "string" || typeof localized.en !== "string")
@@ -378,8 +386,15 @@ export async function categoryImageUrls(categories: CategoryRecord[]) {
     string,
     { url: string; alt: { ar: string; en: string } }
   > = {};
-  for (let offset = 0; offset < entries.length; offset += 100) {
-    const batch = entries.slice(offset, offset + 100);
+  // Reuse catalog product photographs when a category is assigned a trusted
+  // external product-image URL. These are not Supabase object paths.
+  for (const item of entries) {
+    if (item.path.startsWith("https://"))
+      result[item.slug] = { url: item.path, alt: item.alt };
+  }
+  const stored = entries.filter((item) => !item.path.startsWith("https://"));
+  for (let offset = 0; offset < stored.length; offset += 100) {
+    const batch = stored.slice(offset, offset + 100);
     const signed = await service()
       .storage.from("catalog-images")
       .createSignedUrls(
