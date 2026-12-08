@@ -365,13 +365,13 @@ export function parseYears(text: string, row: number) {
 export function parseItemSheet(sheet: ExcelJS.Worksheet) {
   const categoryHeaders = new Set([
     "category", "category_ar", "category_name_ar",
-    "القسم", "الأقسام", "قسم", "تصنيف", "التصنيف",
+    "القسم", "الأقسام", "الاقسام", "قسم", "تصنيف", "التصنيف", "قسم القطعة", "الأقسام بالعربي",
     "فئة", "الفئة", "فئة القطعة", "نوع القسم",
   ]);
   const headers = (sheet.getRow(1).values as unknown[])
     .slice(1)
     .map((value) => {
-      const header = String(value ?? "").normalize("NFKC").trim().replace(/\\s+/g, " ");
+      const header = String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ");
       return categoryHeaders.has(header.toLowerCase()) ? "category" : header;
     });
   if (headers.filter((header) => header === "category").length > 1)
