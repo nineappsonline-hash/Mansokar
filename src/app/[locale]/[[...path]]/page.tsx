@@ -1215,6 +1215,7 @@ export default async function Page({ params, searchParams }: Props) {
         {(modelListing || route === "catalog") && (modelListing ? Boolean(indexableModelCategoryPaths?.size) : categories.length > 0) && (
           <CatalogCategoryCarousel locale={locale}>
             {categories
+              .filter((item) => item.slug !== "spare-parts")
               .filter((item) => !modelListing || indexableModelCategoryPaths?.has(
                 `/brands/${listingBrand!.slug}/${listingModel!.slug}/${item.slug}`,
               ))
@@ -1308,7 +1309,7 @@ export default async function Page({ params, searchParams }: Props) {
                   <option value="">
                     {locale === "ar" ? "كل الفئات" : "All categories"}
                   </option>
-                  {categories.map((category) => (
+                  {categories.filter((category) => category.slug !== "spare-parts").map((category) => (
                     <option key={category.slug} value={category.slug}>
                       {category.name[locale]}
                     </option>
