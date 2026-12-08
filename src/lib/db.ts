@@ -359,6 +359,7 @@ export function categoryImageFromSeo(seo: unknown): CategoryImage | null {
   const { path, alt } = image as { path?: unknown; alt?: unknown };
   if (typeof path !== "string" || !(
     /^[a-f0-9-]+\.jpg$/.test(path) ||
+    /^\/images\/categories\/[a-z0-9-]+\.webp$/.test(path) ||
     (/^https:\/\//.test(path) && (() => {
       try {
         const host = new URL(path).hostname.toLowerCase();
@@ -386,13 +387,15 @@ export async function categoryImageUrls(categories: CategoryRecord[]) {
     string,
     { url: string; alt: { ar: string; en: string } }
   > = {};
-  // Reuse catalog product photographs when a category is assigned a trusted
-  // external product-image URL. These are not Supabase object paths.
+  // Static WebP category banners are deployed with the frontend for
+  // reliable public delivery and do not need short-lived signed URLs.
   for (const item of entries) {
-    if (item.path.startsWith("https://"))
+    if (item.path.startsWith("https://") || item.path.startsWith("/images/categories/"))
       result[item.slug] = { url: item.path, alt: item.alt };
   }
-  const stored = entries.filter((item) => !item.path.startsWith("https://"));
+  const stored = entries.filter((item) =>
+    !item.path.startsWith("https://") && !item.path.startsWith("/images/categories/")
+  );
   for (let offset = 0; offset < stored.length; offset += 100) {
     const batch = stored.slice(offset, offset + 100);
     const signed = await service()
