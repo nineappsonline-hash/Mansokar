@@ -1556,7 +1556,7 @@ export async function POST(
               .max(100),
             path: z
               .string()
-              .regex(/^[a-f0-9-]+\.jpg$/)
+              .regex(/^(?:[a-f0-9-]+\.jpg|\/images\/categories\/[a-z0-9-]+\.webp)$/)
               .nullable(),
             alt: z.object({
               ar: z.string().trim().min(1).max(500),
@@ -1570,7 +1570,7 @@ export async function POST(
           .eq("slug", input.slug)
           .single();
         if (categoryError || !category) throw Error("Category not found");
-        if (input.path) {
+        if (input.path && !input.path.startsWith("/images/categories/")) {
           const { error: imageError } = await db.storage
             .from("catalog-images")
             .createSignedUrl(input.path, 60);
