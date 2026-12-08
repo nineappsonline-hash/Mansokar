@@ -364,7 +364,7 @@ export function parseYears(text: string, row: number) {
 }
 export function parseItemSheet(sheet: ExcelJS.Worksheet) {
   const categoryHeaders = new Set([
-    "category", "category_ar", "category_name_ar",
+    "category", "category_name_ar",
     "القسم", "الأقسام", "الاقسام", "قسم", "تصنيف", "التصنيف", "قسم القطعة", "الأقسام بالعربي",
     "فئة", "الفئة", "فئة القطعة", "نوع القسم",
   ]);
@@ -443,7 +443,7 @@ export function parseItemSheet(sheet: ExcelJS.Worksheet) {
     const common = {
       name,
       manufacturer: v.item_brand,
-      category: v.category || extra.category || "",
+      category: v.category || v.category_ar || v.category_en || extra.category || "",
       price: amount("sale_price"),
       cost: amount("cost_price", true),
       sale: amount("discount_price", true),
