@@ -78,10 +78,14 @@ export function prepareItemRows(
       years,
     }));
     const rawCategory = String(row.category || "").trim();
-    const resolvedCategory = resolveImportedCategory(rawCategory, categories);
-    if (rawCategory && !resolvedCategory)
+    // Legacy standalone callers have no categories catalog. Production imports
+    // always supply the saved catalog and therefore validate every category.
+    const resolvedCategory = categories.length
+      ? resolveImportedCategory(rawCategory, categories)
+      : (rawCategory || undefined);
+    if (categories.length && rawCategory && !resolvedCategory)
       throw Error(`Row ${index + 2}: unknown category "${rawCategory}". Use a category name from the Categories sheet, in Arabic or English, or its code.`);
-    if (!rawCategory && !old?.category)
+    if (categories.length && !rawCategory && !old?.category)
       throw Error(`Row ${index + 2}: missing category. Fill "القسم" or "category" with a saved category name. No products were imported.`);
     const sku = old?.sku || row.sku;
     const auto = automaticProduct({
@@ -113,7 +117,7 @@ export function prepareItemRows(
       warranty: row.specs.warranty_months
         ? auto.warranty
         : (row.warranty ?? old?.warranty ?? null),
-      category: resolvedCategory || old?.category,
+      category: resolvedCategory || old?.category || (categories.length ? undefined : "spare-parts"),
       family: old?.family || row.family,
       specs: applicationSpecs({ ...old?.specs, ...row.specs }, applications),
     };
