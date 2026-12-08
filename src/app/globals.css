@@ -5675,19 +5675,19 @@ body {
   background-size: cover !important;
   background-position: center center !important;
   background-repeat: no-repeat !important;
-  z-index: -1;
+  z-index: 0;
   transition: transform .25s ease;
 }
 .catalog-category-carousel .category-image-links a:hover .category-card-visual {
   transform: scale(1.045);
 }
 .catalog-category-carousel .category-image-links a::after {
-  z-index: 0;
+  z-index: 1;
   background: linear-gradient(180deg, rgba(9,22,37,.06), rgba(9,22,37,.12) 40%, rgba(9,22,37,.72) 100%);
 }
 .catalog-category-carousel .category-image-links a .category-card-title {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
   background: transparent !important;
   padding: 25px 10px 11px;
