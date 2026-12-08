@@ -12,19 +12,19 @@ export function resolveImportedCategory(
 ): string | undefined {
   const name = (raw || "").normalize("NFKC")
     .trim()
-    .replace(/[ـ\\u064b-\\u065f]/g, "")
+    .replace(/[\u0640-\u065F]/g, "")
     .replace(/[أإآ]/g, "ا")
     .replace(/ى/g, "ي")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .toLocaleLowerCase();
   if (!name) return undefined;
   return categories.find((category) =>
     [category.slug, category.name.ar, category.name.en].some((value) =>
       value.normalize("NFKC").trim()
-        .replace(/[ـ\\u064b-\\u065f]/g, "")
+        .replace(/[\u0640-\u065F]/g, "")
         .replace(/[أإآ]/g, "ا")
         .replace(/ى/g, "ي")
-        .replace(/\\s+/g, " ")
+        .replace(/\s+/g, " ")
         .toLocaleLowerCase() === name,
     )
   )?.slug;
