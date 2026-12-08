@@ -1103,7 +1103,11 @@ export async function POST(
             (count, row) => count + (row.applications_input?.length || 0),
             0,
           );
-          rows = prepareItemRows(plan.rows, plan.models, existing);
+          const { data: importedCategories, error: importedCategoryError } = await db
+            .from("categories")
+            .select("slug,name");
+          if (importedCategoryError) throw importedCategoryError;
+          rows = prepareItemRows(plan.rows, plan.models, existing, importedCategories ?? []);
         }
         const result = validateImport(rows);
         if (!result.valid)
