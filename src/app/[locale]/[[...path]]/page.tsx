@@ -1243,8 +1243,10 @@ export default async function Page({ params, searchParams }: Props) {
                     ? `/${locale}/brands/${listingBrand!.slug}/${listingModel!.slug}/${item.slug}${q.year ? `?year=${encodeURIComponent(q.year)}` : ""}`
                     : `/${locale}/${route}?${params}`}
                 >
-                  <img src={image?.url || categoryFallback} alt="" loading="lazy" decoding="async" />
-                  <span>{item.name[locale]}</span>
+                  <span className="category-card-visual" aria-hidden="true"
+                    style={{ backgroundImage: `url(${JSON.stringify(image?.url || categoryFallback)})` }}
+                  />
+                  <span className="category-card-title">{item.name[locale]}</span>
                 </Link>
               );
             })}
