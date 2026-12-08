@@ -363,8 +363,20 @@ export function parseYears(text: string, row: number) {
   return [...result].sort((a, b) => a - b);
 }
 export function parseItemSheet(sheet: ExcelJS.Worksheet) {
-  const headers = (sheet.getRow(1).values as unknown[]).slice(1).map(String),
-    groups = new Map<string, any>();
+  const categoryHeaders = new Set([
+    "category", "category_ar", "category_name_ar",
+    "القسم", "الأقسام", "قسم", "تصنيف", "التصنيف",
+    "فئة", "الفئة", "فئة القطعة", "نوع القسم",
+  ]);
+  const headers = (sheet.getRow(1).values as unknown[])
+    .slice(1)
+    .map((value) => {
+      const header = String(value ?? "").normalize("NFKC").trim().replace(/\\s+/g, " ");
+      return categoryHeaders.has(header.toLowerCase()) ? "category" : header;
+    });
+  if (headers.filter((header) => header === "category").length > 1)
+    throw Error("Found more than one category column. Keep just one: category or القسم.");
+  const groups = new Map<string, any>();
   for (const key of [
     "name_ar",
     "name_en",
