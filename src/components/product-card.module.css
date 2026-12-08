@@ -1016,3 +1016,60 @@
     inset: 7px 7px auto auto !important;
   }
 }
+
+
+/* Mobile product card actions: price gets its own row; cart-plus and Buy Now
+   share the row below. Display contents flattens priceRow only at mobile sizes. */
+@media (max-width: 700px) {
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    row-gap: 7px;
+    align-items: stretch;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceRow {
+    display: contents;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceRow .price {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
+    align-items: flex-start;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd {
+    grid-column: 1;
+    grid-row: 2;
+    width: 40px;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd :global(.purchase-controls) {
+    width: 100% !important;
+    height: 100%;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd :global(.purchase-add) {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 100% !important;
+    min-height: 40px !important;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer > :global(.purchase-controls) {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer > :global(.purchase-controls) :global(.purchase-buttons) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: 100%;
+  }
+  :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer > :global(.purchase-controls) :global(.purchase-buy) {
+    min-height: 40px !important;
+    height: 100%;
+  }
+}
