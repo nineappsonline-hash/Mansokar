@@ -1073,3 +1073,15 @@
     height: 100%;
   }
 }
+
+
+/* Pure-white product photo panel in every catalog/homepage card.
+   Override the legacy .product-art gradient and the grey media wrapper
+   without affecting the page background or product details. */
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) article.card.card .media,
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) article.card.card .media > a.photo,
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) article.card.card .media > a.photo > img,
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) article.card.card .media > a.photo > :global(.product-card-image) {
+  background: #fff !important;
+  background-image: none !important;
+}
