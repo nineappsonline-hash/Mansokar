@@ -372,3 +372,42 @@
 .mopc-cyan.mopc-cyan.mopc-cyan .button.product-buy-now {
   background:#fcf0e4;color:#063c28;border:1px solid #063c28;
 }
+
+
+/* ShopCartPro desktop header: logo, centered links, rounded search, account actions in one row. */
+@media (min-width:1201px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-inner {
+    display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(180px,270px) max-content;
+    align-items:center;gap:20px;min-height:82px;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav {min-width:0; border:0;box-shadow:none;background:#fff;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav > nav {
+    display:flex;justify-content:center;gap:4px;min-height:0;
+    padding:0;width:100%;max-width:100%;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav :is(a,.brand-nav-menu > summary) {
+    padding:7px 9px;font-size:13px;border-radius:8px;white-space:nowrap;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav :is(a,.brand-nav-menu > summary) > svg {width:16px;height:16px;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav .nav-active {background:#f0f7f0;color:#063c28;box-shadow:none;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-tools {gap:13px;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-tool {font-size:11px;gap:1px;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-tool svg {width:24px;height:24px;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header .store-logo-image {width:145px;height:55px;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header .store-name-ar {font-size:18px;}
+}
+@media (max-width:1200px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav {display:none;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-inner {
+    display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:15px;
+  }
+}
+@media (max-width:700px) {
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-inner {
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-search-box {order:3;flex:1 0 100%;margin-bottom:8px;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-tools {gap:8px;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-tool b {display:none;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .header-search-box .hero-search {height:43px;border-radius:30px;}
+}
