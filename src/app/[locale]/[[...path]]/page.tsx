@@ -753,7 +753,7 @@ export default async function Page({ params, searchParams }: Props) {
   const [settings, branding, categoryImages] = await Promise.all([
     home ? shellDataPromise.then(([storeSettings]) => storeSettings) : Promise.resolve(null),
     siteMedia(mediaSlots),
-    path[0] === "categories" || modelListing || route === "catalog"
+    home || path[0] === "categories" || modelListing || route === "catalog"
       ? categoryImageUrls(categories)
       : Promise.resolve({} as Awaited<ReturnType<typeof categoryImageUrls>>),
   ]);
@@ -902,6 +902,11 @@ export default async function Page({ params, searchParams }: Props) {
         fitments={flags}
         products={products}
         offers={homeOffers}
+        categories={categories.map((category) => ({
+          slug: category.slug,
+          name: category.name,
+          image: categoryImages[category.slug]?.url,
+        }))}
         slides={slideshow.slides}
         heroTitle={settings!.heroTitle?.[locale]}
         heroIntro={settings!.heroIntro?.[locale]}

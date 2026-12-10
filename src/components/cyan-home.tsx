@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { firstProductImages } from "@/lib/db";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CarFront, Search } from "lucide-react";
+import { ArrowUpRight, CarFront, Search, ShieldCheck, Truck, Headset, CreditCard } from "lucide-react";
 import type { Locale, Product, Text, Vehicle } from "@/lib/catalog";
 import { ProductCard } from "./product-card";
 import { BenefitsBanner, PaymentBanner } from "./storefront-banners";
@@ -16,6 +16,7 @@ export function CyanHome({
   models,
   products,
   offers,
+  categories,
   vehicle,
   fitments,
   slides,
@@ -43,6 +44,7 @@ export function CyanHome({
   }[];
   products: Product[];
   offers: Product[];
+  categories: { slug: string; name: Text; image?: string }[];
   vehicle?: Vehicle;
   fitments: Record<string, boolean>;
   slides: HeroSlide[];
@@ -132,6 +134,38 @@ export function CyanHome({
           </div>
         </HeroSlideshow>
       </section>
+      <Suspense fallback={<FeaturedProductsSkeleton locale={locale} />}>
+        <FeaturedProducts
+          locale={locale}
+          products={products}
+          brands={brands}
+          models={models}
+          vehicle={vehicle}
+          fitments={fitments}
+        />
+      </Suspense>
+      <section className="shell shopcart-categories" aria-labelledby="shopcart-categories-title">
+        <header className="shopcart-section-heading">
+          <h2 id="shopcart-categories-title">{ar ? "الأقسام الأكثر طلبًا" : "Popular Categories"}</h2>
+          <p>{ar ? "اختار نوع القطعة اللي محتاجها لعربيتك" : "Explore car parts by category"}</p>
+          <Link href={`/${locale}/catalog`}>{ar ? "تصفح كل الأقسام" : "Browse all categories"} <ArrowUpRight size={17} /></Link>
+        </header>
+        <div className="shopcart-categories-panel">
+          <div className="shopcart-categories-grid">
+            {categories.filter((category) => category.slug !== "parts" && category.slug !== "spare-parts").slice(0, 12).map((category) => (
+              <Link key={category.slug} href={`/${locale}/categories/${category.slug}`} className="shopcart-category-card">
+                <span className="shopcart-category-image">
+                  {category.image ? (
+                    <img src={category.image} alt="" loading="lazy" decoding="async" />
+                  ) : <CarFront size={42} aria-hidden="true" />}
+                </span>
+                <strong>{category.name[locale]}</strong>
+                <span className="shopcart-category-link">{ar ? "تصفح القسم" : "Explore"} <ArrowUpRight size={15}/></span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
       <section className="shell cyan-brands" id="brands">
         <span className="premium-section-eyebrow">FIND YOUR VEHICLE</span>
         <h2 className="cyan-section-title">
@@ -192,16 +226,26 @@ export function CyanHome({
         </div>
       </section>
       {campaigns}
-      <Suspense fallback={<FeaturedProductsSkeleton locale={locale} />}>
-        <FeaturedProducts
-          locale={locale}
-          products={products}
-          brands={brands}
-          models={models}
-          vehicle={vehicle}
-          fitments={fitments}
-        />
-      </Suspense>
+      <section className="shell shopcart-features" aria-labelledby="shopcart-features-title">
+        <header className="shopcart-section-heading">
+          <h2 id="shopcart-features-title">{ar ? "ليه تختار MOPC؟" : "Why Shop With MOPC?"}</h2>
+          <p>{ar ? "تجربة تسوق منظمة وواضحة من أول اختيار القطعة لحد الطلب" : "An easy way to find the right spare parts"}</p>
+        </header>
+        <div className="shopcart-features-grid">
+          {[
+            {icon: ShieldCheck, ar: "توافق واضح", en: "Clear compatibility", detailAr: "اعرف الماركة والموديل والسنين المناسبة لكل قطعة", detailEn: "Review models and years before ordering"},
+            {icon: Truck, ar: "تفاصيل الشحن", en: "Shipping information", detailAr: "راجع تفاصيل التوصيل قبل تأكيد طلبك", detailEn: "Review delivery details at checkout"},
+            {icon: CreditCard, ar: "طرق دفع متعددة", en: "Flexible payment options", detailAr: "اختار من وسائل الدفع المتاحة عند إتمام الطلب", detailEn: "Choose from available checkout payment methods"},
+            {icon: Headset, ar: "مساعدة في اختيار القطعة", en: "Parts assistance", detailAr: "ابعت بيانات عربيتك لو محتاج مساعدة", detailEn: "Ask for help finding a matching part"},
+          ].map((feature) => (
+            <div className="shopcart-feature-card" key={feature.en}>
+              <span className="shopcart-feature-icon"><feature.icon size={31} strokeWidth={1.8} /></span>
+              <h3>{ar ? feature.ar : feature.en}</h3>
+              <p>{ar ? feature.detailAr : feature.detailEn}</p>
+            </div>
+          ))}
+        </div>
+      </section>
       <BenefitsBanner locale={locale} cardPayments={cardPayments} />
       <Suspense fallback={<OffersSkeleton locale={locale} />}>
         <DiscountedProducts locale={locale} products={offers} brands={brands} models={models} vehicle={vehicle} fitments={fitments} />
