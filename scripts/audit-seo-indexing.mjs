@@ -46,9 +46,9 @@ const hasNoindex = (html) => /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^
   || /<meta\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html);
 const robotsEvidence = (html, response) => ({
   header: response.headers.get("x-robots-tag"),
-  metas: (html.match(/<meta\\b[^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi) || [])
+  metas: (html.match(/<meta\b[^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi) || [])
     .slice(0, 5).map((tag) => tag.slice(0, 220)),
-  otherMetaOrder: (html.match(/<meta\\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi) || [])
+  otherMetaOrder: (html.match(/<meta\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi) || [])
     .slice(0, 5).map((tag) => tag.slice(0, 220)),
 });
 
@@ -127,7 +127,7 @@ for (const slug of ["oem-and-manufacturer-part-numbers", "peugeot-2008-3008-part
     const canonical = linkCanonical(body);
     if (!canonical || new URL(canonical, origin).href !== origin + path)
       throw Error(`Guide canonical mismatch: ${canonical}`);
-    if (hasNoindex(body) || /\\bnoindex\\b/i.test(response.headers.get("x-robots-tag") || ""))
+    if (hasNoindex(body) || /\bnoindex\b/i.test(response.headers.get("x-robots-tag") || ""))
       throw Error("Guide unexpectedly noindex");
     const article = structuredObjects(body).find((item) => item?.["@type"] === "Article");
     if (!article || article.mainEntityOfPage !== origin + path)
