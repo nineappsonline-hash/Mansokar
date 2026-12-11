@@ -1583,12 +1583,12 @@ test("phase 9 monitors live crawl, canonical, sitemap and Product Offers without
 
 test("phase 9 HTML sitemap exposes every product page directly and guides in the footer", () => {
   const htmlMap = readFileSync("src/components/site-map.tsx", "utf8");
-  const shell = readFileSync("src/components/shell.tsx", "utf8");
+  const footer = readFileSync("src/components/shopcartpro-footer.tsx", "utf8");
   const policy = readFileSync("src/lib/seo-policy.ts", "utf8");
   assert.ok(htmlMap.includes("Array.from({ length: count }"));
   assert.ok(htmlMap.includes('aria-current={number === current ? "page" : undefined}'));
   assert.ok(htmlMap.includes("site-map?page="));
-  assert.ok(shell.includes('`/${locale}/guides`'));
+  assert.ok(footer.includes('`/${locale}/guides`'));
   assert.ok(policy.includes('(?:ar|en)\\/site-map$'));
 });
 
