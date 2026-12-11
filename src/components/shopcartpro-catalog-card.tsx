@@ -26,6 +26,7 @@ export function ShopCartProCatalogCard({
   const href=productContextHref(locale,p.slug,context && p.name.en !== raw.name.en?context:undefined);
   const rows=productCardVehicles(raw,carCatalog,locale,context??(vehicle?carContext({make:vehicle.brand,model:vehicle.model,year:vehicle.year},carCatalog.models,carCatalog.brands):undefined),contextMatched||confirmed);
   const ar=locale==="ar";
+  const origin=countryOfOrigin(p.specs?.country_of_origin);
   const src=cover?.url?.trim()||(p.demo?partArt(p.category):"/images/part-placeholder.svg");
   const fallbackAlt=ar?"صورة توضيحية عامة؛ صورة المنتج غير متاحة":"Generic placeholder; product photo unavailable";
   const alt=cover?.alt?.[locale]?.trim()||(p.demo?fallbackAlt:`${p.name[locale]} · ${p.manufacturer} · ${p.partNumber}`);
@@ -48,7 +49,7 @@ export function ShopCartProCatalogCard({
     <div className={`${styles.content} scp-native-details`}>
       <div className={styles.identity}>
         <span>{p.manufacturer}</span>
-        <span className={styles.type}>{p.type==="oem"?<><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</>:(countryOfOrigin(p.specs?.country_of_origin) || (ar?"بلد المنشأ غير محدد":"Origin not specified"))}</span>
+        {(p.type==="oem" || origin) && <span className={styles.type}>{p.type==="oem"?<><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</>:origin}</span>}
       </div>
       <Heading className={styles.title}><Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id}>{p.name[locale]}</Link></Heading>
       <div className={styles.partNumber}><span>{ar?"رقم القطعة":"Part no."}</span> <bdi dir="ltr">{p.partNumber}</bdi></div>
