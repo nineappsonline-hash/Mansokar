@@ -2073,3 +2073,13 @@ test("Crossland X and MG ZS model editorial is bilingual and does not invent fit
   }
   assert.equal(modelBuyingEditorial("peugeot", "unknown-model"), undefined);
 });
+
+test("ShopCartPro storefront product cards never render category labels", () => {
+  const card = readFileSync("src/components/shopcartpro-catalog-card.tsx", "utf8");
+  const homepage = readFileSync("src/components/shopcartpro-home.tsx", "utf8");
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  assert.ok(!card.includes("styles.categoryLabel"));
+  assert.ok(!card.includes("p.category.replace"));
+  assert.ok(homepage.includes("<ShopCartProCatalogCard"));
+  assert.ok(page.includes("<ShopCartProCatalogCard"));
+});
