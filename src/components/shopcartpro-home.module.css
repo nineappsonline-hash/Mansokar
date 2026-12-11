@@ -251,3 +251,15 @@
   .categoryCard strong {font-size:15px;}
   .categoryCard .explore {font-size:11px;}
 }
+
+
+/* The old MOPC H1 color has higher specificity; keep the overlaid hero readable. */
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .banner h1 {
+  color:#fff!important;
+  text-shadow:0 2px 12px #051622be!important;
+}
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .banner h1 em {
+  color:#c1ffb4!important;
+  -webkit-text-fill-color:#c1ffb4!important;
+}
+.categoryThumb svg {color:#e9fff0;filter:drop-shadow(0 1px 3px #0a2118);}
