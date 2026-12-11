@@ -45,7 +45,6 @@ export function ShopCartProCatalogCard({
       {p.demo&&<span className={styles.demo}>{ar?"منتج تجريبي":"Demo product"}</span>}
     </div>
     <div className={`${styles.content} scp-native-details`}>
-      <div className={styles.categoryLabel}>{p.category.replace(/[-_]/g, " ")}</div>
       <div className={styles.identity}>
         <span>{p.manufacturer}</span>
         <span className={styles.type}>{p.type==="oem"?<><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</>:(ar?"بديل":"Aftermarket")}</span>
