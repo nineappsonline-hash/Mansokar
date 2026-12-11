@@ -1,7 +1,7 @@
 /* Directly adapted from ShopCartPro ClientHeader/HeaderMenu.
    Module-scoped so legacy MOPC premium theme cannot turn links white. */
 .header {position:sticky;top:0;z-index:70;background:#fffffffa;color:#151515;
- border-bottom:1px solid #ecefee;box-shadow:0 2px 15px #14261b0d;backdrop-filter:blur(12px);width:100%;}
+ border-bottom:1px solid #ecefee;box-shadow:0 2px 15px #1423330d;backdrop-filter:blur(12px);width:100%;}
 .inner {width:min(1320px,calc(100% - 48px));min-height:80px;margin:auto;
  display:grid;grid-template-columns:max-content minmax(260px,1fr) minmax(180px,250px) max-content;
  gap:22px;align-items:center;}
@@ -11,25 +11,25 @@
 .desktopNav>a,.menu>summary {position:relative;display:inline-flex;align-items:center;gap:5px;
   background:transparent!important;color:#52525b!important;white-space:nowrap;font-weight:750;
   font-size:13px;line-height:1.4;padding:10px 0;cursor:pointer;text-decoration:none;}
-.desktopNav>a:hover,.menu>summary:hover,.desktopNav>a.active {color:#3b9c3c!important;}
-.desktopNav>a::after,.menu>summary::after {content:"";position:absolute;height:2px;background:#3b9c3c;
+.desktopNav>a:hover,.menu>summary:hover,.desktopNav>a.active {color:#293f52!important;}
+.desktopNav>a::after,.menu>summary::after {content:"";position:absolute;height:2px;background:#293f52;
   bottom:4px;inset-inline-start:50%;inset-inline-end:50%;transition:inset .2s;}
 .desktopNav>a:hover::after,.desktopNav>a.active::after,.menu>summary:hover::after {inset-inline:0;}
 .menu {position:relative;}
 .menu>summary {list-style:none;}
 .menu>summary::-webkit-details-marker {display:none;}
 .dropdown {position:absolute;top:100%;inset-inline-start:0;z-index:75;min-width:190px;
- border:1px solid #e4ebe6;border-radius:13px;background:#fff;box-shadow:0 12px 28px #102d1b24;
+ border:1px solid #e3e9ee;border-radius:13px;background:#fff;box-shadow:0 12px 28px #14233324;
  display:flex;flex-direction:column;padding:8px;}
-.dropdown a {padding:10px;color:#18251d!important;font-size:13px;font-weight:650;border-radius:7px;}
-.dropdown a:hover {background:#edf7ef;color:#063c28!important;}
+.dropdown a {padding:10px;color:#293f52!important;font-size:13px;font-weight:650;border-radius:7px;}
+.dropdown a:hover {background:#edf2f6;color:#142333!important;}
 .search {position:relative;min-width:0;}
 .search :global(.search-widget) {position:relative;width:100%;}
 .search :global(.hero-search) {display:flex!important;align-items:center!important;flex-direction:row!important;
   height:45px!important;min-height:45px!important;width:100%!important;
   margin:0!important;padding:0 10px!important;gap:5px!important;
   border:1px solid #e1e6e2!important;border-radius:999px!important;
-  background:#f8f9f8!important;box-shadow:none!important;overflow:hidden!important;}
+  background:#f7f9fb!important;box-shadow:none!important;overflow:hidden!important;}
 .search :global(.hero-search>svg) {display:none!important;}
 .search :global(.hero-search input) {flex:1;min-width:0;width:100%!important;min-height:40px!important;
   height:40px!important;background:transparent!important;color:#151515!important;
@@ -39,21 +39,21 @@
 .search :global(.hero-search button) {display:grid!important;place-items:center!important;
   flex:0 0 32px!important;width:32px!important;min-width:32px!important;
   height:32px!important;border:0!important;background:transparent!important;
-  color:#063c28!important;padding:0!important;}
+  color:#142333!important;padding:0!important;}
 .search :global(.hero-search button svg) {width:20px;height:20px;}
 .search :global(.search-suggestions) {position:absolute;top:calc(100% + 8px);left:0;right:0;
- z-index:80;background:#fff;color:#151515;border:1px solid #e0e9e3;
- border-radius:13px;box-shadow:0 12px 25px #10291b21;}
+ z-index:80;background:#fff;color:#151515;border:1px solid #e1e9f0;
+ border-radius:13px;box-shadow:0 12px 25px #14233321;}
 .actions {display:flex;align-items:center;gap:13px;min-width:0;color:#151515;}
 .action {position:relative;display:grid;place-items:center;width:30px;height:36px;
-  color:#303a34!important;transition:color .2s,transform .2s;}
-.action:hover {color:#3b9c3c!important;transform:translateY(-2px);}
+  color:#293f52!important;transition:color .2s,transform .2s;}
+.action:hover {color:#293f52!important;transform:translateY(-2px);}
 .cartIcon {position:relative;display:grid;place-items:center;}
 .cartIcon :global(.cart-count) {position:absolute;top:-10px;inset-inline-end:-10px;
-  border-radius:20px;min-width:19px;min-height:19px;background:#063c28!important;color:#fff!important;
+  border-radius:20px;min-width:19px;min-height:19px;background:#142333!important;color:#fff!important;
   font-size:10px;display:grid;place-items:center;}
-.language {display:flex;align-items:center;color:#063c28;}
-.language a {font-weight:750;color:#063c28!important;font-size:13px;padding:6px;}
+.language {display:flex;align-items:center;color:#142333;}
+.language a {font-weight:750;color:#142333!important;font-size:13px;padding:6px;}
 .mobileMenu {display:none;}
 @media(max-width:1150px) {
  .inner {grid-template-columns:max-content minmax(160px,1fr) max-content;gap:14px;}
