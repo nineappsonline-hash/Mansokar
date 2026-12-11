@@ -1,0 +1,146 @@
+/* Shared ShopCartPro card geometry across /offers, /catalog, and category pages.
+ * Explicit opt-in prevents changes to product detail, admin, checkout and legacy UI.
+ * The existing ProductCard retains vehicle compatibility, wishlist and purchase logic.
+ */
+.mopc-cyan .shopcartpro-listing-grid {
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:20px!important;
+  align-items:stretch!important;
+}
+.mopc-cyan .shopcartpro-listing-grid > div {min-width:0;display:flex;}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card {
+  display:flex!important;
+  flex-direction:column!important;
+  grid-template-areas:none!important;
+  grid-template-columns:none!important;
+  grid-template-rows:none!important;
+  width:100%!important;
+  min-width:0!important;
+  height:100%!important;
+  border:1px solid #e3e8e4!important;
+  border-radius:14px!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  color:#151515!important;
+  box-shadow:0 4px 15px #1637240d!important;
+  transition:transform .22s,box-shadow .22s,border-color .22s;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card:hover {
+  transform:translateY(-3px)!important;
+  border-color:#b8d8bd!important;
+  box-shadow:0 14px 30px #16372420!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card > .scp-card-media {
+  display:block!important;
+  flex:0 0 216px!important;
+  height:216px!important;
+  min-height:216px!important;
+  max-height:216px!important;
+  width:100%!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  position:relative;
+  order:0;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-media > a.product-art {
+  display:grid!important;place-items:center!important;
+  width:100%!important;height:100%!important;
+  padding:12px!important;margin:0!important;
+  border:0!important;background:#fff!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-media .product-art img {
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  transform:none!important;background:#fff!important;
+  padding:0!important;margin:0!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card > .scp-card-details {
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 auto!important;
+  order:1;
+  gap:8px!important;
+  width:100%!important;min-width:0!important;
+  padding:15px 15px 10px!important;
+  background:#fff!important;color:#151515!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-details h2,
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-details h3 {
+  color:#151515!important;font-size:16px!important;font-weight:800!important;
+  line-height:1.5!important;min-height:45px!important;
+  margin:0!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-details h2 a,
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-details h3 a {
+  color:#151515!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-details h2 a:hover,
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-details h3 a:hover {
+  color:#063c28!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-details .vehicleApplications,
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-details [aria-label="العربيات المتوافقة"] {
+  background:#f7f9f7!important;border-color:#e7ede7!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card > .scp-card-footer {
+  display:flex!important;flex-direction:column!important;gap:10px!important;
+  order:2;
+  width:auto!important;min-width:0!important;
+  margin:0 15px!important;padding:13px 0 17px!important;
+  border-top:1px solid #e9eeeb!important;background:#fff!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-price-row {
+  display:flex!important;justify-content:space-between!important;align-items:center!important;
+  width:100%!important;gap:10px!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-price-row > div:first-child {
+  color:#063c28!important;font-size:19px!important;font-weight:850!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-price-add .purchase-add {
+  background:#063c28!important;color:#fff!important;border-color:#063c28!important;
+  border-radius:10px!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-footer > .purchase-controls {
+  width:100%!important;min-width:0!important;display:block!important;
+  grid-column:auto!important;grid-row:auto!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-footer > .purchase-controls .purchase-buttons {
+  display:flex!important;width:100%!important;grid-template-columns:none!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-footer .purchase-buy {
+  width:100%!important;min-height:42px!important;
+  border-radius:999px!important;background:#063c28!important;
+  border:1px solid #063c28!important;color:#fff!important;
+  font-weight:750!important;font-size:13px!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-footer .purchase-buy:hover {
+  background:#0b5b3c!important;border-color:#0b5b3c!important;color:#fff!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-media .discount {
+  border-color:#a3d1a4!important;background:#063c28!important;
+  box-shadow:0 3px 10px #063c2830!important;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-media .discount .discountValue {
+  color:#c4f1a9!important;
+}
+@media(max-width:1100px) {
+  .mopc-cyan .shopcartpro-listing-grid {grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+}
+@media(max-width:780px) {
+  .mopc-cyan .shopcartpro-listing-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card > .scp-card-media {height:165px!important;min-height:165px!important;max-height:165px!important;flex-basis:165px!important;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card > .scp-card-details {padding:11px!important;gap:6px!important;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card > .scp-card-footer {margin:0 11px!important;}
+}
+@media(max-width:480px) {
+  /* One complete, readable product card per row on narrow phones. */
+  .mopc-cyan .shopcartpro-listing-grid {grid-template-columns:minmax(0,1fr)!important;gap:14px!important;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .product-card > .scp-card-media {height:235px!important;min-height:235px!important;max-height:235px!important;flex-basis:235px!important;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-footer .scp-card-price-row {display:flex!important;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-footer .scp-card-price-row > div:first-child {width:auto!important;}
+  .mopc-cyan.mopc-cyan.mopc-cyan .shopcartpro-listing-grid .scp-card-footer .scp-card-price-add {width:auto!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mopc-cyan .shopcartpro-listing-grid .product-card {transition:none!important;}
+}
