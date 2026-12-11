@@ -2,7 +2,6 @@
 import "./mopc-premium-v2.css";
 import "./mopc-showroom.css";
 import "./mopc-premium-final.css";
-import "./shopcartpro-skin.css";
 import { MobileNavigation } from "./mobile-navigation";
 import responsive from "./shell-responsive.module.css";
 import { SearchBox } from "./search";
