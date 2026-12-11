@@ -57,7 +57,7 @@ try {
           heroHeadingHighContrast: (() => {
             const heading=hero?.querySelector("h1");
             if (!heading) return false;
-            const rgb=getComputedStyle(heading).color.match(/\\d+/g)?.slice(0,3).map(Number) || [];
+            const rgb=getComputedStyle(heading).color.match(/\d+/g)?.slice(0,3).map(Number) || [];
             return rgb.length===3 && rgb.every(value=>value>185);
           })(),
           categoryImageCoversCard: category ? Boolean(coverRect && categoryRect && categoryRect.width >= coverRect.width-2 && categoryRect.height >= coverRect.height-2 && getComputedStyle(category).objectFit === "cover") : true,
