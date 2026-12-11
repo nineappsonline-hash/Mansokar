@@ -2,13 +2,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
 import { firstProductImages } from "@/lib/db";
-import { partArt } from "@/lib/visuals";
-import { money, type Locale, type Product, type Text, type Vehicle } from "@/lib/catalog";
-import { PurchaseButtons } from "./purchase-buttons";
-import { FavoriteButton } from "./favorite-button";
+import { type Locale, type Product, type Text, type Vehicle } from "@/lib/catalog";
 import { HomeVehicleFinder } from "./home-vehicle-finder";
 import { ArrowUpRight, CarFront, Headset, ShieldCheck, ShoppingBag, Truck, Wallet, Zap } from "lucide-react";
 import styles from "./shopcartpro-home.module.css";
+import { ShopCartProCatalogCard } from "./shopcartpro-catalog-card";
+import listingStyles from "./shopcartpro-catalog-card.module.css";
 
 /** Native ShopCartPro layout, adapted to MOPC inventory and checkout.
  * No dependency on Sanity, Clerk or Stripe and no legacy global CSS overrides.
@@ -83,7 +82,7 @@ export function ShopCartProHome({
 
     <Suspense fallback={<div className={styles.loading} aria-busy="true"/>}>
       <ProductSection locale={locale} title={headings.featured} description={headings.featuredDetail}
-        products={products.slice(0,8)} vehicle={vehicle} fitments={fitments}/>
+        products={products.slice(0,8)} vehicle={vehicle} fitments={fitments} carCatalog={{brands,models}}/>
     </Suspense>
 
     <section className={styles.section} id="categories">
@@ -118,7 +117,7 @@ export function ShopCartProHome({
       <ProductSection locale={locale} title={ar ? "المنتجات اللي عليها خصومات" : "Special Offers"}
         description={ar ? "خصومات فعلية على قطع غيار مختارة" : "Real discounts on selected parts"}
         products={offers.filter(p=>p.status==="published" && p.orderable && !p.demo && p.sale!==null && p.sale<p.price).slice(0,8)}
-        vehicle={vehicle} fitments={fitments} offers/>
+        vehicle={vehicle} fitments={fitments} carCatalog={{brands,models}} offers/>
     </Suspense>
 
     <section className={styles.section}>
@@ -149,36 +148,37 @@ function SectionHeading({title,description}:{title:string;description:string}) {
   return <header className={styles.heading}><h2>{title}</h2><p>{description}</p></header>;
 }
 
-async function ProductSection({locale,title,description,products,vehicle,fitments,offers=false}:{
+async function ProductSection({locale,title,description,products,vehicle,fitments,carCatalog,offers=false}:{
   locale:Locale; title:string; description:string; products:Product[]; vehicle?:Vehicle;
-  fitments:Record<string,boolean>;offers?:boolean;
+  fitments:Record<string,boolean>;
+  carCatalog:{
+    brands:{slug:string;name:string;ar:string}[];
+    models:{id:string;brand:string;slug:string;name:Text}[];
+  };
+  offers?:boolean;
 }) {
-  if(!products.length)return null;
+  if(!products.length) return null;
   const ar=locale==="ar";
+  // One batch for the entire row: no per-card image or fitment requests.
   const media=await firstProductImages(products.map(p=>p.id)).catch(()=>({} as Awaited<ReturnType<typeof firstProductImages>>));
   return <section className={styles.section}>
     <SectionHeading title={title} description={description}/>
-    <div className={styles.products}>
-      {products.map(p=><article className={styles.productCard} key={p.id}>
-        <div className={styles.productMedia}>
-          <Link href={`/${locale}/products/${p.slug}`} prefetch={false} aria-label={p.name[locale]}>
-            <img src={media[p.id]?.url || (p.demo ? partArt(p.category) : "/images/part-placeholder.svg")}
-              alt={media[p.id]?.alt?.[locale] || p.name[locale]} loading="lazy" decoding="async"/>
-          </Link>
-          <span className={styles.favorite}><FavoriteButton locale={locale} id={p.id}/></span>
-          {p.sale!==null && p.price>p.sale && <span className={styles.sale}>{ar?"خصم":"Sale"} {Math.round((p.price-p.sale)/p.price*100)}%</span>}
-        </div>
-        <div className={styles.productBody}>
-          <span className={styles.maker}>{p.manufacturer} · {p.type==="oem" ? (ar?"أصلي":"Original"):(ar?"بديل":"Aftermarket")}</span>
-          <h3><Link href={`/${locale}/products/${p.slug}`} prefetch={false}>{p.name[locale]}</Link></h3>
-          <span className={styles.partNumber} dir="auto">{ar?"رقم القطعة":"Part no."} <bdi dir="ltr">{p.partNumber}</bdi></span>
-          <p className={styles.fitment}>{vehicle ? (fitments[p.id] ? (ar?"متوافق مع عربيتك":"Compatible with your car") : (ar?"راجع التوافق قبل الشراء":"Confirm compatibility before ordering")) : (ar?"راجع توافق القطعة مع عربيتك":"Check fitment for your car")}</p>
-          <div className={styles.priceRow}><strong>{money(p.sale??p.price,locale)}</strong>{p.sale!==null && <del>{money(p.price,locale)}</del>}</div>
-          <div className={styles.addButton}><PurchaseButtons compact product={{id:p.id,orderable:p.orderable}} label={p.name[locale]} locale={locale} vehicle={vehicle?{make:vehicle.brand,model:vehicle.model,year:vehicle.year}:undefined}/></div>
-        </div>
-      </article>)}
+    <div className={listingStyles.grid}>
+      {products.map(p=><ShopCartProCatalogCard
+        key={p.id}
+        product={p}
+        locale={locale}
+        cover={media[p.id]}
+        vehicle={vehicle}
+        confirmed={fitments[p.id]}
+        carCatalog={carCatalog}
+        headingLevel={3}
+      />)}
     </div>
-    <div className={styles.viewAll}><Link href={offers?`/${locale}/offers`:`/${locale}/catalog`}>
-      {ar?"عرض كل المنتجات":"Browse All Products"} <ArrowUpRight size={17}/></Link></div>
+    <div className={styles.viewAll}>
+      <Link href={offers?`/${locale}/offers`:`/${locale}/catalog`}>
+        {ar?"عرض كل المنتجات":"Browse All Products"} <ArrowUpRight size={17}/>
+      </Link>
+    </div>
   </section>;
 }
