@@ -105,9 +105,14 @@ export function ShopCartProHome({
       <SectionHeading title={headings.brands} description={headings.brandsDetail}/>
       <div className={styles.brandPanel}><div className={styles.brands}>
         {orderedBrands.map(b=><Link className={styles.brandCard} key={b.slug} href={`/${locale}/brands/${b.slug}`} prefetch={false}>
-          {b.logo ? <img src={b.logo} alt={b.name} loading="lazy" /> :
-            <Image src={b.slug==="chevrolet" ? "/images/brands/chevrolet.png" : b.slug==="citroen" ? "/images/brands/citroen-2022.svg" : `/images/brands/${b.slug}.svg`}
-              alt={b.name} width={120} height={68} unoptimized />}
+          {(["chevrolet","opel","peugeot","mg","citroen"].includes(b.slug)) ?
+            <Image
+              src={b.slug==="chevrolet" ? "/images/brands/chevrolet.png" : b.slug==="citroen" ? "/images/brands/citroen-2022.svg" : `/images/brands/${b.slug}.svg`}
+              alt={b.name} width={120} height={68} unoptimized
+              className={b.slug==="chevrolet" ? styles.brandLogo : b.slug==="mg" ? styles.brandLogoMg : styles.brandLogoDark}
+            /> :
+            b.logo ? <img src={b.logo} alt={b.name} loading="lazy" /> :
+            <span className={styles.brandLettermark} aria-label={b.name}>{b.name}</span>}
           <strong>{ar ? b.ar : b.name}</strong>
         </Link>)}
       </div></div>
