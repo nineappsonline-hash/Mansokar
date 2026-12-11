@@ -2,7 +2,6 @@
 import "./mopc-premium-v2.css";
 import "./mopc-showroom.css";
 import "./mopc-premium-final.css";
-import "./shopcartpro-listing.css";
 import { ShopCartProHeader } from "./shopcartpro-header";
 import { ShopCartProFooter } from "./shopcartpro-footer";
 import responsive from "./shell-responsive.module.css";
