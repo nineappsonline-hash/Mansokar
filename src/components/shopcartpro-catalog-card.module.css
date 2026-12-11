@@ -6,11 +6,24 @@
   border-radius:7px;box-shadow:0 2px 9px #1423330b;
   transition:transform .2s,box-shadow .2s,border-color .2s;}
 .card:hover {transform:translateY(-3px);border-color:#bed0de;box-shadow:0 14px 30px #14233320;}
-.media {position:relative;width:100%;height:248px;flex:0 0 248px;background:#f5f7f6;overflow:hidden;display:grid;place-items:center;}
-.imageLink {display:grid;place-items:center;width:100%;height:100%;padding:10px;background:#f5f7f6;}
-.imageLink :global(.product-card-image){display:block;width:100%;height:100%;object-fit:contain;object-position:center;
-  transform:none!important;background:#f5f7f6;transition:transform .25s;}
-.card:hover .imageLink :global(.product-card-image){transform:scale(1.035)!important;}
+/* Full image stage with no artificial whitespace and no hover magnification.
+   contain preserves every product photo without cropping or stretching. */
+.media {position:relative;width:100%;height:248px;flex:0 0 248px;background:#fff;overflow:hidden;display:block;padding:0!important;margin:0!important;}
+.imageLink {display:block;width:100%;height:100%;padding:0!important;margin:0!important;background:#fff;overflow:hidden;}
+.imageLink :global(.product-card-image) {
+  display:block!important;
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;
+  transform:none!important;scale:1!important;
+  background:#fff!important;
+  transition:none!important;
+}
+.card:hover .imageLink :global(.product-card-image) {
+  transform:none!important;scale:1!important;
+}
 /* A positioned wrapper owns the corner. The shared button's global
    inset rules must not override its position on product cards. */
 .favoriteCorner {
