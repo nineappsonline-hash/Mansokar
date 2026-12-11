@@ -2083,3 +2083,17 @@ test("ShopCartPro storefront product cards never render category labels", () => 
   assert.ok(homepage.includes("<ShopCartProCatalogCard"));
   assert.ok(page.includes("<ShopCartProCatalogCard"));
 });
+
+test("ShopCartPro storefront uses the original MOPC navy instead of green", () => {
+  for (const filename of [
+    "shopcartpro-home.module.css",
+    "shopcartpro-header.module.css",
+    "shopcartpro-footer.module.css",
+    "shopcartpro-catalog-card.module.css",
+  ]) {
+    const css = readFileSync(`src/components/${filename}`, "utf8").toLowerCase();
+    assert.ok(css.includes("#142333"), `${filename} must use MOPC navy`);
+    assert.ok(!css.includes("#063c28"), `${filename} must not use replacement forest green`);
+    assert.ok(!css.includes("#3b9c3c"), `${filename} must not use replacement leaf green`);
+  }
+});
