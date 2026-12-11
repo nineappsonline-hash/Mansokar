@@ -2120,3 +2120,11 @@ test("ShopCartPro product photos have no margins, cropping or hover zoom", () =>
   assert.match(hoverRule, /transform:\s*none!important/);
   assert.ok(!css.includes("scale(1.035)"));
 });
+
+test("ShopCartPro cards show genuine status or recorded country of origin", () => {
+  const card = readFileSync("src/components/shopcartpro-catalog-card.tsx", "utf8");
+  assert.ok(card.includes('countryOfOrigin(p.specs?.country_of_origin)'));
+  assert.ok(card.includes('ar?"أصلي":"Original"'));
+  assert.ok(card.includes('ar?"بلد المنشأ غير محدد":"Origin not specified"'));
+  assert.ok(!card.includes('ar?"بديل":"Aftermarket"'));
+});

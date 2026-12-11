@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
+import { countryOfOrigin } from "@/lib/product-specifications";
 import { productCardVehicles, type CardCarCatalog } from "@/lib/product-card-vehicles";
 import { money, type Locale, type Product, type Vehicle } from "@/lib/catalog";
 import { publicProduct, productContextHref, carContext, type CarContext } from "@/lib/public-product";
@@ -47,7 +48,7 @@ export function ShopCartProCatalogCard({
     <div className={`${styles.content} scp-native-details`}>
       <div className={styles.identity}>
         <span>{p.manufacturer}</span>
-        <span className={styles.type}>{p.type==="oem"?<><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</>:(ar?"بديل":"Aftermarket")}</span>
+        <span className={styles.type}>{p.type==="oem"?<><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</>:(countryOfOrigin(p.specs?.country_of_origin) || (ar?"بلد المنشأ غير محدد":"Origin not specified"))}</span>
       </div>
       <Heading className={styles.title}><Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id}>{p.name[locale]}</Link></Heading>
       <div className={styles.partNumber}><span>{ar?"رقم القطعة":"Part no."}</span> <bdi dir="ltr">{p.partNumber}</bdi></div>
