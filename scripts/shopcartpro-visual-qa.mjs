@@ -63,12 +63,12 @@ try {
       await page.screenshot({path:`reports/shopcartpro/offers-${mode}-${locale}.png`,fullPage:true});
       const offersAudit = await page.evaluate(() => {
         const grid = document.querySelector('.shopcartpro-listing-grid');
-        const product = grid?.querySelector('.product-card');
-        const media = product?.querySelector('.scp-card-media');
-        const details = product?.querySelector('.scp-card-details');
+        const product = grid?.querySelector('.scp-native-card');
+        const media = product?.querySelector('.scp-native-media');
+        const details = product?.querySelector('.scp-native-details');
         const gridRect=grid?.getBoundingClientRect();
         return {
-          cards: grid?.querySelectorAll('.product-card').length ?? 0,
+          cards: grid?.querySelectorAll('.scp-native-card').length ?? 0,
           gridExists: Boolean(grid),
           gridColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
           verticalCards: !product || (media?.getBoundingClientRect().bottom <= details?.getBoundingClientRect().top + 3),
