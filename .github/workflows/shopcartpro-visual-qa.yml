@@ -1,7 +1,7 @@
 name: ShopCartPro visual QA (isolated branch)
 on:
   push:
-    branches: ["design/shopcartpro-native-components", "fix/shopcartpro-category-cover-and-shared-cards"]
+    branches: ["design/shopcartpro-native-components", "fix/shopcartpro-category-cover-and-shared-cards", "fix/shopcartpro-unified-fitment-cards"]
   workflow_dispatch:
 permissions:
   contents: read
