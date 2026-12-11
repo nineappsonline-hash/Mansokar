@@ -2097,3 +2097,13 @@ test("ShopCartPro storefront uses the original MOPC navy instead of green", () =
     assert.ok(!css.includes("#3b9c3c"), `${filename} must not use replacement leaf green`);
   }
 });
+
+test("ShopCartPro wishlist stays in the top-right corner of product images", () => {
+  const card = readFileSync("src/components/shopcartpro-catalog-card.tsx", "utf8");
+  const css = readFileSync("src/components/shopcartpro-catalog-card.module.css", "utf8");
+  assert.ok(card.includes('className={styles.favoriteCorner}'));
+  assert.ok(css.includes(".favoriteCorner {"));
+  assert.match(css, /\.favoriteCorner\s*\{[^}]*top:\s*10px;[^}]*right:\s*10px;/s);
+  assert.ok(css.includes("position:static!important;"));
+  assert.ok(!css.includes("inset:auto 10px auto auto!important"));
+});

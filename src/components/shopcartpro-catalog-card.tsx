@@ -40,7 +40,7 @@ export function ShopCartProCatalogCard({
       <Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id} className={styles.imageLink}>
         <ProductCardImage src={src} alt={alt} optimizeRemotePng={optimized} missingAlt={fallbackAlt}/>
       </Link>
-      <FavoriteButton id={p.id} locale={locale}/>
+      <span className={styles.favoriteCorner}><FavoriteButton id={p.id} locale={locale}/></span>
       {discount>0&&<b className={styles.discount}>{ar?"خصم":"SALE"} <span dir="ltr">{discount}%</span></b>}
       {p.demo&&<span className={styles.demo}>{ar?"منتج تجريبي":"Demo product"}</span>}
     </div>
