@@ -21,6 +21,7 @@ export function ShopCartProFooter({locale,logo,contact}:{
       [ar?"من نحن":"About us",`/${locale}/about`],
       [ar?"تواصل معنا":"Contact us",`/${locale}/contact`],
       [ar?"الأسئلة الشائعة":"FAQ",`/${locale}/faq`],
+      [ar?"أدلة شراء قطع الغيار":"Buying guides",`/${locale}/guides`],
       [ar?"الشحن والتوصيل":"Shipping",`/${locale}/policies/shipping`],
       [ar?"الإرجاع":"Returns",`/${locale}/policies/returns`],
     ]},
