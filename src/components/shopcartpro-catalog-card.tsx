@@ -45,16 +45,18 @@ export function ShopCartProCatalogCard({
       {p.demo&&<span className={styles.demo}>{ar?"منتج تجريبي":"Demo product"}</span>}
     </div>
     <div className={`${styles.content} scp-native-details`}>
+      <div className={styles.categoryLabel}>{p.category.replace(/[-_]/g, " ")}</div>
       <div className={styles.identity}>
         <span>{p.manufacturer}</span>
         <span className={styles.type}>{p.type==="oem"?<><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</>:(ar?"بديل":"Aftermarket")}</span>
       </div>
       <Heading className={styles.title}><Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id}>{p.name[locale]}</Link></Heading>
       <div className={styles.partNumber}><span>{ar?"رقم القطعة":"Part no."}</span> <bdi dir="ltr">{p.partNumber}</bdi></div>
-      {first&&model?<div className={styles.compatibility}>
+      {first&&model?<div className={styles.compatibility} aria-label={ar?"توافق القطعة مع السيارات":"Vehicle compatibility"}>
         <div className={styles.make}>{brand?(ar?brand.ar:brand.name):model.brand} {rows.length>1&&<Link href={href}>+{rows.length-1} {ar?"موديلات":"more"}</Link>}</div>
-        <div className={styles.model}><strong>{model.name[locale]}</strong>{first.years&&<bdi dir="ltr">{first.years}</bdi>}</div>
+        <div className={styles.model}><strong>{model.name[locale]}</strong><bdi dir="ltr">{first.years || (ar?"كل السنوات":"All years")}</bdi></div>
       </div>:<p className={styles.note}>{ar?"راجع توافق القطعة قبل الطلب":"Check compatibility before ordering"}</p>}
+      <div className={styles.availability}>{p.orderable ? (ar?"متاح للطلب":"Available to order") : (ar?"غير متاح حاليًا":"Currently unavailable")}</div>
       <div className={styles.bottom}>
         <div className={styles.price}>
           <strong>{money(p.sale??p.price,locale)}</strong>
