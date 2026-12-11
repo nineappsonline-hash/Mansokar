@@ -53,8 +53,12 @@ export function ShopCartProCatalogCard({
       <Heading className={styles.title}><Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id}>{p.name[locale]}</Link></Heading>
       <div className={styles.partNumber}><span>{ar?"رقم القطعة":"Part no."}</span> <bdi dir="ltr">{p.partNumber}</bdi></div>
       {first&&model?<div className={styles.compatibility} aria-label={ar?"توافق القطعة مع السيارات":"Vehicle compatibility"}>
-        <div className={styles.make}>{brand?(ar?brand.ar:brand.name):model.brand} {rows.length>1&&<Link href={href}>+{rows.length-1} {ar?"موديلات":"more"}</Link>}</div>
-        <div className={styles.model}><strong>{model.name[locale]}</strong><bdi dir="ltr">{first.years || (ar?"كل السنوات":"All years")}</bdi></div>
+        <span className={styles.compatibilityMain} title={`${brand?(ar?brand.ar:brand.name):model.brand} ${model.name[locale]} ${first.years || (ar?"كل السنوات":"All years")}`}>
+          <span>{brand?(ar?brand.ar:brand.name):model.brand}</span>
+          <strong>{model.name[locale]}</strong>
+          <bdi dir="ltr">{first.years || (ar?"كل السنوات":"All years")}</bdi>
+        </span>
+        {rows.length>1&&<Link className={styles.moreModels} href={href}>+{rows.length-1} {ar?"موديلات":"more"}</Link>}
       </div>:<p className={styles.note}>{ar?"راجع توافق القطعة قبل الطلب":"Check compatibility before ordering"}</p>}
       <div className={styles.availability}>{p.orderable ? (ar?"متاح للطلب":"Available to order") : (ar?"غير متاح حاليًا":"Currently unavailable")}</div>
       <div className={styles.bottom}>
