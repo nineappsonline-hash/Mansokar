@@ -16,7 +16,7 @@ import {
 import { siteOrigin, indexingApproved } from "@/lib/site-url";
 import { Campaigns } from "@/components/campaigns";
 import { CarModelPage } from "@/components/car-model-page";
-import { CyanHome } from "@/components/cyan-home";
+import { ShopCartProHome } from "@/components/shopcartpro-home";
 import { Favorites } from "@/components/favorites";
 import { ProductText } from "@/components/product-text";
 import { SiteMap } from "@/components/site-map";
@@ -753,7 +753,7 @@ export default async function Page({ params, searchParams }: Props) {
   const [settings, branding, categoryImages] = await Promise.all([
     home ? shellDataPromise.then(([storeSettings]) => storeSettings) : Promise.resolve(null),
     siteMedia(mediaSlots),
-    path[0] === "categories" || modelListing || route === "catalog"
+    home || path[0] === "categories" || modelListing || route === "catalog"
       ? categoryImageUrls(categories)
       : Promise.resolve({} as Awaited<ReturnType<typeof categoryImageUrls>>),
   ]);
@@ -896,25 +896,23 @@ export default async function Page({ params, searchParams }: Props) {
       yearsByModelSlug.set(key, years);
     }
     content = (
-      <CyanHome
+      <ShopCartProHome
         locale={locale}
         vehicle={vehicle}
         fitments={flags}
         products={products}
         offers={homeOffers}
-        slides={slideshow.slides}
-        heroTitle={settings!.heroTitle?.[locale]}
-        heroIntro={settings!.heroIntro?.[locale]}
-        intervalSeconds={slideshow.intervalSeconds}
-        autoplay={slideshow.autoplay}
-        campaigns={<Campaigns locale={locale} />}
-        cardPayments={availablePayments().includes("card")}
-        brands={brands.map((b) => ({
+        categories={categories.map(category=>({
+          slug: category.slug,
+          name: category.name,
+          image: categoryImages[category.slug]?.url,
+        }))}
+        brands={brands.map(b=>({
           ...b,
           photo: branding[`brand-${b.slug}-photo`]?.url,
           logo: branding[`brand-${b.slug}-logo`]?.url,
         }))}
-        models={vehicleModels.map((m) => ({
+        models={vehicleModels.map(m=>({
           ...m,
           years: [...new Set([
             ...(yearsByModelId.get(m.id) ?? []),
