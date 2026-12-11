@@ -3,7 +3,7 @@
 .page {
   --scp-forest: #063c28;
   --scp-leaf: #3b9c3c;
-  --scp-cream: #fcf0e4;
+  --scp-soft: #eaf0f4;
   --scp-ink: #151515;
   --scp-muted: #686e7d;
   width: min(1280px, calc(100% - 48px));
@@ -19,7 +19,7 @@
 .banner {
   position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:center;gap:28px;min-height:450px;padding:44px 58px;
-  background:linear-gradient(116deg,#fcf0e4 0%,#fff2ee 46%,#f0f8ef 100%);
+  background:linear-gradient(116deg,#eaf0f4 0%,#f3f7fa 46%,#e8f1f3 100%);
   border-radius:24px;box-shadow:0 12px 28px rgba(20,54,33,.10);
   overflow:hidden;
 }
@@ -43,7 +43,7 @@
 .primary {color:white!important;background:#063c28;border:1px solid #063c28;box-shadow:0 7px 17px #063c2830;}
 .primary:hover {background:#0b5a3c;color:#fff!important;transform:translateY(-2px);}
 .secondary {color:#063c28!important;background:#fff;border:1px solid #c2d8c7;}
-.secondary:hover {background:#eff7ef;transform:translateY(-2px);}
+.secondary:hover {background:#e8f0f4;transform:translateY(-2px);}
 .bannerVisual {position:relative;min-width:0;display:grid;place-items:center;height:365px;}
 .imageHalo {position:absolute;width:min(90%,380px);aspect-ratio:1;border-radius:50%;background:#e4f0e2;
   box-shadow:inset 0 0 0 30px #ffffff5e,0 15px 50px #284f2530;}
@@ -113,9 +113,9 @@
 .addButton :global(.purchase-add):hover {background:#0a5f40!important;}
 .viewAll {display:flex;justify-content:center;margin-top:26px;}
 .viewAll>a {display:inline-flex;gap:8px;align-items:center;padding:10px 22px;
-  border-radius:999px;background:#fcf0e4;color:#063c28!important;border:1px solid #c7e0cd;font-size:14px;font-weight:750;}
+  border-radius:999px;background:#eaf0f4;color:#063c28!important;border:1px solid #c7e0cd;font-size:14px;font-weight:750;}
 .viewAll>a:hover {background:#dff0e1;}
-.categoryPanel,.brandPanel {background:linear-gradient(120deg,#fff,#f7f8f8,#fcf0e4);
+.categoryPanel,.brandPanel {background:linear-gradient(120deg,#fff,#f7f8f8,#eaf0f4);
   border:1px solid #e7eee9;border-radius:25px;padding:27px;box-shadow:0 9px 25px #1238180e;}
 .categories {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;}
 .categoryCard {display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;
@@ -123,7 +123,7 @@
   box-shadow:0 5px 14px #16372410;color:#151515!important;transition:transform .2s,box-shadow .2s;}
 .categoryCard:hover {transform:translateY(-4px);box-shadow:0 11px 24px #16372425;}
 .categoryThumb {width:90px;height:80px;display:grid;place-items:center;overflow:hidden;
-  border-radius:14px;background:linear-gradient(140deg,#fcf0e4,#f7f9f8);color:#063c28;}
+  border-radius:14px;background:linear-gradient(140deg,#eaf0f4,#f7f9f8);color:#063c28;}
 .categoryThumb img {width:100%;height:100%;object-fit:contain;}
 .categoryCard strong {font-size:15px;line-height:1.4;color:#151515;font-weight:800;}
 .explore {display:flex;gap:5px;align-items:center;font-size:12px;font-weight:700;color:#063c28;}
@@ -143,13 +143,13 @@
   border:1px solid #e5e9e6;border-radius:24px;background:#fff;box-shadow:0 7px 22px #1637240d;}
 .featureCard {min-width:0;display:flex;flex-direction:column;text-align:center;align-items:center;gap:11px;
   padding:25px 17px;background:linear-gradient(150deg,#f5f8f5,#fff);border:1px solid #e5eee5;border-radius:17px;}
-.featureIcon {display:grid;place-items:center;width:70px;height:70px;color:#063c28;background:#fcf0e4;border-radius:50%;}
+.featureIcon {display:grid;place-items:center;width:70px;height:70px;color:#063c28;background:#eaf0f4;border-radius:50%;}
 .featureCard h3 {font-size:17px!important;color:#151515!important;font-weight:800!important;margin:0!important;}
 .featureCard p {font-size:13px;color:#66756b;line-height:1.7;margin:0!important;}
 .help {display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:45px;padding:30px 40px;
-  background:linear-gradient(115deg,#fcf0e4,#eff7ef);border-radius:22px;border:1px solid #f0ece6;}
+  background:linear-gradient(115deg,#eaf0f4,#e8f0f4);border-radius:22px;border:1px solid #dce7ed;}
 .help>div {max-width:760px;}
-.help span {font-size:13px;color:#726653;font-weight:750;}
+.help span {font-size:13px;color:#5a7080;font-weight:750;}
 .help h2 {font-size:clamp(24px,2.7vw,34px);color:#063c28!important;line-height:1.35;margin:7px 0 9px;}
 .help p {font-size:14px;line-height:1.8;color:#647568;margin:0;}
 .loading {height:200px;background:#f5f8f6;border-radius:18px;margin-block:30px;}
