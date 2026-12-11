@@ -2,7 +2,7 @@
 import "./mopc-premium-v2.css";
 import "./mopc-showroom.css";
 import "./mopc-premium-final.css";
-import { MobileNavigation } from "./mobile-navigation";
+import { ShopCartProHeader } from "./shopcartpro-header";
 import responsive from "./shell-responsive.module.css";
 import { SearchBox } from "./search";
 import { CartCount } from "./cart-count";
@@ -86,97 +86,12 @@ export async function Shell({
           </div>
         </div>
       </div>
-      <header className="header">
-        <div className="shell header-inner">
-          <Link
-            href={`/${locale}`}
-            className="logo"
-            aria-label={
-              (settings.storeName?.[locale] ??
-                (locale === "ar" ? "MOPC" : "MOPC")) +
-              (locale === "ar" ? " الرئيسية" : " home")
-            }
-          >
-            <BrandLogo
-              className="store-logo-image"
-              src={media.logo?.url || "/images/mopc/logo-dark.png"}
-              alt={locale === "ar" ? "MOPC — قطع غيار العربيات" : "MOPC"}
-            />
-            {locale === "ar" && (
-              <span className="store-name-ar" lang="ar">
-                {"موبِك"}
-              </span>
-            )}
-          </Link>
-          <nav
-            className="premium-desktop-nav"
-            aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}
-          >
-            <Link className={home ? "nav-active" : ""} href={`/${locale}`}>
-              <Home size={22} />
-              {locale === "ar" ? "الرئيسية" : "Home"}
-            </Link>
-            <details className="brand-nav-menu">
-              <summary>
-                {locale === "ar" ? "تصفح حسب الماركة" : "Shop by make"}
-                <ChevronDown size={19} />
-              </summary>
-              <div>
-                {navBrands.map((b) => (
-                  <Link key={b.slug} href={`/${locale}/brands/${b.slug}`}>
-                    {locale === "ar" ? b.ar : b.name}
-                  </Link>
-                ))}
-              </div>
-            </details>
-            <Link href={`/${locale}/offers`}>
-              <Tags size={22} />
-              {w.offers}
-            </Link>
-            <Link href={`/${locale}/garage`}>
-              <CarFront size={22} />
-              {w.garage}
-            </Link>
-            <Link className="cyan-nav-catalog" href={`/${locale}/catalog`}>
-              {w.catalog}
-            </Link>
-          </nav>
-          <div className="header-search-box">
-            <SearchBox locale={locale} />
-          </div>
-          <div className="header-tools">
-            <Link
-              href={`/${locale}/cart`}
-              className="header-tool"
-              aria-label={w.cart}
-            >
-              <span>
-                <ShoppingCart size={29} />
-                <CartCount />
-              </span>
-              <b>{locale === "ar" ? "السلة" : "Cart"}</b>
-            </Link>
-            <Link
-              href={`/${locale}/favorites`}
-              className="header-tool"
-              aria-label={locale === "ar" ? "المفضلة" : "Favorites"}
-            >
-              <Heart size={29} />
-              <b>{locale === "ar" ? "المفضلة" : "Favorites"}</b>
-            </Link>
-            <Link
-              href={`/${locale}/account`}
-              className="header-tool"
-              aria-label={w.account}
-            >
-              <UserRound size={29} />
-              <b>{locale === "ar" ? "حسابي" : "Account"}</b>
-            </Link>
-            <Language locale={locale} />
-            <MobileNavigation locale={locale} brands={navBrands} />
-          </div>
-        </div>
-      </header>
+      <ShopCartProHeader
+        locale={locale}
+        home={home}
+        logo={media.logo?.url}
+        navBrands={navBrands}
+      />
       {vehicle && (
         <div className="vehicle-bar shell">
           <CarFront size={16} /> {w.selected}: {vehicle.name[locale]}{" "}
