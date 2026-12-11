@@ -2125,6 +2125,7 @@ test("ShopCartPro cards show genuine status or recorded country of origin", () =
   const card = readFileSync("src/components/shopcartpro-catalog-card.tsx", "utf8");
   assert.ok(card.includes('countryOfOrigin(p.specs?.country_of_origin)'));
   assert.ok(card.includes('ar?"أصلي":"Original"'));
-  assert.ok(card.includes('ar?"بلد المنشأ غير محدد":"Origin not specified"'));
+  assert.ok(card.includes('(p.type==="oem" || origin)'));
+  assert.ok(!card.includes('ar?"بلد المنشأ غير محدد":"Origin not specified"'));
   assert.ok(!card.includes('ar?"بديل":"Aftermarket"'));
 });
