@@ -54,6 +54,12 @@ try {
         const categoryRect = category?.getBoundingClientRect();
         return {
           heroImageCoversBanner: Boolean(heroRect && photoRect && photoRect.width >= heroRect.width-2 && photoRect.height >= heroRect.height-2 && getComputedStyle(photo).objectFit === "cover"),
+          heroHeadingHighContrast: (() => {
+            const heading=hero?.querySelector("h1");
+            if (!heading) return false;
+            const rgb=getComputedStyle(heading).color.match(/\\d+/g)?.slice(0,3).map(Number) || [];
+            return rgb.length===3 && rgb.every(value=>value>185);
+          })(),
           categoryImageCoversCard: category ? Boolean(coverRect && categoryRect && categoryRect.width >= coverRect.width-2 && categoryRect.height >= coverRect.height-2 && getComputedStyle(category).objectFit === "cover") : true,
         };
       });
@@ -83,7 +89,7 @@ try {
 } finally {await browser.close();}
 console.log(JSON.stringify(results,null,2));
 const failed=results.some(r=>r.http!==200||r.errors.length>0||
- (r.route==="home" && (!r.heading||r.headingHeight<30||r.documentWidth>r.viewportWidth+14||r.invisibleLinks>0||!r.cover.heroImageCoversBanner||!r.cover.categoryImageCoversCard))||
+ (r.route==="home" && (!r.heading||r.headingHeight<30||r.documentWidth>r.viewportWidth+14||r.invisibleLinks>0||!r.cover.heroImageCoversBanner||!r.cover.categoryImageCoversCard||!r.cover.heroHeadingHighContrast))||
  (r.route==="offers" && (!r.gridExists||!r.verticalCards||r.horizontalOverflow)));
 if(failed) {
  console.error("Visual QA failed. Review screenshots and report.");
