@@ -106,7 +106,7 @@ export async function ProductCard({
       aria-label={p.name[locale]}
     >
       <FavoriteButton id={p.id} locale={locale} />
-      <div className={`${styles.media} scp-card-media`}>
+      <div className={styles.media}>
       <Link
         href={href}
         prefetch={false}
@@ -135,7 +135,7 @@ export async function ProductCard({
           </b>
         )}
       </div>
-      <div className={`${styles.details} scp-card-details`}>
+      <div className={styles.details}>
         <div className={styles.identity}>
           <strong dir="auto">{p.manufacturer}</strong>
           {p.type === "oem" ? (
@@ -216,8 +216,8 @@ export async function ProductCard({
         )}
         {fitment && <p className={styles.fitment}>{fitment}</p>}
       </div>
-      <div className={`${styles.footer} scp-card-footer`}>
-        <div className={`${styles.priceRow} scp-card-price-row`}>
+      <div className={styles.footer}>
+        <div className={styles.priceRow}>
           <div className={styles.price}>
             <span>{money(p.sale ?? p.price, locale)}</span>
             {p.sale !== null && p.sale < p.price && (
@@ -227,7 +227,7 @@ export async function ProductCard({
               </span>
             )}
           </div>
-          <div className={`${styles.priceAdd} scp-card-price-add`}>
+          <div className={styles.priceAdd}>
             <PurchaseButtons
               product={{ id: p.id, orderable: p.orderable }}
               label={p.name[locale]}
