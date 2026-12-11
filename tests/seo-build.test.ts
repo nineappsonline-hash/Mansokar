@@ -2129,3 +2129,13 @@ test("ShopCartPro cards show genuine status or recorded country of origin", () =
   assert.ok(!card.includes('ar?"بلد المنشأ غير محدد":"Origin not specified"'));
   assert.ok(!card.includes('ar?"بديل":"Aftermarket"'));
 });
+
+test("ShopCartPro car brand, model and year share enlarged font size", () => {
+  const css = readFileSync("src/components/shopcartpro-catalog-card.module.css", "utf8");
+  const fitment = css.match(/\.compatibility\s*\{([^}]*)\}/s)?.[1] ?? "";
+  const brand = css.match(/\.compatibilityMain\s*>\s*span\s*\{([^}]*)\}/s)?.[1] ?? "";
+  const model = css.match(/\.compatibilityMain\s*>\s*strong\s*\{([^}]*)\}/s)?.[1] ?? "";
+  const year = css.match(/\.compatibilityMain\s*>\s*bdi\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(fitment, /font-size:\s*14px/);
+  for (const item of [brand, model, year]) assert.match(item, /font-size:\s*inherit/);
+});

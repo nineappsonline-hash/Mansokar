@@ -75,19 +75,19 @@
   display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
   gap:6px;min-height:24px;width:100%;min-width:0;
   background:transparent;border:0;border-radius:0;padding:0;
-  font-size:12px;color:#293f52;line-height:1.55;
+  font-size:14px;color:#293f52;line-height:1.5;
 }
 .compatibilityMain {
   display:inline-flex;flex:0 1 auto;align-items:baseline;gap:5px;
   min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.compatibilityMain > span {flex:0 0 auto;color:#5c7182;font-weight:650;white-space:nowrap;}
+.compatibilityMain > span {flex:0 0 auto;color:#5c7182;font-size:inherit;font-weight:650;white-space:nowrap;}
 .compatibilityMain > strong {
   min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  color:#293f52;font-weight:800;
+  color:#293f52;font-size:inherit;font-weight:800;
 }
 .compatibilityMain > bdi {
-  flex:0 0 auto;white-space:nowrap;color:#5c7182;font-size:11px;
+  flex:0 0 auto;white-space:nowrap;color:#5c7182;font-size:inherit;
   border:0;background:transparent;padding:0;
 }
 .moreModels {
@@ -151,12 +151,12 @@
 .compatibilityMain > strong {flex:0 1 auto;min-width:0;}
 .moreModels {flex-shrink:0;}
 @media (min-width:601px) and (max-width:1100px) {
-  .compatibility {font-size:11px;}
+  .compatibility {font-size:13px;}
   .compatibilityMain {gap:4px;}
-  .compatibilityMain > bdi {font-size:10px;}
+  .compatibilityMain > bdi {font-size:inherit;}
 }
 @media (max-width:600px) {
-  .compatibility {font-size:12px;min-height:22px;}
+  .compatibility {font-size:14px;min-height:24px;}
   .compatibilityMain {gap:7px;overflow:visible;max-width:100%;}
   .compatibilityMain > strong {overflow:visible;text-overflow:clip;}
   .moreModels {font-size:11px;}
