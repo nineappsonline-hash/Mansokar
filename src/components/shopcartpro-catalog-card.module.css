@@ -3,13 +3,13 @@
 .grid > * {min-width:0;}
 .card {position:relative;min-width:0;width:100%;height:100%;display:flex;flex-direction:column;
   overflow:hidden;background:#fff;color:#151515;border:1px solid #e3e8e4;
-  border-radius:14px;box-shadow:0 4px 15px #1637240d;
+  border-radius:7px;box-shadow:0 2px 9px #1637240b;
   transition:transform .2s,box-shadow .2s,border-color .2s;}
 .card:hover {transform:translateY(-3px);border-color:#b8d8bd;box-shadow:0 14px 30px #16372420;}
-.media {position:relative;width:100%;height:214px;flex:0 0 214px;background:#fff;overflow:hidden;display:grid;place-items:center;}
-.imageLink {display:grid;place-items:center;width:100%;height:100%;padding:13px;background:#fff;}
+.media {position:relative;width:100%;height:248px;flex:0 0 248px;background:#f5f7f6;overflow:hidden;display:grid;place-items:center;}
+.imageLink {display:grid;place-items:center;width:100%;height:100%;padding:10px;background:#f5f7f6;}
 .imageLink :global(.product-card-image){display:block;width:100%;height:100%;object-fit:contain;object-position:center;
-  transform:none!important;background:#fff;transition:transform .25s;}
+  transform:none!important;background:#f5f7f6;transition:transform .25s;}
 .card:hover .imageLink :global(.product-card-image){transform:scale(1.035)!important;}
 .media :global(.favorite-toggle){position:absolute!important;top:10px!important;right:10px!important;left:auto!important;inset:auto 10px auto auto!important;
   width:33px!important;height:33px!important;min-height:33px!important;display:grid!important;place-items:center!important;
@@ -20,10 +20,10 @@
   display:flex;flex-direction:column;align-items:center;line-height:1.3;}
 .discount span{color:#d0ffc2;font-size:16px;}
 .demo {position:absolute;bottom:6px;inset-inline-start:7px;background:#edf2ef;color:#53695c;font-size:10px;padding:3px 6px;border-radius:4px;}
-.content {min-width:0;display:flex;flex-direction:column;flex:1;gap:9px;padding:15px 15px 16px;color:#151515;}
+.content {min-width:0;display:flex;flex-direction:column;flex:1;gap:9px;padding:14px 14px 17px;color:#151515;}
 .identity {display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:#737c74;font-weight:650;line-height:1.4;}
 .type{display:inline-flex;align-items:center;gap:4px;color:#3d7050;}
-.title {margin:0!important;min-height:47px;font-size:15px!important;line-height:1.55!important;font-weight:800!important;color:#151515!important;
+.title {margin:0!important;min-height:42px;font-size:15px!important;line-height:1.55!important;font-weight:800!important;color:#151515!important;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .title a{color:#151515!important;text-decoration:none;}
 .title a:hover{color:#063c28!important;}
@@ -58,9 +58,26 @@
   background:#063c28!important;color:#fff!important;font-size:13px!important;font-weight:750!important;line-height:1.5!important;}
 .actions :global(.purchase-add:hover),.actions :global(.purchase-buy:hover){background:#0a593d!important;border-color:#0a593d!important;color:#fff!important;}
 .actions :global(.purchase-controls .purchase-error){font-size:10px;color:#a12e2e;max-width:100%;}
+/* Match the reference ProductCard anatomy: light image stage, minimal border,
+   category eyebrow, compact information, clear stock and capsule add button.
+   Compatibility is a real MOPC field; no artificial ratings or review counts. */
+.categoryLabel {
+  font-size:11px;color:#6b7770;line-height:1.4;
+  font-weight:750;letter-spacing:.015em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.availability {
+  display:flex;align-items:center;gap:7px;
+  font-size:12px;color:#23683b;font-weight:700;line-height:1.5;
+}
+.availability::before {
+  content:"";width:7px;height:7px;flex:0 0 7px;
+  background:#4ea565;border-radius:50%;
+}
+.card:has(.availability) {border-color:#dde6de;}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
-.media{height:170px;flex-basis:170px;}
+.media{height:205px;flex-basis:205px;}
 .content{padding:12px;gap:7px;}
 .title{font-size:13px!important;min-height:42px;}
 .price strong{font-size:17px;}
@@ -68,7 +85,7 @@
 .actions :global(.purchase-buy){font-size:11px!important;padding:6px!important;}
 }
 @media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr);gap:14px;}
-.media{height:235px;flex-basis:235px;}
+.media{height:245px;flex-basis:245px;}
 .content{padding:16px;}
 .title{font-size:16px!important;}
 .price strong{font-size:20px;}
