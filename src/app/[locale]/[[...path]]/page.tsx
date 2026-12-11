@@ -17,6 +17,8 @@ import { siteOrigin, indexingApproved } from "@/lib/site-url";
 import { Campaigns } from "@/components/campaigns";
 import { CarModelPage } from "@/components/car-model-page";
 import { ShopCartProHome } from "@/components/shopcartpro-home";
+import { ShopCartProCatalogCard } from "@/components/shopcartpro-catalog-card";
+import shopcartListing from "@/components/shopcartpro-catalog-card.module.css";
 import { Favorites } from "@/components/favorites";
 import { ProductText } from "@/components/product-text";
 import { SiteMap } from "@/components/site-map";
@@ -858,14 +860,13 @@ export default async function Page({ params, searchParams }: Props) {
     items: Product[],
     covers: Awaited<ReturnType<typeof firstProductImages>> | null = catalogCovers,
   ) => (
-    <div className="product-grid">
+    <div className={`${shopcartListing.grid} shopcartpro-listing-grid`}>
       {items.map((p) => (
         <div key={p.id}>
-          <Card
+          <ShopCartProCatalogCard
             product={p}
             carCatalog={{ brands, models: vehicleModels }}
             cover={covers?.[p.id]}
-            mediaResolved={covers !== null}
             locale={locale}
             headingLevel={isCatalog ? 2 : 3}
             vehicle={vehicle}

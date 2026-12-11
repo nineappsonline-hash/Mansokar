@@ -1060,7 +1060,11 @@ test("catalog products share one batched cover query with a safe per-card fallba
   assert.ok(page.includes("firstProductImages(productIds).catch(() => null)"));
   assert.ok(page.includes("const [flags, catalogCovers] = await Promise.all(["));
   assert.ok(page.includes("cover={covers?.[p.id]}"));
-  assert.ok(page.includes("mediaResolved={covers !== null}"));
+  // Native ShopCartPro cards consume the same batched image map without per-card queries.
+  assert.ok(page.includes("<ShopCartProCatalogCard"));
+  const nativeCard = readFileSync("src/components/shopcartpro-catalog-card.tsx", "utf8");
+  assert.ok(nativeCard.includes('"/images/part-placeholder.svg"'));
+  assert.ok(!nativeCard.includes("productImages("));
   assert.ok(page.includes("isCatalog\n      ? firstProductImages(productIds)"));
 });
 
