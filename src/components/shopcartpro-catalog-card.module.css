@@ -39,7 +39,7 @@
   display:inline-flex;flex:0 1 auto;align-items:baseline;gap:5px;
   min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.compatibilityMain > span {flex:0 0 auto;color:#52695b;font-weight:650;}
+.compatibilityMain > span {flex:0 0 auto;color:#52695b;font-weight:650;white-space:nowrap;}
 .compatibilityMain > strong {
   min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   color:#243c2c;font-weight:800;
@@ -76,22 +76,13 @@
 .actions :global(.purchase-add:hover),.actions :global(.purchase-buy:hover){background:#0a593d!important;border-color:#0a593d!important;color:#fff!important;}
 .actions :global(.purchase-controls .purchase-error){font-size:10px;color:#a12e2e;max-width:100%;}
 /* Match the reference ProductCard anatomy: light image stage, minimal border,
-   category eyebrow, compact information, clear stock and capsule add button.
+   compact information and capsule add button.
    Compatibility is a real MOPC field; no artificial ratings or review counts. */
 .categoryLabel {
   font-size:11px;color:#6b7770;line-height:1.4;
   font-weight:750;letter-spacing:.015em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.availability {
-  display:flex;align-items:center;gap:7px;
-  font-size:12px;color:#23683b;font-weight:700;line-height:1.5;
-}
-.availability::before {
-  content:"";width:7px;height:7px;flex:0 0 7px;
-  background:#4ea565;border-radius:50%;
-}
-.card:has(.availability) {border-color:#dde6de;}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 .media{height:205px;flex-basis:205px;}
@@ -101,7 +92,7 @@
 .actions{gap:5px;}
 .actions :global(.purchase-buy){font-size:11px!important;padding:6px!important;}
 }
-@media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr);gap:14px;}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr);gap:14px;}
 .media{height:245px;flex-basis:245px;}
 .content{padding:16px;}
 .title{font-size:16px!important;}
@@ -109,3 +100,22 @@
 .actions :global(.purchase-buy){font-size:13px!important;}
 }
 @media(prefers-reduced-motion:reduce){.card,.imageLink :global(.product-card-image){transition:none!important;transform:none!important;}}
+
+/* Narrow card fitment: keep full make text visible instead of clipping the manufacturer.
+   The extra-model link may move below the line to leave room for make/model/year. */
+.compatibility {flex-wrap:wrap;column-gap:7px;row-gap:2px;}
+.compatibilityMain {flex:1 1 auto;max-width:100%;width:max-content;}
+.compatibilityMain > span {flex-shrink:0;}
+.compatibilityMain > strong {flex:0 1 auto;min-width:0;}
+.moreModels {flex-shrink:0;}
+@media (min-width:601px) and (max-width:1100px) {
+  .compatibility {font-size:11px;}
+  .compatibilityMain {gap:4px;}
+  .compatibilityMain > bdi {font-size:10px;}
+}
+@media (max-width:600px) {
+  .compatibility {font-size:12px;min-height:22px;}
+  .compatibilityMain {gap:7px;overflow:visible;max-width:100%;}
+  .compatibilityMain > strong {overflow:visible;text-overflow:clip;}
+  .moreModels {font-size:11px;}
+}

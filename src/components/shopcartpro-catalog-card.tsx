@@ -59,7 +59,6 @@ export function ShopCartProCatalogCard({
         </span>
         {rows.length>1&&<Link className={styles.moreModels} href={href}>+{rows.length-1} {ar?"موديلات":"more"}</Link>}
       </div>:<p className={styles.note}>{ar?"راجع توافق القطعة قبل الطلب":"Check compatibility before ordering"}</p>}
-      <div className={styles.availability}>{p.orderable ? (ar?"متاح للطلب":"Available to order") : (ar?"غير متاح حاليًا":"Currently unavailable")}</div>
       <div className={styles.bottom}>
         <div className={styles.price}>
           <strong>{money(p.sale??p.price,locale)}</strong>
