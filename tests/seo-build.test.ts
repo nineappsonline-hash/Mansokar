@@ -2107,3 +2107,16 @@ test("ShopCartPro wishlist stays in the top-right corner of product images", () 
   assert.ok(css.includes("position:static!important;"));
   assert.ok(!css.includes("inset:auto 10px auto auto!important"));
 });
+
+test("ShopCartPro product photos have no margins, cropping or hover zoom", () => {
+  const css = readFileSync("src/components/shopcartpro-catalog-card.module.css", "utf8");
+  const linkRule = css.match(/\.imageLink\s*\{([^}]*)\}/s)?.[1] ?? "";
+  const imageRule = css.match(/\.imageLink\s+:global\(\.product-card-image\)\s*\{([^}]*)\}/s)?.[1] ?? "";
+  const hoverRule = css.match(/\.card:hover\s+\.imageLink\s+:global\(\.product-card-image\)\s*\{([^}]*)\}/s)?.[1] ?? "";
+  assert.match(linkRule, /padding:\s*0!important/);
+  assert.match(imageRule, /object-fit:\s*contain!important/);
+  assert.match(imageRule, /margin:\s*0!important/);
+  assert.match(imageRule, /padding:\s*0!important/);
+  assert.match(hoverRule, /transform:\s*none!important/);
+  assert.ok(!css.includes("scale(1.035)"));
+});
