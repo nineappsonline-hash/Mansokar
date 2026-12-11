@@ -29,13 +29,30 @@
 .title a:hover{color:#063c28!important;}
 .partNumber {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;line-height:1.5;color:#7a867d;}
 .partNumber bdi{font-size:10px;font-weight:650;color:#506356;overflow-wrap:anywhere;}
-.compatibility{display:flex;flex-direction:column;gap:4px;min-height:42px;background:#f6f9f7;border:1px solid #edf0ed;border-radius:8px;padding:8px;}
-.make{font-size:11px;color:#607365;font-weight:750;display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
-.make a{color:#306c43;text-decoration:underline;text-underline-offset:2px;}
-.model{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#243c2c;font-size:12px;line-height:1.5;}
-.model strong{font-weight:800;}
-.model bdi{font-size:10px;border:1px solid #dce7de;background:#fff;padding:1px 6px;border-radius:5px;}
-.note{font-size:11px;color:#65766a;line-height:1.6;margin:0!important;min-height:42px;}
+.compatibility {
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+  gap:6px;min-height:24px;width:100%;min-width:0;
+  background:transparent;border:0;border-radius:0;padding:0;
+  font-size:12px;color:#243c2c;line-height:1.55;
+}
+.compatibilityMain {
+  display:inline-flex;flex:0 1 auto;align-items:baseline;gap:5px;
+  min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.compatibilityMain > span {flex:0 0 auto;color:#52695b;font-weight:650;}
+.compatibilityMain > strong {
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#243c2c;font-weight:800;
+}
+.compatibilityMain > bdi {
+  flex:0 0 auto;white-space:nowrap;color:#52695b;font-size:11px;
+  border:0;background:transparent;padding:0;
+}
+.moreModels {
+  flex:0 0 auto;white-space:nowrap;font-size:10px;
+  color:#306c43;text-decoration:underline;text-underline-offset:2px;
+}
+.note{font-size:11px;color:#65766a;line-height:1.6;margin:0!important;min-height:24px;}
 .bottom{margin-top:auto;display:flex;flex-direction:column;gap:11px;padding-top:11px;border-top:1px solid #e9ede9;}
 .price{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;}
 .price strong{font-size:20px;line-height:1.4;color:#063c28;font-weight:850;}
