@@ -858,7 +858,7 @@ export default async function Page({ params, searchParams }: Props) {
     items: Product[],
     covers: Awaited<ReturnType<typeof firstProductImages>> | null = catalogCovers,
   ) => (
-    <div className="product-grid">
+    <div className={isCatalog ? "product-grid shopcartpro-listing-grid" : "product-grid"}>
       {items.map((p) => (
         <div key={p.id}>
           <Card
