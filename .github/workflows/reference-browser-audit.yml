@@ -1,0 +1,26 @@
+name: MOPC live reference interaction audit
+on:
+  push:
+    branches: ['cloudflare/production-cod']
+    paths: ['scripts/reference-browser-audit.mjs', '.github/workflows/reference-browser-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/reference-browser-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-browser-screenshots
+          path: reports/reference-browser/
