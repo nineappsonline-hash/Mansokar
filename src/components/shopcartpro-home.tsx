@@ -45,7 +45,7 @@ export function ShopCartProHome({
     features: ar ? "ليه تختار MOPC؟" : "Why Choose MOPC?",
   };
 
-  return <div className={styles.page} dir={ar ? "rtl" : "ltr"}>
+  return <div className={styles.page+" reference-home-layout"} dir={ar ? "rtl" : "ltr"}>
     {/* The original template's gradient banner, adapted with real car imagery and truthful MOPC copy. */}
     <section className={styles.banner} aria-label={ar ? "ابحث عن قطع غيار عربيتك" : "Find car spare parts"}>
       <div className={styles.bannerCopy}>
@@ -80,12 +80,7 @@ export function ShopCartProHome({
       </div>
     </section>
 
-    <Suspense fallback={<div className={styles.loading} aria-busy="true"/>}>
-      <ProductSection locale={locale} title={headings.featured} description={headings.featuredDetail}
-        products={products.slice(0,8)} vehicle={vehicle} fitments={fitments} carCatalog={{brands,models}}/>
-    </Suspense>
-
-    <section className={styles.section} id="categories">
+    <section className={styles.section+" reference-category-strip"} id="categories">
       <SectionHeading title={headings.categories} description={headings.categoriesDetail}/>
       <div className={styles.categoryPanel}>
         <div className={styles.categories}>
@@ -101,6 +96,15 @@ export function ShopCartProHome({
       </div>
     </section>
 
+    <Suspense fallback={<div className={styles.loading} aria-busy="true"/>}>
+      <ProductSection locale={locale} title={headings.featured} description={headings.featuredDetail}
+        products={products.slice(0,8)} vehicle={vehicle} fitments={fitments} carCatalog={{brands,models}}/>
+    </Suspense>
+
+    <div className={styles.referencePromos}>
+      <Link href={`/${locale}/offers`}><Zap size={24}/><strong>{ar?"عروض قطع الغيار":"Parts offers"}</strong><small>{ar?"شوف الخصومات":"Explore discounts"}</small></Link>
+      <Link href={`/${locale}/request-part`}><CarFront size={24}/><strong>{ar?"القطعة اللي محتاجها":"Find your part"}</strong><small>{ar?"اطلب مساعدة":"Ask for help"}</small></Link>
+    </div>
     <section className={styles.section} id="brands">
       <SectionHeading title={headings.brands} description={headings.brandsDetail}/>
       <div className={styles.brandPanel}><div className={styles.brands}>
@@ -166,9 +170,9 @@ async function ProductSection({locale,title,description,products,vehicle,fitment
   const ar=locale==="ar";
   // One batch for the entire row: no per-card image or fitment requests.
   const media=await firstProductImages(products.map(p=>p.id)).catch(()=>({} as Awaited<ReturnType<typeof firstProductImages>>));
-  return <section className={styles.section}>
+  return <section className={styles.section+" reference-product-section"}>
     <SectionHeading title={title} description={description}/>
-    <div className={listingStyles.grid}>
+    <div className={listingStyles.grid+" reference-home-products"}>
       {products.map(p=><ShopCartProCatalogCard
         key={p.id}
         product={p}

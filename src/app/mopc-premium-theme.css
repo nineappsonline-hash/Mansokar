@@ -1649,3 +1649,10 @@ html { scroll-padding-top: 96px; }
  .mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before,
  .mopc-cyan[dir="rtl"].mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before { background:linear-gradient(0deg,#073b36ef,#073b3635); }
 }
+
+@media(max-width:700px){
+ .mopc-reference-nav {inset-inline:12%;bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:999px;min-height:54px;padding:5px 9px;gap:0;}
+ .mopc-reference-nav a small {display:none;}
+ .mopc-reference-nav a span {width:43px;height:43px;}
+ .mopc-reference-nav a.is-current span {background:#e0f9d4;}
+}
