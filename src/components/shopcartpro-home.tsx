@@ -47,7 +47,7 @@ export function ShopCartProHome({
 
   return <div className={styles.page+" reference-home-layout"} dir={ar ? "rtl" : "ltr"}>
     {/* The original template's gradient banner, adapted with real car imagery and truthful MOPC copy. */}
-    <section className={styles.finderPanel} aria-label={ar ? "البحث حسب العربية" : "Find by vehicle"}>
+    <section className={styles.finderPanel+" reference-desktop-finder"} aria-label={ar ? "البحث حسب العربية" : "Find by vehicle"}>
       <div className={styles.finderIntro}><CarFront size={24}/><div><strong>{ar ? "اختار عربيتك" : "Find your fit"}</strong><p>{ar ? "حدد الماركة والموديل وسنة الصنع" : "Select make, model and year"}</p></div></div>
       <div className={styles.finder}>
         <HomeVehicleFinder locale={locale}
@@ -58,11 +58,11 @@ export function ShopCartProHome({
 
     <section className={styles.section+" reference-category-strip"} id="categories">
       <SectionHeading title={headings.categories} description={headings.categoriesDetail}/>
-      <div className={styles.categoryPanel}>
-        <div className={styles.categories}>
+      <div className={styles.categoryPanel+" reference-desktop-category-panel"}>
+        <div className={styles.categories+" reference-desktop-category-grid"}>
           {categories.filter(c=>!["parts","spare-parts"].includes(c.slug)).slice(0,12).map(cat=>
-            <Link className={styles.categoryCard} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
-              <span className={styles.categoryThumb}>{cat.image
+            <Link className={styles.categoryCard+" reference-desktop-category-tile"} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
+              <span className={styles.categoryThumb+" reference-desktop-category-image"}>{cat.image
                 ? <img src={cat.image} alt="" loading="lazy" decoding="async"/>
                 : <CarFront aria-hidden="true" size={42}/>}</span>
               <strong>{cat.name[locale]}</strong>
