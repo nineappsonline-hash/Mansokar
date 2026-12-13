@@ -36,3 +36,46 @@ display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap
 .top>div{justify-content:flex-start;}.columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 13px;padding:30px 0;}
 .brand,.newsletter{grid-column:1/-1;}.group h3{font-size:14px!important;}
 .bottom{justify-content:center;text-align:center;}.bottom span:nth-child(2){display:none;}}
+
+/* Compact navy footer, consistent with the storefront header. */
+.footer.footer {background:#142333!important;color:#f4f7fa!important;border-top:1px solid #293f52;padding-inline:24px;}
+.footer .top {padding:12px 0;gap:10px;border-color:#ffffff24;}
+.footer .top>div,.footer .top svg {color:#e2eaf2!important;}
+.footer .top>div {font-size:12px;gap:7px;}
+.footer .top svg {width:20px;height:20px;}
+.footer .columns {padding:20px 0;gap:20px;}
+.footer .logo {display:grid;place-items:center;width:122px;height:42px;margin-bottom:8px;background:#fff;border-radius:8px;overflow:hidden;padding:4px 8px;}
+.footer .logo>span {width:100%!important;height:32px!important;}
+.footer .logo>span>span {position:relative!important;inset:auto!important;transform:none!important;width:100%!important;height:32px!important;aspect-ratio:auto!important;}
+.footer .logo img {position:static!important;width:100%!important;height:100%!important;object-fit:contain!important;}
+.footer .brand p,.footer .newsletter p {color:#c5d2df!important;font-size:12px!important;line-height:1.6!important;margin:0 0 6px!important;}
+.footer .group {gap:5px;}
+.footer .group h3,.footer .newsletter h3 {color:#fff!important;font-size:14px!important;margin:0 0 5px!important;}
+.footer .group a,.footer .privacy,.footer .bottom span,.footer .bottom a {color:#d4dfe9!important;font-size:12px!important;}
+.footer .group a:hover,.footer .bottom a:hover {color:white!important;}
+.footer .form :global(.newsletter-copy) {padding:0!important;margin:0!important;min-height:0!important;background:transparent!important;}
+.footer .form :global(.newsletter-copy > h2),.footer .form :global(.newsletter-copy > p:not(.newsletter-status)) {display:none!important;}
+.footer .form :global(.newsletter-copy form) {display:flex!important;gap:5px!important;padding:0!important;margin:6px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;}
+.footer .form :global(input) {flex:1;min-width:0;min-height:36px!important;height:36px!important;background:#fff!important;color:#142333!important;padding:5px 8px!important;}
+.footer .form :global(button) {min-height:36px!important;height:36px!important;background:#e2eaf2!important;color:#142333!important;border-color:#e2eaf2!important;padding:5px 10px!important;font-size:12px!important;}
+.footer .form :global(small),.footer .form :global(small a),.footer .form :global(.newsletter-status) {color:#c5d2df!important;font-size:10px!important;line-height:1.5!important;}
+.footer .form :global(.newsletter-status:empty) {display:none!important;}
+.footer .privacy {margin-top:5px;}
+.footer .bottom {padding:10px 0;gap:8px;border-color:#ffffff24;}
+@media(max-width:760px){
+ .footer.footer {padding-inline:12px;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));}
+ .footer .top {grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0;gap:5px;}
+ .footer .top>div {flex-direction:column;justify-content:center;text-align:center;font-size:10px;line-height:1.4;gap:4px;}
+ .footer .columns {grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 0;gap:14px 10px;}
+ .footer .brand,.footer .newsletter {grid-column:1/-1;}
+ .footer .brand {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+ .footer .brand .logo {flex:0 0 100px;width:100px;margin:0;height:36px;}
+ .footer .brand p {flex:1 1 130px;margin:0!important;}
+ .footer .group {gap:5px;}
+ .footer .group h3 {font-size:13px!important;}
+ .footer .group a {font-size:11px!important;line-height:1.5!important;}
+ .footer .newsletter {border-top:1px solid #ffffff24;padding-top:10px;}
+ .footer .form {max-width:none;}
+ .footer .bottom {padding:9px 0;justify-content:center;text-align:center;}
+ .footer .bottom span:nth-child(2) {display:none;}
+}
