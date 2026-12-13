@@ -357,3 +357,15 @@
  .page.page .brandCard strong {font-size:11px;}
  .page.page .loading {height:240px;max-height:240px;}
 }
+
+/* Equal-width brand tiles: no unused space at the end of the RTL row. */
+.page.page .brandPanel {width:100%;box-sizing:border-box;}
+.page.page .brands {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px;overflow:visible;width:100%;}
+.page.page .brandCard {width:100%;min-width:0;box-sizing:border-box;}
+@media(max-width:760px){
+ .page.page .brandPanel {padding:6px!important;}
+ .page.page .brands {gap:5px;}
+ .page.page .brandCard {min-height:82px;padding:7px 3px;gap:5px;}
+ .page.page .brandCard img {width:100%;max-width:64px;height:34px;}
+ .page.page .brandCard strong {font-size:clamp(9px,2.5vw,12px);text-align:center;overflow-wrap:anywhere;}
+}
