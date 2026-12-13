@@ -404,3 +404,53 @@ html { scroll-padding-top: 96px; }
  .mopc-cyan main { animation:mopc-page-enter .28s cubic-bezier(.2,.8,.2,1) both; }
  @keyframes mopc-page-enter { from { opacity:.72; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
 }
+
+/* Reference storefront palette across breakpoints; admin remains untouched. */
+.mopc-cyan {
+ --mopc-midnight:#073b36; --mopc-midnight-hover:#12564b;
+ --mopc-champagne:#baf46b; --mopc-ivory:#f5f8f3;
+ --mopc-silver:#e4ebe3; --mopc-ink:#173e35; --mopc-muted:#52675e;
+ --mopc-action:#073b36; --amber:#baf46b; --bg:#f5f8f3; --surface:#fff;
+ --elevated:#edf3e9; --muted:#52675e; --border:#e4ebe3;
+}
+.mopc-cyan.mopc-cyan.mopc-cyan .header { background:#073b36 !important; }
+.mopc-cyan.mopc-cyan.mopc-cyan .header a:hover { color:#baf46b; }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav { background:#fff; border-color:#e4ebe3; }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav a { color:#173e35; }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-subnav .nav-active { color:#073b36; background:#e6f7ce; border-radius:999px; }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before { background:linear-gradient(90deg,#073b36ef,#073b3650); }
+.mopc-cyan[dir="rtl"].mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before { background:linear-gradient(270deg,#073b36ef,#073b3650); }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-copy h1 em { color:#baf46b; }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-copy h1::after { background:#baf46b; }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-primary { background:#baf46b; color:#073b36; border-color:#baf46b; border-radius:999px; }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-tile { background:#073b36; border-radius:20px; }
+.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-cta { color:#baf46b; }
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-header { background:#073b36; }
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-header svg,
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-filter-header>div>span { color:#baf46b; }
+.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>button.button { background:#073b36; color:#fff; border-radius:999px; }
+.mopc-cyan .product-card-reference .product-info .purchase-buttons .purchase-add { background:#baf46b !important; color:#073b36 !important; border-color:#baf46b !important; border-radius:999px !important; }
+.mopc-cyan .product-card-reference .product-info .purchase-buttons .purchase-buy { color:#073b36 !important; border-color:#073b36 !important; border-radius:999px !important; }
+.mopc-cyan .product-card-reference .product-info .product-price,
+.mopc-cyan .product-card-reference .product-info .product-price span { color:#073b36 !important; }
+@media(min-width:701px) {
+ .mopc-cyan .product-grid:has(> .product-card-reference),
+ .mopc-cyan .cyan-featured .product-grid:has(> .product-card-reference) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)) !important; gap:16px !important;
+ }
+ .mopc-cyan .product-grid > .product-card-reference {
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:210px auto 1fr !important;
+  grid-template-areas:"image" "part" "info" !important;
+  border-radius:20px !important; overflow:hidden !important; border:1px solid #e4ebe3 !important; background:#fff !important;
+ }
+ .mopc-cyan .product-grid > .product-card-reference > .product-art { height:210px !important; padding:8px !important; min-height:0 !important; }
+ .mopc-cyan .product-grid > .product-card-reference > .product-info { padding:14px !important; gap:8px !important; }
+ .mopc-cyan .product-card-reference .product-info h3 { font-size:17px !important; line-height:1.5 !important; }
+ .mopc-cyan .product-card-reference .product-info .purchase-buttons { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+ .mopc-cyan .reference-cart-counter { grid-template-columns:minmax(30px,1fr) minmax(22px,1fr) minmax(30px,1fr); }
+}
+@media(max-width:700px) {
+ .mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before,
+ .mopc-cyan[dir="rtl"].mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before { background:linear-gradient(0deg,#073b36ef,#073b3635); }
+}
