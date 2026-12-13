@@ -271,27 +271,27 @@
 
 /* Reference video composition: compact search-led home, curved category rail,
    visible product row, then paired pastel promotional tiles. */
-.page {--scp-forest:#063331;--scp-leaf:#b9f46d;--scp-ink:#063331;background:#f1f3f2;color:#063331;}
+.page {--scp-forest:#142333;--scp-leaf:#dce7f1;--scp-ink:#142333;background:#f5f6f8;color:#142333;}
 .referencePromos {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
-.referencePromos a {display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;background:#f9e4b4;color:#47330e!important;border-radius:13px;padding:16px;min-height:90px;}
-.referencePromos a:nth-child(2) {background:#f7b9c4;color:#652c3c!important;}
+.referencePromos a {display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;background:#e5edf5;color:#142333!important;border-radius:13px;padding:16px;min-height:90px;}
+.referencePromos a:nth-child(2) {background:#e8eaf0;color:#142333!important;}
 .referencePromos a svg {grid-column:2;grid-row:1/3;}
 .referencePromos a strong {grid-column:1;grid-row:1;font-size:15px;}
 .referencePromos a small {grid-column:1;grid-row:2;font-size:11px;}
-.banner {min-height:260px;background:#063331;}
-.bannerVisual::after,.page[dir="ltr"] .bannerVisual::after {background:linear-gradient(90deg,#063331f2,#06333166);}
-.banner .primary {background:#b9f46d!important;border-color:#b9f46d!important;color:#063331!important;}
+.banner {min-height:260px;background:#142333;}
+.bannerVisual::after,.page[dir="ltr"] .bannerVisual::after {background:linear-gradient(90deg,#142333f2,#14233366);}
+.banner .primary {background:#dce7f1!important;border-color:#dce7f1!important;color:#142333!important;}
 .heading {align-items:flex-start;text-align:start;gap:4px;margin-bottom:15px;}
-.heading h2 {color:#063331;font-size:24px;}
+.heading h2 {color:#142333;font-size:24px;}
 .heading h2::before,.heading h2::after {display:none;}
 .heading p {font-size:13px;}
 .categoryPanel {padding:0;background:none;border:0;box-shadow:none;}
 .categories {display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:18px;scrollbar-width:none;padding:8px 2px;}
 .categoryCard {flex:0 0 94px;scroll-snap-align:start;min-height:0;display:flex;align-items:center;justify-content:flex-start;background:none;border:0;box-shadow:none;padding:0;gap:8px;text-align:center;overflow:visible;}
 .categoryCard::after {display:none;}
-.categoryThumb {position:relative;inset:auto;z-index:0;width:80px;height:80px;border-radius:50%;background:#f6dc9f;}
+.categoryThumb {position:relative;inset:auto;z-index:0;width:80px;height:80px;border-radius:50%;background:#e2e9ef;}
 .categoryThumb img {object-fit:cover;}
-.categoryCard strong {color:#063331!important;text-shadow:none;font-size:12px;font-weight:650;}
+.categoryCard strong {color:#142333!important;text-shadow:none;font-size:12px;font-weight:650;}
 .categoryCard .explore {display:none;}
 .categoryCard:hover {box-shadow:none;}
 @media(max-width:760px) {
@@ -301,8 +301,8 @@
  .banner .pill,.banner .chips,.bannerDesc {display:none;}
  .bannerVisual {opacity:.6;}
  .heroActions .primary,.heroActions .secondary {font-size:11px;min-height:38px;}
- .finderPanel {order:0;position:relative;isolation:isolate;background:#063331;border:0;box-shadow:none;border-radius:0 0 50% 50% / 0 0 20px 20px;margin:0 -12px;padding:7px 18px 25px;gap:8px;}
- .finderIntro {justify-content:center;color:#d9f5be;}
+ .finderPanel {order:0;position:relative;isolation:isolate;background:#142333;border:0;box-shadow:none;border-radius:0 0 50% 50% / 0 0 20px 20px;margin:0 -12px;padding:7px 18px 25px;gap:8px;}
+ .finderIntro {justify-content:center;color:#e3edf6;}
  .finderIntro p {display:none;}
  .finderIntro strong {font-size:13px;}
  .finderIntro>svg {width:18px;}
@@ -310,12 +310,12 @@
  .finder :global(.cyan-vehicle-finder label) {min-height:32px!important;padding:0 3px!important;border-radius:999px!important;}
  .finder :global(.cyan-vehicle-finder label > svg) {display:none;}
  .finder :global(.cyan-vehicle-finder select) {font-size:10px!important;min-height:32px!important;height:32px!important;}
- .finder :global(.cyan-vehicle-finder button) {grid-column:1/-1!important;min-height:30px!important;background:#b9f46d!important;color:#063331!important;border-radius:999px!important;padding:3px!important;}
+ .finder :global(.cyan-vehicle-finder button) {grid-column:1/-1!important;min-height:30px!important;background:#dce7f1!important;color:#142333!important;border-radius:999px!important;padding:3px!important;}
  .page > :global(.reference-category-strip) {order:1;position:relative;z-index:3;margin-top:-17px;padding:0 0 6px;}
  .page > :global(.reference-category-strip) .heading {display:none;}
  .categories {gap:10px;padding:0 0 9px;}
  .categoryCard {flex-basis:75px;gap:4px;}
- .categoryThumb {width:60px;height:60px;border:2px solid #f6dc9f;}
+ .categoryThumb {width:60px;height:60px;border:2px solid #e2e9ef;}
  .categoryCard strong {font-size:10px;}
  .page > :global(.reference-product-section) {order:2;}
  .page > :global(.reference-product-section) ~ :global(.reference-product-section) {order:6;}
@@ -378,7 +378,7 @@
  .page.page .brandCard img {width:100%!important;max-width:96px!important;height:43px!important;object-fit:contain;}
  .page.page .brandCard strong {font-size:14px;line-height:1.4;text-align:center;}
  .page.page .brandLettermark {height:43px;font-size:18px;}
- .page.page .brandCard:hover {border-color:#8ca99b;box-shadow:0 5px 14px #073b3610;}
+ .page.page .brandCard:hover {border-color:#96aec3;box-shadow:0 5px 14px #14233310;}
 }
 
 /* Desktop homepage: one continuous background, compact section rhythm,
@@ -390,10 +390,10 @@
  .page.page .heading {gap:4px;margin:0 0 14px!important;}
  .page.page .heading h2 {font-size:23px!important;line-height:1.4;}
  .page.page .heading p {font-size:13px;line-height:1.5;}
- .page.page .categoryPanel {padding:14px 12px!important;background:#fff;border:1px solid #e2e9e4;border-radius:16px;box-shadow:none;}
+ .page.page .categoryPanel {padding:14px 12px!important;background:#fff;border:1px solid #e0e6eb;border-radius:16px;box-shadow:none;}
  .page.page .categories {display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;overflow:visible!important;padding:0!important;width:100%;}
  .page.page .categoryCard {width:100%;min-width:0;min-height:98px;gap:7px;padding:5px 2px;justify-content:flex-start;align-items:center;box-shadow:none;}
- .page.page .categoryThumb {width:64px;height:64px;flex:0 0 64px;border:1px solid #e2e9e4;}
+ .page.page .categoryThumb {width:64px;height:64px;flex:0 0 64px;border:1px solid #e0e6eb;}
  .page.page .categoryCard strong {font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;text-align:center;}
  .page.page .viewAll {margin-top:14px;}
 }
@@ -401,4 +401,33 @@
  .page.page .categories {grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;}
  .page.page .categoryThumb {width:clamp(48px,4.6vw,66px);height:clamp(48px,4.6vw,66px);flex-basis:auto;}
  .page.page .categoryCard strong {font-size:11px;}
+}
+
+/* New compact editorial hero, above vehicle selection on every viewport. */
+.page.page .banner {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:center;min-height:260px!important;margin:0 0 14px!important;padding:30px 36px!important;border-radius:22px!important;background:#142333!important;box-shadow:0 8px 24px #14233315;}
+.page.page .bannerCopy {max-width:620px;}
+.page.page .banner h1 {font-size:clamp(30px,3.5vw,48px)!important;line-height:1.22!important;margin:0 0 10px!important;}
+.page.page .banner h1 em {color:#c5d8eb!important;-webkit-text-fill-color:#c5d8eb!important;}
+.page.page .bannerDesc {display:block;font-size:14px;line-height:1.8;max-width:440px;margin:0 0 16px;color:#e5edf5;}
+.page.page .bannerVisual::after {background:linear-gradient(270deg,#142333 0%,#142333eb 30%,#14233355 72%,#14233315 100%);}
+.page.page[dir="ltr"] .bannerVisual::after {background:linear-gradient(90deg,#142333 0%,#142333eb 30%,#14233355 72%,#14233315 100%);}
+.page.page .bannerVisual .heroImage {object-position:40% center;}
+.page.page .banner .primary {background:#fff!important;color:#142333!important;border-color:#fff!important;border-radius:999px!important;box-shadow:none;}
+.page.page .banner .secondary {background:transparent!important;color:#fff!important;border-color:#ffffff80!important;border-radius:999px!important;}
+.page.page .heroActions a {min-height:42px;padding:8px 18px;font-size:13px;}
+.page.page .finderPanel {border-radius:16px!important;background:#fff!important;border:1px solid #e0e6eb!important;}
+.page.page .finderIntro {color:#142333!important;}
+.page.page .finder :global(.cyan-vehicle-finder button) {background:#142333!important;color:#fff!important;}
+@media(max-width:760px){
+ .page.page .banner {grid-template-columns:minmax(0,1fr);min-height:190px!important;padding:20px 16px!important;margin:12px 0 10px!important;border-radius:16px!important;}
+ .page.page .banner h1 {font-size:27px!important;}
+ .page.page .bannerDesc {font-size:11px;max-width:75%;margin-bottom:12px;}
+ .page.page .bannerVisual {opacity:.8;}
+ .page.page .heroActions {gap:6px;}
+ .page.page .heroActions a {flex:0 1 auto;min-height:36px;padding:6px 12px;font-size:11px;}
+ .page.page .finderPanel {margin:0 0 12px!important;padding:12px!important;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .page.page .bannerCopy {animation:heroCopyIn .4s ease-out both;}
+ @keyframes heroCopyIn {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 }

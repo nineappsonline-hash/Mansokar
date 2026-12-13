@@ -462,16 +462,16 @@
 }
 
 /* Reference app theme: explicit storefront scope wins over earlier showroom styling. */
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan {background:#f1f6ee!important;color:#073b36!important;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .header {background:#073b36!important;background-image:none!important;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .premium-announcement.premium-first-order {background:#baf46b!important;color:#073b36!important;border-color:#baf46b!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan {background:#f5f6f8!important;color:#142333!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .header {background:#142333!important;background-image:none!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .premium-announcement.premium-first-order {background:#dce7f1!important;color:#142333!important;border-color:#dce7f1!important;}
 .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero {border-radius:0 0 30px 30px!important;overflow:hidden;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before {background:linear-gradient(0deg,#073b36f5,#073b3650)!important;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-actions .cyan-hero-primary {background:#baf46b!important;color:#073b36!important;border-color:#baf46b!important;border-radius:999px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before {background:linear-gradient(0deg,#142333f5,#14233350)!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-actions .cyan-hero-primary {background:#dce7f1!important;color:#142333!important;border-color:#dce7f1!important;border-radius:999px!important;}
 .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-finder-region {background:#fff!important;border-radius:24px!important;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-tile {background:#073b36!important;border-radius:24px!important;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-section-title {color:#073b36!important;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .showroom-request,.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-newsletter {background:#073b36!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-tile {background:#142333!important;border-radius:24px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-section-title {color:#142333!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .showroom-request,.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-newsletter {background:#142333!important;}
 @media(max-width:700px) {
  .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .header {border-radius:0 0 24px 24px!important;}
  .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-content {padding-block:20px!important;}
@@ -487,7 +487,7 @@
  .mopc-reference-app .reference-home-layout > section.reference-product-section {padding:16px 0 20px!important;margin:0!important;min-height:0!important;height:auto!important;}
  .mopc-reference-app .reference-home-layout .reference-category-strip > header,
  .mopc-reference-app .reference-home-layout .reference-product-section > header {margin:0 0 12px!important;gap:4px!important;}
- .mopc-reference-app .reference-home-layout .reference-desktop-category-panel {padding:12px!important;background:#fff!important;border:1px solid #e3ebe5!important;border-radius:16px!important;box-shadow:none!important;overflow:visible!important;}
+ .mopc-reference-app .reference-home-layout .reference-desktop-category-panel {padding:12px!important;background:#fff!important;border:1px solid #e0e6eb!important;border-radius:16px!important;box-shadow:none!important;overflow:visible!important;}
  .mopc-reference-app .reference-home-layout .reference-desktop-category-grid {display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important;width:100%!important;overflow:visible!important;padding:0!important;}
  .mopc-reference-app .reference-home-layout .reference-desktop-category-tile {width:100%!important;min-width:0!important;min-height:100px!important;height:auto!important;padding:5px 2px!important;gap:7px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;box-shadow:none!important;}
  .mopc-reference-app .reference-home-layout .reference-desktop-category-image {position:relative!important;inset:auto!important;width:64px!important;height:64px!important;flex:none!important;border-radius:50%!important;}
@@ -496,3 +496,8 @@
 @media (min-width: 1250px) {
  .mopc-reference-app .reference-home-layout .reference-desktop-category-grid {grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:6px!important;}
 }
+
+/* Restore MOPC's original navy / cool white identity. */
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .premium-announcement.premium-first-order {background:linear-gradient(100deg,#e2eaf2,#f4f7fa,#dce7f1)!important;border-color:#c7d4e0!important;color:#142333!important;}
+.mopc-reference-app .premium-first-order-item :is(strong,.premium-first-order-intro,.premium-first-order-sparkle,.premium-first-order-arrow) {color:#142333!important;}
+.mopc-reference-app .reference-home-layout {background:transparent!important;}

@@ -1087,9 +1087,9 @@
 }
 
 /* Production card reference styling; retain real fitment and photo markup. */
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card { border-radius:20px!important; background:#fff!important; border-color:#e4ebe3!important; }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd :global(.purchase-add) { background:#baf46b!important; color:#073b36!important; border-color:#baf46b!important; border-radius:999px!important; }
-:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buy) { background:#073b36!important; color:white!important; border-radius:999px!important; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card { border-radius:20px!important; background:#fff!important; border-color:#e0e6eb!important; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd :global(.purchase-add) { background:#dce7f1!important; color:#142333!important; border-color:#dce7f1!important; border-radius:999px!important; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buy) { background:#142333!important; color:white!important; border-radius:999px!important; }
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceRow:has(:global(.reference-cart-counter)) { flex-wrap:wrap; }
 :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd:has(:global(.reference-cart-counter)) { width:100%!important; flex:1 1 100%; }
 @media(max-width:700px) {

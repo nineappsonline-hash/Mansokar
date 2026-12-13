@@ -164,13 +164,13 @@
 
 /* App reference — apply to the actual ShopCartPro card, not legacy selectors. */
 .grid {gap:14px!important;}
-.card.card {border-radius:22px!important;border:1px solid #dce9df!important;background:#fff!important;box-shadow:0 4px 15px #073b3610!important;}
+.card.card {border-radius:22px!important;border:1px solid #dce4eb!important;background:#fff!important;box-shadow:0 4px 15px #14233310!important;}
 .card .content {padding:12px;gap:7px;}
-.card .price strong {color:#073b36;}
-.card .discount {background:#073b36;border:0;border-radius:12px;}
-.card .discount span {color:#baf46b;}
-.card .actions :global(.purchase-add) {background:#baf46b!important;border-color:#baf46b!important;color:#073b36!important;border-radius:999px!important;}
-.card .actions :global(.purchase-buy) {background:#073b36!important;border-color:#073b36!important;color:#fff!important;}
+.card .price strong {color:#142333;}
+.card .discount {background:#142333;border:0;border-radius:12px;}
+.card .discount span {color:#dce7f1;}
+.card .actions :global(.purchase-add) {background:#dce7f1!important;border-color:#dce7f1!important;color:#142333!important;border-radius:999px!important;}
+.card .actions :global(.purchase-buy) {background:#142333!important;border-color:#142333!important;color:#fff!important;}
 .card .actions:has(:global(.reference-cart-counter)) {grid-template-columns:minmax(0,1fr);}
 .card .actions :global(.reference-cart-counter) {width:100%;grid-template-columns:minmax(30px,1fr) minmax(22px,1fr) minmax(30px,1fr);}
 @media(max-width:700px){
@@ -205,7 +205,7 @@
  :global(.reference-home-products) .card .bottom {gap:5px;padding-top:4px;border:0;}
  :global(.reference-home-products) .card .actions {grid-template-columns:1fr;}
  :global(.reference-home-products) .card .actions > div:nth-child(2) {display:none;}
- :global(.reference-home-products) .card .actions :global(.purchase-add) {width:100%!important;min-height:32px!important;height:32px!important;background:#edf1e7!important;border:0!important;color:#063331!important;border-radius:7px 7px 45% 45% / 7px 7px 8px 8px!important;}
+ :global(.reference-home-products) .card .actions :global(.purchase-add) {width:100%!important;min-height:32px!important;height:32px!important;background:#eaf0f4!important;border:0!important;color:#142333!important;border-radius:7px 7px 45% 45% / 7px 7px 8px 8px!important;}
  :global(.reference-home-products) .card .favoriteCorner {top:4px;right:4px;width:23px;height:23px;}
  :global(.reference-home-products) .card .favoriteCorner :global(.favorite-toggle) {width:23px!important;height:23px!important;min-height:23px!important;}
 }
