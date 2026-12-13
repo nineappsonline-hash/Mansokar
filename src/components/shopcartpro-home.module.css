@@ -380,3 +380,25 @@
  .page.page .brandLettermark {height:43px;font-size:18px;}
  .page.page .brandCard:hover {border-color:#8ca99b;box-shadow:0 5px 14px #073b3610;}
 }
+
+/* Desktop homepage: one continuous background, compact section rhythm,
+   and a complete category grid without clipped horizontal edges. */
+@media(min-width:761px){
+ .page.page {background:transparent!important;padding:20px 0 48px;}
+ .page.page .finderPanel {margin:0 0 18px!important;padding:14px 20px;gap:16px;}
+ .page.page .section {padding:18px 0 22px!important;margin:0!important;}
+ .page.page .heading {gap:4px;margin:0 0 14px!important;}
+ .page.page .heading h2 {font-size:23px!important;line-height:1.4;}
+ .page.page .heading p {font-size:13px;line-height:1.5;}
+ .page.page .categoryPanel {padding:14px 12px!important;background:#fff;border:1px solid #e2e9e4;border-radius:16px;box-shadow:none;}
+ .page.page .categories {display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;overflow:visible!important;padding:0!important;width:100%;}
+ .page.page .categoryCard {width:100%;min-width:0;min-height:98px;gap:7px;padding:5px 2px;justify-content:flex-start;align-items:center;box-shadow:none;}
+ .page.page .categoryThumb {width:64px;height:64px;flex:0 0 64px;border:1px solid #e2e9e4;}
+ .page.page .categoryCard strong {font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;text-align:center;}
+ .page.page .viewAll {margin-top:14px;}
+}
+@media(min-width:1250px){
+ .page.page .categories {grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;}
+ .page.page .categoryThumb {width:clamp(48px,4.6vw,66px);height:clamp(48px,4.6vw,66px);flex-basis:auto;}
+ .page.page .categoryCard strong {font-size:11px;}
+}
