@@ -376,3 +376,31 @@ html { scroll-padding-top: 96px; }
  .mopc-reference-nav a.is-current span { animation:mopc-nav-pop .32s cubic-bezier(.2,.8,.2,1) both; }
  @keyframes mopc-nav-pop { 0%{transform:scale(.82)} 65%{transform:scale(1.08)} 100%{transform:scale(1)} }
 }
+
+/* Real cart quantity morph and lightweight navigation motion. */
+.reference-cart-counter {
+ display:grid; grid-template-columns:44px minmax(22px,1fr) 44px;
+ align-items:center; min-height:44px; min-width:0; border-radius:999px;
+ background:#baf46b; color:#073b36; overflow:hidden;
+}
+.reference-cart-counter button { display:grid; place-items:center; min-width:0; width:100%; height:44px; border:0; background:transparent; color:#073b36; cursor:pointer; }
+.reference-cart-counter button:disabled { opacity:.4; cursor:default; }
+.reference-cart-counter output { text-align:center; font-weight:800; font-variant-numeric:tabular-nums; }
+.reference-cart-counter button:focus-visible { outline:2px solid #073b36; outline-offset:-4px; border-radius:50%; }
+@media(prefers-reduced-motion:no-preference) {
+ .reference-cart-counter { animation:mopc-counter-in .26s cubic-bezier(.2,.8,.2,1) both; }
+ .reference-cart-counter output { animation:mopc-count-in .18s ease-out both; }
+ .reference-cart-counter button { transition:transform .16s ease,background-color .16s ease; }
+ .reference-cart-counter button:active:not(:disabled) { transform:scale(.84); background:#073b3615; }
+ @keyframes mopc-counter-in { from { opacity:.5; transform:scale(.88); } to { opacity:1; transform:scale(1); } }
+ @keyframes mopc-count-in { from { opacity:.5; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+}
+@media(max-width:700px) {
+ .reference-cart-counter { grid-template-columns:minmax(30px,1fr) minmax(22px,1fr) minmax(30px,1fr); }
+ body:has(.mopc-reference-nav) .mobile-buy-bar { bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important; }
+ body:has(.mopc-reference-nav):has(.mobile-buy-bar) { padding-bottom:calc(155px + env(safe-area-inset-bottom,0px)); }
+}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference) {
+ .mopc-cyan main { animation:mopc-page-enter .28s cubic-bezier(.2,.8,.2,1) both; }
+ @keyframes mopc-page-enter { from { opacity:.72; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+}
