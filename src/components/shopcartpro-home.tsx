@@ -47,30 +47,6 @@ export function ShopCartProHome({
 
   return <div className={styles.page+" reference-home-layout"} dir={ar ? "rtl" : "ltr"}>
     {/* The original template's gradient banner, adapted with real car imagery and truthful MOPC copy. */}
-    <section className={styles.banner} aria-label={ar ? "ابحث عن قطع غيار عربيتك" : "Find car spare parts"}>
-      <div className={styles.bannerCopy}>
-        <span className={styles.pill}><Zap size={16} /> {ar ? "تسوق قطع غيار عربيتك بسهولة" : "Your car parts, made easier"}</span>
-        <h1>{ar ? "القطعة الصح" : "The Right Part"}<br/><em>{ar ? "من أول مرة." : "First Time."}</em></h1>
-        <p className={styles.bannerDesc}>{ar
-          ? "قطع غيار شيفروليه وأوبل وبيجو وMG، بمعلومات واضحة عن التوافق والأسعار."
-          : "Explore Chevrolet, Opel, Peugeot and MG parts with clear prices and compatibility."}</p>
-        <div className={styles.chips}>
-          <span><ShieldCheck size={17}/>{ar ? "توافق واضح" : "Fitment details"}</span>
-          <span><ShoppingBag size={17}/>{ar ? "تسوق بسهولة" : "Easy shopping"}</span>
-          <span><Wallet size={17}/>{ar ? "دفع مرن" : "Flexible payment"}</span>
-        </div>
-        <div className={styles.heroActions}>
-          <Link className={styles.primary} href={`/${locale}/catalog`}><ShoppingBag size={19}/>{ar ? "تسوق الآن" : "Shop Now"}</Link>
-          <Link className={styles.secondary} href={`/${locale}/offers`}><Zap size={18}/>{ar ? "شوف العروض" : "View Offers"}</Link>
-        </div>
-      </div>
-      <div className={styles.bannerVisual} aria-hidden="true">
-        <div className={styles.imageHalo} />
-        <Image src="/images/cyan/hero-blue.webp" alt="" width={780} height={540} priority sizes="(max-width: 800px) 92vw, 48vw" className={styles.heroImage}/>
-        <div className={styles.floatTag}><ShieldCheck size={23}/><span>MOPC<br/><b>AUTO PARTS</b></span></div>
-      </div>
-    </section>
-
     <section className={styles.finderPanel} aria-label={ar ? "البحث حسب العربية" : "Find by vehicle"}>
       <div className={styles.finderIntro}><CarFront size={24}/><div><strong>{ar ? "اختار عربيتك" : "Find your fit"}</strong><p>{ar ? "حدد الماركة والموديل وسنة الصنع" : "Select make, model and year"}</p></div></div>
       <div className={styles.finder}>
@@ -105,6 +81,30 @@ export function ShopCartProHome({
       <Link href={`/${locale}/offers`}><Zap size={24}/><strong>{ar?"عروض قطع الغيار":"Parts offers"}</strong><small>{ar?"شوف الخصومات":"Explore discounts"}</small></Link>
       <Link href={`/${locale}/request-part`}><CarFront size={24}/><strong>{ar?"القطعة اللي محتاجها":"Find your part"}</strong><small>{ar?"اطلب مساعدة":"Ask for help"}</small></Link>
     </div>
+    <section className={styles.banner} aria-label={ar ? "ابحث عن قطع غيار عربيتك" : "Find car spare parts"}>
+      <div className={styles.bannerCopy}>
+        <span className={styles.pill}><Zap size={16} /> {ar ? "تسوق قطع غيار عربيتك بسهولة" : "Your car parts, made easier"}</span>
+        <h1>{ar ? "القطعة الصح" : "The Right Part"}<br/><em>{ar ? "من أول مرة." : "First Time."}</em></h1>
+        <p className={styles.bannerDesc}>{ar
+          ? "قطع غيار شيفروليه وأوبل وبيجو وMG، بمعلومات واضحة عن التوافق والأسعار."
+          : "Explore Chevrolet, Opel, Peugeot and MG parts with clear prices and compatibility."}</p>
+        <div className={styles.chips}>
+          <span><ShieldCheck size={17}/>{ar ? "توافق واضح" : "Fitment details"}</span>
+          <span><ShoppingBag size={17}/>{ar ? "تسوق بسهولة" : "Easy shopping"}</span>
+          <span><Wallet size={17}/>{ar ? "دفع مرن" : "Flexible payment"}</span>
+        </div>
+        <div className={styles.heroActions}>
+          <Link className={styles.primary} href={`/${locale}/catalog`}><ShoppingBag size={19}/>{ar ? "تسوق الآن" : "Shop Now"}</Link>
+          <Link className={styles.secondary} href={`/${locale}/offers`}><Zap size={18}/>{ar ? "شوف العروض" : "View Offers"}</Link>
+        </div>
+      </div>
+      <div className={styles.bannerVisual} aria-hidden="true">
+        <div className={styles.imageHalo} />
+        <Image src="/images/cyan/hero-blue.webp" alt="" width={780} height={540} priority sizes="(max-width: 800px) 92vw, 48vw" className={styles.heroImage}/>
+        <div className={styles.floatTag}><ShieldCheck size={23}/><span>MOPC<br/><b>AUTO PARTS</b></span></div>
+      </div>
+    </section>
+
     <section className={styles.section} id="brands">
       <SectionHeading title={headings.brands} description={headings.brandsDetail}/>
       <div className={styles.brandPanel}><div className={styles.brands}>

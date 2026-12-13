@@ -209,3 +209,13 @@
  :global(.reference-home-products) .card .favoriteCorner {top:4px;right:4px;width:23px;height:23px;}
  :global(.reference-home-products) .card .favoriteCorner :global(.favorite-toggle) {width:23px!important;height:23px!important;min-height:23px!important;}
 }
+
+@media(max-width:760px){
+ :global(.reference-home-products) .card.card {height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;}
+ :global(.reference-home-products) .card .media {height:110px!important;min-height:110px!important;max-height:110px!important;flex:0 0 110px!important;}
+ :global(.reference-home-products) .card .content {flex:1 1 auto!important;height:auto!important;min-height:0!important;padding:8px!important;gap:5px!important;}
+ :global(.reference-home-products) .card .title {font-size:12px!important;min-height:0!important;}
+ :global(.reference-home-products) .card .bottom {flex:0 0 auto!important;height:auto!important;min-height:0!important;margin-top:auto!important;}
+ :global(.reference-home-products) .card .actions {display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important;height:auto!important;}
+ :global(.reference-home-products) .card .actions :global(.purchase-add) {min-height:36px!important;height:36px!important;}
+}

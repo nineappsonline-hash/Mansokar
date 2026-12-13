@@ -330,8 +330,30 @@
  .referencePromos {order:3;gap:8px;margin:8px 0;}
  .referencePromos a {padding:10px;min-height:72px;}
  .referencePromos a strong {font-size:12px;}
- .page > section#brands {order:4;}
- .page > section:not([id]):not(:global(.reference-product-section)) {order:7;}
+
+
  .page > .banner {order:5;}
  .page > .finderPanel {order:0;}
+}
+
+/* Keep actual DOM order; avoid flex order rules interacting with streamed sections. */
+@media(max-width:760px){
+ .page.page {display:block!important;width:100%!important;min-width:0!important;padding:0 12px 24px!important;}
+ .page.page > * {order:initial!important;min-width:0!important;}
+ .page.page .finderPanel {margin:0 -12px 12px!important;padding:12px 16px 24px!important;display:grid!important;gap:8px!important;}
+ .page.page .finder :global(.cyan-vehicle-finder) {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;}
+ .page.page .finder :global(.cyan-vehicle-finder label) {grid-column:auto!important;min-width:0!important;width:auto!important;max-width:100%!important;}
+ .page.page .finder :global(.cyan-vehicle-finder select) {width:100%!important;min-width:0!important;font-size:11px!important;}
+ .page.page .finder :global(.cyan-vehicle-finder button) {grid-column:1/-1!important;min-height:38px!important;}
+ .page.page > :global(.reference-category-strip) {margin:0!important;padding:4px 0 12px!important;}
+ .page.page :global(.reference-home-products) {display:flex!important;align-items:stretch!important;gap:10px!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;min-height:0!important;height:auto!important;padding:2px 0 8px!important;}
+ .page.page :global(.reference-home-products > article) {flex:0 0 clamp(142px,43%,200px)!important;width:clamp(142px,43%,200px)!important;height:auto!important;min-height:0!important;max-height:none!important;align-self:stretch!important;}
+ .page.page .section {padding:12px 0!important;margin:0!important;min-height:0!important;height:auto!important;}
+ .page.page .banner {margin:14px 0!important;min-height:180px!important;}
+ .page.page .brands {display:flex!important;overflow-x:auto;gap:8px;}
+ .page.page .brandPanel {padding:8px!important;}
+ .page.page .brandCard {flex:0 0 88px;min-height:84px;padding:8px;gap:5px;}
+ .page.page .brandCard img {height:35px;max-width:64px;}
+ .page.page .brandCard strong {font-size:11px;}
+ .page.page .loading {height:240px;max-height:240px;}
 }

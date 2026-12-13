@@ -291,3 +291,10 @@
     bottom: calc(90px + env(safe-area-inset-bottom));
   }
 }
+
+@media(max-width:760px){
+ :global(body:has(.mopc-reference-nav)) .launcherWrap {bottom:calc(86px + env(safe-area-inset-bottom,0px));inset-inline-end:12px;}
+ :global(body:has(.mopc-reference-nav)) .launcher {min-height:44px;width:44px;padding:0;font-size:0;justify-content:center;gap:0;background:#063331;}
+ :global(body:has(.mopc-reference-nav)) .launcherIcon {background:transparent;}
+ :global(body:has(.product-detail):has(.mopc-reference-nav)) .launcherWrap {bottom:calc(160px + env(safe-area-inset-bottom,0px));}
+}
