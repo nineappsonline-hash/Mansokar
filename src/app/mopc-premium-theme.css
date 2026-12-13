@@ -353,3 +353,26 @@ html { scroll-padding-top: 96px; }
     top: 36px;
   }
 }
+
+/* Mobile reference navigation: independent of the legacy storefront theme. */
+.mopc-reference-nav { display:none; }
+@media(max-width:700px) {
+ body:has(.mopc-reference-nav) { padding-bottom:calc(83px + env(safe-area-inset-bottom,0px)); }
+ .mopc-reference-nav { display:flex; position:fixed; z-index:49; bottom:0; inset-inline:0; justify-content:space-around; align-items:center; gap:4px; padding:9px 10px calc(9px + env(safe-area-inset-bottom,0px)); background:#fff; border-radius:23px 23px 0 0; box-shadow:0 -5px 28px #073b361c; border:1px solid #e5eee7; }
+ .mopc-reference-nav a { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:#53665e; text-decoration:none; min-width:0; }
+ .mopc-reference-nav a span { display:grid; place-items:center; width:48px; height:35px; border-radius:999px; }
+ .mopc-reference-nav a small { font-size:10px; font-weight:600; line-height:1.6; }
+ .mopc-reference-nav a.is-current { color:#073b36; }
+ .mopc-reference-nav a.is-current span { background:#baf46b; }
+ .mopc-reference-nav a:focus-visible { outline:2px solid #073b36; outline-offset:2px; border-radius:12px; }
+ .mopc-cyan.mopc-cyan.mopc-cyan .header { background:#073b36 !important; }
+ .mopc-cyan.mopc-cyan.mopc-cyan .header-tools > a { background:#fff !important; color:#073b36 !important; }
+ .mopc-cyan.mopc-cyan.mopc-cyan .product-card-reference .purchase-add { background:#baf46b !important; color:#073b36 !important; }
+ .mopc-cyan.mopc-cyan.mopc-cyan .product-card-reference .purchase-buy { background:white !important; color:#073b36 !important; }
+}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference) {
+ .mopc-reference-nav a span { transition:background-color .24s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
+ .mopc-reference-nav a:active span { transform:scale(.87); }
+ .mopc-reference-nav a.is-current span { animation:mopc-nav-pop .32s cubic-bezier(.2,.8,.2,1) both; }
+ @keyframes mopc-nav-pop { 0%{transform:scale(.82)} 65%{transform:scale(1.08)} 100%{transform:scale(1)} }
+}
