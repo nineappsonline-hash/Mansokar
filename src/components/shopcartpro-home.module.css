@@ -369,3 +369,14 @@
  .page.page .brandCard img {width:100%;max-width:64px;height:34px;}
  .page.page .brandCard strong {font-size:clamp(9px,2.5vw,12px);text-align:center;overflow-wrap:anywhere;}
 }
+
+/* Desktop make navigation: compact equal tiles, balanced spacing and logo size. */
+@media(min-width:761px){
+ .page.page .brandPanel {padding:12px!important;border-radius:18px;background:#fff;box-shadow:none;}
+ .page.page .brands {grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px;align-items:stretch;}
+ .page.page .brandCard {min-height:104px!important;height:104px!important;padding:12px 8px!important;gap:8px;justify-content:center;align-items:center;border-radius:13px;box-shadow:none;}
+ .page.page .brandCard img {width:100%!important;max-width:96px!important;height:43px!important;object-fit:contain;}
+ .page.page .brandCard strong {font-size:14px;line-height:1.4;text-align:center;}
+ .page.page .brandLettermark {height:43px;font-size:18px;}
+ .page.page .brandCard:hover {border-color:#8ca99b;box-shadow:0 5px 14px #073b3610;}
+}
