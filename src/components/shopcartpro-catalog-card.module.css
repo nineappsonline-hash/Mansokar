@@ -161,3 +161,32 @@
   .compatibilityMain > strong {overflow:visible;text-overflow:clip;}
   .moreModels {font-size:11px;}
 }
+
+/* App reference — apply to the actual ShopCartPro card, not legacy selectors. */
+.grid {gap:14px!important;}
+.card.card {border-radius:22px!important;border:1px solid #dce9df!important;background:#fff!important;box-shadow:0 4px 15px #073b3610!important;}
+.card .content {padding:12px;gap:7px;}
+.card .price strong {color:#073b36;}
+.card .discount {background:#073b36;border:0;border-radius:12px;}
+.card .discount span {color:#baf46b;}
+.card .actions :global(.purchase-add) {background:#baf46b!important;border-color:#baf46b!important;color:#073b36!important;border-radius:999px!important;}
+.card .actions :global(.purchase-buy) {background:#073b36!important;border-color:#073b36!important;color:#fff!important;}
+.card .actions:has(:global(.reference-cart-counter)) {grid-template-columns:minmax(0,1fr);}
+.card .actions :global(.reference-cart-counter) {width:100%;grid-template-columns:minmax(30px,1fr) minmax(22px,1fr) minmax(30px,1fr);}
+@media(max-width:700px){
+ .grid.grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+ .card .media {height:clamp(105px,33vw,175px)!important;flex-basis:clamp(105px,33vw,175px)!important;}
+ .card .content {padding:8px;gap:5px;}
+ .card .title {font-size:12px!important;min-height:36px;line-height:1.5!important;}
+ .card .identity,.card .partNumber {font-size:10px;}
+ .card .compatibility {font-size:11px;min-height:0;}
+ .card .compatibilityMain {white-space:normal;flex-wrap:wrap;gap:3px;}
+ .card .compatibilityMain > :is(span,strong,bdi) {white-space:normal;overflow-wrap:anywhere;}
+ .card .price strong {font-size:16px;}
+ .card .actions {grid-template-columns:38px minmax(0,1fr);gap:4px;}
+ .card .actions :global(.purchase-add) {width:38px!important;min-width:38px!important;}
+ .card .actions :global(.purchase-buy) {font-size:10px!important;padding:4px!important;gap:3px!important;}
+ .card .actions :global(.purchase-buy svg) {width:12px;flex-shrink:0;}
+ .card .favoriteCorner {width:30px;height:30px;top:6px;right:6px;}
+ .card .favoriteCorner :global(.favorite-toggle) {width:30px!important;height:30px!important;min-height:30px!important;}
+}

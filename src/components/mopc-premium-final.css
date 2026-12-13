@@ -460,3 +460,21 @@
     top: 40px;
   }
 }
+
+/* Reference app theme: explicit storefront scope wins over earlier showroom styling. */
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan {background:#f1f6ee!important;color:#073b36!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .header {background:#073b36!important;background-image:none!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .premium-announcement.premium-first-order {background:#baf46b!important;color:#073b36!important;border-color:#baf46b!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero {border-radius:0 0 30px 30px!important;overflow:hidden;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero::before {background:linear-gradient(0deg,#073b36f5,#073b3650)!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-actions .cyan-hero-primary {background:#baf46b!important;color:#073b36!important;border-color:#baf46b!important;border-radius:999px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-finder-region {background:#fff!important;border-radius:24px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-brand-tile {background:#073b36!important;border-radius:24px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-section-title {color:#073b36!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .showroom-request,.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-newsletter {background:#073b36!important;}
+@media(max-width:700px) {
+ .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .header {border-radius:0 0 24px 24px!important;}
+ .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-content {padding-block:20px!important;}
+ .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .cyan-home .cyan-hero-copy h1 {font-size:clamp(24px,6.5vw,32px)!important;}
+ .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .product-grid:has(> .premium-product-card),.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .product-grid:has(> .scp-native-card) {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+}

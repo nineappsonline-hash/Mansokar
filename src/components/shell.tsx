@@ -56,7 +56,7 @@ export async function Shell({
   ]));
   return (
     <div
-      className={`${styles.store} ${cyan.theme} mopc-cyan${home ? " storefront-home" : ""}`}
+      className={`${styles.store} ${cyan.theme} mopc-cyan mopc-reference-app${home ? " storefront-home" : ""}`}
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
     >
