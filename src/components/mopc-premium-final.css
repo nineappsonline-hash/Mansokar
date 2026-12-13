@@ -501,3 +501,31 @@
 .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .premium-announcement.premium-first-order {background:linear-gradient(100deg,#e2eaf2,#f4f7fa,#dce7f1)!important;border-color:#c7d4e0!important;color:#142333!important;}
 .mopc-reference-app .premium-first-order-item :is(strong,.premium-first-order-intro,.premium-first-order-sparkle,.premium-first-order-arrow) {color:#142333!important;}
 .mopc-reference-app .reference-home-layout {background:transparent!important;}
+
+/* Shared circular category appearance across home and catalog. */
+.mopc-reference-app .reference-home-layout .reference-desktop-category-image {width:92px!important;height:92px!important;flex:0 0 92px!important;max-width:100%;border:2px solid #e2e9ef!important;}
+.mopc-reference-app .reference-home-layout .reference-desktop-category-tile {min-height:126px!important;}
+.mopc-reference-app .reference-home-layout .reference-desktop-category-tile strong {font-size:13px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links {display:flex!important;align-items:stretch!important;gap:12px!important;overflow-x:auto!important;padding:8px 4px!important;scroll-snap-type:x proximity;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;flex:0 0 108px!important;width:108px!important;max-width:none!important;height:auto!important;min-height:126px!important;aspect-ratio:auto!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px!important;overflow:visible!important;scroll-snap-align:start;}
+.mopc-reference-app .reference-catalog-category-tile::before,.mopc-reference-app .reference-catalog-category-tile::after {display:none!important;}
+.mopc-reference-app .reference-catalog-category-image {position:relative!important;display:block!important;width:92px!important;height:92px!important;min-height:92px!important;flex:0 0 92px!important;border-radius:50%!important;overflow:hidden!important;border:2px solid #e2e9ef;background:#eaf0f4;}
+.mopc-reference-app .reference-catalog-category-image img {position:static!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile > .category-card-title {position:static!important;inset:auto!important;width:100%!important;min-height:0!important;height:auto!important;background:none!important;color:#142333!important;text-shadow:none!important;padding:0!important;text-align:center!important;font-size:13px!important;line-height:1.45!important;white-space:normal!important;}
+.mopc-reference-app .reference-catalog-category-tile.active .reference-catalog-category-image {border-color:#142333;box-shadow:0 0 0 2px #dce7f1;}
+@media(min-width:761px){
+ .mopc-reference-app .reference-home-layout .reference-desktop-category-grid {grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;}
+}
+@media(min-width:1250px){
+ .mopc-reference-app .reference-home-layout .reference-desktop-category-grid {grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:6px!important;}
+}
+@media(max-width:760px){
+ .mopc-reference-app .reference-home-layout .reference-desktop-category-tile {flex:0 0 96px!important;min-height:112px!important;}
+ .mopc-reference-app .reference-home-layout .reference-desktop-category-image,.mopc-reference-app .reference-catalog-category-image {width:80px!important;height:80px!important;min-height:80px!important;flex:0 0 80px!important;}
+ .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile {width:96px!important;flex-basis:96px!important;min-height:112px!important;}
+ .mopc-reference-app .reference-home-layout .reference-desktop-category-tile strong,.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile > .category-card-title {font-size:12px!important;}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .mopc-reference-app .reference-catalog-category-image {transition:transform .2s ease;}
+ .mopc-reference-app .reference-catalog-category-tile:hover .reference-catalog-category-image {transform:translateY(-3px);}
+}

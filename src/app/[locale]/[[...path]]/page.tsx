@@ -1214,7 +1214,7 @@ export default async function Page({ params, searchParams }: Props) {
         {(modelListing || route === "catalog") && (modelListing ? Boolean(indexableModelCategoryPaths?.size) : categories.length > 0) && (
           <CatalogCategoryCarousel locale={locale}>
             {categories
-              .filter((item) => item.slug !== "spare-parts")
+              .filter((item) => !["parts", "spare-parts"].includes(item.slug))
               .filter((item) => !modelListing || indexableModelCategoryPaths?.has(
                 `/brands/${listingBrand!.slug}/${listingModel!.slug}/${item.slug}`,
               ))
@@ -1238,18 +1238,12 @@ export default async function Page({ params, searchParams }: Props) {
               return (
                 <Link
                   key={item.slug}
-                  className={`catalog-category-photo-card${category === item.slug ? " active" : ""}`}
+                  className={`catalog-category-photo-card reference-catalog-category-tile${category === item.slug ? " active" : ""}`}
                   href={modelListing
                     ? `/${locale}/brands/${listingBrand!.slug}/${listingModel!.slug}/${item.slug}${q.year ? `?year=${encodeURIComponent(q.year)}` : ""}`
                     : `/${locale}/${route}?${params}`}
-                  style={{
-                    backgroundImage: `linear-gradient(0deg, rgba(7,20,34,.72) 0%, rgba(7,20,34,.05) 55%), url(${JSON.stringify(image?.url || categoryFallback)})`,
-                    backgroundPosition: "center center",
-                    backgroundSize: "cover",
-                    backgroundRepeat: "no-repeat",
-                    aspectRatio: "1672 / 941",
-                  }}
                 >
+                  <span className="reference-catalog-category-image"><img src={image?.url || categoryFallback} alt="" loading="lazy" decoding="async" /></span>
                   <div className="category-card-title">{item.name[locale]}</div>
                 </Link>
               );
