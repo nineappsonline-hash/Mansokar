@@ -9,6 +9,7 @@ import {
   Menu,
   ShoppingBag,
   Tags,
+  UserRound,
   X,
 } from "lucide-react";
 import type { Locale } from "@/lib/catalog";
@@ -107,9 +108,9 @@ export function MobileNavigation({
             <Tags size={19} />
             {w.offers}
           </Link>
-          <Link href={`/${locale}/garage`}>
-            <CarFront size={19} />
-            {w.garage}
+          <Link href={`/${locale}/account`}>
+            <UserRound size={19} />
+            {ar ? "حسابي" : "My account"}
           </Link>
           <Link href={`/${locale}/guides`}>
             <BookOpen size={19} />

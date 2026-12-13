@@ -16,6 +16,6 @@ export default function MobileReferenceNav() {
  return <nav className="mopc-reference-nav" aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>{items.map(({path,label,Icon}) => {
  const href = "/" + locale + path;
  const active = path ? pathname === href || pathname.startsWith(href+"/") : pathname === href;
- return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={active ? "is-current" : ""}><span><Icon size={22} strokeWidth={1.8}/></span><small>{label}</small></Link>;
+ return <Link key={href} href={href} aria-label={label} aria-current={active ? "page" : undefined} className={active ? "is-current" : ""}><span><Icon size={22} strokeWidth={1.8}/></span><small>{label}</small></Link>;
  })}</nav>;
 }

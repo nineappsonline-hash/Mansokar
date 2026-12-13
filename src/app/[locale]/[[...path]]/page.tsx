@@ -2015,7 +2015,9 @@ export default async function Page({ params, searchParams }: Props) {
         />
       </div>
     );
-  } else if (route === "account" || route === "garage") {
+  } else if (route === "garage") {
+    notFound();
+  } else if (route === "account") {
     const user = await currentUser();
     let profile: { name?: string; phone?: string } | null = null;
     let addresses: {
@@ -2024,19 +2026,12 @@ export default async function Page({ params, searchParams }: Props) {
       phone: string;
       details: string;
     }[] = [];
-    let garage: { id: string; vehicle_config_id: string; nickname?: string }[] =
-      [];
     let memberOrders: {
       public_token: string;
       status: string;
       total: number;
     }[] = [];
     if (user && configured()) {
-      const { data } = await service()
-        .from("garage_vehicles")
-        .select("id,vehicle_config_id,nickname")
-        .eq("user_id", user.id);
-      garage = data ?? [];
       if (route === "account") {
         const [{ data: p }, { data: a }] = await Promise.all([
           service()
@@ -2062,7 +2057,7 @@ export default async function Page({ params, searchParams }: Props) {
     }
     content = (
       <div className="shell section">
-        <h1>{route === "garage" ? w.garage : w.account}</h1>
+        <h1>{w.account}</h1>
         {!user ? (
           <AuthForm locale={locale} configured={configured()} />
         ) : (
@@ -2218,75 +2213,6 @@ export default async function Page({ params, searchParams }: Props) {
               action="logout"
               label={locale === "ar" ? "خروج" : "Sign out"}
             />
-            {route === "garage" && (
-              <>
-                <ApiForm
-                  action="garage"
-                  label={locale === "ar" ? "حفظ العربية" : "Save vehicle"}
-                >
-                  <label>
-                    {w.selected}
-                    <select name="vehicle" defaultValue={vehicle?.id}>
-                      {vehicles.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.name[locale]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {locale === "ar"
-                      ? "اسم اختياري للعربية"
-                      : "Vehicle nickname (optional)"}
-                    <input name="nickname" maxLength={70} />
-                  </label>
-                </ApiForm>
-                {garage.map((g) => (
-                  <article className="panel" key={g.id}>
-                    <h3>{g.nickname}</h3>
-                    <p>
-                      {
-                        vehicles.find((v) => v.id === g.vehicle_config_id)
-                          ?.name[locale]
-                      }
-                    </p>
-                    <Link
-                      href={`/${locale}/catalog?vehicle=${g.vehicle_config_id}`}
-                    >
-                      {w.parts} ↗
-                    </Link>
-                    <ApiForm
-                      action="garage-active"
-                      extra={{ vehicle: g.vehicle_config_id }}
-                      label={
-                        locale === "ar"
-                          ? "استخدام هذه العربية"
-                          : "Use this vehicle"
-                      }
-                    />
-                    <ApiForm
-                      action="garage"
-                      extra={{ id: g.id, vehicle: g.vehicle_config_id }}
-                      label={locale === "ar" ? "حفظ الاسم" : "Save nickname"}
-                    >
-                      <label>
-                        {locale === "ar" ? "اسم العربية" : "Vehicle nickname"}
-                        <input
-                          name="nickname"
-                          defaultValue={g.nickname}
-                          maxLength={70}
-                        />
-                      </label>
-                    </ApiForm>
-                    <ApiForm
-                      action="garage-delete"
-                      extra={{ id: g.id }}
-                      label={locale === "ar" ? "حذف" : "Delete"}
-                    />
-                  </article>
-                ))}
-              </>
-            )}
           </div>
         )}
       </div>
