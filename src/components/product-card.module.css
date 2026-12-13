@@ -1085,3 +1085,16 @@
   background: #fff !important;
   background-image: none !important;
 }
+
+/* Production card reference styling; retain real fitment and photo markup. */
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card.card { border-radius:20px!important; background:#fff!important; border-color:#e4ebe3!important; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd :global(.purchase-add) { background:#baf46b!important; color:#073b36!important; border-color:#baf46b!important; border-radius:999px!important; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer :global(.purchase-buy) { background:#073b36!important; color:white!important; border-radius:999px!important; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceRow:has(:global(.reference-cart-counter)) { flex-wrap:wrap; }
+:global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd:has(:global(.reference-cart-counter)) { width:100%!important; flex:1 1 100%; }
+@media(max-width:700px) {
+ :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer:has(:global(.reference-cart-counter)) { grid-template-columns:minmax(0,1fr); }
+ :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer:has(:global(.reference-cart-counter)) > :global(.purchase-controls) { grid-column:1; grid-row:3; }
+ :global(.mopc-cyan.mopc-cyan.mopc-cyan) .card .footer .priceAdd:has(:global(.reference-cart-counter)) { grid-column:1; grid-row:2; }
+ .vehicleBrandRow { flex-wrap:wrap; }
+}

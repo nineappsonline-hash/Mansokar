@@ -6,6 +6,7 @@ import { knownBrandRoute } from "@/lib/seo-brand-route";
 import { notFound } from "next/navigation";
 import { catalogBySlug, vehicleCatalog } from "@/lib/db";
 import { storefrontSettings } from "@/lib/db";
+import MobileReferenceNav from "./mobile-reference-nav";
 import "./globals.css";
 import "./mopc-premium-theme.css";
 import { headers } from "next/headers";
@@ -98,6 +99,7 @@ export default async function RootLayout({
         </noscript>
         {children}
         <CommerceFunnelTracker />
+        <MobileReferenceNav />
       </body>
     </html>
   );

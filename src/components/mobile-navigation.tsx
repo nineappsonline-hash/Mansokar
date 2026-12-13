@@ -26,10 +26,12 @@ export function MobileNavigation({
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
   const w = t(locale);
   const ar = locale === "ar";
   useEffect(() => {
-    if (!open) return;
+    if (!open) { if (sheet.current?.open) sheet.current.close(); return; }
+    if (!sheet.current?.open) sheet.current?.showModal();
     const outside = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -67,6 +69,7 @@ export function MobileNavigation({
       >
         {open ? <X size={23} /> : <Menu size={23} />}
       </button>
+      <dialog ref={sheet} className={styles.sheet} onCancel={() => setOpen(false)} onClose={() => { setOpen(false); button.current?.focus(); }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }} aria-label={ar ? "القائمة" : "Menu"}>
       <nav
         id={id}
         className={styles.panel}
@@ -76,6 +79,7 @@ export function MobileNavigation({
           if ((event.target as Element).closest("a")) setOpen(false);
         }}
       >
+        <div className={styles.sheetHeading}><span>{ar ? "تصفح المتجر" : "Browse store"}</span><button type="button" onClick={() => setOpen(false)} aria-label={ar ? "إغلاق" : "Close"}><X size={20}/></button></div>
         <div className={styles.links}>
           <Link href={`/${locale}`}>
             <Home size={19} />
@@ -113,6 +117,7 @@ export function MobileNavigation({
           </Link>
         </div>
       </nav>
+      </dialog>
     </div>
   );
 }
