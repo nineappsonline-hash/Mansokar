@@ -1114,3 +1114,15 @@ test("year queries separate the part, model, position and Arabic digits", async 
   assert.ok(matchesPosition({...p,name:{ar:"تيل امامى",en:"Pads"}},pos));
   assert.ok(!matchesPosition({...p,name:{ar:"تيل خلفي",en:"Rear"}},pos));
 });
+
+test("Egyptian terms, photo descriptions and related items preserve part and model boundaries", async () => {
+  const { egyptianSearch, photoLabel, sameModelParts } = await import("../src/lib/discovery");
+  assert.equal(egyptianSearch("لقم فرامل أوبل 2015"),"تيل فرامل أوبل 2015");
+  assert.equal(egyptianSearch("طرمبة ميه"),"طلمبة مياه");
+  assert.equal(egyptianSearch("P15313.12"),"P15313.12");
+  const item = {...p, status: "published" as const, specs: {"car_years:j":"2015,2017"}};
+  assert.equal(photoLabel(item,"ar","صورة العبوة من الخلف"),"صورة العبوة من الخلف");
+  assert.ok(photoLabel(item,"ar","123456.jpg").includes(item.partNumber));
+  const candidates = [item,{...item,id:"other",specs:{"car_years:j":"2016"}},{...item,id:"match"}];
+  assert.deepEqual(sameModelParts(item,candidates,"j","ar").map(x=>x.id),["match"]);
+});

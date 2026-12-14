@@ -70,7 +70,7 @@ export function merchantFeed(
         ) +
         tag("condition", condition[verifiedCondition(p)!.split("/").at(-1)!]) +
         tag("brand", p.manufacturer) +
-        tag("mpn", p.partNumber) +
+        (/^MOPC-MS-/i.test(p.partNumber) ? "" : tag("mpn", p.partNumber)) +
         (p.specs.gtin && validGtin(p.specs.gtin)
           ? tag("gtin", p.specs.gtin)
           : "") +

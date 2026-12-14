@@ -2,6 +2,29 @@ import type { Text } from "./catalog";
 const text = (ar: string, en: string): Text => ({ ar, en });
 export const buyingGuides = [
   {
+    slug: "calculate-car-service-cost-egypt",
+    title: text("إزاي تحسب تكلفة صيانة عربيتك في مصر؟", "How to estimate car service costs in Egypt"),
+    description: text("احسب تكلفة قطع الغيار والمصنعية والشحن بالجنيه، وقارن عرضين لنفس الموديل من غير ما تحسب الطقم مرتين أو تخلط سعر العبوة بسعر اللتر.", "Compare parts, labour and delivery in EGP for your model. Check pack sizes and quantities before comparing two service quotes."),
+    sections: [
+      {
+        heading: text("اكتب المطلوب لكل بند", "List the items in your quote"),
+        body: text("ابدأ بعرض المركز وجدول الصيانة الخاص بعربيتك. اكتب الماركة والموديل وسنة الصنع والموتور، وبعدها سجّل رقم كل قطعة والكمية المطلوبة. لو العرض مكتوب فيه «فلاتر» بس، اطلب سعر كل فلتر لوحده.", "Use your service schedule and garage quote. Record the make, model, year and engine, then list the reference and quantity for each item. Ask for individual lines if the quote groups several filters."),
+      },
+      {
+        heading: text("قارن نفس الكمية", "Compare like quantities"),
+        body: text("اتأكد إذا كان السعر للقطعة ولا للطقم. في الزيوت، اقسم سعر العبوة على عدد اللترات للمقارنة، لكن احسب قيمة العبوات الكاملة اللي هتشتريها في الإجمالي. راجع المواصفة قبل مقارنة السعر.", "Check whether the price covers one item or a set. Compare oil prices per litre for the same specification, then budget for the full containers you need to buy."),
+      },
+      {
+        heading: text("مثال حسابي بالجنيه المصري", "A worked example in Egyptian pounds"),
+        body: text("لو سعر القطعة ٣٠٠ جنيه ومحتاج قطعتين، يبقى المجموع ٦٠٠ جنيه. مع ٢٥٠ جنيه مصنعية و٥٠ جنيه شحن وخصم ٤٠ جنيه، هتدفع ٨٦٠ جنيه. الأرقام دي للتوضيح ومش عرض سعر من المتجر أو مركز صيانة.", "Two items at EGP 300 cost EGP 600. Add EGP 250 labour and EGP 50 delivery, then subtract an EGP 40 discount. The total is EGP 860. These are illustrative figures, not a price quote."),
+      },
+      {
+        heading: text("راجع الفرق بين العرضين", "Check why two quotes differ"),
+        body: text("لو عرض أرخص، راجع ماركة القطعة ورقمها ومحتويات العبوة وهل المصنعية والشحن والضريبة داخلين في الإجمالي. اسأل المركز عن موافقتك قبل أي بند إضافي، واحتفظ بالفاتورة.", "Compare each part maker, reference and pack contents. Confirm whether labour, shipping and tax are included. Agree how extra work will be approved and keep the invoice."),
+      },
+    ],
+  },
+  {
     slug: "genuine-parts-and-warranty",
     title: text(
       "قطع الغيار الأصلية والضمان: إيه اللي تراجعه؟",

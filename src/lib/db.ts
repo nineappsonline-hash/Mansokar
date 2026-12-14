@@ -1,3 +1,4 @@
+import { egyptianSearch } from "./discovery";
 import { yearTerms, vehicleTerms, matchesPosition } from "./year-search";
 import { localizedCatalogItem } from "./egypt-search";
 import { cache } from "react";
@@ -467,7 +468,16 @@ export async function searchCatalog(filters: {
   page?: number;
   size?: number;
 }): Promise<{ total: number; products: Product[] }> {
-  const terms = yearTerms(filters.query || "");
+  const input = egyptianSearch(filters.query?.slice(0,100) || "");
+  const terms = yearTerms(input);
+  if (!terms && input) {
+    const pads = input.match(/^(?:طقم )?تيل(?: فرامل)?(?: (أمامي|امامي|امامى|خلفي|خلفى|front|rear))?$/i);
+    if (pads) return positionedPads({ ...filters, query: "تيل" }, pads[1]?.replace("أ","ا").replace("ى","ي").toLowerCase());
+    if (input !== filters.query) {
+      const result = await queryCatalog({ ...filters, query: input });
+      if (result.total) return result;
+    }
+  }
   if (terms) {
     const parsed = vehicleTerms(terms, await vehicleCatalog());
     if ((filters.year && filters.year !== parsed.year) ||
@@ -476,22 +486,31 @@ export async function searchCatalog(filters: {
       return { total: 0, products: [] };
     const scoped = { ...filters, query: parsed.query, year: parsed.year,
       make: parsed.make || filters.make, model: parsed.model || filters.model };
-    if (!parsed.position) return queryCatalog(scoped);
-    // Position is not a database filter. Apply it before counting and paging.
-    const first = await queryCatalog({ ...scoped, page: 1, size: 48 });
-    const rows = first.products.slice();
-    for (let page = 2; rows.length < first.total; page++) {
-      const next = await queryCatalog({ ...scoped, page, size: 48 });
-      if (!next.products.length) break;
-      rows.push(...next.products);
-    }
-    const products = rows.filter(p => matchesPosition(p, parsed.position!));
-    const size = filters.size || 12;
-    const start = (Math.max(1, filters.page || 1) - 1) * size;
-    return { total: products.length, products: products.slice(start, start + size) };
+    return positionedPads(scoped, parsed.position);
   }
   return queryCatalog(filters);
 }
+
+async function positionedPads(scoped: Parameters<typeof searchCatalog>[0], position?: string) {
+  if (!position) return queryCatalog(scoped);
+  const first = await queryCatalog({ ...scoped, page: 1, size: 48 });
+  const rows = first.products.slice();
+  for (let page = 2; rows.length < first.total && page <= Math.ceil(first.total / 48); page++) {
+    const next = await queryCatalog({ ...scoped, page, size: 48 });
+    if (!next.products.length) break;
+    rows.push(...next.products);
+  }
+  const products = rows.filter(p => matchesPosition(p, position));
+  const size = scoped.size || 12;
+  const start = (Math.max(1, scoped.page || 1) - 1) * size;
+  return { total: products.length, products: products.slice(start, start + size) };
+}
+
+export const modelSectionProducts = unstable_cache(
+  async (make: string, model: string, category: string) =>
+    (await queryCatalog({ make, model, category, size: 16 })).products,
+  ["public-model-section-v1"], { revalidate: 120 },
+);
 
 async function queryCatalog(filters: Parameters<typeof searchCatalog>[0]): Promise<{ total: number; products: Product[] }> {
   const carFilter = Boolean(

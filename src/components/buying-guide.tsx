@@ -111,7 +111,12 @@ export async function BuyingGuide({
           </Link>
         </nav>
       )}
-      {guide.slug === "choose-brake-pads" ? (
+      {guide.slug === "calculate-car-service-cost-egypt" ? (
+        <nav className="admin-nav">
+          <Link href={`/${locale}/categories/filters`}>{locale === "ar" ? "أسعار الفلاتر" : "Filter prices"}</Link>
+          <Link href={`/${locale}/categories/oils-fluids`}>{locale === "ar" ? "أسعار الزيوت والسوائل" : "Oil and fluid prices"}</Link>
+        </nav>
+      ) : guide.slug === "choose-brake-pads" ? (
         <FitmentExamples locale={locale} model="astra-j" current={`guides/${guide.slug}`} />
       ) : (
       <section className="stack">

@@ -1,3 +1,4 @@
+import { photoLabel } from "@/lib/discovery";
 import {
   productCardVehicles,
   type CardCarCatalog,
@@ -93,8 +94,7 @@ export async function ProductCard({
     ? "صورة توضيحية عامة؛ صورة المنتج غير متاحة"
     : "Generic placeholder; product photo unavailable";
   const photoAlt = hasRecordedPhoto
-    ? (media?.alt?.[locale]?.trim() ||
-        `${p.name[locale]} · ${p.manufacturer} · ${p.partNumber}`)
+    ? photoLabel(p, locale, media?.alt?.[locale]?.trim(), vehicleRows.length === 1 ? vehicleRows[0].name : undefined)
     : p.demo
       ? locale === "ar"
         ? "رسم توضيحي لمنتج تجريبي"

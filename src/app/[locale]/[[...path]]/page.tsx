@@ -1,3 +1,5 @@
+import { photoLabel, sameModelParts } from "@/lib/discovery";
+import { modelSectionProducts } from "@/lib/db";
 import { FitmentExamples } from "@/components/fitment-examples";
 import { arabicVehicle, egyptCategories } from "@/lib/egypt-search";
 import { orderItemVehicles } from "@/lib/order-item-details";
@@ -563,7 +565,7 @@ export async function generateMetadata({
             description: productCopy.description,
             url: `/${l}/products/${productMeta.slug}`,
             locale: l === "ar" ? "ar_EG" : "en_EG",
-            images: productMedia.map((m) => ({ url: m.url, alt: m.alt[l] })),
+            images: productMedia.map((m) => ({ url: m.url, alt: photoLabel(productMeta, l, m.alt?.[l]) })),
           },
           twitter: {
             card: productMedia.length ? "summary_large_image" : "summary",
@@ -1526,6 +1528,10 @@ export default async function Page({ params, searchParams }: Props) {
             };
           },
         );
+    const chosenModel = vehicleModels.find(m => m.id === (browsingContext?.modelId ?? compatibleCars[0]?.id));
+    const sectionPromise = configured() && chosenModel && !vehicle
+      ? modelSectionProducts(chosenModel.brand, chosenModel.slug, raw.category).catch(() => [])
+      : Promise.resolve([]);
     const activeVehicle =
       vehicle ??
       (browsingContext
@@ -1592,6 +1598,7 @@ export default async function Page({ params, searchParams }: Props) {
     // must not block a product page, while policy/shipping data errors stay visible.
     const [media, areas, policies, relationGroups] =
       (await productDetailsPromise)!;
+    const peers = chosenModel ? sameModelParts(raw, await sectionPromise, chosenModel.id, locale) : [];
     const { together, alternative: curatedAlternatives } = relationGroups;
     const alternatives = (
       curatedAlternatives.length ? curatedAlternatives : products
@@ -1691,7 +1698,10 @@ export default async function Page({ params, searchParams }: Props) {
             <div className="product-gallery">
               <Gallery
                 locale={locale}
-                media={media}
+                media={media.map(m => ({...m, alt: {
+                  ar: photoLabel(p, "ar", m.alt?.ar, locale === "ar" && compatibleCars.length === 1 ? arabicVehicle(compatibleCars[0].name) : undefined),
+                  en: photoLabel(p, "en", m.alt?.en, locale === "en" && compatibleCars.length === 1 ? compatibleCars[0].name : undefined),
+                }}))}
                 category={p.category}
                 demo={p.demo}
                 productLabel={`${p.name[locale]} · ${p.manufacturer} · ${p.partNumber}`}
@@ -1913,6 +1923,11 @@ export default async function Page({ params, searchParams }: Props) {
               {locale === "ar" ? "قطع غيار " : "Parts for "}{car.make} {car.model || car.name}
             </Link>
           ))}
+          {["filters", "oils-fluids"].includes(p.category) && (
+            <Link href={`/${locale}/guides/calculate-car-service-cost-egypt`}>
+              {locale === "ar" ? "احسب تكلفة صيانة عربيتك" : "Estimate your service cost"}
+            </Link>
+          )}
           {relatedGuideSlugsForModels(
             vehicleModels,
             compatibleCars.filter((car) => Boolean(car.href)).map((car) => car.id),
@@ -1936,6 +1951,19 @@ export default async function Page({ params, searchParams }: Props) {
               : "Model links reflect recorded product applications. Verify the part number, model year and engine before ordering."}
           </p>
         </nav>
+        {chosenModel && peers.length > 0 && (
+          <section className="stack">
+            <h2>{locale === "ar" ? "من نفس القسم لموديل " : "More in this category for "}{targetModel(chosenModel.brand, chosenModel.slug)?.name[locale] ?? chosenModel.name[locale]}</h2>
+            <nav className="admin-nav">
+              {peers.map(other => (
+                <Link key={other.id} href={`/${locale}/products/${publicProductSlug(other)}`}>
+                  {publicProduct(other).name[locale]} · <bdi>{other.manufacturer} {/^MOPC-MS-/.test(other.partNumber) ? "" : other.partNumber}</bdi>
+                </Link>
+              ))}
+            </nav>
+            <small>{locale === "ar" ? "راجع سنة الصنع والموتور ورقم كل قطعة قبل الطلب." : "Check the year, engine and reference for each part before ordering."}</small>
+          </section>
+        )}
         {together.length > 0 && (
           <section className="section product-page-animate slide">
             <h2>
