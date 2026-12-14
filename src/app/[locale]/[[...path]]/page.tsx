@@ -1,3 +1,4 @@
+import { FitmentExamples } from "@/components/fitment-examples";
 import { arabicVehicle, egyptCategories } from "@/lib/egypt-search";
 import { orderItemVehicles } from "@/lib/order-item-details";
 import { OrderConfirmation } from "@/components/order-confirmation";
@@ -340,6 +341,7 @@ export async function generateMetadata({
       pageMeta = {
         title: {
           ar: arCategoryCopy?.title ??
+            (brand.slug === "mg" && path[2] === "zs" ? "قطع غيار MG ZS وأسعارها في مصر" : undefined) ??
             (focusedEditorial
               ? `قطع غيار ${nameAr} وأسعارها في مصر`
               : "قطع غيار " + nameAr + " في مصر"),
@@ -1411,6 +1413,13 @@ export default async function Page({ params, searchParams }: Props) {
             <Link href={`/${locale}/request-part`}>{w.request}</Link>
           </div>
         )}
+        {page === 1 && !vehicle && !q.q && !q.year && !q.sort && !q.min && !q.max &&
+          !q.manufacturer && !q.type && !q.vehicle &&
+          ((route === "categories/brakes" && !q.make && !q.model) || route === "brands/opel/astra-j/brakes" ||
+           route === "brands/opel/mokka") && (
+            <FitmentExamples locale={locale} current={route}
+              model={route === "brands/opel/mokka" ? "mokka" : "astra-j"} />
+          )}
         {modelListing && listingModel && listingBrand && (
           <ModelSearchContent
             locale={locale}

@@ -1,3 +1,4 @@
+import { FitmentExamples } from "@/components/fitment-examples";
 import { siteOrigin } from "@/lib/site-url";
 import Link from "next/link";
 import type { Locale } from "@/lib/catalog";
@@ -110,6 +111,9 @@ export async function BuyingGuide({
           </Link>
         </nav>
       )}
+      {guide.slug === "choose-brake-pads" ? (
+        <FitmentExamples locale={locale} model="astra-j" current={`guides/${guide.slug}`} />
+      ) : (
       <section className="stack">
         <h2>
           {locale === "ar"
@@ -158,6 +162,10 @@ export async function BuyingGuide({
           </p>
         )}
       </section>
+      )}
+      {guide.slug === "check-part-compatibility" && (
+        <FitmentExamples locale={locale} model="mokka" current={`guides/${guide.slug}`} />
+      )}
       <nav
         className="stack"
         aria-label={
