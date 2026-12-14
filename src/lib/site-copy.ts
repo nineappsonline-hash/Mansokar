@@ -6,13 +6,13 @@ export const siteCopy = {
     name: "موبِك",
     heading: "قطع غيار سيارات في مصر حسب الماركة والموديل",
     description:
-      "تسوق قطع غيار أوبل وشيفروليه وبيجو وستروين وإم جي في مصر من موبِك. ابحث برقم القطعة أو ماركة وموديل عربيتك، وراجع التوافق والسعر قبل الطلب.",
+      "دور على قطع غيار أوبل وشيفروليه وإم جي MG برقم القطعة أو موديل عربيتك. قارن الأسعار بالجنيه واطلب أونلاين مع الدفع عند الاستلام والشحن لأي مكان في مصر.",
   },
   en: {
     name: "MOPC",
     heading: "Car Spare Parts in Egypt by Make and Model",
     description:
-      "Shop Opel, Chevrolet, Peugeot, Citroën and MG spare parts in Egypt. Search by part number or car model, check compatibility and compare prices.",
+      "Find Opel, Chevrolet and MG parts by model or part number. Compare prices in EGP and order online with cash on delivery across Egypt.",
   },
 } satisfies Record<
   Locale,

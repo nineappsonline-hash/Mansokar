@@ -1,3 +1,4 @@
+import { egyptCategories } from "@/lib/egypt-search";
 import { orderItemVehicles } from "@/lib/order-item-details";
 import { OrderConfirmation } from "@/components/order-confirmation";
 import compactProduct from "@/components/product-page.module.css";
@@ -240,6 +241,14 @@ export async function generateMetadata({
           },
           description: data.seo?.description ?? data.description,
         };
+        const section = egyptCategories[path[1]];
+        if (section && !data.seo?.manual) {
+          const [ar, description, en] = section;
+          pageMeta = {
+            title: { ar: ar + " في مصر", en: en + " in Egypt" },
+            description: { ar: description, en: `Compare prices for ${en.toLowerCase()} in Egypt. Match the part number to your vehicle model, year and engine before ordering.` },
+          };
+        }
       } else {
         categoryHasInventory = false;
       }
@@ -313,7 +322,7 @@ export async function generateMetadata({
         ? modelCategorySearchCopy({
             locale: "ar",
             make: brand.ar,
-            model: model?.name.ar ?? target?.name.ar ?? path[2] ?? "",
+            model: target?.name.ar ?? model?.name.ar ?? path[2] ?? "",
             category: categoryForModel.name.ar,
           })
         : null;
@@ -341,11 +350,13 @@ export async function generateMetadata({
         },
         description: {
           ar: arCategoryCopy?.description ??
-            focusedEditorial?.intro.ar ??
-            "تصفح قطع غيار " + nameAr + " المسجلة في كتالوج MOPC. قارن أرقام القطع والماركات والأسعار المعروضة بالجنيه المصري، وتأكد من سنة الصنع والجيل والموتور والتوافق قبل الطلب.",
+            focusedEditorial?.intro.ar.split(/[.؛]/)[0].concat(".") ??
+            (brand.slug === "mg"
+              ? `قارن أسعار قطع غيار ${nameAr} في مصر. دور برقم القطعة أو موديل MG${model ? " " + model.name.en : ""} وراجع سنة الصنع ونوع الموتور قبل الطلب.`
+              : `قارن أسعار قطع غيار ${nameAr} في مصر بالجنيه. دور برقم القطعة وراجع سنة الصنع ونوع الموتور وماركة القطعة قبل الطلب.`),
           en: enCategoryCopy?.description ??
-            focusedEditorial?.intro.en ??
-            "Browse " + nameEn + " parts listed at MOPC in Egypt. Compare part numbers, makers and displayed EGP prices; verify model year, generation, engine and fitment before ordering.",
+            focusedEditorial?.intro.en.split(". ")[0].replace(/\.?$/, ".") ??
+            "Browse " + nameEn + " spare parts in Egypt. Compare EGP prices and part numbers. Check model year and engine before ordering.",
         },
       };    }
   }
@@ -529,10 +540,11 @@ export async function generateMetadata({
       ? [
           productMeta.name[l],
           productMeta.manufacturer,
-          productMeta.partNumber,
+          ...(/^MOPC-MS-/i.test(productMeta.partNumber) ? [] : [productMeta.partNumber]),
+          ...(l === "ar" ? [`سعر ${productMeta.name.ar} في مصر`] : []),
           ...yearKeywords,
         ]
-      : undefined,
+      : privatePage ? undefined : [pageMeta?.title?.[l] || routeTitles[slug] || identity.heading],
     description: compactMetaDescription(metaDescription),
     title:
       productHeadline

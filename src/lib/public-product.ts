@@ -1,3 +1,4 @@
+import { egyptPartName, arabicVehicle } from "./egypt-search";
 import {
   productCardVehicles,
   type CardCarCatalog,
@@ -77,6 +78,7 @@ export function publicProduct(
   verified = false,
   catalog?: CardCarCatalog,
 ): Product {
+  if (!p.demo && p.name.ar) p = { ...p, name: { ...p.name, ar: egyptPartName(p) } };
   const matches =
     context &&
     (verified ||
@@ -178,11 +180,27 @@ export function publicProduct(
         context,
         Boolean(matches),
       );
-      if (!cars.length) continue;
+      const internal = /^MOPC-MS-/i.test(p.partNumber);
+      const priceAr = productSnippetPrice(p, "ar").replace(/السعر المعروض\s+EGP\s*([0-9,.]+)\.$/, "السعر $1 جنيه.");
+      const refAr = internal ? "" : ` رقم القطعة ${p.partNumber}.`;
+      if (!cars.length) {
+        if (!p.seo?.manual && projected.seo?.title && projected.seo.description) {
+          projected.seo.title[locale] = [name[locale], p.manufacturer, internal ? "" : p.partNumber].filter(Boolean).join(" | ");
+          projected.seo.description[locale] = locale === "ar"
+            ? `${name.ar} من ${p.manufacturer} في مصر.${refAr}${priceAr} راجع المواصفات والتوافق مع موديل عربيتك قبل الطلب.`
+            : `${name.en} by ${p.manufacturer} in Egypt.${internal ? "" : " Part " + p.partNumber + "."}${productSnippetPrice(p, locale)} Check fitment before ordering.`;
+        }
+        continue;
+      }
+      if (locale === "ar") for (const car of cars) car.name = arabicVehicle(car.name);
       const vehicleText = cars
         .map((car) => `${car.name}${car.years ? ` ${car.years}` : ""}`)
         .join(locale === "ar" ? "، " : "; ");
-      const automaticTitle = `${p.name[locale]} ${p.manufacturer} | ${vehicleText} | ${p.partNumber}`;
+      const part = cars.length === 1 && p.name.ar.endsWith(" " + cars[0].name.split(" ").at(-1))
+        ? p.name.ar.slice(0, p.name.ar.lastIndexOf(" ")) : p.name.ar;
+      const automaticTitle = locale === "ar"
+        ? `${part} ${vehicleText} | ${p.manufacturer}${internal ? "" : " | " + p.partNumber}`
+        : `${p.name.en} ${p.manufacturer} | ${vehicleText}${internal ? "" : " | " + p.partNumber}`;
       const manualTitle =
         p.seo?.manual && !context ? p.seo.title?.[locale]?.trim() : undefined;
       const title = manualTitle
@@ -196,7 +214,7 @@ export function publicProduct(
         : automaticTitle;
       const automaticDescription =
         locale === "ar"
-          ? `${p.name.ar} من ماركة ${p.manufacturer} لعربيات ${vehicleText}. رقم القطعة ${p.partNumber}.${productSnippetPrice(p, locale)} راجع رقم القطعة والتوافق قبل الشراء من موبِك في مصر.`
+          ? `${p.name.ar} من ${p.manufacturer}.${refAr}${priceAr} الموديلات في مصر تشمل ${vehicleText}. راجع سنة الصنع والموتور قبل الطلب.`
           : `${p.name.en} by ${p.manufacturer} for ${vehicleText}. Part number ${p.partNumber}.${productSnippetPrice(p, locale)} Check the part number and compatibility before purchasing from MOPC in Egypt.`;
       const manualDescription =
         p.seo?.manual && !context
@@ -214,12 +232,16 @@ export function publicProduct(
       const searchDescription =
         !manualDescription && cars.length === 1
           ? locale === "ar"
-            ? `${p.name.ar} من ${p.manufacturer} لـ${vehicleText}. رقم القطعة ${p.partNumber}.${productSnippetPrice(p, locale)} راجع التوافق قبل الشراء.`
+            ? `${part} ${vehicleText} من ${p.manufacturer}.${refAr}${priceAr} راجع سنة الصنع والموتور قبل الشراء في مصر.`
             : `${p.name.en} by ${p.manufacturer} for ${vehicleText}. Part ${p.partNumber}.${productSnippetPrice(p, locale)} Check compatibility before ordering.`
           : description;
+      const shortAr = `${part} من ${p.manufacturer}.${refAr}${priceAr} ${vehicleText}.`;
+      const compactAr = shortAr.length <= 155 ? shortAr
+        : `${part} من ${p.manufacturer}.${refAr}${priceAr} ${cars[0].name} ${cars[0].years}${cars.length > 1 ? " وموديلات أخرى" : ""}.`;
       projected.seo.description = {
         ...projected.seo.description,
-        [locale]: searchDescription.length <= 155
+        [locale]: locale === "ar" && !manualDescription && searchDescription.length > 155
+          ? compactAr : searchDescription.length <= 155
           ? searchDescription
           : description,
       } as Text;

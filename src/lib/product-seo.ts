@@ -53,6 +53,9 @@ export function productSerpTitle(
   // Keep the first listed vehicle when an automatically generated headline
   // includes multiple car models. The full compatibility data stays visible.
   const titleParts = compact.split("|");
+  if (titleParts.length >= 2 && titleParts[0].includes("،")) {
+    return [titleParts[0].split("،")[0].replace(/ (?:19|20)\d{2}–(?:19|20)\d{2}$/, ""), ...titleParts.slice(1)].join(" | ");
+  }
   if (titleParts.length >= 3) {
     const vehiclePart = titleParts[1];
     if (vehiclePart.includes("،")) {
@@ -108,7 +111,7 @@ export function productStructuredData(
     name: p.name[locale],
     description: p.description[locale],
     sku: p.sku,
-    ...(p.partNumber?.trim() ? { mpn: p.partNumber } : {}),
+    ...(p.partNumber?.trim() && !/^MOPC-MS-/i.test(p.partNumber) ? { mpn: p.partNumber } : {}),
     ...(p.specs?.gtin && validGtin(p.specs.gtin)
       ? { [`gtin${p.specs.gtin.length}`]: p.specs.gtin }
       : {}),

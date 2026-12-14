@@ -1081,3 +1081,16 @@ test("product SEO guides require actual recorded target make model IDs", async (
   assert.ok(source.includes("relatedGuideSlugsForModels("));
   assert.ok(source.includes('compatibleCars.filter((car) => Boolean(car.href))'));
 });
+
+test("Egyptian search copy uses the brake part, localized model and current price", async () => {
+  const { publicProduct } = await import("../src/lib/public-product");
+  const item = publicProduct({ ...p, category: "brakes", name: { ar: "تيل امامي", en: "Front pads" },
+    seo: undefined, specs: { "car_years:mokka": "2018,2019" } }, undefined, false, {
+    brands: [{ slug: "opel", ar: "أوبل", name: "Opel" }],
+    models: [{ id: "mokka", slug: "mokka", brand: "opel", name: { ar: "Mokka", en: "Mokka" } }],
+  });
+  assert.match(item.seo!.title!.ar, /تيل فرامل أمامي أوبل موكا/);
+  assert.match(item.seo!.description!.ar, /125 جنيه/);
+  assert.ok(item.seo!.description!.ar.includes(p.partNumber));
+  assert.ok(item.seo!.description!.ar.includes("2018–2019"));
+});
