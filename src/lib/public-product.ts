@@ -239,12 +239,14 @@ export function publicProduct(
       const shortAr = `${part} من ${p.manufacturer}.${refAr}${priceAr} ${vehicleText}.`;
       const compactAr = shortAr.length <= 155 ? shortAr
         : `${part} من ${p.manufacturer}.${refAr}${priceAr} ${cars[0].name} ${cars[0].years}${cars.length > 1 ? " وموديلات أخرى" : ""}.`;
+      const shortEn = `${p.name.en} by ${p.manufacturer}.${internal ? "" : " Part " + p.partNumber + "."}${productSnippetPrice(p, "en")} ${vehicleText}.`;
+      const compactEn = shortEn.length <= 155 ? shortEn
+        : `${p.name.en} by ${p.manufacturer}.${internal ? "" : " Part " + p.partNumber + "."}${productSnippetPrice(p, "en")} ${cars[0].name}${cars[0].years ? " " + cars[0].years : ""}${cars.length > 1 ? " and other models" : ""}.`;
       projected.seo.description = {
         ...projected.seo.description,
-        [locale]: locale === "ar" && !manualDescription && searchDescription.length > 155
-          ? compactAr : searchDescription.length <= 155
-          ? searchDescription
-          : description,
+        [locale]: !manualDescription && searchDescription.length > 155
+          ? (locale === "ar" ? compactAr : compactEn)
+          : searchDescription,
       } as Text;
     }
   }

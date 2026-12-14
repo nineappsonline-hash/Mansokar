@@ -53,6 +53,9 @@ export function productSerpTitle(
   // Keep the first listed vehicle when an automatically generated headline
   // includes multiple car models. The full compatibility data stays visible.
   const titleParts = compact.split("|");
+  if (titleParts.length >= 2 && titleParts[1].includes("; ")) {
+    return [titleParts[0], titleParts[1].split("; ")[0], ...titleParts.slice(2)].join(" | ");
+  }
   if (titleParts.length >= 2 && titleParts[0].includes("،")) {
     return [titleParts[0].split("،")[0].replace(/ (?:19|20)\d{2}–(?:19|20)\d{2}$/, ""), ...titleParts.slice(1)].join(" | ");
   }
