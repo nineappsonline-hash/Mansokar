@@ -18,7 +18,7 @@ export default defineConfig({
       STORE_LAUNCH_APPROVED: bindings.text("true"),
       SEO_DOMAIN_MIGRATION: bindings.text("true"),
       ALLOW_DEMO_CHECKOUT: bindings.text("false"),
-      COD_ENABLED: bindings.text("false"),
+      COD_ENABLED: bindings.text("true"),
       PAYMENT_MODE: bindings.text("online"),
       MERCHANT_FEED_ENABLED: bindings.text("false"),
     },

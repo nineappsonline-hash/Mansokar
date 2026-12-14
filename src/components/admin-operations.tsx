@@ -10,7 +10,7 @@ const dateLabel = (value: string) =>
   new Date(value).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
 const paymentLabels: Record<string, string> = {
   card: "بطاقة / تقسيط", installments: "تقسيط", instapay: "InstaPay",
-  wallet: "محفظة إلكترونية", cod: "دفع عند الاستلام (قديم)",
+  wallet: "محفظة إلكترونية", cod: "الدفع عند الاستلام",
 };
 const statusLabels: Record<string, string> = {
   pending: "بانتظار المراجعة", verified: "مقبول", rejected: "مرفوض",

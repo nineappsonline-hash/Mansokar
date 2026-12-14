@@ -20,6 +20,7 @@ import {
 } from "@/lib/payments";
 import {
   ArrowRight,
+  Banknote,
   Barcode,
   CreditCard,
   Headphones,
@@ -774,6 +775,44 @@ export function Checkout({
                             {locale === "ar"
                               ? "حوّل المبلغ لرقم المحفظة وبعدها ارفع صورة الإيصال."
                               : "Transfer the amount to the wallet number, then upload a receipt."}
+                          </span>
+                        </span>
+                      </label>
+
+                    </div>
+                  )}
+                  {methods.includes("cod") && (
+                    <div
+                      className={`payment-method-card${method === "cod" ? " selected" : ""}`}
+                    >
+                      <label className="payment-method-choice">
+                        <input
+                          className="payment-radio"
+                          type="radio"
+                          name="method"
+                          value="cod"
+                          required
+                          checked={method === "cod"}
+                          onChange={() => {
+                            setMethod("cod");
+                            window.dispatchEvent(
+                              new CustomEvent("analytics-event", {
+                                detail: { event: "add_payment_info" },
+                              }),
+                            );
+                          }}
+                        />
+                        <span className="payment-method-icon">
+                          <Banknote size={24} aria-hidden="true" />
+                        </span>
+                        <span className="payment-method-info">
+                          <span className="payment-method-title">
+                            {locale === "ar" ? "الدفع عند الاستلام" : "Cash on delivery"}
+                          </span>
+                          <span className="payment-method-sub">
+                            {locale === "ar"
+                              ? "ادفع نقدًا للمندوب عند استلام طلبك."
+                              : "Pay the courier in cash when your order arrives."}
                           </span>
                         </span>
                       </label>
