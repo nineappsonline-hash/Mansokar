@@ -1,4 +1,4 @@
-import { egyptCategories } from "@/lib/egypt-search";
+import { arabicVehicle, egyptCategories } from "@/lib/egypt-search";
 import { orderItemVehicles } from "@/lib/order-item-details";
 import { OrderConfirmation } from "@/components/order-confirmation";
 import compactProduct from "@/components/product-page.module.css";
@@ -1043,7 +1043,7 @@ export default async function Page({ params, searchParams }: Props) {
           )) &&
         (!q.manufacturer || p.manufacturer === q.manufacturer) &&
         (!q.type || p.type === q.type) &&
-        (!q.q ||
+        (Boolean(serverResults) || !q.q ||
           normalize(
             `${p.name.en} ${p.name.ar} ${p.partNumber} ${p.sku}`,
           ).includes(normalize(q.q))) &&
@@ -1492,6 +1492,7 @@ export default async function Page({ params, searchParams }: Props) {
     const showApplications = !vehicle && !browsingContext;
     // Keep verified model links available even when a visitor has selected
     // a car: selection only changes the fitment panel, not crawlable links.
+    const yearsByModel = new Map(readApplications(raw.specs).map(a => [a.model_id, [...new Set(a.years)].sort((a,b) => a-b)]));
     const compatibleCars = productCardVehicles(raw, { brands, models: vehicleModels }, locale).map(
           (car) => {
             const model = vehicleModels.find((m) => m.id === car.id);
@@ -1508,6 +1509,7 @@ export default async function Page({ params, searchParams }: Props) {
                 : undefined;
             return {
               ...car,
+              individualYears: yearsByModel.get(car.id) ?? [],
               make: locale === "ar" ? brand?.ar : brand?.name,
               model: model?.name[locale],
               href: model && brand ? `/${locale}/brands/${brand.slug}/${model.slug}` : undefined,
@@ -1745,6 +1747,18 @@ export default async function Page({ params, searchParams }: Props) {
                                 logo={car.logo}
                                 size="large"
                               />
+                            )}
+                            {car.individualYears.length > 1 && (
+                              <details className={compatibilityStyles.years}>
+                                <summary>{locale === "ar" ? "عرض سنوات الموديل" : "View model years"}</summary>
+                                <div>
+                                  {car.individualYears.map(year => (
+                                    <span key={year}>
+                                      {locale === "ar" ? arabicVehicle(car.name) : car.name} {year}
+                                    </span>
+                                  ))}
+                                </div>
+                              </details>
                             )}
                           </li>
                         ))}

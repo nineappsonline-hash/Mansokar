@@ -1,3 +1,4 @@
+import { yearTerms, vehicleTerms, matchesPosition } from "./year-search";
 import { localizedCatalogItem } from "./egypt-search";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
@@ -466,6 +467,33 @@ export async function searchCatalog(filters: {
   page?: number;
   size?: number;
 }): Promise<{ total: number; products: Product[] }> {
+  const terms = yearTerms(filters.query || "");
+  if (terms) {
+    const parsed = vehicleTerms(terms, await vehicleCatalog());
+    if ((filters.year && filters.year !== parsed.year) ||
+        (filters.make && parsed.make && filters.make !== parsed.make) ||
+        (filters.model && parsed.model && filters.model !== parsed.model))
+      return { total: 0, products: [] };
+    const scoped = { ...filters, query: parsed.query, year: parsed.year,
+      make: parsed.make || filters.make, model: parsed.model || filters.model };
+    if (!parsed.position) return queryCatalog(scoped);
+    // Position is not a database filter. Apply it before counting and paging.
+    const first = await queryCatalog({ ...scoped, page: 1, size: 48 });
+    const rows = first.products.slice();
+    for (let page = 2; rows.length < first.total; page++) {
+      const next = await queryCatalog({ ...scoped, page, size: 48 });
+      if (!next.products.length) break;
+      rows.push(...next.products);
+    }
+    const products = rows.filter(p => matchesPosition(p, parsed.position!));
+    const size = filters.size || 12;
+    const start = (Math.max(1, filters.page || 1) - 1) * size;
+    return { total: products.length, products: products.slice(start, start + size) };
+  }
+  return queryCatalog(filters);
+}
+
+async function queryCatalog(filters: Parameters<typeof searchCatalog>[0]): Promise<{ total: number; products: Product[] }> {
   const carFilter = Boolean(
     filters.make || filters.model || filters.year !== undefined,
   );

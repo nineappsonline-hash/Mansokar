@@ -63,3 +63,29 @@
     margin-top: 12px;
   }
 }
+
+.years {
+  margin-block: 4px 8px;
+  color: #173956;
+  font-size: 13px;
+}
+.years summary {
+  padding: 8px 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.years summary:focus-visible {
+  outline: 2px solid currentColor;
+}
+.years div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 5px;
+}
+.years span {
+  padding: 6px 8px;
+  background: white;
+  border: 1px solid #dce5ed;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}

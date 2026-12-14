@@ -1094,3 +1094,23 @@ test("Egyptian search copy uses the brake part, localized model and current pric
   assert.ok(item.seo!.description!.ar.includes(p.partNumber));
   assert.ok(item.seo!.description!.ar.includes("2018–2019"));
 });
+
+test("year queries separate the part, model, position and Arabic digits", async () => {
+  const { yearTerms, vehicleTerms, matchesPosition } = await import("../src/lib/year-search");
+  const catalog = {
+    brands: [{ slug: "opel", ar: "أوبل", name: "Opel" }],
+    models: [{ id: "j", slug: "astra-j", brand: "opel", name: { ar: "استرا j", en: "Astra J" } }],
+  };
+  for (const q of ["سعر تيل فرامل أوبل أسترا جي ٢٠١٥", "Opel Astra J 2015 brake pads", "تيل فرامل استرا J 2015"]) {
+    const parsed = vehicleTerms(yearTerms(q)!, catalog);
+    assert.deepEqual(parsed, { make: "opel", model: "astra-j", year: 2015, query: "تيل", position: undefined });
+  }
+  assert.equal(vehicleTerms(yearTerms("تيل فرامل 2015")!,catalog).query,"تيل");
+  assert.equal(vehicleTerms(yearTerms("فلتر زيت 2015")!,catalog).query,"فلتر زيت");
+  assert.equal(yearTerms("P2015.1"),undefined);
+  assert.equal(yearTerms("2015"),undefined);
+  assert.equal(yearTerms("2012–2022"),undefined);
+  const pos = vehicleTerms(yearTerms("تيل أمامي 2015")!,catalog).position!;
+  assert.ok(matchesPosition({...p,name:{ar:"تيل امامى",en:"Pads"}},pos));
+  assert.ok(!matchesPosition({...p,name:{ar:"تيل خلفي",en:"Rear"}},pos));
+});
