@@ -1,4 +1,4 @@
-import { egyptPartName } from "./egypt-search";
+import { localizedCatalogItem } from "./egypt-search";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import "server-only";
@@ -135,10 +135,7 @@ export async function catalog(
     .order("created_at", { ascending: false })
     .limit(options.limit ?? 48);
   if (error) throw error;
-  const found = ((data ?? []) as unknown as Product[]).map((p) =>
-    p.name.ar && /^E VAP/i.test(p.name.ar)
-      ? { ...p, name: { ...p.name, ar: egyptPartName(p) } } : p,
-  );
+  const found = ((data ?? []) as unknown as Product[]).map(localizedCatalogItem);
   // Keep explicit-ID lookups working for existing customer carts and order
   // snapshots; hide alias records only from public discovery and listings.
   return options.ids || options.slug ? found

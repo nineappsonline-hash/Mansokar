@@ -1,4 +1,4 @@
-import { egyptPartName, arabicVehicle } from "./egypt-search";
+import { egyptPartName, arabicVehicle, localizedCatalogItem } from "./egypt-search";
 import {
   productCardVehicles,
   type CardCarCatalog,
@@ -78,6 +78,7 @@ export function publicProduct(
   verified = false,
   catalog?: CardCarCatalog,
 ): Product {
+  p = localizedCatalogItem(p);
   if (!p.demo && p.name.ar) p = { ...p, name: { ...p.name, ar: egyptPartName(p) } };
   const matches =
     context &&
@@ -215,7 +216,7 @@ export function publicProduct(
       const automaticDescription =
         locale === "ar"
           ? `${p.name.ar} من ${p.manufacturer}.${refAr}${priceAr} الموديلات في مصر تشمل ${vehicleText}. راجع سنة الصنع والموتور قبل الطلب.`
-          : `${p.name.en} by ${p.manufacturer} for ${vehicleText}. Part number ${p.partNumber}.${productSnippetPrice(p, locale)} Check the part number and compatibility before purchasing from MOPC in Egypt.`;
+          : `${p.name.en} by ${p.manufacturer} for ${vehicleText}.${internal ? "" : " Part number " + p.partNumber + "."}${productSnippetPrice(p, locale)} Check the part number and compatibility before purchasing from MOPC in Egypt.`;
       const manualDescription =
         p.seo?.manual && !context
           ? p.seo.description?.[locale]?.trim()
@@ -233,7 +234,7 @@ export function publicProduct(
         !manualDescription && cars.length === 1
           ? locale === "ar"
             ? `${part} ${vehicleText} من ${p.manufacturer}.${refAr}${priceAr} راجع سنة الصنع والموتور قبل الشراء في مصر.`
-            : `${p.name.en} by ${p.manufacturer} for ${vehicleText}. Part ${p.partNumber}.${productSnippetPrice(p, locale)} Check compatibility before ordering.`
+            : `${p.name.en} by ${p.manufacturer} for ${vehicleText}.${internal ? "" : " Part " + p.partNumber + "."}${productSnippetPrice(p, locale)} Check compatibility before ordering.`
           : description;
       const shortAr = `${part} من ${p.manufacturer}.${refAr}${priceAr} ${vehicleText}.`;
       const compactAr = shortAr.length <= 155 ? shortAr

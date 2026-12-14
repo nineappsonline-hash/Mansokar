@@ -30,3 +30,14 @@ export function arabicVehicle(label: string) {
   return label.replace(/\bMokka\b/i,"موكا").replace(/\bInsignia\b/i,"إنسيجنيا")
     .replace(/استرا j$/i,"أسترا J").replace(/استرا H$/i,"أسترا H");
 }
+
+/** The 4L label and the English record both identify this specific bottle as 5W-30.
+ * Stop applying the display correction if the merchant updates the record. */
+export function localizedCatalogItem(p: Product): Product {
+  if (p.id === "5f30da70-7d2a-4af2-b60d-a414d29ba9df" &&
+      p.name.ar === "زيت موتور 4 لتر 5W40" && p.name.en === "Engin oil 4 Litre 5W30")
+    return { ...p, name: { ar: "زيت موتور 4 لتر 5W30", en: "Engine oil 4 Litre 5W30" } };
+  if (p.name.ar && /^E VAP/i.test(p.name.ar))
+    return { ...p, name: { ...p.name, ar: egyptPartName(p) } };
+  return p;
+}
