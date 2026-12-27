@@ -285,16 +285,33 @@
   }
 }
 
-/* Keep support clear of the product page's mobile purchase bar. */
+
+/* Dock support beside mobile navigation, below the product controls. */
+@media (max-width: 1024px) {
+  .launcher {
+    min-height: 46px;
+    width: 46px;
+    padding: 0;
+    font-size: 0;
+    justify-content: center;
+    gap: 0;
+    background: #142333;
+  }
+  .launcherIcon { background: transparent; }
+}
 @media (max-width: 760px) {
   :global(body:has(.product-detail)) .launcherWrap {
-    bottom: calc(90px + env(safe-area-inset-bottom));
+    bottom: calc(90px + env(safe-area-inset-bottom,0px));
   }
 }
-
-@media(max-width:760px){
- :global(body:has(.mopc-reference-nav)) .launcherWrap {bottom:calc(86px + env(safe-area-inset-bottom,0px));inset-inline-end:12px;}
- :global(body:has(.mopc-reference-nav)) .launcher {min-height:44px;width:44px;padding:0;font-size:0;justify-content:center;gap:0;background:#142333;}
- :global(body:has(.mopc-reference-nav)) .launcherIcon {background:transparent;}
- :global(body:has(.product-detail):has(.mopc-reference-nav)) .launcherWrap {bottom:calc(160px + env(safe-area-inset-bottom,0px));}
+@media (max-width: 700px) {
+  :global(body:has(.mopc-reference-nav)) .launcherWrap {
+    bottom: calc(16px + env(safe-area-inset-bottom,0px));
+    inset-inline-end: max(12px, 50% - 198px);
+    display: flex;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launcher:hover { transform: none; }
+  .overlay,.panel { animation: none; }
 }

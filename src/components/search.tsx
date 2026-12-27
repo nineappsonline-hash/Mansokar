@@ -51,7 +51,7 @@ export function SearchBox({ locale }: { locale: Locale }) {
           id="home-search"
           name="q"
           aria-label={t(locale).search}
-          placeholder={locale === "ar" ? "دور على قطعة" : "Find a part"}
+          placeholder={locale === "ar" ? "ابحث هنا" : "Search"}
           maxLength={100}
           value={query}
           onChange={(e) => {

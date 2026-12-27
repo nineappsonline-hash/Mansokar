@@ -441,3 +441,35 @@
 @media(max-width:760px){
  .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile > span.reference-catalog-category-image {width:80px!important;min-width:80px!important;max-width:80px!important;height:80px!important;min-height:80px!important;max-height:80px!important;}
 }
+
+/* Make room for the first row of products on catalog and offers routes. */
+.mopc-reference-app .mopc-catalog-listing.shell.section {
+  padding-top: 16px;
+}
+.mopc-reference-app .mopc-catalog-listing.shell.section > .breadcrumbs {
+  margin-bottom: 12px;
+}
+.mopc-reference-app .mopc-catalog-listing.shell.section > h1 {
+  margin: 0 0 14px;
+  font-size: clamp(25px, 3vw, 40px) !important;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: #142333;
+  overflow-wrap: anywhere;
+}
+.mopc-reference-app .mopc-catalog-listing.shell.section > .catalog-filter-drawer {
+  margin-block: 10px 4px;
+}
+.mopc-reference-app .mopc-catalog-listing.shell.section > .results-heading {
+  padding-block: 12px;
+  min-height: 0;
+}
+.mopc-reference-app .mopc-catalog-listing.shell.section > .results-heading > * {
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  .mopc-reference-app .mopc-catalog-listing.shell.section > .results-heading {
+    font-size: 12px;
+    gap: 6px;
+  }
+}

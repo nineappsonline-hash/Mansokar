@@ -1178,7 +1178,6 @@ export default async function Page({ params, searchParams }: Props) {
                   ]
           }
         />
-        <span className="eyebrow">PRECISION / SELECTION</span>
         <h1>
           {listingBrand && listingModel
             ? locale === "ar"
