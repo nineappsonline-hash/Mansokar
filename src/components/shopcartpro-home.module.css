@@ -32,15 +32,16 @@
 }
 .page[dir="ltr"] .bannerVisual { transform: scaleX(-1); }
 .bannerCopy { max-width: 54%; color: white; }
-.banner .bannerCopy h1 {
+.page .banner .bannerCopy h1 {
   margin: 0;
-  color: white;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
   font-size: clamp(34px,3.75vw,54px);
   font-weight: 800;
   letter-spacing: normal;
   line-height: 1.3;
 }
-.bannerCopy h1 em { color: #a9d5ff; font-style: normal; }
+.page .bannerCopy h1 em { color: #a9d5ff; -webkit-text-fill-color: #a9d5ff; font-style: normal; }
 .bannerDesc { color: #e2ebf5; margin: 12px 0 22px; font-size: 15px; line-height: 1.75; }
 .heroActions, .primary, .secondary, .productHeading a {
   display: inline-flex;
@@ -77,7 +78,7 @@
 .finderIntro { display: flex; align-items: center; gap: 9px; font-size: 17px; }
 .finderIntro svg { color: var(--blue); }
 .finder { flex: 1; min-width: 0; width: 100%; }
-.finderPanel .finder form {
+.page .finderPanel .finder form:global(.cyan-vehicle-finder) {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr)) auto;
   gap: 10px !important;
@@ -86,7 +87,10 @@
   box-shadow: none;
   margin: 0;
   border: none;
+  border-radius: 0;
 }
+.page .finderPanel .finder form > label:first-child,
+.page .finderPanel .finder form > button { grid-column: auto; }
 .page .finderPanel .finder form > label {
   position: relative;
   display: flex;
@@ -123,7 +127,7 @@
   cursor: pointer;
   opacity: 1;
 }
-.page .finder form select:disabled { color: #647487; cursor: default; }
+.page .finderPanel .finder form select:disabled { opacity: 1; color: #5d7185; -webkit-text-fill-color: #5d7185; cursor: default; }
 .page .finder form label:focus-within { outline: 2px solid var(--blue); }
 .page .finder form select:focus { outline: none; }
 .page .finderPanel .finder form button {
@@ -131,7 +135,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--blue);
+  background: var(--blue) !important;
   border: 0;
   color: white;
   border-radius: 11px;
@@ -139,7 +143,7 @@
   font-size: 14px;
   min-height: 48px;
   padding: 8px 22px;
-  box-shadow: none;
+  box-shadow: none !important;
 }
 .finder button svg { width: 19px; }
 .section, .referencePromos, .help { margin-top: clamp(32px,3.6vw,50px); }
@@ -223,21 +227,22 @@
   .page { width: calc(100% - 28px); padding: 14px 0 36px; }
   .banner { border-radius: 19px; padding: 24px 18px 54px; }
   .bannerCopy { max-width: 100%; }
-  .banner .bannerCopy h1 { font-size: clamp(23px,6.4vw,34px); }
+  .page .banner .bannerCopy h1 { font-size: clamp(23px,6.4vw,34px); }
   .bannerDesc { display: none; }
   .bannerVisual::after { background: linear-gradient(270deg,#0b1d30f5,#0b1d30c9 40%,#0b1d3020 85%),linear-gradient(transparent 45%,#061828a6); }
   .heroActions { gap: 8px; margin-top: 20px; }
   .page .primary,.page .secondary { font-size: 12px; padding: 9px 13px; min-height: 42px; }
   .finderPanel { margin: -34px 8px 0; border-radius: 15px; padding: 14px; }
   .finderIntro { font-size: 16px; }
-  .finderPanel .finder form { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px !important; }
+  .page .finderPanel .finder form:global(.cyan-vehicle-finder) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px !important; }
   .page .finderPanel .finder form select { padding-inline: 10px 26px !important; font-size: 14px !important; }
   .page .finderPanel .finder form > label::after { inset-inline-end: 12px; }
   .page .finderPanel .finder form button { padding: 6px; font-size: 13px; gap: 5px; }
   .heading,.productHeading { margin-bottom: 12px; }
   .heading p { display: none; }
   .productHeading a { font-size: 12px; gap: 4px; }
-  .categories, .brands { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 10px; padding: 5px; margin: -5px; scrollbar-width: thin; }
+  .categories, .brands { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 10px; padding: 5px; margin: -5px; scrollbar-width: none; }
+  .categories::-webkit-scrollbar,.brands::-webkit-scrollbar { height: 0; }
   .categoryCard,.brandCard { flex: none; scroll-snap-align: start; }
   .categoryCard { width: 136px; min-height: 114px; padding: 10px; }
   .brandCard { width: 100px; gap: 6px; font-size: 12px; padding: 12px 8px; }
@@ -252,6 +257,7 @@
 @media (max-width: 360px) {
   .finderPanel { margin-inline: 4px; padding: 10px; }
   .page .finderPanel .finder form button svg { display: none; }
+  .page .finderPanel .finder form button { font-size: 12px; }
   .banner { padding-inline: 12px; }
   .page .primary,.page .secondary { padding-inline: 9px; }
 }
@@ -261,5 +267,5 @@
   .brandCard:hover,.referencePromos a:hover { transform: translateY(-3px); }
   .page .primary:hover { background: #e1efff; }
   .page .secondary:hover { background: #294564; }
-  .page .finderPanel .finder form button:hover { background: #104a89; }
+  .page .finderPanel .finder form button:hover { background: #104a89 !important; }
 }

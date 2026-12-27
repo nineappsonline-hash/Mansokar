@@ -652,6 +652,8 @@
     height: clamp(210px, 62vw, 320px);
   }
   .page.page :global(.gallery-thumbs) { justify-content: center; }
+  .page.page :global(.product-actions) { scroll-margin-block: 84px 160px; }
+  .page.page :global(.breadcrumbs) { margin-bottom: 8px; font-size: 11px; }
   .page.page :global(.purchase-heading) { padding: 14px 0 0; margin-top: 12px; border-top: 1px solid #e5ebf2; }
   :global(.mopc-cyan.mopc-cyan) .page.page :global(.purchase-heading h1) { font-size: 21px; line-height: 1.5; }
   :global(.mopc-cyan.mopc-cyan) .page.page :global(.detail-price .price) { font-size: 25px; }

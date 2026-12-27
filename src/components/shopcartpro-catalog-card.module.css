@@ -190,7 +190,10 @@
   .content .title { font-size: 14px; }
   .identity { font-size: 11px; gap: 4px 7px; }
   .compatibility { font-size: 12px; }
-  .compatibilityMain { gap: 1px 4px; }
+  .compatibilityMain { display: contents; }
+  .compatibility { gap: 2px 4px; }
+  .compatibilityMain > strong { overflow-wrap: anywhere; }
+  .moreModels { min-height: 24px; font-size: 11px; }
   .price { padding-block: 9px; column-gap: 5px; }
   .price strong { font-size: 16px; }
   .price del { font-size: 11px; }
