@@ -48,27 +48,25 @@ export function ShopCartProCatalogCard({
     </div>
     <div className={`${styles.content} scp-native-details`}>
       <div className={styles.identity}>
-        <span>{p.manufacturer}</span>
+        <span dir="auto">{p.manufacturer}</span>
         {(p.type==="oem" || origin) && <span className={styles.type}>{p.type==="oem"?<><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</>:origin}</span>}
       </div>
       <Heading className={styles.title}><Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id}>{p.name[locale]}</Link></Heading>
-      <div className={styles.partNumber}><span>{ar?"رقم القطعة":"Part no."}</span> <bdi dir="ltr">{p.partNumber}</bdi></div>
       {first&&model?<div className={styles.compatibility} aria-label={ar?"توافق القطعة مع السيارات":"Vehicle compatibility"}>
         <span className={styles.compatibilityMain} title={`${brand?(ar?brand.ar:brand.name):model.brand} ${model.name[locale]} ${first.years || (ar?"كل السنوات":"All years")}`}>
           <span>{brand?(ar?brand.ar:brand.name):model.brand}</span>
           <strong>{model.name[locale]}</strong>
           <bdi dir="ltr">{first.years || (ar?"كل السنوات":"All years")}</bdi>
         </span>
-        {rows.length>1&&<Link className={styles.moreModels} href={href}>+{rows.length-1} {ar?"موديلات":"more"}</Link>}
+        {rows.length>1&&<Link className={styles.moreModels} href={href} aria-label={ar?`${rows.length-1} موديلات إضافية`:`${rows.length-1} more models`}><bdi dir="ltr">+{rows.length-1}</bdi></Link>}
       </div>:<p className={styles.note}>{ar?"راجع توافق القطعة قبل الطلب":"Check compatibility before ordering"}</p>}
       <div className={styles.bottom}>
-        <div className={styles.price}>
+        <div className={styles.price} dir="ltr">
           <strong>{money(p.sale??p.price,locale)}</strong>
           {discount>0&&<del>{money(p.price,locale)}</del>}
         </div>
         <div className={styles.actions}>
-          <PurchaseButtons product={{id:p.id,orderable:p.orderable}} locale={locale} label={p.name[locale]} compact vehicle={cartVehicle}/>
-          <PurchaseButtons product={{id:p.id,orderable:p.orderable}} locale={locale} label={p.name[locale]} showAdd={false} vehicle={cartVehicle}/>
+          <PurchaseButtons product={{id:p.id,orderable:p.orderable}} locale={locale} label={p.name[locale]} vehicle={cartVehicle}/>
         </div>
       </div>
     </div>

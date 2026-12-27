@@ -1676,10 +1676,12 @@ export default async function Page({ params, searchParams }: Props) {
                 <span className={compactProduct.brandLabel} dir="auto">
                   {p.manufacturer}
                 </span>
-                <div className={compactProduct.partNumber}>
-                  <span>{locale === "ar" ? "رقم القطعة" : "Part no."}</span>
-                  <CopyPart value={p.partNumber} locale={locale} />
-                </div>
+                {p.partNumber && !/^MOPC-MS-/i.test(p.partNumber) && (
+                  <div className={compactProduct.partNumber}>
+                    <span>{locale === "ar" ? "رقم القطعة" : "Part no."}</span>
+                    <CopyPart value={p.partNumber} locale={locale} />
+                  </div>
+                )}
               </div>
               {p.type === "oem" && <OriginalBadge locale={locale} />}
               {p.type !== "oem" && (
@@ -1720,6 +1722,21 @@ export default async function Page({ params, searchParams }: Props) {
             </div>
           </div>
           <aside className="purchase-panel product-page-animate slide">
+            <div className="detail-price">
+              <span className="price">{money(p.sale ?? p.price, locale)}</span>
+              {p.sale !== null && (
+                <div className="price-meta">
+                  <del>{money(p.price, locale)}</del>
+                  {savings > 0 && (
+                    <span className="price-saving">
+                      {locale === "ar"
+                        ? `وفّر ${savings}%`
+                        : `Save ${savings}%`}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
             <div
               className={`fit-card ${confirmed ? "confirmed" : ""} ${showApplications ? compatibilityStyles.panel : ""}`}
               data-compatibility-result={confirmed ? "confirmed" : "unknown"}
@@ -1784,8 +1801,8 @@ export default async function Page({ params, searchParams }: Props) {
                       </ul>
                       <small>
                         {locale === "ar"
-                          ? "راجع رقم القطعة ومواصفات الموتور قبل الطلب."
-                          : "Check the part number and engine specifications before ordering."}
+                          ? "راجع موديل عربيتك ومواصفات الموتور قبل الطلب."
+                          : "Check your vehicle model and engine specifications before ordering."}
                       </small>
                     </>
                   ) : (
@@ -1807,21 +1824,6 @@ export default async function Page({ params, searchParams }: Props) {
                 />
               ) : (
                 <p>{vehicleForItem(vehicle, locale)}</p>
-              )}
-            </div>
-            <div className="detail-price">
-              <span className="price">{money(p.sale ?? p.price, locale)}</span>
-              {p.sale !== null && (
-                <div className="price-meta">
-                  <del>{money(p.price, locale)}</del>
-                  {savings > 0 && (
-                    <span className="price-saving">
-                      {locale === "ar"
-                        ? `وفّر ${savings}%`
-                        : `Save ${savings}%`}
-                    </span>
-                  )}
-                </div>
               )}
             </div>
             <div className="purchase-actions">

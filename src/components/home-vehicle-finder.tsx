@@ -36,7 +36,7 @@ export function HomeVehicleFinder({
             setYear("");
           }}
         >
-          <option value="">{ar ? "اختار الماركة" : "Choose make"}</option>
+          <option value="">{ar ? "الماركة" : "Make"}</option>
           {brands.map((b) => (
             <option key={b.slug} value={b.slug}>
               {b.label}
@@ -57,7 +57,7 @@ export function HomeVehicleFinder({
             setYear("");
           }}
         >
-          <option value="">{ar ? "اختار الموديل" : "Choose model"}</option>
+          <option value="">{ar ? "الموديل" : "Model"}</option>
           {models
             .filter((m) => m.brand === make)
             .map((m) => (
@@ -76,7 +76,7 @@ export function HomeVehicleFinder({
           value={year}
           onChange={(e) => setYear(e.target.value)}
         >
-          <option value="">{ar ? "اختار سنة الصنع" : "Choose year"}</option>
+          <option value="">{ar ? "السنة" : "Year"}</option>
           {[...new Set(years)]
             .sort((a, b) => b - a)
             .map((y) => (

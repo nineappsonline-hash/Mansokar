@@ -79,7 +79,7 @@
   border-radius: 7px;
 }
 .page.page :global(.gallery-thumbs button[aria-pressed="true"]) {
-  border-color: #766143;
+  border-color: #18598f;
 }
 :global(.mopc-cyan.mopc-cyan) .page.page :global(.purchase-panel) {
   padding: 0;
@@ -99,7 +99,7 @@
 }
 .page.page :global(.purchase-heading > .eyebrow) {
   display: inline-block;
-  color: #766143;
+  color: #18598f;
   font-size: 11px;
   margin: 0 0 8px;
   letter-spacing: 0;
@@ -110,7 +110,7 @@
   font-size: clamp(23px, 2.2vw, 31px);
   line-height: 1.6;
   font-weight: 650;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   overflow-wrap: anywhere;
 }
 .page.page :global(.purchase-heading .badges) {
@@ -445,7 +445,7 @@
   }
 }
 
-/* A title-first reading order on mobile, with a shared gallery on desktop. */
+/* One gallery and one purchase panel across breakpoints. */
 :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-layout) {
   grid-template-areas: "media heading" "media purchase";
   grid-template-rows: auto 1fr;
@@ -463,7 +463,7 @@
 }
 @media (max-width: 760px) {
   :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-layout) {
-    grid-template-areas: "heading" "media" "purchase";
+    grid-template-areas: "media" "heading" "purchase";
     grid-template-rows: auto;
     gap: 18px;
   }
@@ -488,28 +488,33 @@
   margin-bottom: 14px;
 }
 :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-layout) {
-  padding: 20px;
-  column-gap: 28px;
-  border-radius: 12px;
+  padding: clamp(20px, 3vw, 40px);
+  column-gap: clamp(28px, 4vw, 60px);
+  border-radius: 22px;
+  box-shadow: 0 12px 42px -28px #12376544;
 }
 .page.page :global(.purchase-heading) {
-  padding-bottom: 10px;
+  padding-bottom: 0;
+  border: 0;
 }
 .page.page :global(.purchase-heading > .eyebrow) {
   margin-bottom: 4px;
 }
 :global(.mopc-cyan.mopc-cyan) .page.page :global(.purchase-heading h1) {
-  font-size: clamp(22px, 2vw, 28px);
+  font-size: clamp(23px, 2.2vw, 32px);
+  font-weight: 750;
   margin-bottom: 10px;
   line-height: 1.45;
 }
 :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-art.large) {
-  height: 380px;
+  height: clamp(330px, 35vw, 460px);
   padding: 0;
 }
 :global(.mopc-cyan.mopc-cyan) .page.page :global(.purchase-panel .fit-card) {
-  margin: 10px 0;
-  padding: 10px;
+  margin: 12px 0 18px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f5f8fc;
 }
 .page.page :global(.fit-card h2) {
   margin-bottom: 6px;
@@ -523,14 +528,16 @@
 }
 .page.page :global(.fit-card small) {
   margin-top: 6px;
-  font-size: 10px;
+  font-size: 12px;
 }
 :global(.mopc-cyan.mopc-cyan) .page.page :global(.detail-price) {
-  margin-top: 10px;
-  padding-bottom: 10px;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
 }
 :global(.mopc-cyan.mopc-cyan) .page.page :global(.detail-price .price) {
-  font-size: 28px;
+  font-size: 29px;
+  font-variant-numeric: tabular-nums;
 }
 .page.page :global(.purchase-actions) {
   margin-top: 10px;
@@ -618,21 +625,35 @@
   }
 }
 
-/* Reference mobile product detail: image-first, rounded purchase surface. */
-@media(max-width:700px) {
- :global(.mopc-cyan.mopc-cyan) .page.page:global(.product-detail) { padding-block:12px 24px; color:#142333; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-layout) { grid-template-areas:"media" "heading" "purchase"; gap:0; padding:0; border:0; border-radius:24px; overflow:hidden; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-art.large) { height:clamp(250px,78vw,360px); border-radius:24px; background:#fff; }
- .page.page :global(.gallery-thumbs) { justify-content:center; padding:8px 10px 16px; }
- .page.page :global(.gallery-thumbs button[aria-pressed="true"]) { border:2px solid #7891ae; }
- .page.page :global(.purchase-heading) { padding:18px 16px 10px; border-top:1px solid #edf2ec; border-bottom:0; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.purchase-heading h1) { color:#142333; font-size:21px; line-height:1.5; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.purchase-panel) { padding:0 16px 20px; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.purchase-panel .fit-card) { background:#f3f6f9; border:1px solid #e0e6eb; border-radius:16px; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.detail-price .price) { color:#142333; font-size:30px; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-actions .button) { border-radius:999px; min-height:48px; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-add-to-cart) { background:#dce7f1 !important; color:#142333 !important; border-color:#dce7f1 !important; }
- :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-buy-now) { background:#142333 !important; color:white !important; }
- .page.page :global(.mobile-buy-bar .button) { background:#dce7f1 !important; color:#142333 !important; border:0; border-radius:999px; }
- .disclosure { border-radius:16px; }
+/* Match the primary and secondary actions on catalog cards. */
+:global(.mopc-cyan.mopc-cyan) .page.page :global(.product-actions .button) {
+  border-radius: 12px !important;
+  min-height: 48px;
+}
+:global(.mopc-cyan.mopc-cyan) .page.page :global(.product-add-to-cart) {
+  background: #e9f2fc !important;
+  color: #134e8a !important;
+  border-color: #e9f2fc !important;
+}
+:global(.mopc-cyan.mopc-cyan) .page.page :global(.product-buy-now),
+.page.page :global(.mobile-buy-bar .button) {
+  background: #142333 !important;
+  color: white !important;
+  border-color: #142333 !important;
+}
+.page.page :global(.product-layout :focus-visible) { outline: 3px solid #4387cd; outline-offset: 2px; }
+@media (max-width: 760px) {
+  :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-layout) {
+    gap: 0;
+    padding: 14px;
+    border-radius: 18px;
+  }
+  :global(.mopc-cyan.mopc-cyan) .page.page :global(.product-art.large) {
+    height: clamp(210px, 62vw, 320px);
+  }
+  .page.page :global(.gallery-thumbs) { justify-content: center; }
+  .page.page :global(.purchase-heading) { padding: 14px 0 0; margin-top: 12px; border-top: 1px solid #e5ebf2; }
+  :global(.mopc-cyan.mopc-cyan) .page.page :global(.purchase-heading h1) { font-size: 21px; line-height: 1.5; }
+  :global(.mopc-cyan.mopc-cyan) .page.page :global(.detail-price .price) { font-size: 25px; }
+  .disclosure { border-radius: 14px; }
 }

@@ -47,21 +47,21 @@ export function ShopCartProHome({
 
   return <div className={styles.page+" reference-home-layout"} dir={ar ? "rtl" : "ltr"}>
     {/* The original template's gradient banner, adapted with real car imagery and truthful MOPC copy. */}
-    <section className={styles.banner+" mopc-new-hero"} aria-label={ar?"قطع غيار السيارات":"Car spare parts"}>
+    <section className={styles.banner+" mopc-new-hero"} aria-label={ar?"ابحث عن قطع غيار عربيتك":"Find car spare parts"}>
       <div className={styles.bannerCopy}>
-        <h1>{ar?"القطعة المناسبة لعربيتك":"Find the right part"}<br/><em>{ar?"في مكان واحد.":"All in one place."}</em></h1>
-        <p className={styles.bannerDesc}>{ar?"تسوق قطع غيار شيفروليه وأوبل وبيجو وMG حسب موديل عربيتك وسنة الصنع.":"Shop Chevrolet, Opel, Peugeot and MG parts by model and year."}</p>
+        <h1>{ar?"قطع غيار":"The right parts"}<br/><em>{ar?"تناسب عربيتك":"for your car"}</em></h1>
+        <p className={styles.bannerDesc}>{ar?"اختار الماركة والموديل والسنة وشوف القطع المناسبة.":"Choose your make, model and year to see matching parts."}</p>
         <div className={styles.heroActions}>
           <Link className={styles.primary} href={`/${locale}/catalog`}>{ar?"تسوق قطع الغيار":"Shop parts"}<ArrowUpRight size={17}/></Link>
           <Link className={styles.secondary} href={`/${locale}/offers`}>{ar?"شوف العروض":"View offers"}</Link>
         </div>
       </div>
       <div className={styles.bannerVisual} aria-hidden="true">
-        <Image src="/images/cyan/hero-blue.webp" alt="" width={780} height={540} priority sizes="(max-width:760px) 100vw, 1320px" className={styles.heroImage}/>
+        <Image src="/images/cyan/hero-blue.webp" alt="" width={1920} height={819} priority sizes="(max-width:760px) 100vw, 1320px" className={styles.heroImage}/>
       </div>
     </section>
     <section className={styles.finderPanel+" reference-desktop-finder"} aria-label={ar ? "البحث حسب العربية" : "Find by vehicle"}>
-      <div className={styles.finderIntro}><CarFront size={24}/><div><strong>{ar ? "اختار عربيتك" : "Find your fit"}</strong><p>{ar ? "حدد الماركة والموديل وسنة الصنع" : "Select make, model and year"}</p></div></div>
+      <div className={styles.finderIntro}><CarFront size={23} aria-hidden="true"/><strong>{ar ? "اختار عربيتك" : "Find your fit"}</strong></div>
       <div className={styles.finder}>
         <HomeVehicleFinder locale={locale}
           brands={brands.map(b => ({slug:b.slug,label:ar?b.ar:b.name}))}
@@ -71,7 +71,7 @@ export function ShopCartProHome({
 
     <section className={styles.section+" reference-category-strip"} id="categories">
       <SectionHeading title={headings.categories} description={headings.categoriesDetail}/>
-      <div className={styles.categoryPanel+" reference-desktop-category-panel"}>
+      <div className="reference-desktop-category-panel">
         <div className={styles.categories+" reference-desktop-category-grid"}>
           {categories.filter(c=>!["parts","spare-parts"].includes(c.slug)).slice(0,12).map(cat=>
             <Link className={styles.categoryCard+" reference-desktop-category-tile"} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
@@ -79,7 +79,6 @@ export function ShopCartProHome({
                 ? <img src={cat.image} alt="" loading="lazy" decoding="async"/>
                 : <CarFront aria-hidden="true" size={42}/>}</span>
               <strong>{cat.name[locale]}</strong>
-              <span className={styles.explore}>{ar ? "تصفح القسم" : "Explore"} <ArrowUpRight size={15}/></span>
             </Link>)}
         </div>
       </div>
@@ -92,11 +91,11 @@ export function ShopCartProHome({
 
     <div className={styles.referencePromos}>
       <Link href={`/${locale}/offers`}><Zap size={24}/><strong>{ar?"عروض قطع الغيار":"Parts offers"}</strong><small>{ar?"شوف الخصومات":"Explore discounts"}</small></Link>
-      <Link href={`/${locale}/request-part`}><CarFront size={24}/><strong>{ar?"القطعة اللي محتاجها":"Find your part"}</strong><small>{ar?"اطلب مساعدة":"Ask for help"}</small></Link>
+      <Link href={`/${locale}/request-part`}><CarFront size={24}/><strong>{ar?"مش لاقي قطعة؟":"Find your part"}</strong><small>{ar?"اطلب مساعدة":"Ask for help"}</small></Link>
     </div>
     <section className={styles.section} id="brands">
       <SectionHeading title={headings.brands} description={headings.brandsDetail}/>
-      <div className={styles.brandPanel}><div className={styles.brands}>
+      <div><div className={styles.brands}>
         {orderedBrands.map(b=><Link className={styles.brandCard} key={b.slug} href={`/${locale}/brands/${b.slug}`} prefetch={false}>
           {(["chevrolet","opel","peugeot","mg","citroen"].includes(b.slug)) ?
             <Image
@@ -112,7 +111,7 @@ export function ShopCartProHome({
     </section>
 
     <Suspense fallback={<div className={styles.loading} aria-busy="true"/>}>
-      <ProductSection locale={locale} title={ar ? "المنتجات اللي عليها خصومات" : "Special Offers"}
+      <ProductSection locale={locale} title={ar ? "عروض قطع الغيار" : "Special Offers"}
         description={ar ? "خصومات فعلية على قطع غيار مختارة" : "Real discounts on selected parts"}
         products={offers.filter(p=>p.status==="published" && p.orderable && !p.demo && p.sale!==null && p.sale<p.price).slice(0,8)}
         vehicle={vehicle} fitments={fitments} carCatalog={{brands,models}} offers/>
@@ -134,8 +133,8 @@ export function ShopCartProHome({
     </section>
 
     <section className={styles.help}>
-      <div><span>{ar ? "محتاج مساعدة؟" : "Need some help?"}</span>
-      <h2>{ar ? "مش لاقي القطعة اللي محتاجها؟" : "Can't find the part you need?"}</h2>
+      <div>
+      <h2>{ar ? "مش لاقي مش لاقي قطعة؟؟" : "Can't find the part you need?"}</h2>
       <p>{ar ? "ابعت بيانات العربية والقطعة، ونساعدك تختار." : "Share your car and part details, and we'll help you find it."}</p></div>
       <Link href={`/${locale}/request-part`} className={styles.primary}>{ar?"اطلب مساعدة":"Ask For Help"} <ArrowUpRight size={18}/></Link>
     </section>
@@ -160,7 +159,12 @@ async function ProductSection({locale,title,description,products,vehicle,fitment
   // One batch for the entire row: no per-card image or fitment requests.
   const media=await firstProductImages(products.map(p=>p.id)).catch(()=>({} as Awaited<ReturnType<typeof firstProductImages>>));
   return <section className={styles.section+" reference-product-section"}>
-    <SectionHeading title={title} description={description}/>
+    <div className={styles.productHeading}>
+      <SectionHeading title={title} description={description}/>
+      <Link href={offers?`/${locale}/offers`:`/${locale}/catalog`}>
+        {ar?"عرض الكل":"View all"} <ArrowUpRight size={16}/>
+      </Link>
+    </div>
     <div className={listingStyles.grid+" reference-home-products"}>
       {products.map(p=><ShopCartProCatalogCard
         key={p.id}
@@ -172,11 +176,6 @@ async function ProductSection({locale,title,description,products,vehicle,fitment
         carCatalog={carCatalog}
         headingLevel={3}
       />)}
-    </div>
-    <div className={styles.viewAll}>
-      <Link href={offers?`/${locale}/offers`:`/${locale}/catalog`}>
-        {ar?"عرض كل المنتجات":"Browse All Products"} <ArrowUpRight size={17}/>
-      </Link>
     </div>
   </section>;
 }
