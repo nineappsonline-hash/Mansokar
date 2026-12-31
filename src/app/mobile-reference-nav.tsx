@@ -5,7 +5,7 @@ import { Home, ShoppingBag, Heart, UserRound } from "lucide-react";
 export default function MobileReferenceNav() {
  const pathname = usePathname() || "";
  const locale = pathname.split("/")[1];
- if (!["ar","en"].includes(locale) || /^\/(ar|en)\/(checkout|order)(\/|$)/.test(pathname)) return null;
+ if (!["ar","en"].includes(locale) || /^\/(ar|en)\/(checkout|order|products)(\/|$)/.test(pathname)) return null;
  const ar = locale === "ar";
  const items = [
   { path: "", label: ar ? "الرئيسية" : "Home", Icon: Home },
