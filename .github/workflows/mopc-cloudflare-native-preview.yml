@@ -52,8 +52,8 @@ jobs:
         run: |
           set -euo pipefail
           base=https://mopc-native-app-preview.zaitandfilter.workers.dev
-          curl -fsS --retry 3 --max-time 60 "$base/api/health?ready=1" | jq -e '.status=="ready"'
-          curl -fsSL --retry 3 --max-time 60 "$base/ar" -o "$RUNNER_TEMP/native-home.html"
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 2 --max-time 60 "$base/api/health?ready=1" | jq -e '.status=="ready"'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 --max-time 60 "$base/ar" -o "$RUNNER_TEMP/native-home.html"
           grep -q 'MOPC' "$RUNNER_TEMP/native-home.html"
           curl -fsSL --max-time 60 "$base/ar/catalog?make=opel&model=astra-j&year=2016" -o "$RUNNER_TEMP/native-catalog.html"
           grep -q 'product-media' "$RUNNER_TEMP/native-catalog.html"
