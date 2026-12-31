@@ -84,7 +84,7 @@
   background: #fff0ea;
   color: #a32c0b;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 500;
   line-height: 1.5;
 }
 .demo { position: absolute; bottom: 6px; left: 6px; background: #edf3fa; font-size: 11px; padding: 4px; }
@@ -104,7 +104,7 @@
   gap: 5px 9px;
   font-size: 12px;
   line-height: 1.55;
-  font-weight: 650;
+  font-weight: 500;
   color: #52677c;
   overflow-wrap: anywhere;
 }
@@ -112,7 +112,7 @@
 .content .title {
   margin: 0;
   font-size: 17px;
-  font-weight: 750;
+  font-weight: 500;
   line-height: 1.55;
   overflow-wrap: anywhere;
   text-align: start;
@@ -128,7 +128,7 @@
   color: #485e74;
 }
 .compatibilityMain { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 1px 5px; min-width: 0; overflow-wrap: anywhere; }
-.compatibilityMain > span { font-size: inherit; font-weight: 550; }
+.compatibilityMain > span { font-size: inherit; font-weight: 500; }
 .compatibilityMain > strong { font-size: inherit; font-weight: 700; color: #263e56; }
 .compatibilityMain > bdi { font-size: inherit; font-variant-numeric: tabular-nums; }
 .moreModels { display: grid; place-items: center; min-width: 30px; min-height: 26px; padding-inline: 5px; font-size: 12px; color: #135798; background: #ebf4ff; border-radius: 8px; }
@@ -145,7 +145,7 @@
   line-height: 1.35;
 }
 .card:dir(rtl) .price { flex-direction: row-reverse; }
-.price strong { font-size: 20px; font-weight: 800; color: #142333; }
+.price strong { font-size: 20px; font-weight: 700; color: #142333; }
 .price del { font-size: 12px; color: #69778a; }
 .actions :global(.purchase-controls) { width: 100%; min-width: 0; }
 .card .actions :global(.purchase-buttons) {

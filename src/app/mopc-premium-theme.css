@@ -18,8 +18,8 @@
   --border: #e6e9ed;
 }
 html { scroll-padding-top: 96px; }
- .mopc-cyan { font-family: "Alexandria", Tahoma, sans-serif; background: var(--mopc-ivory); color: var(--mopc-ink); }
-.mopc-cyan[dir="rtl"], .mopc-cyan[lang="ar"] { font-family: "Alexandria", Tahoma, sans-serif; }
+ .mopc-cyan { font-family: var(--font-arabic); background: var(--mopc-ivory); color: var(--mopc-ink); }
+.mopc-cyan[dir="rtl"], .mopc-cyan[lang="ar"] { font-family: var(--font-arabic); }
 .mopc-cyan :focus-visible { outline-color: var(--mopc-champagne); }
 .mopc-cyan a:hover { color: var(--mopc-midnight-hover); }
 /* Navigation keeps strong contrast against its dark background. */
@@ -493,7 +493,7 @@ html { scroll-padding-top: 96px; }
   color: #142333;
   border-radius: 10px;
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   list-style: none;
@@ -762,7 +762,7 @@ html { scroll-padding-top: 96px; }
   }
   .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="title"] {
     font-size: clamp(16px, 1.3vw, 21px) !important;
-    font-weight: 800 !important;
+    font-weight: 500 !important;
     line-height: 1.45 !important;
     margin: 0 !important;
   }
@@ -799,7 +799,7 @@ html { scroll-padding-top: 96px; }
     height: 41px !important;
     min-height: 41px !important;
     font-size: 13px !important;
-    font-weight: 750 !important;
+    font-weight: 600 !important;
     background: #142333 !important;
     color: white !important;
   }
@@ -946,7 +946,7 @@ html { scroll-padding-top: 96px; }
   background: #142333;
   color: #fff;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
   cursor: pointer;
   list-style: none;
@@ -1055,7 +1055,7 @@ html { scroll-padding-top: 96px; }
   }
   .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="title"] {
     font-size: clamp(11px, 3.1vw, 15px) !important;
-    font-weight: 800 !important;
+    font-weight: 500 !important;
     line-height: 1.4 !important;
     overflow: hidden;
     display: -webkit-box;
@@ -1343,14 +1343,14 @@ html { scroll-padding-top: 96px; }
 }
 .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > strong {
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   line-height: 1.4;
   color: #142333;
   letter-spacing: 0;
 }
 .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > :is(span, [class*="original"]) {
   font-size: 13px !important;
-  font-weight: 750 !important;
+  font-weight: 600 !important;
   line-height: 1.3;
 }
 .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > [class*="original"] {
@@ -1402,7 +1402,7 @@ html { scroll-padding-top: 96px; }
 }
 .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > strong {
   font-size: 14px !important;
-  font-weight: 750 !important;
+  font-weight: 600 !important;
 }
 .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .premium-product-card [class*="identity"] > :is(span, [class*="original"]) {
   font-size: 11px !important;
@@ -1490,7 +1490,7 @@ html { scroll-padding-top: 96px; }
   background: linear-gradient(90deg, transparent, rgba(9, 25, 41, .45));
   font-size: 14px;
   line-height: 1.55;
-  font-weight: 800;
+  font-weight: 700;
 }
 .mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-category-arrow {
   display: inline-flex;
@@ -1580,7 +1580,7 @@ html { scroll-padding-top: 96px; }
 }
 .reference-cart-counter button { display:grid; place-items:center; min-width:0; width:100%; height:44px; border:0; background:transparent; color:#142333; cursor:pointer; }
 .reference-cart-counter button:disabled { opacity:.4; cursor:default; }
-.reference-cart-counter output { text-align:center; font-weight:800; font-variant-numeric:tabular-nums; }
+.reference-cart-counter output { text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
 .reference-cart-counter button:focus-visible { outline:2px solid #142333; outline-offset:-4px; border-radius:50%; }
 @media(prefers-reduced-motion:no-preference) {
  .reference-cart-counter { animation:mopc-counter-in .26s cubic-bezier(.2,.8,.2,1) both; }

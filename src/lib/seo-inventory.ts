@@ -128,6 +128,18 @@ export function collectSearchPages(input: {
   }
   const pages: SearchPage[] = [
     { path: "", title: { ar: "الرئيسية", en: "Home" }, kind: "main" },
+    ...(publishedProducts.length ? [{
+      path: "/catalog",
+      title: { ar: "كتالوج قطع غيار السيارات", en: "Car spare parts catalog" },
+      kind: "main" as const,
+    }] : []),
+    { path: "/about", title: { ar: "عن موبِك", en: "About MOPC" }, kind: "main" },
+    { path: "/request-part", title: { ar: "اطلب قطعة غيار", en: "Request a spare part" }, kind: "main" },
+    ...(publishedProducts.some((p) => p.sale !== null) ? [{
+      path: "/offers",
+      title: { ar: "عروض قطع الغيار", en: "Parts offers" },
+      kind: "main" as const,
+    }] : []),
     {
       path: "/site-map",
       title: { ar: "خريطة الموقع", en: "Site map" },

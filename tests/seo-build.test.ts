@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canonicalPage, categoryLandingIndexable } from "../src/lib/seo-policy";
+import { canonicalPage, categoryLandingIndexable, listingPageValid } from "../src/lib/seo-policy";
 import { sitemapPublished } from "../src/lib/sitemap-visibility";
 import { knownBrandRoute } from "../src/lib/seo-brand-route";
 import { rootLocaleRedirect, legacyVehicleModelRedirect } from "../src/lib/site-url";
@@ -35,6 +35,21 @@ test("canonical pagination on make/model/category URLs retains page number but e
   assert.equal(canonicalPage("/en/brands/opel/astra-j/filters", { page: "3", utm_source: "ad" }), "/en/brands/opel/astra-j/filters?page=3");
   assert.equal(canonicalPage("/ar/brands/opel/astra-j/filters", { page: "2", year: "2019" }), "/ar/brands/opel/astra-j/filters");
   assert.equal(canonicalPage("/ar/brands/opel/astra-j/filters", { page: "1" }), "/ar/brands/opel/astra-j/filters");
+});
+
+test("catalog and category pagination is self canonical, but invalid pages and facets are excluded", () => {
+  for (const route of ["/ar/catalog", "/en/categories/brakes"]) {
+    assert.equal(canonicalPage(route, { page: "2" }), route + "?page=2");
+    assert.equal(canonicalPage(route, { page: "1" }), route);
+    assert.equal(canonicalPage(route, { page: "2", sort: "price-asc" }), route);
+    assert.equal(canonicalPage(route, { page: "999999" }), route);
+  }
+  assert.equal(listingPageValid("2", 13), true);
+  assert.equal(listingPageValid("2", 12), false);
+  for (const bad of ["0", "-1", "2.5", "02", "1e1", "999999"]) {
+    assert.equal(listingPageValid(bad, 1000), false);
+  }
+  assert.equal(listingPageValid(undefined, 0), true);
 });
 
 test("HTML sitemap differentiates repeated part names with their maker and part number", () => {
@@ -453,6 +468,9 @@ test("catalog sitemap indexes eligible inventory and photos without leaking draf
       { id: "img-c1", product_id: "c", path: "/private/draft.webp" },
     ],
   });
+  assert.ok(pages.some((p) => p.path === "/catalog"));
+  assert.ok(pages.some((p) => p.path === "/about"));
+  assert.ok(pages.some((p) => p.path === "/request-part"));
   assert.ok(pages.some((p) => p.path === "/categories/filters"));
   assert.ok(!pages.some((p) => p.path === "/categories/brakes"));
   assert.ok(pages.some((p) => p.path === "/products/filter-a"));
@@ -1108,13 +1126,14 @@ test("measured mobile image and font bottlenecks are addressed without modifying
   assert.ok(logo.includes("unoptimized={!original}"));
   assert.ok(!logo.includes("width={2172}"));
   assert.ok(!css.includes('fonts.googleapis.com/css2?family=Almarai'));
-  for (const subset of ['arabic', 'latin']) {
-    const file = `alexandria-${subset}-variable.woff2`;
-    assert.ok(css.includes(`src: url(/fonts/${file})`));
-    assert.equal(readFileSync(`public/fonts/${file}`).subarray(0, 4).toString(), 'wOF2');
+  for (const weight of ['regular', 'medium', 'bold']) {
+    for (const file of [`tajawal-${weight}.woff2`, `tajawal-latin-${weight}.woff2`]) {
+      assert.ok(css.includes(`src: url(/fonts/${file})`));
+      assert.equal(readFileSync(`public/fonts/${file}`).subarray(0, 4).toString(), 'wOF2');
+    }
   }
   assert.ok(css.includes('font-display: swap;'));
-  assert.ok(css.includes('--font-arabic: "Alexandria"'));
+  assert.ok(css.includes('--font-arabic: Tajawal'));
 });
 
 test("model year expansion does not require motion/react in client bundle", () => {
@@ -1588,12 +1607,11 @@ test("phase 9 monitors live crawl, canonical, sitemap and Product Offers without
 test("phase 9 HTML sitemap exposes every product page directly and guides in the footer", () => {
   const htmlMap = readFileSync("src/components/site-map.tsx", "utf8");
   const footer = readFileSync("src/components/shopcartpro-footer.tsx", "utf8");
-  const policy = readFileSync("src/lib/seo-policy.ts", "utf8");
   assert.ok(htmlMap.includes("Array.from({ length: count }"));
   assert.ok(htmlMap.includes('aria-current={number === current ? "page" : undefined}'));
   assert.ok(htmlMap.includes("site-map?page="));
   assert.ok(footer.includes('`/${locale}/guides`'));
-  assert.ok(policy.includes('(?:ar|en)\\/site-map$'));
+  assert.equal(canonicalPage("/ar/site-map", { page: "2" }), "/ar/site-map?page=2");
 });
 
 test("Googlebot sitemap fetches use bounded shared edge caching without blocking fresh updates", () => {

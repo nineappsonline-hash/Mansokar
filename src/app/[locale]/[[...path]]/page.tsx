@@ -14,6 +14,7 @@ import { modelBuyingEditorial } from "@/lib/model-buying-editorial";
 import {
   canonicalPage,
   categoryLandingIndexable,
+  listingPageValid,
   eligibleProduct,
   translatedProduct,
 } from "@/lib/seo-policy";
@@ -141,7 +142,6 @@ export async function generateMetadata({
     );
   const privatePage =
     accountPage ||
-    slug === "catalog" ||
     Object.keys(filters).some((k) =>
       [
         "q",
@@ -214,6 +214,8 @@ export async function generateMetadata({
     productMeta && !productMeta.demo
       ? await productImages(productMeta.id).catch(() => [])
       : [];
+  let catalogHasInventory = true;
+  let validListingPage = true;
   let modelHasInventory = true;
   let duplicateModelCategoryLanding = false;
   let categoryHasInventory = true;
@@ -225,7 +227,11 @@ export async function generateMetadata({
     description?: Record<string, string>;
   } | null = null;
   if (configured() && !productMeta) {
-    if (path[0] === "categories" && path[1]) {
+    if (slug === "catalog" && !privatePage) {
+      const catalogResult = await searchCatalog({ size: 1 });
+      catalogHasInventory = catalogResult.total > 0;
+      validListingPage = listingPageValid(filters.page, catalogResult.total);
+    } else if (path[0] === "categories" && path[1]) {
       const { data } = await service()
         .from("categories")
         .select("name,description,seo")
@@ -234,6 +240,7 @@ export async function generateMetadata({
       if (data) {
         const categoryResult = await searchCatalog({ category: path[1], size: 1 });
         categoryHasInventory = categoryResult.total > 0;
+        validListingPage = listingPageValid(filters.page, categoryResult.total);
         categoryPageLocales = (["ar", "en"] as const).filter((lang) =>
           categoryLandingIndexable(categoryResult.total, data.name, lang),
         );
@@ -308,6 +315,7 @@ export async function generateMetadata({
             : selectedSearch,
         ]);
         modelHasInventory = selected.total > 0;
+        validListingPage = listingPageValid(filters.page, selected.total);
         if (categoryForModel && modelHasInventory) {
           // If selecting a category does not narrow the inventory, the
           // parent model landing is the preferred search page.
@@ -447,6 +455,14 @@ export async function generateMetadata({
       },
     };
   }
+  if (!pageMeta && slug === "catalog")
+    pageMeta = {
+      title: { ar: "كتالوج قطع غيار السيارات وأسعارها في مصر", en: "Car spare parts catalog and prices in Egypt" },
+      description: {
+        ar: "تصفح قطع غيار السيارات في مصر حسب الماركة والموديل والقسم. قارن الأسعار بالجنيه وراجع توافق القطعة مع عربيتك قبل الشراء.",
+        en: "Browse the MOPC car spare parts catalog in Egypt by make, model and category. Compare prices in EGP and check fitment before ordering.",
+      },
+    };
   if (!pageMeta && slug === "about")
     pageMeta = {
       title: { ar: "عن متجر موبِك لقطع غيار السيارات", en: "About MOPC car spare parts" },
@@ -493,6 +509,20 @@ export async function generateMetadata({
     "track-order": l === "ar" ? "تتبع الطلب" : "Track your order",
     favorites: l === "ar" ? "المفضلة" : "Favorites",
   };
+  const listingPage = Number(filters.page);
+  const cleanPagination = validListingPage && !privatePage && listingPage > 1 &&
+    (slug === "catalog" || (path[0] === "categories" && path.length === 2) ||
+      (path[0] === "brands" && path.length >= 3));
+  if (cleanPagination && pageMeta?.title) {
+    pageMeta = {
+      ...pageMeta,
+      title: {
+        ar: `${pageMeta.title.ar} – صفحة ${listingPage}`,
+        en: `${pageMeta.title.en} – Page ${listingPage}`,
+      },
+    };
+  }
+  const canonicalFilters = validListingPage ? filters : { ...filters, page: undefined };
   const settings = await storefrontSettings();
   const identity = siteCopy[l];
   const siteName = settings.storeName?.[l] || identity.name;
@@ -598,7 +628,7 @@ export async function generateMetadata({
               siteName,
               title: pageMeta?.title?.[l] ?? routeTitles[slug] ?? siteName,
               description: metaDescription ?? identity.description,
-              url: canonicalPage(duplicateModelCategoryLanding ? `/${l}/brands/${path[1]}/${path[2]}` : `/${l}/${slug}`, filters),
+              url: canonicalPage(duplicateModelCategoryLanding ? `/${l}/brands/${path[1]}/${path[2]}` : `/${l}/${slug}`, canonicalFilters),
               locale: l === "ar" ? "ar_EG" : "en_EG",
               images: [{ url: "/images/mopc/logo.png", alt: "MOPC · موبِك" }],
             },
@@ -618,7 +648,7 @@ export async function generateMetadata({
             : slug
               ? `/${l}/${slug}`
               : `/${l}`,
-        filters,
+        canonicalFilters,
       ),
       languages: Object.fromEntries(
         (["ar", "en"] as const)
@@ -639,7 +669,7 @@ export async function generateMetadata({
                   : slug
                     ? `/${lang}/${slug}`
                     : `/${lang}`,
-              filters,
+              canonicalFilters,
             ),
           ]),
       ),
@@ -648,6 +678,8 @@ export async function generateMetadata({
       index:
         indexingApproved() &&
         !privatePage &&
+        catalogHasInventory &&
+        validListingPage &&
         configured() &&
         !productMeta?.demo &&
         modelHasInventory &&
@@ -672,7 +704,8 @@ export default async function Page({ params, searchParams }: Props) {
   if (raw !== "ar" && raw !== "en") notFound();
   const locale = raw as Locale,
     w = t(locale),
-    q = { ...(await searchParams) },
+    rawQuery = await searchParams,
+    q = { ...rawQuery },
     route = path.join("/");
   // Start the published SKU lookup before waiting for public vehicle/category
   // catalogs and the visitor's selected car. React cache shares this lookup
@@ -1184,8 +1217,11 @@ export default async function Page({ params, searchParams }: Props) {
               ? `${currentCategory?.name.ar ?? "قطع غيار"} ${listingBrand.ar} ${targetModel(listingBrand.slug, listingModel.slug)?.name.ar ?? listingModel.name.ar}`
               : `${listingBrand.name} ${targetModel(listingBrand.slug, listingModel.slug)?.name.en ?? listingModel.name.en} ${currentCategory?.name.en ?? "parts"}`
             : (currentCategory?.name[locale] ??
-              (route === "offers" ? w.offers : w.catalog))}
+              (route === "offers" ? w.offers : (locale === "ar" ? "كتالوج قطع غيار السيارات" : "Car spare parts catalog")))}
         </h1>
+        {route === "catalog" && <p className="muted small">{locale === "ar"
+          ? "تصفح قطع غيار العربيات حسب القسم والماركة والموديل وقارن الأسعار بالجنيه المصري."
+          : "Browse car parts by category, make and model and compare prices in Egyptian pounds."}</p>}
         {currentCategory && (
           <>
             {categoryImages[currentCategory.slug] && (
@@ -1456,7 +1492,7 @@ export default async function Page({ params, searchParams }: Props) {
           hrefFor={(target) =>
             `?${new URLSearchParams({
               ...Object.fromEntries(
-                Object.entries(q).filter(
+                Object.entries(rawQuery).filter(
                   (entry): entry is [string, string] =>
                     typeof entry[1] === "string",
                 ),

@@ -50,7 +50,7 @@ export function ShopCartProHome({
     <section className={styles.banner+" mopc-new-hero"} aria-label={ar?"ابحث عن قطع غيار عربيتك":"Find car spare parts"}>
       <div className={styles.bannerCopy}>
         <h1>{ar?"قطع غيار":"The right parts"}<br/><em>{ar?"تناسب عربيتك":"for your car"}</em></h1>
-        <p className={styles.bannerDesc}>{ar?"اختار الماركة والموديل والسنة وشوف القطع المناسبة.":"Choose your make, model and year to see matching parts."}</p>
+        <p className={styles.bannerDesc}>{ar?"تسوق قطع غيار السيارات في مصر. اختار الماركة والموديل والسنة وشوف القطع المناسبة.":"Shop car spare parts in Egypt. Choose your make, model and year to see matching parts."}</p>
         <div className={styles.heroActions}>
           <Link className={styles.primary} href={`/${locale}/catalog`}>{ar?"تسوق قطع الغيار":"Shop parts"}<ArrowUpRight size={17}/></Link>
           <Link className={styles.secondary} href={`/${locale}/offers`}>{ar?"شوف العروض":"View offers"}</Link>
@@ -134,7 +134,7 @@ export function ShopCartProHome({
 
     <section className={styles.help}>
       <div>
-      <h2>{ar ? "مش لاقي مش لاقي قطعة؟؟" : "Can't find the part you need?"}</h2>
+      <h2>{ar ? "مش لاقي قطعة؟" : "Can't find the part you need?"}</h2>
       <p>{ar ? "ابعت بيانات العربية والقطعة، ونساعدك تختار." : "Share your car and part details, and we'll help you find it."}</p></div>
       <Link href={`/${locale}/request-part`} className={styles.primary}>{ar?"اطلب مساعدة":"Ask For Help"} <ArrowUpRight size={18}/></Link>
     </section>

@@ -36,15 +36,23 @@ export function productIndexingBlockers(p: Product, locale: Locale): string[] {
       : []),
   ];
 }
+/** Clean, distinct listing pages may be indexed; malformed or out-of-range
+ * page numbers must not create an unlimited set of canonical URLs. */
+export function listingPageValid(raw: string | undefined, total: number, pageSize = 12) {
+  if (raw === undefined || raw === "") return true;
+  const page = Number(raw);
+  return /^[1-9]\d*$/.test(raw) && Number.isSafeInteger(page) &&
+    page <= Math.max(1, Math.ceil(total / pageSize)) && page <= 10000;
+}
 export function canonicalPage(
   path: string,
   filters: Record<string, string | undefined>,
 ) {
   const page = Number(filters.page);
   return (/^\/(?:ar|en)\/brands\/[^/]+\/[^/]+(?:\/[^/]+)?$/.test(path) ||
-    /^\/(?:ar|en)\/site-map$/.test(path)) &&
+    /^\/(?:ar|en)\/(?:site-map|catalog|categories\/[^/]+)$/.test(path)) &&
     Number.isInteger(page) &&
-    page > 1 &&
+    page > 1 && page <= 10000 && /^[1-9]\d*$/.test(filters.page || "") &&
     !Object.keys(filters).some(
       (k) => k !== "page" && !k.startsWith("utm_") && !!filters[k],
     )
