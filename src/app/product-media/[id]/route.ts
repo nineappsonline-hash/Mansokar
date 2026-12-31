@@ -20,7 +20,7 @@ export async function GET(
   if (error || !image) return new Response(null, { status: 404 });
   const { data: file, error: downloadError } = await db.storage
     .from("catalog-images")
-    .download(image.path);
+    .download(image.path.startsWith("https://") ? id + ".jpg" : image.path);
   if (downloadError || !file) return new Response(null, { status: 404 });
   return new Response(file, {
     headers: {

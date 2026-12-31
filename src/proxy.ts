@@ -6,30 +6,11 @@ import {
   indexingApproved,
 } from "@/lib/site-url";
 import { duplicateProductRedirectPath } from "@/lib/duplicate-product-aliases";
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
-  // Keep the separate production Worker unavailable until its own
-  // server-side Supabase credential is configured. Readiness checks still work.
+  // The data-copy environment is read-only and must never be indexed.
   if (
-    request.nextUrl.hostname === "mopc-production.zaitandfilter.workers.dev" &&
-    !process.env.SUPABASE_SECRET_KEY &&
-    request.nextUrl.pathname !== "/api/health"
-  ) {
-    return new NextResponse("MOPC is being configured", {
-      status: 503,
-      headers: {
-        "Cache-Control": "no-store",
-        "X-Robots-Tag": "noindex, nofollow",
-        "Content-Type": "text/plain; charset=utf-8",
-      },
-    });
-  }
-  // This migration preview is strictly read-only, even if production secrets
-  // are later configured accidentally. Do not accept checkouts, callbacks,
-  // uploads, or admin changes on the public workers.dev preview.
-  if (
-    request.nextUrl.hostname === "mopc-staging.zaitandfilter.workers.dev" &&
+    process.env.MOPC_NATIVE_PREVIEW === "true" &&
     !["GET", "HEAD", "OPTIONS"].includes(request.method.toUpperCase())
   ) {
     return NextResponse.json(
@@ -42,6 +23,28 @@ export async function proxy(request: NextRequest) {
         },
       },
     );
+  }
+  if (
+    process.env.MOPC_NATIVE_PREVIEW === "true" &&
+    (/^\/(admin|auth)(\/|$)/.test(request.nextUrl.pathname) ||
+      /^\/(ar|en)\/(account|garage|track-order|order)(\/|$)/.test(
+        request.nextUrl.pathname,
+      ) ||
+      (/^\/api\//.test(request.nextUrl.pathname) &&
+        ![
+          "/api/health",
+          "/api/products",
+          "/api/suggest",
+          "/api/native-media",
+        ].includes(request.nextUrl.pathname)))
+  ) {
+    return new NextResponse("Not available on preview", {
+      status: 404,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
   }
   const canonicalRoot = rootLocaleRedirect(request.nextUrl);
   if (canonicalRoot) return NextResponse.redirect(canonicalRoot, 308);
@@ -83,34 +86,9 @@ export async function proxy(request: NextRequest) {
     /^\/(admin|api|ar\/(account|garage)|en\/(account|garage))/.test(
       request.nextUrl.pathname,
     );
-  if (
-    !authPath ||
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-  )
-    return response;
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (cookies) => {
-          cookies.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
-          );
-          headers.set("cookie", request.headers.get("cookie") ?? "");
-          response = NextResponse.next({ request: { headers } });
-          cookies.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
-        },
-      },
-    },
-  );
-  await supabase.auth.getUser();
-  protectPreview();
-  response.headers.set("Cache-Control", "private, no-store");
+  if (process.env.MOPC_NATIVE_PREVIEW === "true")
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (authPath) response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 export const config = {

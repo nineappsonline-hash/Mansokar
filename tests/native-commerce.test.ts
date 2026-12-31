@@ -1,0 +1,614 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import {
+  nativeQuery,
+  type D1Database,
+  type D1Statement,
+  type Value,
+} from "../src/lib/native/d1";
+import {
+  checkoutQuote,
+  placeOrder,
+  searchProducts,
+  modelCategoryTotals,
+  consumeRateLimit,
+} from "../src/lib/native/commerce";
+function fixture() {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec("PRAGMA foreign_keys=ON");
+  for (const f of ["0001_schema.sql", "0002_runtime.sql"])
+    sql.exec(readFileSync("cloudflare-native/" + f, "utf8"));
+  const makeStatement = (query: string, args: Value[] = []): D1Statement => {
+    const run = () => {
+      const statement = sql.prepare(query);
+      const columns = statement.columns();
+      if (columns.length)
+        return {
+          success: true,
+          results: statement.all(...(args as any)) as any[],
+          meta: { changes: 0 },
+        };
+      const r = statement.run(...(args as any));
+      return {
+        success: true,
+        results: [],
+        meta: { changes: Number(r.changes) },
+      };
+    };
+    return {
+      bind: (...v) => makeStatement(query, v),
+      all: async () => run() as any,
+      first: async () => run().results[0] ?? null,
+      run: async () => run(),
+    };
+  };
+  const db: D1Database = {
+    prepare: makeStatement,
+    batch: async (ss) => {
+      sql.exec("BEGIN IMMEDIATE");
+      try {
+        const values = [];
+        for (const s of ss) values.push(await s.all());
+        sql.exec("COMMIT");
+        return values as any;
+      } catch (e) {
+        sql.exec("ROLLBACK");
+        throw e;
+      }
+    },
+  };
+  sql.exec(`INSERT INTO categories(slug,name) VALUES('filters','{"ar":"فلاتر","en":"Filters"}');
+ INSERT INTO manufacturers(name) VALUES('WIX');
+ INSERT INTO vehicle_brands(slug,name) VALUES('opel','Opel');
+ INSERT INTO vehicle_models(id,brand,slug,name) VALUES('opel-astra-j','opel','astra-j','{"ar":"أسترا J","en":"Astra J"}');
+ INSERT INTO products(id,sku,slug,name,description,manufacturer,category,family,type,price,"partNumber",demo,orderable,status,specs,cost)
+ VALUES('p1','SKU1','filter','{"ar":"فلتر هواء 1.4","en":"Air filter"}','{}','WIX','filters','filter','aftermarket',70000,'WA9653',0,1,'published','{"car_years:opel-astra-j":"2016,2017"}',40000),
+ ('p2','SKU2','filter-other','{"ar":"فلتر زيت","en":"Oil filter"}','{}','WIX','filters','filter','aftermarket',30000,'Z-2',0,1,'published','{"car_years:opel-astra-j":""}',20000);
+ INSERT INTO product_inventory(product_id,quantity) VALUES('p1',3);
+ INSERT INTO shipping_areas(id,governorate,name,enabled,amount,starts_at) VALUES('eg-cairo-standard','Cairo','Cairo',1,9000,'2020-01-01T00:00:00.000Z');
+ INSERT INTO coupons(code,kind,amount,starts_at,ends_at,max_redemptions,per_customer_limit) VALUES('FIRST5','percentage',5,'2020-01-01T00:00:00.000Z','2030-01-01T00:00:00.000Z',100,1);
+ INSERT INTO product_images(id,product_id,path,alt) VALUES('image1','p1','x.jpg','{"ar":"فلتر","en":"Filter"}');
+ `);
+  return { db, sql };
+}
+const args = {
+  p_items: [{ id: "p1", qty: 1 }],
+  p_customer: {
+    name: "QA Test",
+    phone: "01000000000",
+    address: "Synthetic local test address",
+    review_total: 75500,
+  },
+  p_area: "eg-cairo-standard",
+  p_coupon: "FIRST5",
+  p_user: null,
+  p_vehicle: null,
+  p_demo_allowed: false,
+  p_key: "10000000-0000-4000-8000-000000000001",
+};
+test("native query: nested relation, JSON, filtering and fail closed", async () => {
+  const { db, sql } = fixture();
+  try {
+    const r = await nativeQuery(db, "product_images")
+      .select("id,products!inner(status,demo,name)")
+      .eq("id", "image1")
+      .eq("products.status", "published")
+      .eq("products.demo", false)
+      .maybeSingle();
+    assert.equal(r.error, null);
+    assert.equal(r.data.products.demo, false);
+    assert.equal(r.data.products.name.en, "Air filter");
+    const bad = await nativeQuery(db, "products").update({ price: 1 });
+    assert.ok(bad.error);
+    const all = await nativeQuery(db, "products")
+      .select("id,price", { count: "exact" })
+      .in("id", ["p1", "p2"])
+      .order("price")
+      .range(0, 0);
+    assert.equal(all.count, 2);
+    assert.deepEqual(all.data, [{ id: "p2", price: 30000 }]);
+    const upd = await nativeQuery(db, "products")
+      .update({ price: 71000 })
+      .eq("id", "p1")
+      .select("id,price")
+      .single();
+    assert.equal(upd.error, null);
+    assert.equal(upd.data.price, 71000);
+  } finally {
+    sql.close();
+  }
+});
+test("native filter matching years, all years and exact SKU", async () => {
+  const { db, sql } = fixture();
+  try {
+    let r = await searchProducts(db, {
+      p_make: "opel",
+      p_model: "astra-j",
+      p_year: 2016,
+    });
+    assert.equal(r.total, 2);
+    assert.ok(!("cost" in r.products[0]));
+    r = await searchProducts(db, {
+      p_make: "opel",
+      p_model: "astra-j",
+      p_year: 2015,
+    });
+    assert.deepEqual(
+      r.products.map((x) => x.id),
+      ["p2"],
+    );
+    r = await searchProducts(db, { p_query: "WA-9653" });
+    assert.equal(r.total, 1);
+    const counts = await modelCategoryTotals(db, {
+      p_make: "opel",
+      p_model: "astra-j",
+    });
+    assert.deepEqual(counts, { modelTotal: 2, categoryTotals: { filters: 2 } });
+  } finally {
+    sql.close();
+  }
+});
+test("native checkout quote/order: totals, idempotency, coupon and counted stock", async () => {
+  const { db, sql } = fixture();
+  try {
+    const quote = await checkoutQuote(db, args);
+    assert.equal(quote.subtotal, 70000);
+    assert.equal(quote.discount, 3500);
+    assert.equal(quote.shipping, 9000);
+    assert.equal(quote.total, 75500);
+    const order = await placeOrder(db, args);
+    const repeat = await placeOrder(db, args);
+    assert.deepEqual(repeat, order);
+    assert.equal(sql.prepare("select count(*) n from orders").get()?.n, 1);
+    assert.equal(sql.prepare("select redemptions n from coupons").get()?.n, 1);
+    await assert.rejects(checkoutQuote(db, args), /Invalid or expired coupon/);
+    await assert.rejects(
+      placeOrder(db, {
+        ...args,
+        p_customer: { ...args.p_customer, review_total: 1 },
+      }),
+      /Idempotency key reused/,
+    );
+    let row = sql.prepare("select id from orders").get()!;
+    sql
+      .prepare("update orders set status='confirmed' where id=?")
+      .run(row.id as string);
+    assert.equal(
+      sql.prepare("select quantity n from product_inventory").get()?.n,
+      2,
+    );
+    sql
+      .prepare("update orders set status='cancelled' where id=?")
+      .run(row.id as string);
+    assert.equal(
+      sql.prepare("select quantity n from product_inventory").get()?.n,
+      3,
+    );
+    assert.equal(
+      sql.prepare("select count(*) n from native_tx_guard").get()?.n,
+      0,
+    );
+  } finally {
+    sql.close();
+  }
+});
+test("native rate limit atomically increments", async () => {
+  const { db, sql } = fixture();
+  try {
+    assert.equal(await consumeRateLimit(db, { p_key: "q", p_limit: 2 }), true);
+    assert.equal(await consumeRateLimit(db, { p_key: "q", p_limit: 2 }), true);
+    assert.equal(await consumeRateLimit(db, { p_key: "q", p_limit: 2 }), false);
+  } finally {
+    sql.close();
+  }
+});
+import { nativeAuth } from "../src/lib/native/auth";
+import {
+  nativeStorage,
+  validateNativeMediaToken,
+  type StorageEnvironment,
+  type NativeR2Bucket,
+} from "../src/lib/native/storage";
+import {
+  adminCommit,
+  adminInventory,
+  recordPayment,
+  verifyTransfer,
+} from "../src/lib/native/operations";
+import { hash as bcrypt } from "bcryptjs";
+test("native auth keeps bcrypt accounts, server-side sessions and verification token password binding", async () => {
+  const { db, sql } = fixture();
+  try {
+    const hash = await bcrypt("Existing-password1", 4);
+    sql
+      .prepare(
+        "insert into auth_users(id,email,password_hash,email_confirmed_at,created_at) values(?,?,?,?,?)",
+      )
+      .run(
+        "existing",
+        "existing@example.invalid",
+        hash,
+        "2020-01-01T00:00:00.000Z",
+        "2020-01-01T00:00:00.000Z",
+      );
+    let raw = "";
+    const jar = {
+      get: () => (raw ? { value: raw } : undefined),
+      set: (_name: string, v: string) => {
+        raw = v;
+      },
+      delete: () => {
+        raw = "";
+      },
+    };
+    const auth = nativeAuth({ DB: db }, jar);
+    assert.ok(
+      (
+        await auth.signInWithPassword({
+          email: "existing@example.invalid",
+          password: "wrongPass1",
+        })
+      ).error,
+    );
+    assert.equal(
+      (
+        await auth.signInWithPassword({
+          email: "existing@example.invalid",
+          password: "Existing-password1",
+        })
+      ).error,
+      null,
+    );
+    assert.equal((await auth.getUser()).data.user?.id, "existing");
+    assert.notEqual(
+      sql.prepare("select token_hash from auth_sessions").get()?.token_hash,
+      raw,
+    );
+    await auth.signOut();
+    assert.equal((await auth.getUser()).data.user, null);
+    let link = "";
+    const signup = nativeAuth(
+      {
+        DB: db,
+        AUTH_EMAIL_FROM: "noreply@example.invalid",
+        AUTH_SITE_URL: "https://example.invalid",
+        EMAIL: {
+          send: async (x) => {
+            link = x.text.match(/https:\/\/[^\s]+/)?.[0] || "";
+          },
+        },
+      },
+      jar,
+    );
+    assert.equal(
+      (
+        await signup.signUp({
+          email: "new@example.invalid",
+          password: "First-password1",
+        })
+      ).error,
+      null,
+    );
+    assert.equal(
+      (
+        await signup.signUp({
+          email: "new@example.invalid",
+          password: "Second-password1",
+        })
+      ).error,
+      null,
+    );
+    const token = new URL(link).searchParams.get("token_hash")!;
+    assert.equal(
+      (await signup.verifyOtp({ token_hash: token, type: "signup" })).error,
+      null,
+    );
+    assert.ok(
+      (
+        await signup.signInWithPassword({
+          email: "new@example.invalid",
+          password: "First-password1",
+        })
+      ).error,
+    );
+    assert.equal(
+      (
+        await signup.signInWithPassword({
+          email: "new@example.invalid",
+          password: "Second-password1",
+        })
+      ).error,
+      null,
+    );
+    assert.ok(
+      (await signup.verifyOtp({ token_hash: token, type: "signup" })).error,
+    );
+  } finally {
+    sql.close();
+  }
+});
+test("native storage keeps catalog/private namespaces and signs expiring URLs", async () => {
+  function bucket(): NativeR2Bucket {
+    let map = new Map<
+      string,
+      {
+        size: number;
+        httpMetadata: { contentType: string };
+        arrayBuffer: () => Promise<ArrayBuffer>;
+      }
+    >();
+    return {
+      get: async (k) => map.get(k) || null,
+      head: async (k) => map.get(k) || null,
+      put: async (k, v, opt) => {
+        if (opt?.onlyIf && map.has(k)) return null;
+        const bytes =
+          v instanceof Blob
+            ? await v.arrayBuffer()
+            : v instanceof ArrayBuffer
+              ? v
+              : new Uint8Array(v.buffer, v.byteOffset, v.byteLength).slice()
+                  .buffer;
+        const o = {
+          size: bytes.byteLength,
+          httpMetadata: { contentType: opt?.httpMetadata?.contentType || "x" },
+          arrayBuffer: async () => bytes,
+        };
+        map.set(k, o);
+        return o;
+      },
+      delete: async (k) => {
+        for (const key of Array.isArray(k) ? k : [k]) map.delete(key);
+      },
+    };
+  }
+  const env: StorageEnvironment = {
+      CATALOG: bucket(),
+      PRIVATE: bucket(),
+      MEDIA_SIGNING_SECRET: "a".repeat(64),
+    },
+    storage = nativeStorage(env),
+    file = new Uint8Array([1, 2, 3]);
+  const p = "1234.jpg";
+  assert.equal(
+    (await storage.from("inquiry-images").upload(p, file)).error,
+    null,
+  );
+  assert.ok((await storage.from("catalog-images").download(p)).error);
+  const signed = await storage.from("inquiry-images").createSignedUrl(p, 60);
+  const token = new URL(
+    signed.data!.signedUrl,
+    "https://example.invalid",
+  ).searchParams.get("t")!;
+  assert.deepEqual(validateNativeMediaToken(env, token), {
+    bucket: "inquiry-images",
+    path: p,
+  });
+  assert.equal(validateNativeMediaToken(env, token + "x"), null);
+  assert.ok(
+    (await storage.from("catalog-images").upload("../abc.jpg", file)).error,
+  );
+  assert.equal(
+    (await storage.from("inquiry-images").download(p)).data?.size,
+    3,
+  );
+});
+test("native admin stock safeguards, transfer verification and callback idempotency", async () => {
+  const { db, sql } = fixture();
+  try {
+    sql
+      .prepare(
+        "insert into auth_users(id,email,password_hash,email_confirmed_at,created_at) values(?,?,?,?,?)",
+      )
+      .run(
+        "admin",
+        "admin@example.invalid",
+        "not-used",
+        "2020-01-01T00:00:00.000Z",
+        "2020-01-01T00:00:00.000Z",
+      );
+    sql.exec("insert into admins(user_id,enabled) values('admin',1)");
+    await placeOrder(db, {
+      ...args,
+      p_coupon: null,
+      p_customer: { ...args.p_customer, review_total: 79000 },
+    });
+    const order = sql.prepare("select id,total from orders").get()!;
+    await assert.rejects(
+      adminInventory(db, {
+        p_actor: "admin",
+        p_product: "p1",
+        p_quantity: 5,
+        p_threshold: 5,
+        p_expected_quantity: 1,
+        p_expected_threshold: 5,
+      }),
+      /Inventory changed/,
+    );
+    await adminCommit(db, {
+      p_actor: "admin",
+      p_action: "admin-order",
+      p_payload: { id: order.id, status: "confirmed" },
+    });
+    assert.equal(
+      sql.prepare("select quantity from product_inventory").get()?.quantity,
+      2,
+    );
+    await assert.rejects(
+      adminInventory(db, {
+        p_actor: "admin",
+        p_product: "p1",
+        p_quantity: null,
+        p_threshold: 5,
+        p_expected_quantity: 2,
+        p_expected_threshold: 5,
+      }),
+      /active reservations/,
+    );
+    assert.equal(
+      await recordPayment(db, {
+        p_provider: "easykash",
+        p_event: "evt-1",
+        p_order: order.id,
+        p_amount: 79000,
+        p_status: "paid",
+        p_reference: "r1",
+      }),
+      true,
+    );
+    assert.equal(
+      await recordPayment(db, {
+        p_provider: "easykash",
+        p_event: "evt-1",
+        p_order: order.id,
+        p_amount: 79000,
+        p_status: "paid",
+        p_reference: "r1",
+      }),
+      false,
+    );
+    await assert.rejects(
+      recordPayment(db, {
+        p_provider: "easykash",
+        p_event: "evt-2",
+        p_order: order.id,
+        p_amount: 1,
+        p_status: "paid",
+      }),
+      /Payment amount mismatch/,
+    );
+    assert.equal(
+      sql.prepare("select payment_status from orders").get()?.payment_status,
+      "paid",
+    );
+  } finally {
+    sql.close();
+  }
+});
+
+import {
+  nativeOnlineCheckout,
+  nativeManualCheckout,
+} from "../src/lib/native/payment";
+test("native online retries reuse a stored hosted url and never send another payment request", async () => {
+  const { db, sql } = fixture();
+  const oldFetch = globalThis.fetch,
+    oldKey = process.env.EASYKASH_API_KEY;
+  try {
+    await placeOrder(db, args);
+    const order = sql.prepare("select * from orders").get()!;
+    const p = {
+      amount: 755,
+      customerName: "QA test",
+      customerPhone: "01000000000",
+      customerReference: "123456789123",
+      locale: "ar" as const,
+      publicToken: String(order.public_token),
+      siteUrl: "https://example.invalid",
+    };
+    process.env.EASYKASH_API_KEY = "mock-only";
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls++;
+      return Response.json({
+        redirectUrl: "https://easykash.net/DirectPayV1/mock-123",
+      });
+    };
+    const link = await nativeOnlineCheckout(
+      db,
+      order,
+      "card",
+      p.customerReference,
+      p,
+    );
+    assert.equal(link, "https://easykash.net/DirectPayV1/mock-123");
+    assert.equal(
+      await nativeOnlineCheckout(db, order, "card", p.customerReference, p),
+      link,
+    );
+    assert.equal(calls, 1);
+    assert.equal(
+      sql.prepare("select payment_status from orders").get()?.payment_status,
+      "pending",
+    );
+  } finally {
+    globalThis.fetch = oldFetch;
+    if (oldKey === undefined) delete process.env.EASYKASH_API_KEY;
+    else process.env.EASYKASH_API_KEY = oldKey;
+    sql.close();
+  }
+});
+test("native online uncertain gateway response cannot create duplicate references", async () => {
+  const { db, sql } = fixture();
+  const oldFetch = globalThis.fetch,
+    oldKey = process.env.EASYKASH_API_KEY;
+  try {
+    await placeOrder(db, args);
+    const order = sql.prepare("select * from orders").get()!;
+    const p = {
+      amount: 755,
+      customerName: "QA",
+      customerPhone: "01000000000",
+      customerReference: "123456789124",
+      locale: "ar" as const,
+      publicToken: String(order.public_token),
+      siteUrl: "https://example.invalid",
+    };
+    process.env.EASYKASH_API_KEY = "mock-only";
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls++;
+      return Response.json({
+        error: "Error the 'customerReference' is already used!",
+      });
+    };
+    await assert.rejects(
+      nativeOnlineCheckout(db, order, "card", p.customerReference, p),
+      /Payment session already exists/,
+    );
+    await assert.rejects(
+      nativeOnlineCheckout(db, order, "card", p.customerReference, p),
+      /Payment session already exists/,
+    );
+    assert.equal(calls, 1);
+    assert.equal(
+      sql.prepare("select state from native_payment_sessions").get()?.state,
+      "unknown",
+    );
+  } finally {
+    globalThis.fetch = oldFetch;
+    if (oldKey === undefined) delete process.env.EASYKASH_API_KEY;
+    else process.env.EASYKASH_API_KEY = oldKey;
+    sql.close();
+  }
+});
+test("native manual checkout stores a proof once and preserves pending payment", async () => {
+  const { db, sql } = fixture();
+  try {
+    await placeOrder(db, args);
+    const order = sql.prepare("select * from orders").get()!;
+    sql
+      .prepare(
+        "insert into pending_uploads(token,path,created_at) values(?,?,?)",
+      )
+      .run("test-upload", "private.jpg", new Date().toISOString());
+    await nativeManualCheckout(db, order, "instapay", "test-upload");
+    await nativeManualCheckout(db, order, "instapay", "test-upload");
+    assert.equal(
+      sql.prepare("select count(*) n from manual_transfers").get()?.n,
+      1,
+    );
+    assert.equal(
+      sql.prepare("select claimed from pending_uploads").get()?.claimed,
+      1,
+    );
+    assert.equal(
+      sql.prepare("select payment_status from orders").get()?.payment_status,
+      "pending",
+    );
+  } finally {
+    sql.close();
+  }
+});

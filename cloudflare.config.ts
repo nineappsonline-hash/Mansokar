@@ -1,8 +1,7 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
-
 export default defineConfig({
   worker: defineWorker({
-    name: "mopc-production",
+    name: "mopc-native-app-preview",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-02",
     assets: {
@@ -12,11 +11,26 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://egcrsphvijzibaamwoes.supabase.co"),
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_eiiPyEGOU-a5dhwvXES33g_1vAg1Xx0"),
-      NEXT_PUBLIC_SITE_URL: bindings.text("https://mopc.store"),
-      STORE_LAUNCH_APPROVED: bindings.text("true"),
-      SEO_DOMAIN_MIGRATION: bindings.text("true"),
+      DB: bindings.d1({
+        id: "c0577a9c-a6e6-486a-a064-020540652938",
+        name: "mopc-native-staging",
+      }),
+      CATALOG: bindings.r2({ name: "mopc-native-catalog" }),
+      PRIVATE: bindings.r2({ name: "mopc-native-private" }),
+      NEXT_PUBLIC_SITE_URL: bindings.text(
+        "https://mopc-native-app-preview.zaitandfilter.workers.dev",
+      ),
+      EMAIL: bindings.sendEmail({
+        allowedSenderAddresses: ["noreply@auth.mopc.store"],
+      }),
+      AUTH_EMAIL_FROM: bindings.text("noreply@auth.mopc.store"),
+      AUTH_SITE_URL: bindings.text(
+        "https://mopc-native-app-preview.zaitandfilter.workers.dev",
+      ),
+      MOPC_CLOUDFLARE_NATIVE: bindings.text("true"),
+      MOPC_NATIVE_PREVIEW: bindings.text("true"),
+      STORE_LAUNCH_APPROVED: bindings.text("false"),
+      SEO_DOMAIN_MIGRATION: bindings.text("false"),
       ALLOW_DEMO_CHECKOUT: bindings.text("false"),
       COD_ENABLED: bindings.text("true"),
       PAYMENT_MODE: bindings.text("online"),

@@ -4,5 +4,9 @@ import { indexingApproved } from "./site-url";
 export function sitemapPublished(
   env: Record<string, string | undefined> = process.env,
 ) {
-  return indexingApproved(env) && Boolean(env.NEXT_PUBLIC_SUPABASE_URL);
+  return (
+    indexingApproved(env) &&
+    (env.MOPC_CLOUDFLARE_NATIVE === "true" ||
+      Boolean(env.NEXT_PUBLIC_SUPABASE_URL))
+  );
 }

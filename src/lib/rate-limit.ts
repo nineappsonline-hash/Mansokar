@@ -8,11 +8,13 @@ export async function enforceRate(
   limit = 30,
 ) {
   const forwarded =
-    process.env.VERCEL === "1"
-      ? request.headers.get("x-vercel-forwarded-for")
-      : process.env.TRUST_PROXY_HEADERS === "true"
-        ? request.headers.get("x-forwarded-for")
-        : null;
+    process.env.MOPC_CLOUDFLARE_NATIVE === "true"
+      ? request.headers.get("cf-connecting-ip")
+      : process.env.VERCEL === "1"
+        ? request.headers.get("x-vercel-forwarded-for")
+        : process.env.TRUST_PROXY_HEADERS === "true"
+          ? request.headers.get("x-forwarded-for")
+          : null;
   const ip = forwarded?.split(",")[0].trim() || "local";
   const key = createHash("sha256")
     .update(action + ":" + ip)

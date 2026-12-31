@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from "next/server";
-import type { EmailOtpType } from "@supabase/supabase-js";
 import { authClient } from "@/lib/db";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -15,7 +14,7 @@ export async function GET(request: NextRequest) {
   if (token_hash && ["signup", "email"].includes(type ?? "")) {
     const { error } = await (
       await authClient()
-    ).auth.verifyOtp({ token_hash, type: type as EmailOtpType });
+    ).auth.verifyOtp({ token_hash, type: type! });
     if (!error)
       return NextResponse.redirect(new URL("/ar/account", request.url));
   }

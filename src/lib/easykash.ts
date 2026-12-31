@@ -46,9 +46,9 @@ export async function startEasyKashPayment(input: StartPaymentInput) {
   } catch {
     throw Error("Payment provider returned an invalid response");
   }
-  if (!response.ok) {
+  if (!response.ok || data.error) {
     const detail =
-      data.message ?? data.error ?? `Payment provider error ${response.status}`;
+      data.error ?? data.message ?? `Payment provider error ${response.status}`;
     throw Error(String(detail));
   }
   const nested =
@@ -58,7 +58,9 @@ export async function startEasyKashPayment(input: StartPaymentInput) {
   const redirectUrl =
     data.redirectUrl ?? nested?.redirectUrl ?? data.paymentUrl ?? data.url;
   if (typeof redirectUrl !== "string") {
-    throw Error("EasyKash did not return a customer payment link. Please check Direct Payment activation.");
+    throw Error(
+      "EasyKash did not return a customer payment link. Please check Direct Payment activation.",
+    );
   }
   let checkoutUrl: URL;
   try {
@@ -70,7 +72,9 @@ export async function startEasyKashPayment(input: StartPaymentInput) {
   // Reject merchant login, dashboards and arbitrary redirects on the server.
   const isEasyKashCheckout =
     checkoutUrl.protocol === "https:" &&
-    ["easykash.net", "www.easykash.net"].includes(checkoutUrl.hostname.toLowerCase()) &&
+    ["easykash.net", "www.easykash.net"].includes(
+      checkoutUrl.hostname.toLowerCase(),
+    ) &&
     /^\/DirectPayV1\/[a-zA-Z0-9_-]+\/?$/.test(checkoutUrl.pathname) &&
     !checkoutUrl.username &&
     !checkoutUrl.password;
@@ -79,7 +83,9 @@ export async function startEasyKashPayment(input: StartPaymentInput) {
       host: checkoutUrl.hostname,
       pathRoot: checkoutUrl.pathname.split("/").filter(Boolean)[0] ?? "",
     });
-    throw Error("EasyKash returned a login or non-payment page. Confirm Direct Payment is enabled on your merchant account and the live API key is configured.");
+    throw Error(
+      "EasyKash returned a login or non-payment page. Confirm Direct Payment is enabled on your merchant account and the live API key is configured.",
+    );
   }
   return checkoutUrl.toString();
 }

@@ -1,6 +1,14 @@
 import { z } from "zod";
 import type { Locale } from "./catalog";
 const messages: Record<string, { ar: string; en: string }> = {
+  "Payment session already exists. Please contact support.": {
+    ar: "طلبك اتسجل، لكن جلسة الدفع محتاجة مراجعة. تواصل مع الدعم قبل إعادة الدفع.",
+    en: "Your order is saved, but the payment session needs review. Contact support before paying again.",
+  },
+  "Payment session is being prepared. Please wait.": {
+    ar: "جاري تجهيز صفحة الدفع. استنى لحظات وجرّب تاني.",
+    en: "Your payment session is being prepared. Please wait and try again.",
+  },
   Unauthorized: { ar: "سجّل دخولك الأول.", en: "Please sign in first." },
   Forbidden: {
     ar: "مش متاح لحسابك تنفّذ الخطوة دي.",
@@ -124,8 +132,13 @@ export function apiError(
       )
       .join(" ");
   }
-  const objectMessage = error && typeof error === "object" && "message" in error
-    && typeof error.message === "string" ? error.message : "";
+  const objectMessage =
+    error &&
+    typeof error === "object" &&
+    "message" in error &&
+    typeof error.message === "string"
+      ? error.message
+      : "";
   const message = error instanceof Error ? error.message : objectMessage;
   if (messages[message]) return messages[message][locale];
   if (message.includes("Too many"))
