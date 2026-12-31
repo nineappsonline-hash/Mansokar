@@ -1656,3 +1656,11 @@ html { scroll-padding-top: 96px; }
  .mopc-reference-nav a span {width:43px;height:43px;}
  .mopc-reference-nav a.is-current span {background:#e3edf6;}
 }
+
+/* The fixed purchase dock replaces the navigation dock on a product page.
+   A transformed page-entry ancestor otherwise traps position:fixed. */
+@media(max-width:760px) {
+  .mopc-cyan main:has(.showroom-buy-bar) {animation:none!important;transform:none!important;}
+  body:has(.showroom-buy-bar) {padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;}
+  .showroom-buy-bar {position:fixed!important;bottom:0!important;inset-inline:0;z-index:58;}
+}
