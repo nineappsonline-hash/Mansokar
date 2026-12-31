@@ -75,6 +75,11 @@ jobs:
             fi
           done
           settings | jq -e '.success and (["DB","CATALOG","PRIVATE","EMAIL","EASYKASH_API_KEY","EASYKASH_HMAC_SECRET","MEDIA_SIGNING_SECRET"] - [.result.bindings[].name] | length == 0) and ([.result.bindings[].name] | all(.[];contains("SUPABASE")|not))'
+      - name: Keep production limited to the custom domain
+        run: |
+          set -euo pipefail
+          endpoint="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/subdomain"
+          curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data '{"enabled":false,"previews_enabled":false}' "$endpoint" | jq -e '.success and .result.enabled==false and .result.previews_enabled==false'
       - name: Verify production and developer attribution
         run: |
           curl -fsSL --max-time 60 https://mopc.store/ar -o "$RUNNER_TEMP/mopc-home.html"

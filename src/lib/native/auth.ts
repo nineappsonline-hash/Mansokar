@@ -64,7 +64,7 @@ export function nativeAuth(env: AuthEnvironment, jar?: CookieJar) {
       if (!raw || !/^[a-f0-9]{64}$/.test(raw))
         return { data: { user: null }, error: null };
       const row = await query(
-        "SELECT u.id,u.email,u.email_confirmed_at,u.created_at,u.updated_at FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.disabled=0 AND u.email_confirmed_at IS NOT NULL",
+        "SELECT u.id,u.email,u.email_confirmed_at,u.created_at,u.updated_at FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.disabled=0",
         digest(raw),
         now(),
       ).first();
@@ -88,7 +88,6 @@ export function nativeAuth(env: AuthEnvironment, jar?: CookieJar) {
       if (
         !row ||
         row.disabled ||
-        !row.email_confirmed_at ||
         !(await compare(input.password, row.password_hash))
       )
         return message("Invalid credentials");
@@ -146,66 +145,33 @@ export function nativeAuth(env: AuthEnvironment, jar?: CookieJar) {
     options?: unknown;
   }) {
     try {
-      if (!env.EMAIL || !env.AUTH_EMAIL_FROM || !env.AUTH_SITE_URL)
-        return message("Email verification is not configured");
       const email = input.email.trim().toLowerCase();
       if (
+        !jar ||
         !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
         input.password.length < 8 ||
         Buffer.byteLength(input.password, "utf8") > 72
       )
         return message("Invalid credentials");
+      // Public registrations are password-authenticated. Never overwrite an
+      // existing account, and do not mark an address as verified without proof.
       const existing = await query(
-        "SELECT id,email_confirmed_at FROM auth_users WHERE lower(email)=?",
+        "SELECT id FROM auth_users WHERE lower(email)=?",
         email,
       ).first();
-      if (existing?.email_confirmed_at)
-        return { data: { user: null, session: null }, error: null };
-      const id = existing?.id ?? randomUUID(),
-        secret = randomBytes(32).toString("hex"),
-        stamp = now(),
-        expires = new Date(Date.now() + 3600000).toISOString();
+      if (existing) return message("Unable to register");
+      const id = randomUUID(),
+        stamp = now();
       const passwordHash = await bcrypt(input.password, 12);
-      const stmts = [];
-      if (!existing)
-        stmts.push(
-          query(
-            "INSERT INTO auth_users(id,email,password_hash,created_at,updated_at) VALUES(?,?,?,?,?)",
-            id,
-            email,
-            passwordHash,
-            stamp,
-            stamp,
-          ),
-        );
-      // Each email token is bound to the requested password; verification applies it atomically.
-      stmts.push(
-        query(
-          "DELETE FROM native_auth_verifications WHERE user_id=? AND used_at IS NULL",
-          id,
-        ),
-        query(
-          "INSERT INTO native_auth_verifications(token_hash,user_id,pending_password_hash,expires_at) VALUES(?,?,?,?)",
-          digest(secret),
-          id,
-          passwordHash,
-          expires,
-        ),
-      );
-      await db.batch(stmts);
-      const link = new URL("/auth/confirm", env.AUTH_SITE_URL);
-      link.searchParams.set("token_hash", secret);
-      link.searchParams.set("type", "signup");
-      await env.EMAIL.send({
-        to: email,
-        from: { email: env.AUTH_EMAIL_FROM, name: "MOPC" },
-        subject: "تأكيد حساب MOPC",
-        text:
-          "لتأكيد حسابك على موبك، افتح هذا الرابط خلال ساعة:\n" +
-          link.href +
-          "\nلو لم تطلب إنشاء حساب، تجاهل الرسالة.",
-      });
-      return { data: { user: null, session: null }, error: null };
+      await query(
+        "INSERT INTO auth_users(id,email,password_hash,created_at,updated_at) VALUES(?,?,?,?,?)",
+        id,
+        email,
+        passwordHash,
+        stamp,
+        stamp,
+      ).run();
+      return signInWithPassword({ email, password: input.password });
     } catch {
       return message("Unable to register");
     }
@@ -221,7 +187,7 @@ export function nativeAuth(env: AuthEnvironment, jar?: CookieJar) {
         stamp = now();
       const result = await db.batch([
         query(
-          "UPDATE auth_users SET email_confirmed_at=?,updated_at=?,password_hash=(SELECT pending_password_hash FROM native_auth_verifications WHERE token_hash=? AND expires_at>? AND used_at IS NULL) WHERE id=(SELECT user_id FROM native_auth_verifications WHERE token_hash=? AND expires_at>? AND used_at IS NULL) AND disabled=0 AND email_confirmed_at IS NULL RETURNING id",
+          "UPDATE auth_users SET email_confirmed_at=?,updated_at=? WHERE id=(SELECT user_id FROM native_auth_verifications WHERE token_hash=? AND expires_at>? AND used_at IS NULL) AND password_hash=(SELECT pending_password_hash FROM native_auth_verifications WHERE token_hash=? AND expires_at>? AND used_at IS NULL) AND disabled=0 AND email_confirmed_at IS NULL RETURNING id",
           stamp,
           stamp,
           t,

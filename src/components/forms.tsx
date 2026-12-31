@@ -75,8 +75,8 @@ export function ApiForm({
           if (!response.ok) throw Error(data.error);
           setMessage(
             locale === "ar"
-              ? action === "auth" && body.mode === "signup"
-                ? "افتح الإيميل وفعّل حسابك من رسالة التأكيد، وبعدها سجّل دخولك."
+              ? action === "auth"
+                ? data.message || "تم تسجيل الدخول."
                 : action === "contact"
                   ? "طلبك وصلنا. هنتواصل معاك على رقم الموبايل اللي سجلته."
                   : action === "request"
@@ -151,20 +151,46 @@ export function AuthForm({
   allowSignup?: boolean;
   destination?: "account" | "admin";
 }) {
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const signup = allowSignup && mode === "signup";
   return (
     <div className="panel narrow">
-      <h2>{locale === "ar" ? "تسجيل الدخول" : "Sign in"}</h2>
+      <h2>
+        {signup
+          ? locale === "ar"
+            ? "إنشاء حساب"
+            : "Create account"
+          : locale === "ar"
+            ? "تسجيل الدخول"
+            : "Sign in"}
+      </h2>
+      {signup && (
+        <p className="muted">
+          {locale === "ar"
+            ? "حسابك هيكون جاهز فورًا من غير تأكيد الإيميل."
+            : "Your account is ready immediately, with no email confirmation."}
+        </p>
+      )}
       {!configured && (
         <p className="notice">
           {locale === "ar"
             ? "تسجيل الدخول مش متاح حاليًا. جرّب تاني بعد شوية."
-            : "Supabase setup is required to enable accounts."}
+            : "Accounts are temporarily unavailable. Try again shortly."}
         </p>
       )}
       <ApiForm
         action="auth"
-        label={locale === "ar" ? "دخول" : "Sign in"}
+        label={
+          signup
+            ? locale === "ar"
+              ? "إنشاء حساب"
+              : "Create account"
+            : locale === "ar"
+              ? "دخول"
+              : "Sign in"
+        }
         extra={{ locale, destination }}
+        disabled={!configured}
       >
         <label>
           {locale === "ar" ? "البريد الإلكتروني" : "Email"}
@@ -184,25 +210,26 @@ export function AuthForm({
             required
             minLength={8}
             maxLength={128}
-            autoComplete="current-password"
+            autoComplete={signup ? "new-password" : "current-password"}
           />
         </label>
-        {allowSignup ? (
-          <label>
-            {locale === "ar" ? "الإجراء" : "Action"}
-            <select name="mode">
-              <option value="login">
-                {locale === "ar" ? "تسجيل الدخول" : "Sign in"}
-              </option>
-              <option value="signup">
-                {locale === "ar" ? "إنشاء حساب" : "Create account"}
-              </option>
-            </select>
-          </label>
-        ) : (
-          <input type="hidden" name="mode" value="login" />
-        )}
+        <input type="hidden" name="mode" value={signup ? "signup" : "login"} />
       </ApiForm>
+      {allowSignup && (
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => setMode(signup ? "login" : "signup")}
+        >
+          {signup
+            ? locale === "ar"
+              ? "عندي حساب بالفعل"
+              : "I already have an account"
+            : locale === "ar"
+              ? "إنشاء حساب جديد"
+              : "Create a new account"}
+        </button>
+      )}
     </div>
   );
 }

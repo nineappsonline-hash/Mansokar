@@ -218,7 +218,7 @@ import {
   verifyTransfer,
 } from "../src/lib/native/operations";
 import { hash as bcrypt } from "bcryptjs";
-test("native auth keeps bcrypt accounts, server-side sessions and verification token password binding", async () => {
+test("native auth creates immediate customer sessions without email confirmation or password overwrite", async () => {
   const { db, sql } = fixture();
   try {
     const hash = await bcrypt("Existing-password1", 4);
@@ -268,62 +268,99 @@ test("native auth keeps bcrypt accounts, server-side sessions and verification t
     );
     await auth.signOut();
     assert.equal((await auth.getUser()).data.user, null);
-    let link = "";
+    let emails = 0;
     const signup = nativeAuth(
       {
         DB: db,
-        AUTH_EMAIL_FROM: "noreply@example.invalid",
-        AUTH_SITE_URL: "https://example.invalid",
         EMAIL: {
-          send: async (x) => {
-            link = x.text.match(/https:\/\/[^\s]+/)?.[0] || "";
+          send: async () => {
+            emails++;
           },
         },
       },
       jar,
     );
+    const fresh = await signup.signUp({
+      email: "new@example.invalid",
+      password: "First-password1",
+    });
+    assert.equal(fresh.error, null);
+    assert.ok(fresh.data.session);
+    const user = (await signup.getUser()).data.user;
+    assert.ok(user?.id);
+    assert.equal(user?.email_confirmed_at, null);
+    assert.equal(emails, 0);
     assert.equal(
-      (
-        await signup.signUp({
-          email: "new@example.invalid",
-          password: "First-password1",
-        })
-      ).error,
-      null,
+      sql.prepare("SELECT count(*) n FROM native_auth_verifications").get()?.n,
+      0,
     );
     assert.equal(
+      sql.prepare("SELECT count(*) n FROM admins WHERE user_id=?").get(user!.id)
+        ?.n,
+      0,
+    );
+    // A repeated registration must never change an existing user's password.
+    assert.ok(
       (
         await signup.signUp({
+          email: "NEW@example.invalid",
+          password: "Second-password1",
+        })
+      ).error,
+    );
+    await signup.signOut();
+    assert.equal((await signup.getUser()).data.user, null);
+    assert.ok(
+      (
+        await signup.signInWithPassword({
           email: "new@example.invalid",
           password: "Second-password1",
         })
       ).error,
-      null,
     );
-    const token = new URL(link).searchParams.get("token_hash")!;
     assert.equal(
-      (await signup.verifyOtp({ token_hash: token, type: "signup" })).error,
-      null,
-    );
-    assert.ok(
       (
         await signup.signInWithPassword({
           email: "new@example.invalid",
           password: "First-password1",
         })
       ).error,
+      null,
     );
+    assert.equal((await signup.getUser()).data.user?.id, user!.id);
+    assert.equal((await signup.getUser()).data.user?.email_confirmed_at, null);
+    assert.ok(
+      (await signup.verifyOtp({ token_hash: "a".repeat(64), type: "signup" }))
+        .error,
+    );
+    // Previously issued confirmation links may verify the same password, but
+    // must not replace the password of an immediately usable account.
+    const { createHash } = await import("node:crypto");
+    const stale = "b".repeat(64);
+    const staleHash = createHash("sha256").update(stale).digest("hex");
+    sql
+      .prepare(
+        "INSERT INTO native_auth_verifications(token_hash,user_id,pending_password_hash,expires_at) VALUES(?,?,?,?)",
+      )
+      .run(
+        staleHash,
+        user!.id,
+        await bcrypt("Second-password1", 4),
+        "2099-01-01T00:00:00.000Z",
+      );
+    assert.ok(
+      (await signup.verifyOtp({ token_hash: stale, type: "signup" })).error,
+    );
+    assert.equal((await signup.getUser()).data.user?.email_confirmed_at, null);
+    await signup.signOut();
     assert.equal(
       (
         await signup.signInWithPassword({
           email: "new@example.invalid",
-          password: "Second-password1",
+          password: "First-password1",
         })
       ).error,
       null,
-    );
-    assert.ok(
-      (await signup.verifyOtp({ token_hash: token, type: "signup" })).error,
     );
   } finally {
     sql.close();

@@ -229,22 +229,18 @@ export async function POST(
           : await auth.auth.signUp({
               email: input.email,
               password: input.password,
-              options: {
-                emailRedirectTo: new URL(
-                  "/auth/confirm",
-                  process.env.SEO_DOMAIN_MIGRATION === "true"
-                    ? siteOrigin()
-                    : (process.env.NEXT_PUBLIC_SITE_URL ?? request.url),
-                ).toString(),
-              },
             });
       if (error)
         return NextResponse.json(
           {
             error:
               responseLocale === "ar"
-                ? "تعذر تسجيل الدخول أو إنشاء الحساب. تحقق من البيانات وتأكيد البريد الإلكتروني."
-                : "Unable to sign in or register. Check your details and email verification.",
+                ? input.mode === "signup"
+                  ? "تعذر إنشاء الحساب. راجع البيانات، ولو عندك حساب سجّل دخولك."
+                  : "تعذر تسجيل الدخول. راجع البريد الإلكتروني وكلمة المرور."
+                : input.mode === "signup"
+                  ? "Unable to create your account. Check your details or sign in if you already have an account."
+                  : "Unable to sign in. Check your email and password.",
           },
           { status: 400 },
         );
@@ -267,16 +263,14 @@ export async function POST(
       return NextResponse.json({
         message:
           input.mode === "signup"
-            ? "Check your email to verify your account. / تحقق من بريدك."
-            : "Signed in / تم الدخول",
-        ...(input.mode === "login"
-          ? {
-              redirect:
-                input.destination === "admin"
-                  ? "/admin"
-                  : `/${input.locale}/account`,
-            }
-          : {}),
+            ? input.locale === "ar"
+              ? "تم إنشاء حسابك."
+              : "Your account is ready."
+            : input.locale === "ar"
+              ? "تم تسجيل الدخول."
+              : "Signed in.",
+        redirect:
+          input.destination === "admin" ? "/admin" : `/${input.locale}/account`,
       });
     }
     if (action === "logout") {
