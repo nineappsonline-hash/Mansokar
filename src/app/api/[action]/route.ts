@@ -37,7 +37,11 @@ import {
   isManualPayment,
   paymentReference,
 } from "@/lib/payments";
-import { startEasyKashPayment } from "@/lib/easykash";
+import {
+  nativeOnlineCheckout,
+  nativeManualCheckout,
+} from "@/lib/native/payment";
+import { nativeEnv } from "@/lib/native/client";
 
 export const runtime = "nodejs";
 export async function POST(
@@ -79,7 +83,10 @@ export async function POST(
         { status: 503 },
       );
     let b: any;
-    if (action === "admin-import-preview" && request.headers.get("content-type")?.startsWith("multipart/form-data")) {
+    if (
+      action === "admin-import-preview" &&
+      request.headers.get("content-type")?.startsWith("multipart/form-data")
+    ) {
       await requireAdmin();
       const { limitedFormData } = await import("@/lib/body");
       const { parseSpreadsheet } = await import("@/lib/spreadsheets");
@@ -91,7 +98,10 @@ export async function POST(
     } else {
       const raw = (await readLimited(request, 2_000_000)).toString("utf8");
       if (raw.length > 2_000_000)
-        return NextResponse.json({ error: "Request too large" }, { status: 413 });
+        return NextResponse.json(
+          { error: "Request too large" },
+          { status: 413 },
+        );
       b = JSON.parse(raw);
     }
     responseLocale = (b.ui_locale ?? b.locale) === "ar" ? "ar" : "en";
@@ -592,13 +602,26 @@ export async function POST(
       }
       const { data: order, error: orderError } = await db
         .from("orders")
-        .select("id,public_token,order_number,total")
+        .select(
+          "id,public_token,order_number,total,payment_status,payment_method,payment_reference",
+        )
         .eq("public_token", data.token)
         .single();
       if (orderError || !order)
         throw Error("Unable to place order. Please try again.");
       const confirmation = `/${input.locale}/order/confirmation/${order.public_token}`;
+      if (order.payment_status === "paid")
+        return NextResponse.json({ redirect: confirmation });
+      if (order.payment_reference && order.payment_method !== input.method)
+        throw Error("Payment session already exists. Please contact support.");
       if (input.method === "cod") {
+        if (
+          order.payment_status === "pending" &&
+          order.payment_method !== "cod"
+        )
+          throw Error(
+            "Payment session already exists. Please contact support.",
+          );
         const { error: updateError } = await db
           .from("orders")
           .update({ payment_method: "cod", payment_status: "unpaid" })
@@ -607,52 +630,30 @@ export async function POST(
         return NextResponse.json({ redirect: confirmation });
       }
       if (isManualPayment(input.method)) {
-        const cutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-        const { data: upload, error: uploadError } = await db
-          .from("pending_uploads")
-          .update({ claimed: true })
-          .eq("token", input.imageToken)
-          .eq("claimed", false)
-          .gt("created_at", cutoff)
-          .select("path")
-          .maybeSingle();
-        if (uploadError || !upload)
-          throw Error("Payment proof expired or already used");
-        const { error: transferError } = await db
-          .from("manual_transfers")
-          .insert({
-            order_id: order.id,
-            method: input.method,
-            reference: order.order_number,
-            proof_path: upload.path,
-            amount: order.total,
-            status: "pending",
-          });
-        if (transferError) throw Error("Unable to save payment proof");
-        const { error: updateError } = await db
-          .from("orders")
-          .update({ payment_method: input.method, payment_status: "pending" })
-          .eq("id", order.id);
-        if (updateError) throw updateError;
+        if (order.payment_reference)
+          throw Error(
+            "Payment session already exists. Please contact support.",
+          );
+        await nativeManualCheckout(
+          nativeEnv().DB,
+          order,
+          input.method,
+          input.imageToken!,
+        );
         return NextResponse.json({ redirect: confirmation });
       }
       const reference = paymentReference(order.id);
-      const { error: updateError } = await db
-        .from("orders")
-        .update({
-          payment_method: input.method,
-          payment_status: "pending",
-          payment_reference: reference,
-        })
-        .eq("id", order.id);
-      if (updateError) throw updateError;
-      try {
-        const siteUrl = (
-          process.env.SEO_DOMAIN_MIGRATION === "true"
-            ? siteOrigin()
-            : (process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin)
-        ).replace(/\/$/, "");
-        const redirect = await startEasyKashPayment({
+      const siteUrl = (
+        process.env.SEO_DOMAIN_MIGRATION === "true"
+          ? siteOrigin()
+          : (process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin)
+      ).replace(/\/$/, "");
+      const redirect = await nativeOnlineCheckout(
+        nativeEnv().DB,
+        order,
+        input.method,
+        reference,
+        {
           amount: order.total / 100,
           customerName: input.name,
           customerPhone: input.phone,
@@ -661,15 +662,9 @@ export async function POST(
           locale: input.locale,
           publicToken: order.public_token,
           siteUrl,
-        });
-        return NextResponse.json({ redirect });
-      } catch (paymentError) {
-        await db
-          .from("orders")
-          .update({ payment_status: "failed" })
-          .eq("id", order.id);
-        throw paymentError;
-      }
+        },
+      );
+      return NextResponse.json({ redirect });
     }
     if (action.startsWith("admin-")) {
       if (!adminActor) throw Error("Forbidden");
@@ -899,9 +894,7 @@ export async function POST(
             .array(
               z.object({
                 model_id: z.string().min(1).max(100),
-                years: z
-                  .array(z.number().int().min(1950).max(2100))
-                  .max(151),
+                years: z.array(z.number().int().min(1950).max(2100)).max(151),
               }),
             )
             .max(30)
@@ -917,12 +910,14 @@ export async function POST(
             // Empty years explicitly means every model year, including years
             // not yet in the vehicle configuration catalog.
             if (!a.years.length)
-              return [{
-                name: {
-                  ar: `${brand?.ar || m.brand} ${m.name.ar} (كل السنين)`,
-                  en: `${brand?.name || m.brand} ${m.name.en} (all years)`,
+              return [
+                {
+                  name: {
+                    ar: `${brand?.ar || m.brand} ${m.name.ar} (كل السنين)`,
+                    en: `${brand?.name || m.brand} ${m.name.en} (all years)`,
+                  },
                 },
-              }];
+              ];
             return [...new Set(a.years)]
               .sort((a, b) => a - b)
               .map((year) => ({
@@ -940,9 +935,14 @@ export async function POST(
             `MS-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
           // Never misrepresent a store-generated reference as a verified OEM number.
           // Reuse an existing identifier on edits; generate once from the unique SKU.
-          const partNumberInput = typeof parsed.partNumber === "string" ? parsed.partNumber.trim() : "";
-          const partNumber = partNumberInput ||
-            (typeof existing?.data?.partNumber === "string" && existing.data.partNumber.trim()) ||
+          const partNumberInput =
+            typeof parsed.partNumber === "string"
+              ? parsed.partNumber.trim()
+              : "";
+          const partNumber =
+            partNumberInput ||
+            (typeof existing?.data?.partNumber === "string" &&
+              existing.data.partNumber.trim()) ||
             `MOPC-${sku}`;
           parsed.partNumber = partNumber;
           const manufacturer = z
@@ -962,7 +962,9 @@ export async function POST(
               { onConflict: "name", ignoreDuplicates: true },
             );
           if (manufacturerError)
-            throw Error(`تعذر إضافة الشركة المصنعة "${manufacturer}": ${manufacturerError.message}`);
+            throw Error(
+              `تعذر إضافة الشركة المصنعة "${manufacturer}": ${manufacturerError.message}`,
+            );
           const manualSeo = parsed.seo?.manual
             ? parsed.seo
             : existing?.data?.seo?.manual && parsed.seo?.manual !== false
@@ -1072,7 +1074,13 @@ export async function POST(
         let expandedMatches = 0;
         let skippedModels = 0;
         let skippedModelNames: string[] = [];
-        let compatibilityPreview: { sku: string; name: string; make: string; model: string; years: number[] }[] = [];
+        let compatibilityPreview: {
+          sku: string;
+          name: string;
+          make: string;
+          model: string;
+          years: number[];
+        }[] = [];
         if (modern) {
           const [
             { models, brands, vehicles: vehicleConfigs },
@@ -1095,7 +1103,15 @@ export async function POST(
             ...savedYears,
             ...configYears,
           ]);
-          compatibilityPreview = plan.rows.flatMap((row) => (row.applications_input ?? []).map((app: {make: string; model: string; years: number[]}) => ({sku: row.sku, name: row.name?.en || row.name?.ar || "", ...app})));
+          compatibilityPreview = plan.rows.flatMap((row) =>
+            (row.applications_input ?? []).map(
+              (app: { make: string; model: string; years: number[] }) => ({
+                sku: row.sku,
+                name: row.name?.en || row.name?.ar || "",
+                ...app,
+              }),
+            ),
+          );
           vehicleAdditions = plan.additions;
           skippedModels = plan.skippedModels.length;
           skippedModelNames = plan.skippedModels;
@@ -1103,11 +1119,15 @@ export async function POST(
             (count, row) => count + (row.applications_input?.length || 0),
             0,
           );
-          const { data: importedCategories, error: importedCategoryError } = await db
-            .from("categories")
-            .select("slug,name");
+          const { data: importedCategories, error: importedCategoryError } =
+            await db.from("categories").select("slug,name");
           if (importedCategoryError) throw importedCategoryError;
-          rows = prepareItemRows(plan.rows, plan.models, existing, importedCategories ?? []);
+          rows = prepareItemRows(
+            plan.rows,
+            plan.models,
+            existing,
+            importedCategories ?? [],
+          );
         }
         const result = validateImport(rows);
         if (!result.valid)
@@ -1556,7 +1576,9 @@ export async function POST(
               .max(100),
             path: z
               .string()
-              .regex(/^(?:[a-f0-9-]+\.jpg|\/images\/categories\/[a-z0-9-]+\.webp)$/)
+              .regex(
+                /^(?:[a-f0-9-]+\.jpg|\/images\/categories\/[a-z0-9-]+\.webp)$/,
+              )
               .nullable(),
             alt: z.object({
               ar: z.string().trim().min(1).max(500),
@@ -1752,12 +1774,21 @@ export async function POST(
     }
     return NextResponse.json({ error: "Unknown operation" }, { status: 404 });
   } catch (error) {
-    const objectError = error && typeof error === "object" ? error as {
-      message?: unknown; code?: unknown; details?: unknown; hint?: unknown;
-    } : null;
-    const message = error instanceof Error ? error.message
-      : typeof objectError?.message === "string" ? objectError.message
-      : "Request failed";
+    const objectError =
+      error && typeof error === "object"
+        ? (error as {
+            message?: unknown;
+            code?: unknown;
+            details?: unknown;
+            hint?: unknown;
+          })
+        : null;
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof objectError?.message === "string"
+          ? objectError.message
+          : "Request failed";
     const status =
       message === "Unauthorized"
         ? 401
@@ -1770,12 +1801,23 @@ export async function POST(
               : 400;
     return NextResponse.json(
       {
-        error: action.startsWith("admin-") && objectError && !(error instanceof Error)
-          ? [message, typeof objectError.details === "string" ? objectError.details : "",
-             typeof objectError.hint === "string" ? objectError.hint : "",
-             typeof objectError.code === "string" ? `(${objectError.code})` : ""]
-              .filter(Boolean).join(" — ")
-          : apiError(error, responseLocale, action.startsWith("admin-")),
+        error:
+          action.startsWith("admin-") &&
+          objectError &&
+          !(error instanceof Error)
+            ? [
+                message,
+                typeof objectError.details === "string"
+                  ? objectError.details
+                  : "",
+                typeof objectError.hint === "string" ? objectError.hint : "",
+                typeof objectError.code === "string"
+                  ? `(${objectError.code})`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" — ")
+            : apiError(error, responseLocale, action.startsWith("admin-")),
       },
       { status, headers: { "Cache-Control": "no-store" } },
     );

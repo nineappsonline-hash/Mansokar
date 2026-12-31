@@ -4,49 +4,25 @@ import { localizedCatalogItem } from "./egypt-search";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import "server-only";
-import { createServerClient } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { nativeClient, nativeConfigured, nativeEnv } from "./native/client";
+import { nativeAuth } from "./native/auth";
 import { cookies } from "next/headers";
 import { demoProducts, demoFits, type Product } from "./catalog";
 import { publicProductId } from "./public-product";
 import { isDuplicateProductAlias, canonicalProductId } from "./duplicate-product-aliases";
-import { isRemoteImageUrl } from "./image-links";
 export function configured() {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-  );
+  return nativeConfigured();
 }
 export async function authClient() {
-  if (!configured()) throw Error("Database not configured");
+  if (!configured()) throw Error("Cloudflare database not configured");
   const jar = await cookies();
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll: () => jar.getAll(),
-        setAll: (list) => {
-          try {
-            list.forEach(({ name, value, options }) =>
-              jar.set(name, value, options),
-            );
-          } catch {
-            /* Server components cannot update cookies; proxy refreshes session. */
-          }
-        },
-      },
-    },
-  );
+  return { auth: nativeAuth(nativeEnv(), jar) };
 }
-export function service() {
-  if (!configured() || !process.env.SUPABASE_SECRET_KEY)
-    throw Error("Server database credentials are not configured");
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SECRET_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
+export function service(): SupabaseClient {
+  // Existing server-side call sites use this typed query shape. The implementation
+  // is entirely native D1/R2; no PostgREST or Supabase network requests remain.
+  return nativeClient() as unknown as SupabaseClient;
 }
 export const publicProductFields =
   "id,sku,slug,name,description,manufacturer,category,family,type,price,sale,partNumber,partNumbers,synonyms,seo,policy_refs,condition,demo,orderable,status,specs,warranty,editorial" +
@@ -303,7 +279,7 @@ const sharedProductImages = unstable_cache(async function loadProductImages(prod
     .order("position");
   if (error) throw error;
   return (data ?? []).map((row) => ({
-    url: isRemoteImageUrl(row.path) ? row.path : `/product-media/${row.id}`,
+    url: `/product-media/${row.id}`,
     alt: row.alt as { ar: string; en: string },
   }));
 }, ["mopc-public-product-images-v1"], { revalidate: 60, tags: ["mopc-public-product-images"] });
@@ -326,7 +302,7 @@ export async function firstProductImages(productIds: string[]) {
     for (const row of data ?? []) {
       if (result[row.product_id]) continue;
       result[row.product_id] = {
-        url: isRemoteImageUrl(row.path) ? row.path : `/product-media/${row.id}`,
+        url: `/product-media/${row.id}`,
         alt: row.alt as { ar: string; en: string },
       };
     }

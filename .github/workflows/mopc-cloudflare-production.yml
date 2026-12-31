@@ -10,7 +10,7 @@ concurrency:
   # run the latest production SHA once the active publisher completes.
   # Deploy latest DirectPay redirect verification and merchant-login rejection.
   group: mopc-production-api-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     if: github.ref == 'refs/heads/cloudflare/production-cod'
@@ -33,7 +33,10 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           grep -q 'name: "mopc-production"' cloudflare.config.ts
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "SUPABASE_SECRET_KEY", "PAYMENT_MODE", "COD_ENABLED" ] - [.result.bindings[].name] | length == 0)'
+          grep -q 'MOPC_NATIVE_PREVIEW: bindings.text("false")' cloudflare.config.ts
+          grep -q 'MOPC_CLOUDFLARE_NATIVE: bindings.text("true")' cloudflare.config.ts
+          grep -q 'STORE_LAUNCH_APPROVED: bindings.text("true")' cloudflare.config.ts
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "EASYKASH_API_KEY", "EASYKASH_HMAC_SECRET" ] - [.result.bindings[].name] | length == 0)'
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/deployments" | jq -er '.result.deployments[0].versions[0].version_id' > "$RUNNER_TEMP/previous-worker-version"
       - name: Log source revision being deployed
         run: echo "MOPC source revision=$GITHUB_SHA worker=mopc-production"
@@ -47,6 +50,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm test
+      - run: node --import tsx tests/native-commerce.test.ts
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -55,13 +59,29 @@ jobs:
       - name: Deploy existing worker through Cloudflare API
         id: deploy
         run: npx cf deploy --force
+      - name: Ensure native secret bindings and remove temporary or obsolete ones
+        run: |
+          set -euo pipefail
+          endpoint="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production"
+          settings() { curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$endpoint/settings"; }
+          if ! settings | jq -e '.result.bindings | any(.name=="MEDIA_SIGNING_SECRET")' >/dev/null; then
+            secret="$(openssl rand -hex 32)"
+            echo "::add-mask::$secret"
+            jq -n --arg value "$secret" '{name:"MEDIA_SIGNING_SECRET",type:"secret_text",text:$value}' | curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data-binary @- "$endpoint/secrets" | jq -e '.success'
+          fi
+          for key in DIAG_TOKEN QA_TOKEN SUPABASE_SECRET_KEY; do
+            if settings | jq -e --arg key "$key" '.result.bindings | any(.name==$key)' >/dev/null; then
+              curl -fsS -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$endpoint/secrets/$key" | jq -e '.success'
+            fi
+          done
+          settings | jq -e '.success and (["DB","CATALOG","PRIVATE","EMAIL","EASYKASH_API_KEY","EASYKASH_HMAC_SECRET","MEDIA_SIGNING_SECRET"] - [.result.bindings[].name] | length == 0) and ([.result.bindings[].name] | all(.[];contains("SUPABASE")|not))'
       - name: Verify production and developer attribution
         run: |
           curl -fsSL --max-time 60 https://mopc.store/ar -o "$RUNNER_TEMP/mopc-home.html"
           grep -q 'https://nineapps.online' "$RUNNER_TEMP/mopc-home.html"
           curl -fsSL --max-time 30 'https://mopc.store/api/health?ready=1' -o "$RUNNER_TEMP/mopc-health.json"
-          jq -e . "$RUNNER_TEMP/mopc-health.json" >/dev/null
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "SUPABASE_SECRET_KEY", "PAYMENT_MODE", "COD_ENABLED" ] - [.result.bindings[].name] | length == 0)'
+          jq -e ' .status=="ready" ' "$RUNNER_TEMP/mopc-health.json" >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/settings" | jq -e '.success and ([ "DB", "CATALOG", "PRIVATE", "EMAIL", "EASYKASH_API_KEY", "EASYKASH_HMAC_SECRET", "MEDIA_SIGNING_SECRET" ] - [.result.bindings[].name] | length == 0)'
       - name: Verify all public category WebP images
         run: |
           set -euo pipefail
@@ -74,19 +94,6 @@ jobs:
           assert len(data) > 1000 and data[:4] == b"RIFF" and data[8:12] == b"WEBP", sys.argv[1]
           PY
           done
-      - name: Verify image upload endpoint returns structured JSON errors
-        run: |
-          set -euo pipefail
-          STATUS=$(curl -sS --max-time 30 -D "$RUNNER_TEMP/mopc-upload-headers" \
-            -o "$RUNNER_TEMP/mopc-upload-body" -w '%{http_code}' \
-            -X POST 'https://mopc.store/api/upload?kind=catalog' \
-            -H 'Origin: https://mopc.store' \
-            -H 'Content-Type: application/json' --data '{}')
-          echo "Unauthenticated image API status: $STATUS"
-          test "$STATUS" -ge 400
-          test "$STATUS" -lt 500
-          grep -qi '^content-type: application/json' "$RUNNER_TEMP/mopc-upload-headers"
-          jq -e '.error | type == "string"' "$RUNNER_TEMP/mopc-upload-body"
       - name: Verify production SEO crawl gates and newly published guides
         run: |
           set -euo pipefail

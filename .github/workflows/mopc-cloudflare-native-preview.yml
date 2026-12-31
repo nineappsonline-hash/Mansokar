@@ -1,0 +1,61 @@
+name: MOPC Cloudflare native preview
+on:
+  push:
+    branches: ['cloudflare/native-mopc-preview']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mopc-native-preview
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/cloudflare/native-mopc-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: '2fda69f448335e2fec6e419396108206'
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify isolated preview target
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          grep -q 'name: "mopc-native-app-preview"' cloudflare.config.ts
+          grep -q 'MOPC_NATIVE_PREVIEW: bindings.text("true")' cloudflare.config.ts
+          ! grep -q 'name: "mopc-production"' cloudflare.config.ts
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node --import tsx tests/native-commerce.test.ts
+      - run: npm run build:vinext
+      - name: Deploy isolated Cloudflare Worker
+        run: npx cf deploy --force
+      - name: Ensure catalog media signing secret exists
+        run: |
+          set -euo pipefail
+          endpoint="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-native-app-preview"
+          if ! curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$endpoint/settings" | jq -e '.result.bindings | any(.name=="MEDIA_SIGNING_SECRET")' >/dev/null; then
+            secret="$(openssl rand -hex 32)"
+            echo "::add-mask::$secret"
+            jq -n --arg value "$secret" '{name:"MEDIA_SIGNING_SECRET",type:"secret_text",text:$value}' | curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data-binary @- "$endpoint/secrets" | jq -e '.success'
+          fi
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$endpoint/settings" | jq -e '.success and ([.result.bindings[].name] | (index("DB")!=null and index("CATALOG")!=null and index("PRIVATE")!=null and all(.[];contains("SUPABASE")|not)))'
+      - name: Smoke test read-only staging
+        run: |
+          set -euo pipefail
+          base=https://mopc-native-app-preview.zaitandfilter.workers.dev
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 2 --max-time 60 "$base/api/health?ready=1" | jq -e '.status=="ready"'
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 --max-time 60 "$base/ar" -o "$RUNNER_TEMP/native-home.html"
+          grep -q 'MOPC' "$RUNNER_TEMP/native-home.html"
+          curl -fsSL --max-time 60 "$base/ar/catalog?make=opel&model=astra-j&year=2016" -o "$RUNNER_TEMP/native-catalog.html"
+          grep -q 'product-media' "$RUNNER_TEMP/native-catalog.html"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/admin")" = 404
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$base/api/checkout" -H 'Content-Type: application/json' --data '{}')" = 403
