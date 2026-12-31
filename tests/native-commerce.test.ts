@@ -513,7 +513,7 @@ test("native online retries reuse a stored hosted url and never send another pay
     globalThis.fetch = async () => {
       calls++;
       return Response.json({
-        redirectUrl: "https://easykash.net/DirectPayV1/mock-123",
+        redirectUrl: "https://easykash.net//DirectPayV1/mock-123",
       });
     };
     const link = await nativeOnlineCheckout(
@@ -610,5 +610,52 @@ test("native manual checkout stores a proof once and preserves pending payment",
     );
   } finally {
     sql.close();
+  }
+});
+
+test("EasyKash normalizes only the legitimate hosted path and rejects unsafe redirects", async () => {
+  const { startEasyKashPayment } = await import("../src/lib/easykash");
+  const oldFetch = globalThis.fetch;
+  const oldKey = process.env.EASYKASH_API_KEY;
+  const p = {
+    amount: 1250,
+    customerName: "QA",
+    customerPhone: "01000000000",
+    customerReference: "123456789125",
+    locale: "ar" as const,
+    publicToken: "qa",
+    siteUrl: "https://example.invalid",
+  };
+  try {
+    process.env.EASYKASH_API_KEY = "mock-only";
+    for (const [raw, expected] of [
+      [
+        "https://easykash.net//DirectPayV1/mock-123",
+        "https://easykash.net/DirectPayV1/mock-123",
+      ],
+      [
+        "https://www.easykash.net/DirectPayV1/mock-123",
+        "https://www.easykash.net/DirectPayV1/mock-123",
+      ],
+    ]) {
+      globalThis.fetch = async () => Response.json({ redirectUrl: raw });
+      assert.equal(await startEasyKashPayment(p), expected);
+    }
+    for (const raw of [
+      "https://evil.example//DirectPayV1/mock-123",
+      "https://easykash.net.evil.example/DirectPayV1/mock-123",
+      "http://easykash.net/DirectPayV1/mock-123",
+      "https://easykash.net:8443/DirectPayV1/mock-123",
+      "https://user@easykash.net/DirectPayV1/mock-123",
+      "https://easykash.net//login",
+      "https://easykash.net/DirectPayV1/mock-123/extra",
+    ]) {
+      globalThis.fetch = async () => Response.json({ redirectUrl: raw });
+      await assert.rejects(() => startEasyKashPayment(p), /non-payment page/);
+    }
+  } finally {
+    globalThis.fetch = oldFetch;
+    if (oldKey === undefined) delete process.env.EASYKASH_API_KEY;
+    else process.env.EASYKASH_API_KEY = oldKey;
   }
 });

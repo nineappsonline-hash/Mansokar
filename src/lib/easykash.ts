@@ -68,14 +68,17 @@ export async function startEasyKashPayment(input: StartPaymentInput) {
   } catch {
     throw Error("EasyKash returned an invalid customer payment link.");
   }
-  // EasyKash's documented hosted payment URL is /DirectPayV1/{reference}.
+  // EasyKash sometimes returns //DirectPayV1/{reference}. Normalize only
+  // leading slashes on the parsed path, keeping the HTTPS host allowlist.
   // Reject merchant login, dashboards and arbitrary redirects on the server.
+  const hostedPath = checkoutUrl.pathname.replace(/^\/+/g, "/");
   const isEasyKashCheckout =
     checkoutUrl.protocol === "https:" &&
     ["easykash.net", "www.easykash.net"].includes(
       checkoutUrl.hostname.toLowerCase(),
     ) &&
-    /^\/DirectPayV1\/[a-zA-Z0-9_-]+\/?$/.test(checkoutUrl.pathname) &&
+    /^\/DirectPayV1\/[a-zA-Z0-9_-]+\/?$/.test(hostedPath) &&
+    !checkoutUrl.port &&
     !checkoutUrl.username &&
     !checkoutUrl.password;
   if (!isEasyKashCheckout) {
@@ -87,6 +90,7 @@ export async function startEasyKashPayment(input: StartPaymentInput) {
       "EasyKash returned a login or non-payment page. Confirm Direct Payment is enabled on your merchant account and the live API key is configured.",
     );
   }
+  checkoutUrl.pathname = hostedPath;
   return checkoutUrl.toString();
 }
 
