@@ -83,11 +83,11 @@
   padding: 5px 9px;
   background: #fff0ea;
   color: #a32c0b;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
 }
-.demo { position: absolute; bottom: 6px; left: 6px; background: #edf3fa; font-size: 11px; padding: 4px; }
+.demo { position: absolute; bottom: 6px; left: 6px; background: #edf3fa; font-size: 12px; padding: 4px; }
 .content {
   display: flex;
   flex-direction: column;
@@ -102,7 +102,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 5px 9px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   font-weight: 500;
   color: #52677c;
@@ -111,7 +111,7 @@
 .type { display: inline-flex; align-items: center; gap: 4px; color: #155691; }
 .content .title {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -123,7 +123,7 @@
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
   color: #485e74;
 }
@@ -131,8 +131,8 @@
 .compatibilityMain > span { font-size: inherit; font-weight: 500; }
 .compatibilityMain > strong { font-size: inherit; font-weight: 700; color: #263e56; }
 .compatibilityMain > bdi { font-size: inherit; font-variant-numeric: tabular-nums; }
-.moreModels { display: grid; place-items: center; min-width: 30px; min-height: 26px; padding-inline: 5px; font-size: 12px; color: #135798; background: #ebf4ff; border-radius: 8px; }
-.note { margin: 0; font-size: 12px; color: #52677c; }
+.moreModels { display: grid; place-items: center; min-width: 30px; min-height: 26px; padding-inline: 5px; font-size: 13px; color: #135798; background: #ebf4ff; border-radius: 8px; }
+.note { margin: 0; font-size: 13px; color: #52677c; }
 .bottom { margin-top: auto; padding-top: 6px; }
 .price {
   display: flex;
@@ -145,8 +145,8 @@
   line-height: 1.35;
 }
 .card:dir(rtl) .price { flex-direction: row-reverse; }
-.price strong { font-size: 20px; font-weight: 700; color: #142333; }
-.price del { font-size: 12px; color: #69778a; }
+.price strong { font-size: 21px; font-weight: 700; color: #142333; }
+.price del { font-size: 13px; color: #69778a; }
 .actions :global(.purchase-controls) { width: 100%; min-width: 0; }
 .card .actions :global(.purchase-buttons) {
   display: grid !important;
@@ -167,7 +167,7 @@
   border-radius: 11px !important;
   padding: 7px 4px !important;
   margin: 0 !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   font-weight: 700;
   line-height: 1.4;
   white-space: normal;
@@ -187,20 +187,20 @@
 .card .actions :global(.purchase-buttons button:disabled) { opacity: .58; cursor: not-allowed; }
 @container (max-width: 276px) {
   .content { padding: 9px 10px 10px; gap: 5px; }
-  .content .title { font-size: 14px; }
-  .identity { font-size: 11px; gap: 4px 7px; }
-  .compatibility { font-size: 12px; }
+  .content .title { font-size: 15px; }
+  .identity { font-size: 12px; gap: 4px 7px; }
+  .compatibility { font-size: 13px; }
   .compatibilityMain { display: contents; }
   .compatibility { gap: 2px 4px; }
   .compatibilityMain > strong { overflow-wrap: anywhere; }
-  .moreModels { min-height: 24px; font-size: 11px; }
+  .moreModels { min-height: 24px; font-size: 12px; }
   .price { padding-block: 9px; column-gap: 5px; }
-  .price strong { font-size: 16px; }
-  .price del { font-size: 11px; }
-  .discount { left: 6px; top: 8px; padding: 4px 6px; font-size: 10px; }
+  .price strong { font-size: 17px; }
+  .price del { font-size: 12px; }
+  .discount { left: 6px; top: 8px; padding: 4px 6px; font-size: 11px; }
   .favoriteCorner { top: 5px; right: 5px; }
   .card .actions :global(.purchase-buttons) { grid-template-columns: minmax(0,1fr) !important; gap: 5px !important; }
-  .card .actions :global(.purchase-buttons .button) { font-size: 12px !important; }
+  .card .actions :global(.purchase-buttons .button) { font-size: 13px !important; }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .card { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
