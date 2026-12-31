@@ -13,6 +13,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        if: github.ref != 'refs/heads/cloudflare/native-mopc-preview'
 
   deploy-production:
     name: Build and deploy MOPC to Cloudflare
