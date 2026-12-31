@@ -271,7 +271,10 @@ export function Checkout({
           </span>
         </div>
       </header>
-
+      <a className="checkout-mobile-summary" href="#checkout-order-summary">
+        <span><ShoppingBag size={19} aria-hidden="true"/><strong>{locale === "ar" ? "ملخص الطلب" : "Order summary"}</strong></span>
+        <span>{quote ? money(quote.total, locale) : cartPreview?.items.length ? money(cartPreview.subtotal, locale) : cartPreview ? (locale === "ar" ? "السلة فاضية" : "Empty bag") : (locale === "ar" ? "تحميل السلة…" : "Loading bag…")} <ArrowRight size={17}/></span>
+      </a>
 
       <form
         className="checkout-layout"
@@ -698,8 +701,8 @@ export function Checkout({
                           </span>
                           <span className="payment-method-sub">
                             {locale === "ar"
-                              ? "ادفع بالبطاقة أو اختار التقسيط من بوابة الدفع"
-                              : "Pay by card or choose an available installment plan"}
+                              ? "بطاقة أو تقسيط عبر EasyKash"
+                              : "Card or installments via EasyKash"}
                           </span>
                         </span>
                       </label>
@@ -735,8 +738,8 @@ export function Checkout({
                           </span>
                           <span className="payment-method-sub">
                             {locale === "ar"
-                              ? "حوّل المبلغ وبعدها ارفع صورة إيصال التحويل."
-                              : "Transfer the amount, then upload a receipt."}
+                              ? "تحويل بنكي وإيصال."
+                              : "Transfer & upload receipt."}
                           </span>
                         </span>
                       </label>
@@ -773,8 +776,8 @@ export function Checkout({
                           </span>
                           <span className="payment-method-sub">
                             {locale === "ar"
-                              ? "حوّل المبلغ لرقم المحفظة وبعدها ارفع صورة الإيصال."
-                              : "Transfer the amount to the wallet number, then upload a receipt."}
+                              ? "تحويل للمحفظة وإيصال."
+                              : "Wallet transfer & receipt."}
                           </span>
                         </span>
                       </label>
@@ -811,8 +814,8 @@ export function Checkout({
                           </span>
                           <span className="payment-method-sub">
                             {locale === "ar"
-                              ? "ادفع نقدًا للمندوب عند استلام طلبك."
-                              : "Pay the courier in cash when your order arrives."}
+                              ? "ادفع عند الاستلام."
+                              : "Pay on delivery."}
                           </span>
                         </span>
                       </label>
@@ -843,7 +846,7 @@ export function Checkout({
         </div>
 
         <aside className="checkout-sidebar">
-          <section className="checkout-summary">
+          <section id="checkout-order-summary" className="checkout-summary">
             <div className="checkout-summary-head">
               <div>
                 <span className="checkout-panel-kicker">
@@ -894,14 +897,14 @@ export function Checkout({
                             </span>
                           )}
                           {item.vehicles && item.vehicles.length > 0 && (
-                            <div className="order-item-fitments">
-                              <strong>{locale === "ar" ? "السيارات المتوافقة" : "Compatible vehicles"}</strong>
+                            <details className="order-item-fitments">
+                              <summary>{locale === "ar" ? "الموديلات والسنوات المسجّلة" : "Recorded models and years"} ({item.vehicles.length})</summary>
                               {item.vehicles.map((vehicle, index) => (
                                 <span key={index}>
                                   {vehicle.brand} · {typeof vehicle.model === "string" ? vehicle.model : vehicle.model[locale]} · {vehicle.year}
                                 </span>
                               ))}
-                            </div>
+                            </details>
                           )}
                           <span className="order-item-detail">
                             {locale === "ar" ? "العدد" : "Quantity"}: {item.quantity}
@@ -971,57 +974,21 @@ export function Checkout({
                 </div>
               </div>
             ) : (
-              <div className="checkout-summary-empty">
-                <ReceiptText size={18} strokeWidth={1.8} />
-                <p>
-                  {cartPreviewError ? (locale === "ar" ? "تعذر تحميل منتجات السلة. ارجع للسلة وتأكد من المنتجات." : "Could not load cart products. Please check your cart.") : locale === "ar"
-                    ? "إجمالي المنتجات والتوصيل والخصم هيظهر هنا بعد مراجعة الطلب."
-                    : "Your item totals, delivery and discounts will appear here after you review your order."}
-                </p>
+              <div className="checkout-summary-empty" aria-live="polite" aria-busy={!cartPreview && !cartPreviewError}>
+                {!cartPreview && !cartPreviewError ? (
+                  <div className="checkout-summary-skeleton"><span/><div><i/><i/></div><p>{locale === "ar" ? "بيتم تحميل مشترياتك..." : "Loading your items..."}</p></div>
+                ) : (
+                  <><ReceiptText size={20} strokeWidth={1.7}/><p>{cartPreviewError
+                    ? (locale === "ar" ? "تعذر تحميل منتجات السلة." : "Could not load your cart.")
+                    : (locale === "ar" ? "السلة فاضية." : "Your bag is empty.")} <a href={`/${locale}/cart`}>{locale === "ar" ? "راجع السلة" : "Review bag"}</a></p></>
+                )}
               </div>
             )}
 
-            <div className="checkout-assurances">
-              <div className="checkout-assurance">
-                <ShieldCheck size={17} strokeWidth={1.9} />
-                <span>
-                  <strong>
-                    {locale === "ar" ? "دفع آمن" : "Secure payment"}
-                  </strong>
-                  <small>
-                    {locale === "ar"
-                      ? "بيانات مشفرة ومحمية"
-                      : "Encrypted and protected"}
-                  </small>
-                </span>
-              </div>
-              <div className="checkout-assurance">
-                <RotateCcw size={17} strokeWidth={1.9} />
-                <span>
-                  <strong>
-                    {locale === "ar" ? "إرجاع سهل" : "Easy returns"}
-                  </strong>
-                  <small>
-                    {locale === "ar"
-                      ? "سياسة إرجاع واضحة"
-                      : "Simple, policy-backed returns"}
-                  </small>
-                </span>
-              </div>
-              <div className="checkout-assurance">
-                <Headphones size={17} strokeWidth={1.9} />
-                <span>
-                  <strong>
-                    {locale === "ar" ? "دعم الطلبات" : "Order support"}
-                  </strong>
-                  <small>
-                    {locale === "ar"
-                      ? "إحنا موجودين علشان نساعدك"
-                      : "We're here if you need us"}
-                  </small>
-                </span>
-              </div>
-            </div>
+            <div className="checkout-policy-note"><ShieldCheck size={18} strokeWidth={1.7}/><span>
+              {locale === "ar" ? "معلومات الدفع والتوصيل واضحة قبل التأكيد." : "Review payment and delivery details before confirming."}
+              {" "}<a href={`/${locale}/contact`}>{locale === "ar" ? "تواصل معنا" : "Contact us"}</a>
+            </span></div>
 
             <hr className="checkout-divider" />
 

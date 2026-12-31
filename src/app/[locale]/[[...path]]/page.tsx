@@ -34,7 +34,8 @@ import {
 } from "@/lib/public-product";
 import { CatalogCarFilters } from "@/components/catalog-car-filters";
 import { CatalogCategoryCarousel } from "@/components/catalog-category-carousel";
-import { readApplications } from "@/lib/product-applications";
+import { readApplications, fitmentEvidence } from "@/lib/product-applications";
+import { countryOfOrigin } from "@/lib/product-specifications";
 import { StoreQuestions } from "@/components/store-questions";
 import { searchPages } from "@/lib/seo-pages";
 import { cmsTranslatedLocales, vehicleLandingLocales } from "@/lib/seo-inventory";
@@ -1304,13 +1305,14 @@ export default async function Page({ params, searchParams }: Props) {
         <details className="catalog-filter-drawer">
           <summary className="catalog-filter-trigger">
             <SlidersHorizontal size={19} aria-hidden="true" />
-            <span>{locale === "ar" ? "تصفية المنتجات" : "Filter products"}</span>
+            <span>{browsingContext ? browsingContext.name[locale] : vehicle ? vehicle.name[locale] : (locale === "ar" ? "تصفية المنتجات" : "Filter products")}</span>
+            {(browsingContext || vehicle) && <small>{locale === "ar" ? "تعديل / تصفية" : "Edit / filter"}</small>}
             <ChevronDown size={18} aria-hidden="true" />
           </summary>
           <form className="catalog-filters panel premium-catalog-filters">
             <div className="premium-filter-header">
               <div>
-                <span>REFINE YOUR SEARCH</span>
+                <span>{locale === "ar" ? "تسوق بثقة" : "FIND THE RIGHT PART"}</span>
                 <h2>{locale === "ar" ? "تصفية المنتجات" : "Refine products"}</h2>
               </div>
               <SlidersHorizontal size={22} aria-hidden="true" />
@@ -1374,8 +1376,8 @@ export default async function Page({ params, searchParams }: Props) {
               {locale === "ar" ? "النوع" : "Type"}
               <select name="type" defaultValue={q.type}>
                 <option value="">{w.all}</option>
-                <option value="oem">Original</option>
-                <option value="aftermarket">After Market</option>
+                <option value="oem">{locale === "ar" ? "أصلي" : "Original"}</option>
+                <option value="aftermarket">{locale === "ar" ? "بديل" : "Aftermarket"}</option>
               </select>
             </label>
             <label>
@@ -1591,6 +1593,20 @@ export default async function Page({ params, searchParams }: Props) {
         ? vehicleModels.find((m) => m.id === browsingContext.modelId)
         : undefined;
     const activeYear = activeVehicle?.year ?? browsingContext?.year;
+    const fitmentState = fitmentEvidence(raw.specs, activeModel?.id, activeYear, Boolean(confirmed && vehicle));
+    const origin = countryOfOrigin(raw.specs?.country_of_origin);
+    const partHelp = new URLSearchParams({
+      part: [publicProduct(raw).name[locale], p.manufacturer, /^MOPC-MS-/i.test(p.partNumber) ? "" : p.partNumber].filter(Boolean).join(" · "),
+      ...(activeVehicle ? { vehicle: activeVehicle.id } : {}),
+      ...(browsingContext ? { car: browsingContext.name[locale] } : {}),
+    });
+    const fitmentHelpHref = `/${locale}/request-part?${partHelp.toString()}`;
+    const fitmentCopy = {
+      "unselected": locale === "ar" ? "اختار عربيتك للتأكد" : "Choose your vehicle to check fit",
+      "recorded-year": locale === "ar" ? "الموديل والسنة مسجّلين" : "Model and year recorded",
+      "model-only": locale === "ar" ? "الموديل مسجّل، السنة غير مؤكدة" : "Model recorded, year not confirmed",
+      "unconfirmed": locale === "ar" ? "التوافق مش مؤكد" : "Fitment not confirmed",
+    }[fitmentState];
     const activeVehicleBadge = activeBrand
       ? {
           brand: activeBrand.slug,
@@ -1657,7 +1673,7 @@ export default async function Page({ params, searchParams }: Props) {
         : 0;
     content = (
       <div className={`shell section product-detail ${compactProduct.page}`}>
-        <MobileBuyBar product={{ id: p.id, orderable: p.orderable, price: p.price, sale: p.sale }} locale={locale} />
+        <MobileBuyBar product={{ id: p.id, orderable: p.orderable, price: p.price, sale: p.sale }} locale={locale} vehicle={vehicle} context={browsingContext} />
         {!p.demo && (
           <script
             type="application/ld+json"
@@ -1705,12 +1721,13 @@ export default async function Page({ params, searchParams }: Props) {
                 ?.name[locale] ??
                 (locale === "ar" ? "قطع غيار السيارات" : "Automotive parts")}
             </span>
-            <h1>{p.name[locale]}</h1>
+            <h1>{publicProduct(raw).name[locale]}</h1>
             <div className="badges">
               <div className={compactProduct.brandPart}>
                 <span className={compactProduct.brandLabel} dir="auto">
                   {p.manufacturer}
                 </span>
+                {origin && <span className={compactProduct.origin} dir="auto">{origin}</span>}
                 {p.partNumber && !/^MOPC-MS-/i.test(p.partNumber) && (
                   <div className={compactProduct.partNumber}>
                     <span>{locale === "ar" ? "رقم القطعة" : "Part no."}</span>
@@ -1772,94 +1789,23 @@ export default async function Page({ params, searchParams }: Props) {
                 </div>
               )}
             </div>
-            <div
-              className={`fit-card ${confirmed ? "confirmed" : ""} ${showApplications ? compatibilityStyles.panel : ""}`}
-              data-compatibility-result={confirmed ? "confirmed" : "unknown"}
-            >
-              <span className="eyebrow">
-                <span className="status-dot" />
-                {w.fit}
-              </span>
-              {showApplications ? (
-                <div className={compatibilityStyles.applications}>
-                  <h2>
-                    {locale === "ar"
-                      ? "العربيات المتوافقة"
-                      : "Compatible vehicles"}
-                  </h2>
-                  {compatibleCars.length > 0 ? (
-                    <>
-                      <ul
-                        aria-label={
-                          locale === "ar"
-                            ? "العربيات المتوافقة"
-                            : "Compatible vehicles"
-                        }
-                      >
-                        {compatibleCars.map((car) => (
-                          <li key={car.id}>
-                            {car.href ? (
-                              <Link href={car.href} aria-label={`${car.name} — ${locale === "ar" ? "عرض قطع الغيار" : "Browse spare parts"}`}>
-                                <VehicleBadge
-                                  locale={locale}
-                                  make={car.make}
-                                  model={car.model || car.name}
-                                  years={car.years}
-                                  logo={car.logo}
-                                  size="large"
-                                />
-                              </Link>
-                            ) : (
-                              <VehicleBadge
-                                locale={locale}
-                                make={car.make}
-                                model={car.model || car.name}
-                                years={car.years}
-                                logo={car.logo}
-                                size="large"
-                              />
-                            )}
-                            {car.individualYears.length > 1 && (
-                              <details className={compatibilityStyles.years}>
-                                <summary>{locale === "ar" ? "عرض سنوات الموديل" : "View model years"}</summary>
-                                <div>
-                                  {car.individualYears.map(year => (
-                                    <span key={year}>
-                                      {locale === "ar" ? arabicVehicle(car.name) : car.name} {year}
-                                    </span>
-                                  ))}
-                                </div>
-                              </details>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                      <small>
-                        {locale === "ar"
-                          ? "راجع موديل عربيتك ومواصفات الموتور قبل الطلب."
-                          : "Check your vehicle model and engine specifications before ordering."}
-                      </small>
-                    </>
-                  ) : (
-                    <p>
-                      {locale === "ar"
-                        ? "لسه مفيش عربيات مسجلة للقطعة دي. ابعتلنا رقم القطعة وبيانات عربيتك علشان نساعدك."
-                        : "No compatible vehicles have been recorded for this part yet. Contact us with the part number and your vehicle details to check fitment."}
-                    </p>
-                  )}
-                </div>
-              ) : activeVehicleBadge ? (
-                <VehicleBadge
-                  locale={locale}
-                  size="large"
-                  brand={activeVehicleBadge.brand}
-                  make={activeVehicleBadge.make}
-                  model={activeVehicleBadge.model}
-                  years={activeVehicleBadge.years}
-                />
-              ) : (
-                <p>{vehicleForItem(vehicle, locale)}</p>
-              )}
+            <div className={compactProduct.availability} data-orderable={p.orderable}>
+              <span aria-hidden="true" />{p.orderable ? (locale === "ar" ? "متاح للطلب" : "Available to order") : (locale === "ar" ? "غير متاح للطلب" : "Unavailable to order")}
+            </div>
+            <div className={compactProduct.fitmentBrief} data-compatibility-result={fitmentState}>
+              <div className={compactProduct.fitmentTitle}>
+                <CarFront size={20} strokeWidth={1.7} aria-hidden="true"/>
+                <strong>{fitmentCopy}</strong>
+              </div>
+              {activeVehicleBadge ? (
+                <p>{[activeVehicleBadge.make, activeVehicleBadge.model, activeVehicleBadge.years].filter(Boolean).join(" · ")}</p>
+              ) : <p>{showApplications && compatibleCars.length
+                ? (locale === "ar" ? `${compatibleCars.length} موديلات مسجّلة للقطعة` : `${compatibleCars.length} recorded models`)
+                : (locale === "ar" ? "راجع مواصفات العربية قبل الطلب." : "Check vehicle details before ordering.")}</p>}
+              <div className={compactProduct.fitmentLinks}>
+                <Link href={fitmentHelpHref}>{locale === "ar" ? "اسألنا عن التوافق" : "Ask about fitment"} <ArrowUpRight size={15}/></Link>
+                {compatibleCars.length > 0 && <a href="#recorded-vehicles">{locale === "ar" ? "كل الموديلات" : "All recorded models"}</a>}
+              </div>
             </div>
             <div className="purchase-actions">
               <ProductActions
@@ -1869,23 +1815,38 @@ export default async function Page({ params, searchParams }: Props) {
                 context={browsingContext}
               />
             </div>
-            <div className="purchase-notes">
-              <Link href={`/${locale}/request-part`}>
-                {locale === "ar"
-                  ? "اسألنا عن توافق القطعة"
-                  : "Ask us about vehicle fitment"}{" "}
-                ↗
-              </Link>
-              {p.demo && (
-                <p>
-                  {locale === "ar"
-                    ? "منتج تجريبي للاختبار."
-                    : "Demonstration product for testing."}
-                </p>
-              )}
+            <div className={compactProduct.purchaseTrust}>
+              <Link href={`/${locale}/policies/shipping`}><Truck size={19} strokeWidth={1.7}/><span>{locale === "ar" ? "الشحن داخل مصر" : "Delivery in Egypt"}</span></Link>
+              <Link href={`/${locale}/policies/returns`}><RotateCcw size={18} strokeWidth={1.7}/><span>{locale === "ar" ? "سياسة الإرجاع" : "Returns policy"}</span></Link>
+              <Link href={`/${locale}/installments`}><ShieldCheck size={19} strokeWidth={1.7}/><span>{locale === "ar" ? "خيارات الدفع والتقسيط" : "Payments & installments"}</span></Link>
             </div>
+            {p.demo && <p className="muted">{locale === "ar" ? "منتج تجريبي للاختبار." : "Demonstration product for testing."}</p>}
           </aside>
         </div>
+        <details id="recorded-vehicles" className={`${compactProduct.disclosure} ${compactProduct.applicationDetails}`}>
+          <summary>{locale === "ar" ? "العربيات المسجّلة للقطعة" : "Recorded vehicle applications"} <bdi>{compatibleCars.length}</bdi></summary>
+          <div className={compatibilityStyles.applications}>
+            {compatibleCars.length > 0 ? (
+              <>
+                <p className={compactProduct.applicationNote}>{locale === "ar" ? "اختار الموديل والسنة، وراجع مواصفات الموتور ورقم القطعة قبل الشراء." : "Check the model year, engine and part reference before buying."}</p>
+                <ul className={compactProduct.applicationGrid} aria-label={locale === "ar" ? "العربيات المسجّلة" : "Recorded vehicles"}>
+                  {compatibleCars.map((car) => (
+                    <li key={car.id}>
+                      {car.href ? <Link href={car.href} aria-label={`${car.name} — ${locale === "ar" ? "عرض قطع الغيار" : "Browse spare parts"}`}>
+                        <VehicleBadge locale={locale} make={car.make} model={car.model || car.name} years={car.years} size="compact"/>
+                      </Link> : <VehicleBadge locale={locale} make={car.make} model={car.model || car.name} years={car.years} size="compact"/>}
+                      {!car.individualYears.length && <small>{locale === "ar" ? "السنة غير محددة في الكتالوج" : "Year not specified in catalog"}</small>}
+                      {car.individualYears.length > 1 && <details className={compatibilityStyles.years}>
+                        <summary>{locale === "ar" ? "عرض السنوات" : "View years"}</summary>
+                        <div>{car.individualYears.map(year => <span key={year}>{year}</span>)}</div>
+                      </details>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : <p>{locale === "ar" ? "لسه مفيش موديلات مسجّلة. ابعتلنا بيانات عربيتك ورقم القطعة." : "No models are recorded yet. Share your vehicle details and part reference."} <Link href={fitmentHelpHref}>{locale === "ar" ? "اطلب مساعدة" : "Ask for help"}</Link></p>}
+          </div>
+        </details>
         <details className={compactProduct.disclosure}>
           <summary>
             {locale === "ar" ? "تفاصيل المنتج" : "Product details"}
@@ -1943,7 +1904,7 @@ export default async function Page({ params, searchParams }: Props) {
           </section>
         </details>
         <nav
-          className="panel stack"
+          className={`panel stack ${compactProduct.relatedLinks}`}
           aria-label={locale === "ar" ? "روابط تصفح قطع الغيار المرتبطة" : "Related parts browsing links"}
         >
           <h2>{locale === "ar" ? "تصفح قطع غيار مرتبطة" : "Explore related parts"}</h2>
@@ -2321,7 +2282,9 @@ export default async function Page({ params, searchParams }: Props) {
     content = (
       <div className="shell section">
         <h1>{w.request}</h1>
-        <RequestForm locale={locale} vehicles={vehicles} />
+        <RequestForm locale={locale} vehicles={vehicles}
+          initialVehicle={typeof q.vehicle === "string" && vehicles.some(v => v.id === q.vehicle) ? q.vehicle : undefined}
+          initialDescription={typeof q.part === "string" ? [locale === "ar" ? "استفسار عن توافق القطعة:" : "Fitment inquiry:", q.part.slice(0, 200), typeof q.car === "string" ? q.car.slice(0, 100) : ""].filter(Boolean).join(" ") : undefined} />
       </div>
     );
   else if (

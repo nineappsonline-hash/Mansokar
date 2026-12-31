@@ -236,12 +236,16 @@ export function AuthForm({
 export function RequestForm({
   locale,
   vehicles,
+  initialVehicle,
+  initialDescription,
 }: {
   locale: Locale;
   vehicles: Vehicle[];
+  initialVehicle?: string;
+  initialDescription?: string;
 }) {
   const [selectedVehicle, setSelectedVehicle] = useState(
-    vehicles[0]?.id ?? "other",
+    initialVehicle ?? (initialDescription ? "other" : vehicles[0]?.id) ?? "other",
   );
   return (
     <div className="panel narrow">
@@ -288,6 +292,7 @@ export function RequestForm({
               <option value="peugeot">Peugeot / بيجو</option>
               <option value="citroen">Citroën / سيتروين</option>
               <option value="mg">MG / إم جي</option>
+              <option value="chevrolet">Chevrolet / شيفروليه</option>
             </select>
             <label>
               {locale === "ar" ? "الموديل" : "Model"}
@@ -312,6 +317,7 @@ export function RequestForm({
           {locale === "ar" ? "صف القطعة" : "Describe the part"}
           <textarea
             name="description"
+            defaultValue={initialDescription}
             required
             minLength={10}
             maxLength={3000}

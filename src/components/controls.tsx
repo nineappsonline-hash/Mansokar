@@ -420,14 +420,14 @@ export function Cart({
                           </span>
                         )}
                         {applications.length > 0 ? (
-                          <div className="cart-compatible-vehicles">
-                            <strong>{locale === "ar" ? "السيارات المتوافقة" : "Compatible vehicles"}</strong>
+                          <details className="cart-compatible-vehicles">
+                            <summary>{locale === "ar" ? "الموديلات المسجّلة" : "Recorded models"} ({applications.length})</summary>
                             {applications.map((application) => (
                               <span key={JSON.stringify([application.brand, application.model])}>
                                 {application.brand} · {application.model} · <bdi dir="ltr">{application.years}</bdi>
                               </span>
                             ))}
-                          </div>
+                          </details>
                         ) : (
                           <span className="cart-fitment-note">
                             {locale === "ar"
@@ -484,7 +484,7 @@ export function Cart({
           <h2>{locale === "ar" ? "ملخص السلة" : "Bag summary"}</h2>
           <div className={commerce.summaryLine}>
             <span>{t(locale).subtotal}</span>
-            <strong>{money(total, locale)}</strong>
+            <strong>{loading && lines.length ? "…" : money(total, locale)}</strong>
           </div>
           <div className={commerce.summaryLine}>
             <span>{locale === "ar" ? "التوصيل" : "Delivery"}</span>
@@ -501,7 +501,7 @@ export function Cart({
             <span>
               {locale === "ar" ? "الإجمالي التقديري" : "Estimated total"}
             </span>
-            <strong>{money(total, locale)}</strong>
+            <strong>{loading && lines.length ? "…" : money(total, locale)}</strong>
           </div>
           <p className="muted">
             {locale === "ar"

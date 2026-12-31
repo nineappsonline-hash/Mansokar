@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
 import { countryOfOrigin } from "@/lib/product-specifications";
+import { fitmentEvidence } from "@/lib/product-applications";
 import { productCardVehicles, type CardCarCatalog } from "@/lib/product-card-vehicles";
 import { money, type Locale, type Product, type Vehicle } from "@/lib/catalog";
 import { publicProduct, productContextHref, carContext, type CarContext } from "@/lib/public-product";
@@ -23,13 +24,17 @@ export function ShopCartProCatalogCard({
   headingLevel?:2|3;
 }){
   const p=publicProduct(raw,context,contextMatched||confirmed);
+  const display=publicProduct(raw);
+  const partRef=p.partNumber?.trim() && !/^MOPC-MS-/i.test(p.partNumber) ? p.partNumber.trim() : "";
   const href=productContextHref(locale,p.slug,context && p.name.en !== raw.name.en?context:undefined);
-  const rows=productCardVehicles(raw,carCatalog,locale,context??(vehicle?carContext({make:vehicle.brand,model:vehicle.model,year:vehicle.year},carCatalog.models,carCatalog.brands):undefined),contextMatched||confirmed);
+  const cardContext=context??(vehicle?carContext({make:vehicle.brand,model:vehicle.model,year:vehicle.year},carCatalog.models,carCatalog.brands):undefined);
+  const rows=productCardVehicles(raw,carCatalog,locale,cardContext,contextMatched||confirmed);
+  const evidence=fitmentEvidence(raw.specs,cardContext?.modelId,cardContext?.year,Boolean(vehicle&&confirmed));
   const ar=locale==="ar";
   const origin=countryOfOrigin(p.specs?.country_of_origin);
   const src=cover?.url?.trim()||(p.demo?partArt(p.category):"/images/part-placeholder.svg");
   const fallbackAlt=ar?"صورة توضيحية عامة؛ صورة المنتج غير متاحة":"Generic placeholder; product photo unavailable";
-  const alt=cover?.alt?.[locale]?.trim()||(p.demo?fallbackAlt:`${p.name[locale]} · ${p.manufacturer} · ${p.partNumber}`);
+  const alt=cover?.url ? [display.name[locale],p.manufacturer,partRef].filter(Boolean).join(" · ") : fallbackAlt;
   const optimized=/^https:\/\/i\.postimg\.cc\/[^?#]+\.png(?:[?#]|$)/i.test(src);
   const discount=p.sale!==null&&p.price>0&&p.sale<p.price?Math.round((p.price-p.sale)*100/p.price):0;
   const Heading=headingLevel===2?"h2":"h3";
@@ -49,18 +54,20 @@ export function ShopCartProCatalogCard({
     <div className={`${styles.content} scp-native-details`}>
       <div className={styles.identity}>
         <span dir="auto">{p.manufacturer}</span>
-        {(p.type==="oem" || origin) && <span className={styles.type}>{p.type==="oem"?<><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</>:origin}</span>}
+        {(p.type==="oem" || origin) && <>{p.type==="oem" && <span className={styles.type}><BadgeCheck size={13}/>{ar?"أصلي":"Original"}</span>}{origin && <span className={styles.origin} dir="auto">{origin}</span>}</>}
       </div>
-      <Heading className={styles.title}><Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id}>{p.name[locale]}</Link></Heading>
+      {partRef && <div className={styles.partRef}><span>{ar?"رقم القطعة":"Part no."}</span><bdi title={partRef}>{partRef}</bdi></div>}
+      <Heading className={styles.title}><Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id}>{display.name[locale]}</Link></Heading>
       {first&&model?<div className={styles.compatibility} aria-label={ar?"توافق القطعة مع السيارات":"Vehicle compatibility"}>
-        <span className={styles.compatibilityMain} title={`${brand?(ar?brand.ar:brand.name):model.brand} ${model.name[locale]} ${first.years || (ar?"كل السنوات":"All years")}`}>
+        <span className={styles.compatibilityMain} title={`${brand?(ar?brand.ar:brand.name):model.brand} ${model.name[locale]} ${first.years || (ar?"السنة غير محددة":"Year not specified")}`}>
           <span>{brand?(ar?brand.ar:brand.name):model.brand}</span>
           <strong>{model.name[locale]}</strong>
-          <bdi dir="ltr">{first.years || (ar?"كل السنوات":"All years")}</bdi>
+          <bdi dir="auto">{evidence==="unconfirmed" ? (ar?"التوافق غير مؤكد":"Fitment not confirmed") : evidence==="model-only" ? (ar?"السنة غير مؤكدة":"Year not confirmed") : first.years || (ar?"السنة غير محددة":"Year not specified")}</bdi>
         </span>
         {rows.length>1&&<Link className={styles.moreModels} href={href} aria-label={ar?`${rows.length-1} موديلات إضافية`:`${rows.length-1} more models`}><bdi dir="ltr">+{rows.length-1}</bdi></Link>}
       </div>:<p className={styles.note}>{ar?"راجع توافق القطعة قبل الطلب":"Check compatibility before ordering"}</p>}
       <div className={styles.bottom}>
+        {!p.orderable&&<p className={styles.unavailable}>{ar?"غير متاح للطلب":"Unavailable to order"}</p>}
         <div className={styles.price} dir="ltr">
           <strong>{money(p.sale??p.price,locale)}</strong>
           {discount>0&&<del>{money(p.price,locale)}</del>}

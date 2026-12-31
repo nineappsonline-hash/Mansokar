@@ -209,3 +209,41 @@
   .card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) { background: #d4e6fb !important; }
   .card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) { background: #224469 !important; }
 }
+
+/* Showroom tiles: the photo is always real and uncropped; hierarchy remains
+   product reference, brand, compatibility, price and two purchase actions. */
+.card { border-radius:20px; border-color:#dce4ec; box-shadow:0 12px 25px -24px #14233350; }
+.media { height:clamp(140px,76cqi,246px); }
+.content { padding:14px 16px 16px; gap:7px; }
+.content .title { font-weight:650; line-height:1.45; min-height:2.9em; }
+.identity { font-size:13px; color:#4b6076; font-weight:600; }
+.origin { display:inline-flex; align-items:center; color:#53677d; }
+.origin::before {content:""; width:3px;height:3px;background:#a0acb8;border-radius:50%;margin-inline-end:7px;}
+.partRef { display:flex; align-items:baseline; gap:6px; min-width:0; color:#54677a; font-size:12px; line-height:1.35; }
+.partRef span { flex:none; }
+.partRef bdi { direction:ltr; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600; }
+.compatibility { color:#52667a; }
+.compatibilityMain { gap:3px 5px; }
+.moreModels { background:#f0f4f7;color:#284666; min-height:28px; }
+.price { border-color:#e5eaf0; padding-block:12px; }
+.price strong { font-size:22px; }
+.unavailable { font-size:13px; color:#8d3a16; margin:0 0 5px; font-weight:600; }
+.discount { background:#fff1e9;color:#923a13;border:1px solid #f2d1c0; }
+.card .actions :global(.purchase-buttons .button.purchase-add) { color:#142333!important; background:#f0f4f7!important;border:1px solid #cdd8e4!important; }
+.card .actions :global(.purchase-buttons .button.purchase-buy) { background:#142333!important; color:#fff!important; }
+.card .actions :global(.purchase-buttons .button) { border-radius:10px!important; }
+@container(max-width:276px) {
+ .content { padding:10px;gap:6px; }
+ .content .title { font-size:15px; min-height:2.9em; }
+ .identity {font-size:12px;}
+ .partRef { font-size:11px; }
+ .partRef span { display:none; }
+ .compatibility {font-size:13px; line-height:1.5;}
+ .price strong {font-size:18px;}
+ .price { padding-block:9px; }
+ .card .actions :global(.purchase-buttons .button) { min-height:44px!important; }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .card {transition:border-color .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s cubic-bezier(.2,.75,.25,1),transform .24s cubic-bezier(.2,.75,.25,1);}
+ .card:hover { transform:translateY(-2px); border-color:#a9bbcb; box-shadow:0 15px 30px -22px #14233360; }
+}

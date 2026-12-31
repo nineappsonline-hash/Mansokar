@@ -81,3 +81,12 @@
   .header .search :global(.search-suggestions) { position:fixed; inset-inline:10px; top:auto; margin-top:10px; max-height:60dvh; overflow:auto; }
 }
 @media(prefers-reduced-motion:reduce) { .header * { transition:none!important; } }
+
+/* Calm, consistent desktop hierarchy; mobile retains familiar controls. */
+.header {background:#fff;box-shadow:0 3px 24px -18px #14233366;border-color:#dfe6ec;}
+.desktopNav>a,.menu>summary {font-weight:600;font-size:15px;}
+.desktopNav>a::after,.menu>summary::after {background:#cc5b2b;}
+.search :global(.hero-search) {background:#f5f7fa!important;border-color:#dce4ed!important;border-radius:10px!important;}
+.search :global(.hero-search input) {font-size:15px!important;}
+.action {color:#142333!important;}
+@media(max-width:760px) { .header .inner {gap:6px;} .header .search :global(.hero-search) {border-radius:9px!important;} }

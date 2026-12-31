@@ -9,17 +9,17 @@ export function CatalogCarFilters({
 }: {
   locale: Locale;
   brands: { slug: string; name: string; ar: string }[];
-  models: { brand: string; slug: string; name: { ar: string; en: string } }[];
+  models: { brand: string; slug: string; name: { ar: string; en: string }; years?: number[] }[];
   initial: { make?: string; model?: string; year?: string };
 }) {
   const [make, setMake] = useState(initial.make || ""),
     [model, setModel] = useState(initial.model || ""),
     [year, setYear] = useState(initial.year || "");
   const ar = locale === "ar";
-  const years = Array.from(
-    { length: new Date().getFullYear() + 2 - 1950 },
-    (_, i) => new Date().getFullYear() + 1 - i,
-  );
+  const recordedYears = models.find((m) => m.brand === make && m.slug === model)?.years ?? [];
+  const years = recordedYears.length
+    ? [...new Set([...recordedYears, ...(year && Number.isFinite(Number(year)) ? [Number(year)] : [])])].sort((a,b) => b-a)
+    : Array.from({ length: new Date().getFullYear() + 2 - 1950 }, (_, i) => new Date().getFullYear() + 1 - i);
   return (
     <>
       <label>

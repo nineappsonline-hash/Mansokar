@@ -32,3 +32,19 @@ export function applicationSpecs(
     ),
   };
 }
+
+/** Display evidence only: a model year is not proof of engine/trim fitment. */
+export type FitmentEvidence = "unselected" | "recorded-year" | "model-only" | "unconfirmed";
+export function fitmentEvidence(
+  specs: Record<string, string>,
+  modelId?: string,
+  year?: number,
+  exactConfiguration = false,
+): FitmentEvidence {
+  if (!modelId) return "unselected";
+  if (exactConfiguration && year) return "recorded-year";
+  const app = readApplications(specs).find((entry) => entry.model_id === modelId);
+  if (!app) return "unconfirmed";
+  if (!year || !app.years.length) return "model-only";
+  return app.years.includes(year) ? "recorded-year" : "unconfirmed";
+}

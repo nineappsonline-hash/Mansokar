@@ -374,39 +374,45 @@ export function Gallery({
 }
 
 export function MobileBuyBar({
-  product,
-  locale,
+  product, locale, vehicle, context,
 }: {
   product: Pick<Product, "id" | "orderable" | "price" | "sale">;
   locale: Locale;
+  vehicle?: Vehicle;
+  context?: CarContext;
 }) {
   const [added, setAdded] = useState(false);
+  const [buying, setBuying] = useState(false);
+  const [error, setError] = useState("");
+  const router = useRouter();
+  function purchase(buyNow: boolean) {
+    if (!product.orderable || buying) return;
+    try {
+      setError("");
+      const selected = vehicle
+        ? { make: vehicle.brand, model: vehicle.model, year: vehicle.year }
+        : context ? { make: context.make, model: context.model, year: context.year } : undefined;
+      addCartItem(product.id, 1, buyNow, selected);
+      trackCommerceEvent("add_to_cart", { product_id: product.id, quantity: 1 });
+      if (buyNow) { setBuying(true); router.push(`/${locale}/checkout`); }
+      else setAdded(true);
+    } catch {
+      setBuying(false);
+      setError(t(locale).cartStorageError);
+    }
+  }
   return (
-    <div className="mobile-buy-bar">
+    <div className="mobile-buy-bar showroom-buy-bar">
       <span>{money(product.sale ?? product.price, locale)}</span>
-      <button
-        className="button"
-        disabled={!product.orderable}
-        data-analytics="add_to_cart"
-        data-productid={product.id}
-        onClick={() => {
-          const lines = read<CartLine[]>("cart", []);
-          const line = lines.find((l) => l.id === product.id);
-          if (line) line.qty = Math.min(99, line.qty + 1);
-          else lines.push({ id: product.id, qty: 1 });
-          save("cart", lines);
-          setAdded(true);
-        }}
-      >
-        {added
-          ? locale === "ar"
-            ? "أضيفت للسلة"
-            : "Added to cart"
-          : t(locale).add}
+      <button type="button" className="button mobile-add" aria-label={t(locale).add}
+        disabled={!product.orderable || buying} onClick={() => purchase(false)}>
+        {added ? <Check size={20}/> : <ShoppingBag size={20}/>}
       </button>
-      <span className="sr-only" role="status">
-        {added ? "Added / أضيفت" : ""}
-      </span>
+      <button type="button" className="button mobile-purchase" disabled={!product.orderable || buying}
+        onClick={() => purchase(true)}>
+        {buying ? t(locale).openingCheckout : t(locale).buyNow}
+      </button>
+      <span className={error ? "purchase-error" : "sr-only"} role="status">{error || (added ? t(locale).addedToCart : "")}</span>
     </div>
   );
 }

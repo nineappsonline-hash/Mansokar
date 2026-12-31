@@ -68,24 +68,9 @@ export async function Shell({
       <a href="#main" className="skip">
         {locale === "ar" ? "انتقل للمحتوى" : "Skip to content"}
       </a>
-      <div className="premium-announcement premium-first-order" aria-label={locale === "ar" ? "خصم 5% لأول طلب بكود FIRST5" : "5% off your first order with code FIRST5"}>
-        <div className="premium-first-order-viewport">
-          <div className="premium-announcement-track">
-            {Array.from({ length: 2 }, (_, group) => (
-              <div className="premium-first-order-group" key={group} aria-hidden={group === 1 ? true : undefined}>
-                {Array.from({ length: 5 }, (_, item) => (
-                  <span className="premium-first-order-item" key={item} dir={locale === "ar" ? "rtl" : "ltr"}>
-                    <span className="premium-first-order-sparkle" aria-hidden="true">✦</span>
-                    <strong>{locale === "ar" ? "خصم 5% على أول طلب ليك" : "5% OFF YOUR FIRST ORDER"}</strong>
-                    <span className="premium-first-order-intro">{locale === "ar" ? "استخدم كود" : "Use code"}</span>
-                    <b className="premium-first-order-code" dir="ltr">FIRST5</b>
-                    <span className="premium-first-order-arrow" aria-hidden="true">✦</span>
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="premium-announcement premium-first-order showroom-announcement">
+        <span>{locale === "ar" ? "خصم 5% على أول طلب" : "5% off your first order"}</span>
+        <b dir="ltr">FIRST5</b>
       </div>
       <ShopCartProHeader
         locale={locale}

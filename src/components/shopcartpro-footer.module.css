@@ -79,3 +79,15 @@ display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap
  .footer .bottom {padding:9px 0;justify-content:center;text-align:center;}
  .footer .bottom span:nth-child(2) {display:none;}
 }
+
+/* Credibility: calm footer contrast and useful touch targets. */
+.footer .top {padding:18px 0;}
+.footer .columns {padding:28px 0;gap:28px;}
+.footer .group {gap:9px;}
+.footer .group a,.footer .privacy,.footer .brand p,.footer .newsletter p {font-size:14px!important;line-height:1.65!important;}
+.footer .form :global(input),.footer .form :global(button) {min-height:44px!important;height:44px!important;}
+@media(max-width:760px) {
+ .footer .columns {gap:18px 12px;}
+ .footer .top>div {font-size:12px;}
+ .footer .group a {font-size:13px!important;min-height:34px;display:flex;align-items:center;}
+}
