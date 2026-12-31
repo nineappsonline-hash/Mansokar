@@ -1158,6 +1158,14 @@ export default async function Page({ params, searchParams }: Props) {
             };
           })()
         : null;
+    const listingModelYears = await publicModelYears().catch(() => []);
+    const listingModelsWithYears = vehicleModels.map(m => ({
+      ...m,
+      years: [...new Set([
+        ...listingModelYears.filter(y => y.model_id === m.id).map(y => y.year),
+        ...vehicles.filter(v => v.brand === m.brand && v.model === m.slug).map(v => v.year),
+      ])],
+    }));
     content = (
       <div className="shell section mopc-catalog-listing">
         {publicModelCollection && (
@@ -1323,7 +1331,7 @@ export default async function Page({ params, searchParams }: Props) {
               key={`${q.make ?? vehicle?.brand ?? ""}/${q.model ?? vehicle?.model ?? ""}/${q.year ?? vehicle?.year ?? ""}`}
               locale={locale}
               brands={brands}
-              models={vehicleModels}
+              models={listingModelsWithYears}
               initial={{
                 make: q.make ?? vehicle?.brand,
                 model: q.model ?? vehicle?.model,

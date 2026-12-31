@@ -1227,3 +1227,14 @@
  .cart.cart :global(.cart-row-info a) {font-size:15px;line-height:1.4;}
  .cart.cart :global(.cart-product-details) {font-size:12px;}
 }
+
+/* More specific showroom overrides for legacy commerce cascade. */
+.checkout.checkout:global(.checkout-page) :global(.payment-methods) {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-card.selected) {border-color:#234d73!important;background:#eef4f9!important;box-shadow:0 0 0 1px #234d73!important;outline:none!important;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-choice:focus-within) {outline:2px solid #234d73!important;outline-offset:2px!important;border-radius:12px;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-card:hover) {border-color:#7f9bb3!important;}
+.checkout.checkout:global(.checkout-page) :global(.checkout-consent a) {color:#234d73!important;}
+.checkout.checkout .deliverySelected {background:#eef4f9!important;border-color:#234d73!important;box-shadow:0 0 0 1px #234d73!important;}
+@media(max-width:760px) {
+ .checkout.checkout:global(.checkout-page) :global(.payment-methods) {gap:8px!important;}
+}

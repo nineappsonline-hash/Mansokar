@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 const fallback = "/images/part-placeholder.svg";
@@ -22,13 +22,22 @@ export function ProductCardImage({
   const broken = failedSrc === src;
   const current = broken ? fallback : src;
   const imageAlt = broken ? missingAlt : alt;
-  const onError = () => { if (current !== fallback) setFailedSrc(src); };
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [pending, setPending] = useState(false);
+  useEffect(() => {
+    setPending(Boolean(imageRef.current && !imageRef.current.complete));
+  }, [current]);
+  const onLoad = () => setPending(false);
+  const onError = () => { setPending(false); if (current !== fallback) setFailedSrc(src); };
 
   return optimizeRemotePng && !broken ? (
     <Image
       src={current}
       alt={imageAlt}
+      ref={imageRef}
+      onLoad={onLoad}
       onError={onError}
+      data-pending={pending ? "true" : undefined}
       loading="lazy"
       width={320}
       height={240}
@@ -40,7 +49,10 @@ export function ProductCardImage({
     <img
       src={current}
       alt={imageAlt}
+      ref={imageRef}
+      onLoad={onLoad}
       onError={onError}
+      data-pending={pending ? "true" : undefined}
       loading="lazy"
       decoding="async"
       width={320}
