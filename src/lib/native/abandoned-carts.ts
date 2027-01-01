@@ -87,7 +87,7 @@ export async function processAbandonedCarts(env:RecoveryEnv,now=Date.now(),send=
   for(const cart of due){
     const products=(await query(db,"SELECT id FROM products WHERE status='published' AND orderable=1 AND demo=0 AND id IN (SELECT json_extract(value,'$.id') FROM json_each(?))",cart.items).all<Row>()).results;
     if(!products.length)continue;
-    const code="BACK5-"+randomBytes(12).toString("hex").toUpperCase(), recovery=token(), unsubscribe=token(), expiry=iso(now+day);
+    const code="BACK5-"+randomBytes(3).toString("hex").toUpperCase(), recovery=token(), unsubscribe=token(), expiry=iso(now+day);
     // Claim and create the real coupon atomically; the guard stops concurrent runs
     // or newer customer activity from generating a second offer.
     try{
