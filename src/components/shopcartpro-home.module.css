@@ -680,7 +680,7 @@
 .directoryBrand {display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #dedede;border-radius:12px;overflow:hidden;text-decoration:none;color:#171717!important;}
 .directoryBrandMark {display:grid;place-items:center;min-height:93px;margin:6px 6px 0;border-radius:8px;background:#f5f5f5;overflow:hidden;padding:13px;}
 .directoryBrandMark img {display:block;width:100%;max-width:108px;height:54px;object-fit:contain;}
-.directoryBrandMark .brandLogoMg {width:53px;}
+.directoryBrandMark .brandLogoMg {width:53px;filter:brightness(.23);}
 .directoryBrandMark .brandLogoDark {filter:brightness(.23);}
 .directoryBrandName {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px 12px;color:#202020;}
 .directoryBrandName strong {font-size:16px;font-weight:650;line-height:1.4;}
