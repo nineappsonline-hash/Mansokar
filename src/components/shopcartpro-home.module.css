@@ -828,3 +828,7 @@
  .directoryHeading h2,.productHeading .heading h2 {font-size:22px;line-height:1.32;}
  .directoryHeading p,.productHeading .heading p {margin-block-start:5px;}
 }
+
+/* Warm MOPC accent within the existing monochrome hero. */
+.page .banner .bannerCopy h1 {color:#fff4e9!important;-webkit-text-fill-color:#fff4e9;}
+.page .banner .bannerCopy h1 em {color:#ff9b64!important;-webkit-text-fill-color:#ff9b64;font-weight:600;}
