@@ -44,7 +44,7 @@ import {
   nativeManualCheckout,
 } from "@/lib/native/payment";
 import { nativeEnv } from "@/lib/native/client";
-import { waitUntil } from "cloudflare:workers";
+import * as workerRuntime from "cloudflare:workers";
 import { sendOrderNotifications, type OrderEmailEnv } from "@/lib/native/order-email";
 
 export const runtime = "nodejs";
@@ -672,7 +672,12 @@ export async function POST(
       return NextResponse.json({ redirect });
       } finally {
         if (mailEnv.ORDER_EMAIL_ENABLED === "true") {
-          try { waitUntil(sendOrderNotifications(mailEnv, order.id).catch(() => console.warn("MOPC order notification processing failed"))); } catch { console.warn("MOPC order notification scheduling failed"); }
+          try {
+            const task = sendOrderNotifications(mailEnv, order.id).catch(() => console.warn("MOPC order notification processing failed"));
+            const runtime = workerRuntime as unknown as { waitUntil?: (promise: Promise<unknown>) => void };
+            if (typeof runtime.waitUntil === "function") runtime.waitUntil(task);
+            else await task;
+          } catch { console.warn("MOPC order notification scheduling failed"); }
         }
       }
     }
