@@ -3,7 +3,7 @@ import type { StoreSupport } from "@/lib/store-contact";
 import Link from "next/link";
 import { BrandLogo } from "./brand-logo";
 import { Newsletter } from "./newsletter";
-import { Mail, ShieldCheck, Truck, Headset } from "lucide-react";
+import { Mail } from "lucide-react";
 import type { Locale } from "@/lib/catalog";
 import styles from "./shopcartpro-footer.module.css";
 
@@ -34,11 +34,6 @@ export function ShopCartProFooter({locale,logo,contact,support,privacyControls}:
     ]},
   ] as const;
   return <footer className={styles.footer} lang={locale} dir={ar?"rtl":"ltr"}>
-    <div className={styles.top}>
-      <div><Truck size={25}/><span>{ar?"توصيل لأي مكان في مصر":"Delivery anywhere in Egypt"}</span></div>
-      <div><ShieldCheck size={25}/><span>{ar?"اختيار واضح للقطعة":"Clear fitment details"}</span></div>
-      <div><Headset size={25}/><span>{ar?"تواصل معنا لأي استفسار":"Help finding your parts"}</span></div>
-    </div>
     <div className={styles.columns}>
       <div className={styles.brand}>
         <Link href={`/${locale}`} className={styles.logo}><BrandLogo src={logo||"/images/mopc/logo-dark.png"} alt="MOPC"/></Link>

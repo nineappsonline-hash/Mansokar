@@ -667,7 +667,7 @@
 
 /* Catalog directory: replace the old mixed three-large / ten-small
    composition with two visually consistent collections. */
-.directoryTrust {margin-top:15px;padding:0 0 17px;border-bottom:1px solid #dedede;}
+.directoryTrust {margin-top:15px;padding:0 0 17px;border-bottom:0;}
 .directoryTrust a {min-height:48px;justify-content:center;gap:9px;padding:3px 12px;color:#343434;font-size:14px;}
 .directoryTrust a svg {width:33px;height:33px;padding:7px;border:1px solid #e4e4e4;border-radius:10px;background:#fff;color:#353535;}
 .directoryBrands,.directorySection {margin-top:40px;}
