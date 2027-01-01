@@ -115,6 +115,7 @@ import { Shell } from "@/components/shell";
 import { Cart, Compare } from "@/components/controls";
 import {
   ProductActions,
+  ProductQuantityProvider,
   Gallery,
   CopyPart,
   MobileBuyBar,
@@ -1680,6 +1681,7 @@ export default async function Page({ params, searchParams }: Props) {
         ? Math.round(((p.price - p.sale) / p.price) * 100)
         : 0;
     content = (
+      <ProductQuantityProvider key={p.id}>
       <div className={`shell section product-detail ${compactProduct.page}`}>
         <MobileBuyBar product={{ id: p.id, orderable: p.orderable, price: p.price, sale: p.sale }} locale={locale} vehicle={vehicle} context={browsingContext} />
         {!p.demo && (
@@ -2017,6 +2019,7 @@ export default async function Page({ params, searchParams }: Props) {
           </section>
         )}
       </div>
+      </ProductQuantityProvider>
     );
   } else if (route === "site-map")
     content = (

@@ -972,6 +972,18 @@ test("product pages use a lightweight client island instead of the cart and comp
   assert.ok(detail.includes("dialog.current?.showModal()"));
 });
 
+test("the product page shares selected quantity between the inline actions and fixed mobile dock", () => {
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  const detail = readFileSync("src/components/product-detail-controls.tsx", "utf8");
+  const product = page.slice(page.indexOf("<ProductQuantityProvider key={p.id}>"), page.indexOf("</ProductQuantityProvider>"));
+  assert.ok(product.includes("<MobileBuyBar "));
+  assert.ok(product.includes("<ProductActions"));
+  assert.ok(detail.includes("const { qty, setQty } = useProductQuantity()"));
+  const dock = detail.slice(detail.indexOf("export function MobileBuyBar("));
+  assert.ok(dock.includes("const { qty } = useProductQuantity()"));
+  assert.ok(dock.includes("addCartItem(product.id, qty, buyNow, selected)"));
+});
+
 test("product and home data sources fetch independently in parallel without hiding critical failures", () => {
   const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
   assert.ok(page.includes("const [media, areas, policies, relationGroups] ="));

@@ -36,33 +36,33 @@ export function ShopCartProHome({
     (priority.includes(a.slug) ? priority.indexOf(a.slug) : 99) -
     (priority.includes(b.slug) ? priority.indexOf(b.slug) : 99));
   const headings = {
-    featured: ar ? "منتجات مميزة" : "Featured Products",
+    featured: ar ? "اختيارات من الكتالوج" : "Selected from the catalog",
     featuredDetail: ar ? "اختيارات من قطع الغيار المتاحة لموديلات مختلفة" : "Explore selected parts from our catalog",
-    categories: ar ? "الأقسام الأكثر طلبًا" : "Popular Categories",
+    categories: ar ? "قطع الغيار حسب احتياجك" : "Explore by part",
     categoriesDetail: ar ? "دور على القطع اللي محتاجها حسب نوعها" : "Find parts by product category",
-    brands: ar ? "تسوق حسب ماركة العربية" : "Shop By Brands",
+    brands: ar ? "اختار ماركة عربيتك" : "Your car, your make",
     brandsDetail: ar ? "اختار ماركة عربيتك وشوف قطع الغيار المناسبة" : "Discover parts by vehicle make",
     features: ar ? "ليه تختار MOPC؟" : "Why Choose MOPC?",
   };
 
   return <div className={styles.page+" reference-home-layout"} dir={ar ? "rtl" : "ltr"}>
-    {/* The original template's gradient banner, adapted with real car imagery and truthful MOPC copy. */}
+    {/* Atelier editorial hero: car imagery and clear shopping actions. */}
     <section className={styles.banner+" mopc-new-hero"} aria-label={ar?"ابحث عن قطع غيار عربيتك":"Find car spare parts"}>
       <div className={styles.bannerCopy}>
-        <span className={styles.heroKicker}><i aria-hidden="true"/>{ar?"MOPC | تخصص في قطع الغيار":"MOPC | SPECIALIST AUTO PARTS"}</span>
-        <h1>{ar?"قطع غيار عربيتك.":"Parts for your car."}<br/><em>{ar?"اختيار أدق.":"Chosen with care."}</em></h1>
-        <p className={styles.bannerDesc}>{ar?"اختار ماركة عربيتك، موديلها وسنة الصنع. شوف القطع المسجلة وقارن الماركات قبل ما تطلب.":"Select your car, model and year. Explore recorded applications and compare part brands before ordering."}</p>
+        <span className={styles.heroKicker}><i aria-hidden="true"/>{ar?"MOPC — قطع غيار السيارات":"MOPC — AUTO PARTS SPECIALISTS"}</span>
+        <h1>{ar?"قطع غيار تليق":"Parts worthy of"}<br/><em>{ar?"بعربيتك.":"your car."}</em></h1>
+        <p className={styles.bannerDesc}>{ar?"ابدأ بماركة عربيتك وموديلها. اعرف تفاصيل كل قطعة، قارن الخيارات واختار وأنت مطمّن.":"Start with your make and model. See the details, compare options and choose with confidence."}</p>
         <div className={styles.heroActions}>
-          <a className={styles.primary} href="#vehicle-finder">{ar?"اختار عربيتك":"Find my vehicle"}<ArrowUpRight size={17}/></a>
+          <a className={styles.primary} href="#vehicle-finder">{ar?"اختار عربيتك":"Find my vehicle"}<span className={styles.ctaIcon}><ArrowUpRight size={17} strokeWidth={1.65}/></span></a>
           <Link className={styles.secondary} href={`/${locale}/catalog`}>{ar?"كل قطع الغيار":"Browse all parts"}</Link>
         </div>
       </div>
       <div className={styles.bannerVisual} aria-hidden="true">
-        <Image src="/images/vehicles/showcase/banner-opel.webp" alt="" width={1920} height={819} priority sizes="(max-width:760px) 100vw, 1320px" className={styles.heroImage}/>
+        <Image src="/images/vehicles/showcase/opel-insginia-a.webp" alt="" width={1100} height={733} priority sizes="(max-width:820px) 100vw, 58vw" className={styles.heroImage}/>
       </div>
     </section>
     <section id="vehicle-finder" className={styles.finderPanel+" reference-desktop-finder"} aria-label={ar ? "البحث حسب العربية" : "Find by vehicle"}>
-      <div className={styles.finderIntro}><CarFront size={23} aria-hidden="true"/><strong>{ar ? "اختار عربيتك" : "Find your fit"}</strong></div>
+      <div className={styles.finderIntro}><span className={styles.finderSymbol}><CarFront size={23} strokeWidth={1.6} aria-hidden="true"/></span><span><strong>{ar ? "اختار عربيتك" : "Find your fit"}</strong><small>{ar?"ماركة، موديل، سنة":"Make, model, year"}</small></span></div>
       <div className={styles.finder}>
         <HomeVehicleFinder locale={locale}
           brands={brands.map(b => ({slug:b.slug,label:ar?b.ar:b.name}))}
@@ -88,7 +88,7 @@ export function ShopCartProHome({
             /> :
             b.logo ? <img src={b.logo} alt={b.name} loading="lazy" /> :
             <span className={styles.brandLettermark} aria-label={b.name}>{b.name}</span>}
-          <strong>{ar ? b.ar : b.name}</strong>
+          <strong>{ar ? b.ar : b.name}</strong><ArrowUpRight size={15} strokeWidth={1.6} className={styles.brandArrow} aria-hidden="true"/>
         </Link>)}
       </div></div>
     </section>
@@ -97,12 +97,12 @@ export function ShopCartProHome({
       <SectionHeading title={headings.categories} description={headings.categoriesDetail}/>
       <div className="reference-desktop-category-panel">
         <div className={styles.categories+" reference-desktop-category-grid"}>
-          {categories.filter(c=>!["parts","spare-parts"].includes(c.slug)).slice(0,12).map(cat=>
+          {categories.filter(c=>!["parts","spare-parts"].includes(c.slug)).map(cat=>
             <Link className={styles.categoryCard+" reference-desktop-category-tile"} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
               <span className={styles.categoryThumb+" reference-desktop-category-image"}>{cat.image
                 ? <img src={cat.image} alt="" loading="lazy" decoding="async"/>
                 : <CarFront aria-hidden="true" size={42}/>}</span>
-              <strong>{cat.name[locale]}</strong>
+              <span className={styles.categoryLabel}><strong>{cat.name[locale]}</strong><ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true"/></span>
             </Link>)}
         </div>
       </div>
