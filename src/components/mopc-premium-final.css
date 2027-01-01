@@ -526,3 +526,10 @@
 .mopc-reference-app.mopc-cyan.mopc-cyan .original-badge {background:#222!important;border-color:#222!important;color:#fff!important;}
 .mopc-reference-app.mopc-cyan.mopc-cyan .original-badge svg {color:#fff!important;}
 .mopc-reference-app.mopc-cyan.mopc-cyan :is(#brands,#categories,.reference-product-section) h2 {color:#171717!important;}
+
+/* Studio category art uses contain on listing carousels and large category
+   banners; no cropped parts, and no changes to actual product photography. */
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile>span.reference-catalog-category-image:has(img[src*="/images/categories/studio-"]) {background:#f1f1f1!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile>span.reference-catalog-category-image>img[src*="/images/categories/studio-"] {object-fit:contain!important;filter:none!important;}
+.mopc-reference-app .category-hero-image:has(img[src*="/images/categories/studio-"]) {background:#f1f1f1;border:1px solid #e4e4e4;}
+.mopc-reference-app .category-hero-image img[src*="/images/categories/studio-"] {object-fit:contain!important;}

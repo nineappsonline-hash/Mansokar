@@ -743,3 +743,11 @@
  .directoryAll:hover{background:#efefef;}
  .directoryBrand:active,.directoryTile:active,.directoryAll:active{transform:scale(.985);}
 }
+
+/* Keep the entire isolated part visible on every category tile; unlike a
+   photographed product detail, this is illustrative category artwork. */
+.directoryPhoto:has(img[src*="/images/categories/studio-"]) {background:#f1f1f1;}
+.directoryPhoto img[src*="/images/categories/studio-"] {object-fit:contain;filter:none;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .directoryTile:hover .directoryPhoto img[src*="/images/categories/studio-"] {transform:scale(1.015);}
+}
