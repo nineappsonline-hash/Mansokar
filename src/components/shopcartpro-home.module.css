@@ -904,3 +904,45 @@
     width:39px;height:34px;padding:5px;
   }
 }
+
+/* Service banners: cinematic photography with legible live copy and payment badges. */
+.serviceBand {gap:14px;}
+.serviceFeature.cinematicService {
+ position:relative;isolation:isolate;display:flex;align-items:center;min-height:254px;padding:20px 24px;
+ border-radius:13px;overflow:hidden;background:#1b1f24;color:#fff;border:1px solid #22252a;box-shadow:0 4px 14px #10101010;
+}
+.cinematicService .serviceBackdrop {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;z-index:-2;}
+.cinematicService::after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to left,#161a20fa 4%,#161a20ef 40%,#161a2070 77%,#161a2025);}
+.page[dir="ltr"] .cinematicService::after{background:linear-gradient(to right,#161a20fa 4%,#161a20ef 40%,#161a2070 77%,#161a2025);}
+.page[dir="ltr"] .cinematicService .serviceBackdrop{transform:scaleX(-1);}
+.paymentBanner.cinematicService {background:#0c1929;color:#fff;}
+.paymentBanner::after {background:linear-gradient(to left,#071323fa 5%,#071323e8 48%,#07132325 100%);}
+.page[dir="ltr"] .paymentBanner::after {background:linear-gradient(to right,#071323fa 5%,#071323e8 48%,#07132325 100%);}
+.serviceContent {min-width:0;max-width:74%;position:relative;}
+.serviceContent h2 {font-size:clamp(19px,1.65vw,24px);line-height:1.5;font-weight:700;color:#fff!important;margin-bottom:8px;}
+.serviceFeature.cinematicService .serviceContent p {font-size:14px;color:#e1e6eb!important;line-height:1.65;margin:0 0 8px;}
+.serviceFeature.cinematicService .serviceContent a {display:inline-flex;min-height:40px;background:#fff;color:#17232c!important;border-radius:7px;padding:7px 12px;font-size:13px;text-decoration:none!important;font-weight:700;margin-top:6px;}
+.serviceFeature.cinematicService .serviceContent a:hover {background:#f3e4d9;}
+.paymentBanner .serviceContent{max-width:100%;}
+.paymentBadges {list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px;padding:0;}
+.paymentBadges li {background:#fff;color:#18232c;border:1px solid #ffffffbf;border-radius:7px;width:66px;height:40px;padding:4px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #07132335;flex:0 0 auto;}
+.paymentBadges li img{display:block;width:100%;height:100%;object-fit:contain;}
+.paymentBadges .cashBadge{color:#237247;}
+.paymentBadges .souhoolaBadge{background:#35de75;border-color:#35de75;padding:1px;}
+.paymentBadges .amanBadge{background:#01b7c5;border-color:#01b7c5;padding:3px;}
+.paymentNote{display:block;color:#d5dce4;line-height:1.5;font-size:11px;margin:2px 0 4px;}
+.paymentBanner .serviceContent h2{margin-bottom:11px;}
+@media(min-width:761px) and (max-width:1000px){.paymentBadges li{width:53px;height:36px;padding:3px;}}
+@media(max-width:1000px){.serviceFeature.cinematicService{padding:18px;min-height:220px}.serviceContent{max-width:84%;}}
+@media(max-width:760px){
+ .serviceBand{gap:10px;}
+ .serviceFeature.cinematicService{padding:16px;min-height:176px;border-radius:10px;}
+ .serviceContent{max-width:92%;}
+ .serviceContent h2{font-size:17px;}
+ .serviceFeature.cinematicService .serviceContent p{font-size:12px;}
+ .paymentBadges li{width:49px;height:35px;padding:3px;}
+ .paymentBanner .serviceContent{width:100%;max-width:100%;}
+ .paymentNote{font-size:10px;}
+ .serviceFeature.cinematicService .serviceContent a{font-size:12px;}
+ .cinematicService::after{background:linear-gradient(to left,#161a20f8,#161a20d0 60%,#161a2050);}
+}
