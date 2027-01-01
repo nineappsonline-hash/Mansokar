@@ -25,6 +25,8 @@ export function ShopCartProFooter({locale,logo,contact,support}:{
       [ar?"تتبع طلبك":"Track your order",`/${locale}/track-order`],
       [ar?"الأسئلة الشائعة":"FAQ",`/${locale}/faq`],
       [ar?"أدلة شراء قطع الغيار":"Buying guides",`/${locale}/guides`],
+    ]},
+    {title:ar?"سياسات المتجر":"Store policies",items:[
       [ar?"الشحن والتوصيل":"Shipping",`/${locale}/policies/shipping`],
       [ar?"الإرجاع":"Returns",`/${locale}/policies/returns`],
       [ar?"الضمان":"Warranty",`/${locale}/policies/warranty`],
@@ -44,7 +46,7 @@ export function ShopCartProFooter({locale,logo,contact,support}:{
         {contact && <p>{contact}</p>}
         <StoreContactLinks locale={locale} support={support} />
       </div>
-      {groups.map(group=><nav className={styles.group} key={group.title} aria-label={group.title}>
+      {groups.map((group,index)=><nav className={`${styles.group} ${index===2?styles.policyGroup:""}`} key={group.title} aria-label={group.title}>
         <h3>{group.title}</h3>
         {group.items.map(([label,href])=><Link key={href} href={href}>{label}</Link>)}
       </nav>)}
