@@ -24,6 +24,8 @@ export default defineConfig({
         allowedSenderAddresses: ["noreply@auth.mopc.store"],
       }),
       AUTH_EMAIL_FROM: bindings.text("noreply@auth.mopc.store"),
+      ORDER_EMAIL_ENABLED: bindings.text("true"),
+      ORDER_EMAIL_ADMIN: bindings.text("mo.dowaik@gmail.com"),
       AUTH_SITE_URL: bindings.text(
         "https://mopc.store",
       ),

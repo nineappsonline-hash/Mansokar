@@ -44,6 +44,8 @@ import {
   nativeManualCheckout,
 } from "@/lib/native/payment";
 import { nativeEnv } from "@/lib/native/client";
+import * as workerRuntime from "cloudflare:workers";
+import { sendOrderNotifications, type OrderEmailEnv } from "@/lib/native/order-email";
 
 export const runtime = "nodejs";
 export async function POST(
@@ -560,7 +562,12 @@ export async function POST(
       if (productError) throw productError;
       for (const p of products ?? []) assertDemoAllowed(p.demo);
       const user = await currentUser();
+      const mailEnv = nativeEnv() as OrderEmailEnv;
       const { data, error } = await db.rpc("place_order", {
+        p_order_email_enabled: mailEnv.ORDER_EMAIL_ENABLED === "true" && !!mailEnv.EMAIL,
+        p_order_email_admin: mailEnv.ORDER_EMAIL_ADMIN,
+        p_order_email_locale: input.locale,
+        p_order_email_method: input.method,
         p_key: input.key,
         p_items: migratedItems,
         p_activity_source: process.env.MOPC_ACTIVITY_ENABLED==="true" && request.cookies.get(activityConsentCookie)?.value==="yes" ? input.activity_source : undefined,
@@ -607,6 +614,7 @@ export async function POST(
       if (orderError || !order)
         throw Error("Unable to place order. Please try again.");
       const confirmation = `/${input.locale}/order/confirmation/${order.public_token}`;
+      try {
       if (order.payment_status === "paid")
         return NextResponse.json({ redirect: confirmation });
       if (order.payment_reference && order.payment_method !== input.method)
@@ -662,6 +670,16 @@ export async function POST(
         },
       );
       return NextResponse.json({ redirect });
+      } finally {
+        if (mailEnv.ORDER_EMAIL_ENABLED === "true") {
+          try {
+            const task = sendOrderNotifications(mailEnv, order.id).catch(() => console.warn("MOPC order notification processing failed"));
+            const runtime = workerRuntime as unknown as { waitUntil?: (promise: Promise<unknown>) => void };
+            if (typeof runtime.waitUntil === "function") runtime.waitUntil(task);
+            else await task;
+          } catch { console.warn("MOPC order notification scheduling failed"); }
+        }
+      }
     }
     if (action.startsWith("admin-")) {
       if (!adminActor) throw Error("Forbidden");

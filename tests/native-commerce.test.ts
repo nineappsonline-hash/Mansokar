@@ -701,3 +701,42 @@ test("EasyKash normalizes only the legitimate hosted path and rejects unsafe red
     else process.env.EASYKASH_API_KEY = oldKey;
   }
 });
+
+test("MOPC order email: atomic outbox, consent-independent optional email, no duplicate sends", async () => {
+  const { sendOrderNotifications } = await import("../src/lib/native/order-email");
+  const { db, sql } = fixture();
+  try {
+    const mailArgs = {...args, p_order_email_enabled:true, p_order_email_admin:"owner@example.test",p_order_email_locale:"en",p_order_email_method:"card",p_customer:{...args.p_customer,email:"customer@example.test",name:"<Test & Guest>"}};
+    const order = await placeOrder(db,mailArgs);
+    assert.deepEqual(await placeOrder(db,mailArgs),order);
+    const id=String(sql.prepare("SELECT id FROM orders").get()?.id);
+    assert.equal(sql.prepare("SELECT COUNT(*) n FROM notification_outbox").get()?.n,2);
+    const sent:any[]=[];
+    const env={DB:db,ORDER_EMAIL_ENABLED:"true",AUTH_EMAIL_FROM:"noreply@auth.mopc.store",EMAIL:{send:async(m:any)=>{sent.push(m);return {messageId:"fixture"}}}};
+    await Promise.all([sendOrderNotifications(env,id),sendOrderNotifications(env,id)]);
+    await sendOrderNotifications(env,id);
+    assert.equal(sent.length,2);
+    const c=sent.find(m=>m.to==="customer@example.test"), a=sent.find(m=>m.to==="owner@example.test");
+    assert.ok(c.html.includes("Noto Kufi Arabic") && c.html.includes("755.00 EGP"));
+    assert.ok(c.html.includes("&lt;Test &amp; Guest&gt;") && !c.html.includes("<Test & Guest>"));
+    assert.ok(c.text.includes("Payment not confirmed") && c.text.includes("Bank card / EasyKash"));
+    assert.ok(c.text.includes("/en/order/confirmation/"+order.token));
+    assert.ok(a.text.includes("/admin?module=orders&id="+id) && !a.text.includes(order.token));
+    assert.equal(sql.prepare("SELECT COUNT(*) n FROM notification_outbox WHERE status='sent'").get()?.n,2);
+  } finally {sql.close()}
+});
+test("MOPC order email: no customer address keeps admin notification; failure leaves checkout saved", async () => {
+  const { sendOrderNotifications } = await import("../src/lib/native/order-email");
+  const { db, sql }=fixture();
+  try{
+    const order=await placeOrder(db,{...args,p_order_email_enabled:true,p_order_email_admin:"owner@example.test",p_order_email_locale:"ar",p_order_email_method:"cod"});
+    const id=String(sql.prepare("SELECT id FROM orders").get()?.id);
+    assert.equal(sql.prepare("SELECT COUNT(*) n FROM notification_outbox").get()?.n,1);
+    await sendOrderNotifications({DB:db,ORDER_EMAIL_ENABLED:"false",AUTH_EMAIL_FROM:"noreply@auth.mopc.store",EMAIL:{send:async()=>{throw Error("must not send")}}},id);
+    assert.equal(sql.prepare("SELECT status FROM notification_outbox").get()?.status,"pending");
+    await sendOrderNotifications({DB:db,ORDER_EMAIL_ENABLED:"true",AUTH_EMAIL_FROM:"noreply@auth.mopc.store",EMAIL:{send:async()=>{throw Error("test provider failure")}}},id);
+    assert.equal(sql.prepare("SELECT status FROM notification_outbox").get()?.status,"failed");
+    assert.deepEqual(await placeOrder(db,{...args,p_order_email_enabled:true,p_order_email_admin:"owner@example.test",p_order_email_locale:"ar",p_order_email_method:"cod"}),order);
+    assert.equal(sql.prepare("SELECT COUNT(*) n FROM orders").get()?.n,1);
+  } finally{sql.close()}
+});
