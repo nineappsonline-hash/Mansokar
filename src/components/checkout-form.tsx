@@ -10,7 +10,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale, Vehicle } from "@/lib/catalog";
 import { money } from "@/lib/catalog";
-import { readCanonicalCart } from "@/lib/cart";
+import { readCanonicalCart, canonicalCartItems } from "@/lib/cart";
+import { recoveryCartId, rotateRecoveryCart, rememberCartConsent, readCartConsent, syncRecoveryCart } from "@/lib/cart-recovery-client";
 import { trackCommerceEvent } from "./commerce-funnel-tracker";
 import { activityConsentCookie,activitySourceKey,activitySourceInput } from "@/lib/store-activity";
 import { t } from "@/lib/i18n";
@@ -197,8 +198,34 @@ export function Checkout({
   const [reviewed, setReviewed] = useState(false);
   const checkoutFormRef = useRef<HTMLFormElement>(null);
   const submitLockRef = useRef(false);
-  const [quoteInput, setQuoteInput] = useState({ phone: "", coupon: "" });
+  const [quoteInput, setQuoteInput] = useState({ phone: "", coupon: "", email: "" });
   const [quoteBusy, setQuoteBusy] = useState(false);
+  const [cartOptIn,setCartOptIn]=useState(false);
+  const [recoveryMessage,setRecoveryMessage]=useState("");
+  useEffect(()=>{
+    try{
+      const saved=readCartConsent();
+      if(saved){setQuoteInput(prev=>({...prev,email:saved}));setCartOptIn(true);}
+      const url=new URL(location.href),token=new URLSearchParams(url.hash.slice(1)).get("recover");
+      if(!token)return;
+      history.replaceState(history.state,"",url.pathname+url.search);
+      void fetch("/api/cart-recovery/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})}).then(async r=>{
+        if(!r.ok)throw Error("expired");
+        const restored=await r.json();
+        const merged=canonicalCartItems([...readCanonicalCart().filter(i=>!restored.items.some((x:{id:string})=>x.id===i.id)),...restored.items]);
+        rotateRecoveryCart();localStorage.setItem("cart",JSON.stringify(merged));window.dispatchEvent(new Event("store-change"));
+        setQuoteInput(prev=>({...prev,coupon:restored.code}));
+        setRecoveryMessage(locale==="ar"?"رجّعنا السلة وحطينا كود الخصم. اكتب نفس الإيميل اللي وصلك عليه الكود.":"Your cart and coupon are restored. Use the email that received the offer.");
+      }).catch(()=>setRecoveryMessage(locale==="ar"?"رابط استرجاع السلة غير صالح أو انتهت مدته.":"This cart recovery link is invalid or expired."));
+    }catch{}
+  },[locale]);
+  useEffect(()=>{
+    const timer=window.setTimeout(()=>{if(cartOptIn&&/^\S+@\S+\.\S+$/.test(quoteInput.email)){
+      rememberCartConsent(quoteInput.email,true);void syncRecoveryCart(locale,{email:quoteInput.email,optIn:true});
+    }},400);
+    return()=>window.clearTimeout(timer);
+  },[locale,cartOptIn,quoteInput.email,cartVersion]);
+
   const router = useRouter();
   useEffect(() => {
     setQuote(null);
@@ -219,6 +246,7 @@ export function Checkout({
             phone: quoteInput.phone,
             area,
             coupon: quoteInput.coupon,
+            email: /^\S+@\S+\.\S+$/.test(quoteInput.email) ? quoteInput.email : undefined,
             items: readCanonicalCart(),
           }),
         });
@@ -239,7 +267,7 @@ export function Checkout({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [area, quoteInput.phone, quoteInput.coupon, cartVersion]);
+  }, [area, quoteInput.phone, quoteInput.coupon, quoteInput.email, cartVersion]);
   return (
     <div className={`${commerce.commerce} ${commerce.checkout} checkout-page`}>
       <a className={commerce.backLink} href={`/${locale}/cart`}>
@@ -354,6 +382,7 @@ export function Checkout({
                 ...(activitySource ? {activity_source:activitySource} : {}),
                 items: readCanonicalCart(),
                 key,
+                recovery_cart_id: recoveryCartId(),
                 locale,
               }),
             });
@@ -361,6 +390,7 @@ export function Checkout({
             if (!response.ok) throw Error(data.error);
             // Order accepted by checkout API; payment completion is NOT implied.
             trackCommerceEvent("order_submitted");
+            rotateRecoveryCart();
             localStorage.setItem("cart", "[]");
             window.dispatchEvent(new Event("store-change"));
             sessionStorage.removeItem("checkout-key");
@@ -501,12 +531,22 @@ export function Checkout({
                 <input
                   name="email"
                   type="email"
+                  value={quoteInput.email}
+                  onChange={e=>{
+                    const email=e.target.value.trim();
+                    if(cartOptIn){setCartOptIn(false);rememberCartConsent("",false);void syncRecoveryCart(locale,{email:"",optIn:false});}
+                    setQuoteInput(previous=>({...previous,email}));
+                  }}
                   maxLength={200}
                   dir="ltr"
                   autoComplete="email"
                   placeholder="name@example.com"
                   className="checkout-input"
                 />
+              </label>
+              <label className="checkout-field-full" style={{display:"flex",alignItems:"flex-start",gap:10,fontSize:13,lineHeight:1.8}}>
+                <input type="checkbox" checked={cartOptIn} onChange={e=>{const checked=e.target.checked;setCartOptIn(checked);if(checked&&/^\S+@\S+\.\S+$/.test(quoteInput.email)){rememberCartConsent(quoteInput.email,true);void syncRecoveryCart(locale,{email:quoteInput.email,optIn:true});}if(!checked){rememberCartConsent("",false);void syncRecoveryCart(locale,{email:"",optIn:false});}}}/>
+                <span>{locale==="ar"?"موافق يوصلي تذكير بالسلة وعرض خصم على الإيميل (اختياري).":"Email me a cart reminder and discount offer (optional)."}</span>
               </label>
               <label className="checkout-label checkout-field-full">
                 <span>
@@ -638,6 +678,7 @@ export function Checkout({
                 rows={3}
               />
             </label>
+            {recoveryMessage&&<p role="status" className="muted">{recoveryMessage}</p>}
             <label className="checkout-label checkout-coupon">
               <span>
                 <Ticket size={14} strokeWidth={1.9} />
@@ -645,6 +686,7 @@ export function Checkout({
               </span>
               <input
                 name="coupon"
+                value={quoteInput.coupon}
                 onChange={(e) => setQuoteInput((current) => ({ ...current, coupon: e.target.value.trim() }))}
                 maxLength={40}
                 className="checkout-input"
@@ -1041,3 +1083,4 @@ export function Checkout({
     </div>
   );
 }
+

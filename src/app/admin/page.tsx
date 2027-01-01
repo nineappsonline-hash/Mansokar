@@ -6,6 +6,7 @@ import { orderSearchTerm } from "@/lib/admin-order-search";
 import { AdminCheckoutReadiness } from "@/components/admin-checkout-readiness";
 import { AdminOverview } from "@/components/admin-overview";
 import { AdminOperations } from "@/components/admin-operations";
+import { AdminAbandonedCarts } from "@/components/admin-abandoned-carts";
 import { AdminCoupon } from "@/components/admin-coupon";
 import { AdminSeo } from "@/components/admin-seo";
 import { AdminProducts } from "@/components/admin-products";
@@ -144,6 +145,7 @@ export default async function Admin({
       "shipping",
       "cms",
       "orders",
+      "abandoned-carts",
       "payments",
       "inventory",
       "audit",
@@ -652,6 +654,8 @@ export default async function Admin({
         />
       </div>
     );
+  } else if (module === "abandoned-carts") {
+    content = <AdminAbandonedCarts page={Math.max(1,Math.min(10000,Math.floor(Number(page)||1)))}/>;
   } else if (module === "orders") {
     const allowedOrderStatuses = [
       "pending_confirmation",
@@ -1659,7 +1663,7 @@ export default async function Admin({
       />
     );
   } else if (module === "promotions") {
-    const coupons = await allRows<any>("coupons");
+    const coupons = (await nativeEnv().DB.prepare("SELECT c.* FROM coupons c WHERE NOT EXISTS(SELECT 1 FROM abandoned_carts a WHERE a.code=c.code) ORDER BY c.code").all()).results;
     content = (
       <div className="two-col">
         <section className="panel stack">
@@ -1806,3 +1810,4 @@ export default async function Admin({
     </AdminWorkspace>
   );
 }
+

@@ -21,7 +21,7 @@ const navigation: {id:string; title:string; items:[string,string,LucideIcon][]}[
     ["products","المنتجات",Package],["inventory","المخزون",Boxes],["vehicles","السيارات والتوافق",Car],["recommendations","المنتجات المرتبطة",Layers],
   ]},
   {id:"marketing",title:"المتجر والتسويق",items:[
-    ["promotions","الكوبونات",Ticket],["campaigns","الحملات",Megaphone],["hero-slideshow","صور الواجهة",GalleryHorizontalEnd],["branding","الهوية والصور",Palette],["cms","الصفحات والسياسات",FileText],
+    ["promotions","الكوبونات",Ticket],["abandoned-carts","السلات المتروكة",ShoppingBag],["campaigns","الحملات",Megaphone],["hero-slideshow","صور الواجهة",GalleryHorizontalEnd],["branding","الهوية والصور",Palette],["cms","الصفحات والسياسات",FileText],
   ]},
   {id:"insights",title:"التقارير",items:[
     ["reports","المبيعات",BarChart3],["analytics","إحصاءات الزوار",BarChart3],["seo","محركات البحث",Search],["audit","سجل العمليات",ClipboardList],
@@ -94,3 +94,4 @@ export function AdminWorkspace({module,email,children}:{module:string;email:stri
     </div>
   </main>;
 }
+
