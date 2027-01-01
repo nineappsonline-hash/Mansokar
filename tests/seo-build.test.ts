@@ -745,7 +745,9 @@ test("selected car does not hide recorded model SEO links", () => {
   assert.ok(source.includes(
     "const compatibleCars = productCardVehicles(raw, { brands, models: vehicleModels }, locale).map(",
   ));
-  assert.ok(source.includes("const showApplications = !vehicle && !browsingContext;"));
+  assert.ok(source.includes("compatibleCars.map(car => ("));
+  assert.ok(source.includes('section id="recorded-vehicles"'));
+  assert.ok(!source.includes('details id="recorded-vehicles"'));
   assert.ok(!source.includes("const compatibleCars = showApplications"));
   assert.ok(source.includes(".filter((car) => Boolean(car.href))"));
 });

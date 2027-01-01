@@ -1548,7 +1548,6 @@ export default async function Page({ params, searchParams }: Props) {
       { brands, models: vehicleModels },
     );
     const confirmed = flags[p.id];
-    const showApplications = !vehicle && !browsingContext;
     // Keep verified model links available even when a visitor has selected
     // a car: selection only changes the fitment panel, not crawlable links.
     const compatibleCars = productCardVehicles(raw, { brands, models: vehicleModels }, locale).map(
@@ -1798,21 +1797,33 @@ export default async function Page({ params, searchParams }: Props) {
                 <span aria-hidden="true" />{p.orderable ? (locale === "ar" ? "متاح للطلب" : "Available to order") : (locale === "ar" ? "غير متاح للطلب" : "Unavailable to order")}
               </div>
             </div>
-            <div className={compactProduct.fitmentBrief} data-compatibility-result={fitmentState}>
+            <section id="recorded-vehicles" className={`${compactProduct.fitmentBrief} ${compactProduct.inlineFitment}`} data-compatibility-result={fitmentState} aria-label={locale === "ar" ? "توافق القطعة" : "Vehicle fitment"}>
               <div className={compactProduct.fitmentTitle}>
                 <CarFront size={20} strokeWidth={1.7} aria-hidden="true"/>
-                <strong>{fitmentCopy}</strong>
+                <strong>{locale === "ar" ? "العربيات المتوافقة" : "Recorded vehicle fitment"}</strong>
               </div>
-              {activeVehicleBadge ? (
-                <p>{[activeVehicleBadge.make, activeVehicleBadge.model, activeVehicleBadge.years].filter(Boolean).join(" · ")}</p>
-              ) : <p>{showApplications && compatibleCars.length
-                ? (locale === "ar" ? `${compatibleCars.length} موديلات مسجّلة` : `${compatibleCars.length} recorded models`)
-                : (locale === "ar" ? "راجع مواصفات العربية قبل الطلب." : "Check vehicle details before ordering.")}</p>}
-              <div className={compactProduct.fitmentLinks}>
-                <Link href={fitmentHelpHref}>{locale === "ar" ? "اسألنا" : "Ask us"} <ArrowUpRight size={15}/></Link>
-                {compatibleCars.length > 0 && <a href="#recorded-vehicles">{locale === "ar" ? "عرض الموديلات" : "View models"}</a>}
+              {activeVehicleBadge && <p className={compactProduct.selectedFitment} data-fitment-state={fitmentState}>
+                <strong>{[activeVehicleBadge.make, activeVehicleBadge.model, activeVehicleBadge.years].filter(Boolean).join(" · ")}</strong>
+                <span>{fitmentCopy}</span>
+              </p>}
+              {compatibleCars.length > 0 ? (
+                <ul className={compactProduct.inlineCarList} aria-label={locale === "ar" ? "العربيات المسجّلة" : "Recorded vehicles"}>
+                  {compatibleCars.map(car => (
+                    <li key={car.id} className={compactProduct.inlineCarRow}>
+                      <span className={compactProduct.inlineCarLogo}>
+                        {car.logo ? <img src={car.logo} alt="" width={26} height={26} loading="lazy"/> : <CarFront size={20} strokeWidth={1.6} aria-hidden="true"/>}
+                      </span>
+                      {car.href ? <Link href={car.href} className={compactProduct.inlineCarName}><span dir="auto">{car.make}</span><strong dir="auto">{car.model || car.name}</strong></Link> : <span className={compactProduct.inlineCarName}><span dir="auto">{car.make}</span><strong dir="auto">{car.model || car.name}</strong></span>}
+                      <bdi className={compactProduct.inlineCarYears} dir={car.years ? "ltr" : "auto"}>{car.years || (locale === "ar" ? "كل السنوات" : "All years")}</bdi>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p>{locale === "ar" ? "لسه مفيش موديلات مسجّلة للقطعة." : "No vehicle models are recorded yet."}</p>}
+              <div className={compactProduct.inlineFitmentFoot}>
+                <small>{locale === "ar" ? "راجع الموتور ورقم القطعة قبل الطلب." : "Check the engine and part number before ordering."}</small>
+                <Link href={fitmentHelpHref}>{locale === "ar" ? "اسألنا" : "Ask us"} <ArrowUpRight size={14}/></Link>
               </div>
-            </div>
+            </section>
             <div className="purchase-actions">
               <ProductActions
                 product={{ id: p.id, orderable: p.orderable, family: p.family }}
@@ -1829,40 +1840,6 @@ export default async function Page({ params, searchParams }: Props) {
             {p.demo && <p className="muted">{locale === "ar" ? "منتج تجريبي للاختبار." : "Demonstration product for testing."}</p>}
           </aside>
         </div>
-        <details id="recorded-vehicles" className={`${compactProduct.disclosure} ${compactProduct.applicationDetails}`}>
-          <summary>{locale === "ar" ? "العربيات المسجّلة للقطعة" : "Recorded vehicle applications"} <bdi>{compatibleCars.length}</bdi></summary>
-          <div className={compatibilityStyles.applications}>
-            {compatibleCars.length > 0 ? (
-              <>
-                <p className={compactProduct.applicationNote}>{locale === "ar" ? "راجع سنة الصنع والموتور ورقم القطعة قبل الشراء." : "Check the model year, engine and part reference before buying."}</p>
-                <ul className={compactProduct.applicationGrid} aria-label={locale === "ar" ? "العربيات المسجّلة" : "Recorded vehicles"}>
-                  {compatibleCars.map((car) => {
-                    const identity = (
-                      <>
-                        <span className={compactProduct.applicationMark}>
-                          {car.logo ? <img src={car.logo} alt="" width={28} height={28} loading="lazy"/> : <CarFront size={21} strokeWidth={1.6} aria-hidden="true"/>}
-                        </span>
-                        <span className={compactProduct.applicationIdentity}>
-                          {car.make && <small dir="auto">{car.make}</small>}
-                          <strong dir="auto">{car.model || car.name}</strong>
-                        </span>
-                      </>
-                    );
-                    return (
-                      <li className={compactProduct.applicationRow} key={car.id}>
-                        {car.href ? <Link className={compactProduct.applicationVehicle} href={car.href} aria-label={`${car.name} — ${locale === "ar" ? "عرض قطع الغيار" : "Browse spare parts"}`}>{identity}</Link>
-                          : <div className={compactProduct.applicationVehicle}>{identity}</div>}
-                        <span className={compactProduct.applicationYearStatic}>
-                          {car.years ? <bdi dir="ltr">{car.years}</bdi> : (locale === "ar" ? "كل السنوات" : "All years")}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            ) : <p>{locale === "ar" ? "لسه مفيش موديلات مسجّلة. ابعتلنا بيانات عربيتك ورقم القطعة." : "No models are recorded yet. Share your vehicle details and part reference."} <Link href={fitmentHelpHref}>{locale === "ar" ? "اطلب مساعدة" : "Ask for help"}</Link></p>}
-          </div>
-        </details>
         <details className={compactProduct.disclosure}>
           <summary>
             {locale === "ar" ? "تفاصيل المنتج" : "Product details"}
