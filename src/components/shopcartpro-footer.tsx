@@ -8,8 +8,8 @@ import type { Locale } from "@/lib/catalog";
 import styles from "./shopcartpro-footer.module.css";
 
 /** ShopCartPro FooterTop / Footer / newsletter layout, localized for MOPC. */
-export function ShopCartProFooter({locale,logo,contact,support}:{
-  locale:Locale;logo?:string;contact?:string;support?:StoreSupport;
+export function ShopCartProFooter({locale,logo,contact,support,privacyControls}:{
+  locale:Locale;logo?:string;contact?:string;support?:StoreSupport;privacyControls?:React.ReactNode;
 }) {
   const ar=locale==="ar";
   const groups=[
@@ -60,6 +60,7 @@ export function ShopCartProFooter({locale,logo,contact,support}:{
     <div className={styles.bottom}>
       <span>© {new Date().getFullYear()} MOPC</span>
       <span>OPEL · MG · CHEVROLET · PEUGEOT · CITROËN</span>
+      {privacyControls}
       <a href="https://nineapps.online" rel="nofollow">{ar?"تطوير Nine Apps":"Developed by Nine Apps"} ↗</a>
     </div>
   </footer>;

@@ -67,5 +67,5 @@ export function Analytics({locale,enabled}:{locale:Locale;enabled:boolean}) {
       <button type="button" className={styles.choice} onClick={()=>choose("no")}>{ar?"رفض":"Reject"}</button>
       <button type="button" className={styles.choice} onClick={()=>choose("yes")}>{ar?"موافقة":"Accept"}</button>
     </div>
-  </aside>:<button className="privacy-choice" onClick={()=>choose("reset")}>{ar?"تفضيلات الخصوصية":"Privacy preferences"}</button>;
+  </aside>:<button type="button" className={styles.preferences} onClick={()=>choose("reset")}>{ar?"تفضيلات الخصوصية":"Privacy preferences"}</button>;
 }
