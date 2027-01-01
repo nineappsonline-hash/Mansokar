@@ -1,5 +1,20 @@
-/* Tajawal typography: locally hosted Arabic and Latin subsets, with restrained weights. */
+/* Noto Kufi Arabic, locally hosted; Tajawal remains the Latin fallback. */
 @import "tailwindcss";
+@font-face {
+  font-family: "Noto Kufi Arabic";
+  src: url(/fonts/noto-kufi-arabic-regular.woff2) format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Kufi Arabic";
+  src: url(/fonts/noto-kufi-arabic-bold.woff2) format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "MOPC Arabic";
   src: url("/fonts/cairo.ttf") format("truetype");
@@ -73,7 +88,7 @@
   --border: rgba(255, 255, 255, 0.12);
   --success: #27b37d;
   --font-latin: Tajawal, sans-serif;
-  --font-arabic: Tajawal, Tahoma, sans-serif;
+  --font-arabic: "Noto Kufi Arabic", Tajawal, Tahoma, sans-serif;
 }
 * {
   box-sizing: border-box;
