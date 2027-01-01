@@ -1614,7 +1614,7 @@ export default async function Page({ params, searchParams }: Props) {
     });
     const fitmentHelpHref = `/${locale}/request-part?${partHelp.toString()}`;
     const fitmentCopy = {
-      "unselected": locale === "ar" ? "اختار عربيتك للتأكد" : "Choose your vehicle to check fit",
+      "unselected": locale === "ar" ? "تأكد من التوافق" : "Check fitment",
       "recorded-year": locale === "ar" ? "الموديل والسنة مسجّلين" : "Model and year recorded",
       "model-only": locale === "ar" ? "الموديل مسجّل، السنة غير مؤكدة" : "Model recorded, year not confirmed",
       "unconfirmed": locale === "ar" ? "التوافق مش مؤكد" : "Fitment not confirmed",
@@ -1729,11 +1729,6 @@ export default async function Page({ params, searchParams }: Props) {
         />
         <div className="product-layout">
           <div className="purchase-heading">
-            <span className="eyebrow">
-              {categories.find((category) => category.slug === p.category)
-                ?.name[locale] ??
-                (locale === "ar" ? "قطع غيار السيارات" : "Automotive parts")}
-            </span>
             <h1>{publicProduct(raw).name[locale]}</h1>
             <div className="badges">
               <div className={compactProduct.brandPart}>
@@ -1787,23 +1782,25 @@ export default async function Page({ params, searchParams }: Props) {
             </div>
           </div>
           <aside className="purchase-panel product-page-animate slide">
-            <div className="detail-price">
-              <span className="price">{money(p.sale ?? p.price, locale)}</span>
-              {p.sale !== null && (
-                <div className="price-meta">
-                  <del>{money(p.price, locale)}</del>
-                  {savings > 0 && (
-                    <span className="price-saving">
-                      {locale === "ar"
-                        ? `وفّر ${savings}%`
-                        : `Save ${savings}%`}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-            <div className={compactProduct.availability} data-orderable={p.orderable}>
-              <span aria-hidden="true" />{p.orderable ? (locale === "ar" ? "متاح للطلب" : "Available to order") : (locale === "ar" ? "غير متاح للطلب" : "Unavailable to order")}
+            <div className={compactProduct.priceRow}>
+              <div className="detail-price">
+                <span className="price">{money(p.sale ?? p.price, locale)}</span>
+                {p.sale !== null && (
+                  <div className="price-meta">
+                    <del>{money(p.price, locale)}</del>
+                    {savings > 0 && (
+                      <span className="price-saving">
+                        {locale === "ar"
+                          ? `وفّر ${savings}%`
+                          : `Save ${savings}%`}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className={compactProduct.availability} data-orderable={p.orderable}>
+                <span aria-hidden="true" />{p.orderable ? (locale === "ar" ? "متاح للطلب" : "Available to order") : (locale === "ar" ? "غير متاح للطلب" : "Unavailable to order")}
+              </div>
             </div>
             <div className={compactProduct.fitmentBrief} data-compatibility-result={fitmentState}>
               <div className={compactProduct.fitmentTitle}>
@@ -1813,11 +1810,11 @@ export default async function Page({ params, searchParams }: Props) {
               {activeVehicleBadge ? (
                 <p>{[activeVehicleBadge.make, activeVehicleBadge.model, activeVehicleBadge.years].filter(Boolean).join(" · ")}</p>
               ) : <p>{showApplications && compatibleCars.length
-                ? (locale === "ar" ? `${compatibleCars.length} موديلات مسجّلة للقطعة` : `${compatibleCars.length} recorded models`)
+                ? (locale === "ar" ? `${compatibleCars.length} موديلات مسجّلة` : `${compatibleCars.length} recorded models`)
                 : (locale === "ar" ? "راجع مواصفات العربية قبل الطلب." : "Check vehicle details before ordering.")}</p>}
               <div className={compactProduct.fitmentLinks}>
-                <Link href={fitmentHelpHref}>{locale === "ar" ? "اسألنا عن التوافق" : "Ask about fitment"} <ArrowUpRight size={15}/></Link>
-                {compatibleCars.length > 0 && <a href="#recorded-vehicles">{locale === "ar" ? "كل الموديلات" : "All recorded models"}</a>}
+                <Link href={fitmentHelpHref}>{locale === "ar" ? "اسألنا" : "Ask us"} <ArrowUpRight size={15}/></Link>
+                {compatibleCars.length > 0 && <a href="#recorded-vehicles">{locale === "ar" ? "عرض الموديلات" : "View models"}</a>}
               </div>
             </div>
             <div className="purchase-actions">
@@ -1865,13 +1862,7 @@ export default async function Page({ params, searchParams }: Props) {
             {locale === "ar" ? "تفاصيل المنتج" : "Product details"}
           </summary>
           <section className="product-story">
-            <header className="product-story-heading">
-              <span className="eyebrow">01 / THE DETAILS</span>
-              <h2>
-                {locale === "ar"
-                  ? "تفاصيل القطعة"
-                  : "The difference is in the details."}
-              </h2>
+            <div className="product-story-heading">
               <p className="lead">
                 <ProductText text={p.description[locale]} locale={locale} />
               </p>
@@ -1891,7 +1882,7 @@ export default async function Page({ params, searchParams }: Props) {
               {p.editorial?.why && (
                 <p className="product-story-why">{p.editorial.why[locale]}</p>
               )}
-            </header>
+            </div>
             <div className="product-faq">
               {policies.map((page) => (
                 <details className="accordion" key={page.slug}>
@@ -1916,11 +1907,11 @@ export default async function Page({ params, searchParams }: Props) {
             </div>
           </section>
         </details>
-        <nav
-          className={`panel stack ${compactProduct.relatedLinks}`}
+        <details className={compactProduct.disclosure + " " + compactProduct.relatedDisclosure}>
+          <summary>{locale === "ar" ? "قطع غيار وأدلة مرتبطة" : "Related parts and guides"}</summary>
+          <nav className={compactProduct.relatedLinks}
           aria-label={locale === "ar" ? "روابط تصفح قطع الغيار المرتبطة" : "Related parts browsing links"}
         >
-          <h2>{locale === "ar" ? "تصفح قطع غيار مرتبطة" : "Explore related parts"}</h2>
           <Link href={`/${locale}/categories/${p.category}`}>
             {locale === "ar" ? "كل منتجات قسم " : "All products in "}
             {categories.find((item) => item.slug === p.category)?.name[locale] ?? p.category}
@@ -1945,7 +1936,7 @@ export default async function Page({ params, searchParams }: Props) {
             buyingGuides,
           ).length > 0 && (
             <div className="stack">
-              <h3>{locale === "ar" ? "أدلة اختيار القطعة للموديلات المسجلة" : "Guides for the recorded vehicle models"}</h3>
+              <h3>{locale === "ar" ? "أدلة الاختيار" : "Buying guides"}</h3>
               {relatedGuideSlugsForModels(
                 vehicleModels,
                 compatibleCars.filter((car) => Boolean(car.href)).map((car) => car.id),
@@ -1956,25 +1947,19 @@ export default async function Page({ params, searchParams }: Props) {
               })}
             </div>
           )}
-          <p>
-            {locale === "ar"
-              ? "روابط الموديلات دي مبنية على التوافق المسجل للمنتج. راجع رقم القطعة وسنة الصنع والموتور قبل الشراء."
-              : "Model links reflect recorded product applications. Verify the part number, model year and engine before ordering."}
-          </p>
-        </nav>
-        {chosenModel && peers.length > 0 && (
-          <section className="stack">
-            <h2>{locale === "ar" ? "من نفس القسم لموديل " : "More in this category for "}{targetModel(chosenModel.brand, chosenModel.slug)?.name[locale] ?? chosenModel.name[locale]}</h2>
-            <nav className="admin-nav">
+          {chosenModel && peers.length > 0 && (
+            <div className={compactProduct.peerLinks}>
+              <h3>{locale === "ar" ? "من نفس القسم لموديل " : "More in this category for "}{targetModel(chosenModel.brand, chosenModel.slug)?.name[locale] ?? chosenModel.name[locale]}</h3>
               {peers.map(other => (
                 <Link key={other.id} href={`/${locale}/products/${publicProductSlug(other)}`}>
                   {publicProduct(other).name[locale]} · <bdi>{other.manufacturer} {/^MOPC-MS-/.test(other.partNumber) ? "" : other.partNumber}</bdi>
                 </Link>
               ))}
-            </nav>
-            <small>{locale === "ar" ? "راجع سنة الصنع والموتور ورقم كل قطعة قبل الطلب." : "Check the year, engine and reference for each part before ordering."}</small>
-          </section>
-        )}
+            </div>
+          )}
+          <p>{locale === "ar" ? "راجع رقم القطعة وسنة الصنع والموتور قبل الشراء." : "Verify the part number, model year and engine before ordering."}</p>
+          </nav>
+        </details>
         {together.length > 0 && (
           <section className="section product-page-animate slide">
             <h2>
@@ -2007,9 +1992,6 @@ export default async function Page({ params, searchParams }: Props) {
           >
             <div className="section-heading">
               <div>
-                <span className="eyebrow">
-                  SAME FAMILY / DISTINCT MANUFACTURERS
-                </span>
                 <h2>
                   {locale === "ar"
                     ? "بدائل من شركات أخرى"
