@@ -87,7 +87,9 @@ export async function Shell({
         </div>
       )}
       <main id="main">{children}</main>
-      <ShopCartProFooter locale={locale} logo={media.logo?.url} contact={settings.contact?.[locale]} support={settings.support} privacyControls={!privatePage && process.env.MOPC_ACTIVITY_ENABLED === "true" && <Analytics locale={locale} enabled />}/>
+      <ShopCartProFooter locale={locale} logo={media.logo?.url} contact={settings.contact?.[locale]} support={settings.support} privacyControls={!privatePage && process.env.MOPC_ACTIVITY_ENABLED === "true" && (
+        <Analytics locale={locale} enabled />
+      )}/>
       <LazyChatWidget locale={locale} enabled={configured()} />
     </div>
   );

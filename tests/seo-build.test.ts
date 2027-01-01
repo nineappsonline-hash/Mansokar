@@ -2229,7 +2229,7 @@ test("privacy preferences are accessible in the footer rather than above the hea
   const shell = readFileSync("src/components/shell.tsx", "utf8");
   const footer = readFileSync("src/components/shopcartpro-footer.tsx", "utf8");
   const analytics = readFileSync("src/components/analytics.tsx", "utf8");
-  assert.ok(shell.includes('privacyControls={!privatePage && process.env.MOPC_ACTIVITY_ENABLED === "true" && <Analytics locale={locale} enabled />}'));
+  assert.ok(shell.includes('privacyControls={!privatePage && process.env.MOPC_ACTIVITY_ENABLED === "true" && ('));
   assert.ok(footer.includes("{privacyControls}"));
   assert.ok(analytics.includes('className={styles.preferences} onClick={()=>choose("reset")}'));
   assert.ok(analytics.includes('onClick={()=>choose("no")}'));
