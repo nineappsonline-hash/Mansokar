@@ -482,6 +482,14 @@ export async function searchCatalog(filters: {
   return queryCatalog(filters);
 }
 
+/** A product URL with explicit make/model/year needs the same fitment search
+ * in metadata and the page. Share only within the React request; prices and
+ * fitment are never cached across visitors or requests by this helper. */
+export const productContextSearch = cache(
+  (partNumber: string, make: string, model: string, year?: number) =>
+    searchCatalog({ query: partNumber, make, model, year, size: 48 }),
+);
+
 async function positionedPads(scoped: Parameters<typeof searchCatalog>[0], position?: string) {
   if (!position) return queryCatalog(scoped);
   const first = await queryCatalog({ ...scoped, page: 1, size: 48 });

@@ -986,7 +986,7 @@ test("the product page shares selected quantity between the inline actions and f
 
 test("product and home data sources fetch independently in parallel without hiding critical failures", () => {
   const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
-  assert.ok(page.includes("const [media, areas, policies, relationGroups] ="));
+  assert.ok(page.includes("const [media, areas, policies, relationGroups, verifiedShipping] ="));
   assert.ok(page.includes('const productDetailsPromise = path[0] === "products"'));
   assert.ok(page.includes("(await productDetailsPromise)!;"));
   assert.ok(page.includes("productImages(raw.id).catch(() => [])"));
@@ -1072,7 +1072,7 @@ test("published SKU, policies and related inventory start before independent lay
   const family = page.indexOf('const familyPromise = path[0] === "products"');
   const consumption = page.indexOf("const [family, branding, categoryImages] = await Promise.all([familyPromise, brandingPromise, categoryImagesPromise]);");
   assert.ok(kickoff > 0 && family > kickoff && catalogs > family && consumption > catalogs);
-  assert.ok(page.includes("Promise.all([productLookupPromise, selectedIdPromise]).then("));
+  assert.ok(page.includes("productLookupPromise.then((found) =>"));
   assert.ok(page.includes("relatedProductGroups(raw.id, selectedId)"));
   assert.ok(page.includes("productImages(raw.id).catch(() => [])"));
   assert.ok(page.includes("policyPages("));
@@ -1104,9 +1104,9 @@ test("catalog products share one batched cover query with a safe per-card fallba
 
 test("product relation sections reuse a batched cover map with a safe fallback", () => {
   const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
-  assert.ok(page.includes("const relatedCovers = await firstProductImages("));
+  assert.ok(page.includes("const [relatedCovers, sectionProducts] = await Promise.all(["));
   assert.ok(page.includes("[...new Set([...together, ...alternatives].map((item) => item.id))]"));
-  assert.ok(page.includes(").catch(() => null);"));
+  assert.ok(page.includes(").catch(() => null),"));
   assert.ok(page.includes("cover={relatedCovers?.[item.id]}"));
   assert.ok(page.includes("mediaResolved={relatedCovers !== null}"));
   assert.ok(page.includes("{cards(alternatives, relatedCovers)}"));
@@ -2185,4 +2185,20 @@ test("ShopCartPro car brand, model and year share enlarged font size", () => {
   const year = css.match(/\.compatibilityMain\s*>\s*bdi\s*\{([^}]*)\}/s)?.[1] ?? "";
   assert.match(fitment, /font-size:\s*15px/);
   for (const item of [brand, model, year]) assert.match(item, /font-size:\s*inherit/);
+});
+
+test("product metadata and page share explicit vehicle searches without cross-request caching", () => {
+  const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
+  const db = readFileSync("src/lib/db.ts", "utf8");
+  assert.equal(page.match(/await productContextSearch\(/g)?.length, 2);
+  assert.ok(db.includes("export const productContextSearch = cache("));
+  assert.ok(db.includes("searchCatalog({ query: partNumber, make, model, year, size: 48 })"));
+  assert.ok(page.includes("const [metadataVehicles, productMedia] = rawProductMeta"));
+  const detail = page.slice(page.indexOf("const productDetailsPromise"), page.indexOf("const familyPromise"));
+  assert.ok(detail.includes("productLookupPromise.then((found) =>"));
+  assert.ok(detail.includes("selectedIdPromise.then((selectedId) => relatedProductGroups(raw.id, selectedId))"));
+  assert.ok(detail.includes("raw.orderable"));
+  assert.ok(detail.includes("currentMerchantShippingDetails().catch(() => [])"));
+  assert.ok(!detail.includes("await selectedIdPromise"));
+  assert.ok(page.includes("sameModelParts(raw, sectionProducts, chosenModel.id, locale)"));
 });
