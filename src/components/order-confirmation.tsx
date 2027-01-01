@@ -132,7 +132,7 @@ export function OrderConfirmation({
                             <span>{vehicle.name}</span>
                             <bdi>
                               {vehicle.years ||
-                                (ar ? "السنة غير محددة" : "Year unspecified")}
+                                (item.snapshot.vehicle?.model_id === vehicle.id ? (ar ? "الموديل المسجّل" : "Recorded model") : (ar ? "كل السنوات" : "All years"))}
                             </bdi>
                           </div>
                         ))

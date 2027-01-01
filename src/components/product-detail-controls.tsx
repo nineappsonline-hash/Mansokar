@@ -10,7 +10,7 @@ import type { CarContext } from "@/lib/public-product";
 import { t } from "@/lib/i18n";
 import {
   ShoppingBag, ArrowUpRight, Check, Plus, Minus,
-  GitCompareArrows, X, Copy,
+  GitCompareArrows, X, Copy, ZoomIn,
 } from "lucide-react";
 
 type CartLine = { id: string; qty: number; make?: string; model?: string; year?: number };
@@ -282,15 +282,8 @@ export function Gallery({
           fetchPriority="high"
           decoding="async"
         />
-        <span>
-          {media.length
-            ? locale === "ar"
-              ? "＋ تكبير"
-              : "＋ ZOOM"
-            : locale === "ar"
-              ? "رسم توضيحي تجريبي ＋"
-              : "DEMO / ILLUSTRATION　＋"}
-        </span>
+        <span className="product-zoom-icon" aria-hidden="true"><ZoomIn size={20} strokeWidth={1.8}/></span>
+        {!media.length && <span className="product-demo-image-label">{locale === "ar" ? "رسم توضيحي تجريبي" : "DEMO / ILLUSTRATION"}</span>}
       </button>
       {items.length > 1 && (
         <div className="gallery-thumbs">

@@ -78,7 +78,7 @@ export function ShopCartProHome({
 
     <div className={styles.trustRow+" "+styles.directoryTrust} aria-label={ar?"خدمات MOPC":"MOPC services"}>
       <Link href={`/${locale}/request-part`}><CarFront size={21} strokeWidth={1.7}/><span>{ar?"مساعدة في اختيار القطعة":"Fitment assistance"}</span></Link>
-      <Link href={`/${locale}/policies/shipping`}><Truck size={21} strokeWidth={1.7}/><span>{ar?"شحن داخل مصر":"Delivery in Egypt"}</span></Link>
+      <Link href={`/${locale}/policies/shipping`}><Truck size={21} strokeWidth={1.7}/><span>{ar?"توصيل لأي مكان في مصر":"Delivery anywhere in Egypt"}</span></Link>
       <Link href={`/${locale}/installments`}><Wallet size={21} strokeWidth={1.7}/><span>{ar?"دفع وتقسيط":"Payment & installments"}</span></Link>
       <Link href={`/${locale}/policies/returns`}><ShieldCheck size={21} strokeWidth={1.7}/><span>{ar?"سياسة إرجاع واضحة":"Clear returns policy"}</span></Link>
     </div>

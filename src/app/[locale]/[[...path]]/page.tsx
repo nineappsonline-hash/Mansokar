@@ -12,7 +12,7 @@ import { OrderConfirmation } from "@/components/order-confirmation";
 import compactProduct from "@/components/product-page.module.css";
 import { productCardVehicles } from "@/lib/product-card-vehicles";
 import compatibilityStyles from "@/components/product-compatibility.module.css";
-import { siteCopy } from "@/lib/site-copy";
+import { siteCopy, deliveryWording } from "@/lib/site-copy";
 import { ModelSearchContent } from "@/components/model-search-content";
 import { modelPartLinks } from "@/lib/model-part-links";
 import { modelBuyingEditorial } from "@/lib/model-buying-editorial";
@@ -272,10 +272,10 @@ export async function generateMetadata({
         cmsPageLocales = cmsTranslatedLocales(data.title);
         pageMeta = {
           title: {
-            ar: data.seo?.title?.ar || data.title.ar,
-            en: data.seo?.title?.en || data.title.en,
+            ar: deliveryWording(data.seo?.title?.ar || data.title.ar || "", "ar"),
+            en: deliveryWording(data.seo?.title?.en || data.title.en || "", "en"),
           },
-          description: data.seo?.description,
+          description: data.seo?.description ? {ar: deliveryWording(data.seo.description.ar || "", "ar"), en: deliveryWording(data.seo.description.en || "", "en")} : undefined,
         };
       }
     }
@@ -1610,10 +1610,11 @@ export default async function Page({ params, searchParams }: Props) {
       ...(browsingContext ? { car: browsingContext.name[locale] } : {}),
     });
     const fitmentHelpHref = `/${locale}/request-part?${partHelp.toString()}`;
+    const allRecordedYears = activeModel && readApplications(raw.specs).some(a=>a.model_id===activeModel.id && a.years.length===0);
     const fitmentCopy = {
       "unselected": locale === "ar" ? "تأكد من التوافق" : "Check fitment",
       "recorded-year": locale === "ar" ? "الموديل والسنة مسجّلين" : "Model and year recorded",
-      "model-only": locale === "ar" ? "الموديل مسجّل، السنة غير مؤكدة" : "Model recorded, year not confirmed",
+      "model-only": allRecordedYears ? (locale === "ar" ? "الموديل مسجّل لكل السنوات" : "Model recorded for all years") : (locale === "ar" ? "الموديل مسجّل" : "Model recorded"),
       "unconfirmed": locale === "ar" ? "التوافق مش مؤكد" : "Fitment not confirmed",
     }[fitmentState];
     const activeVehicleBadge = activeBrand
@@ -1781,15 +1782,13 @@ export default async function Page({ params, searchParams }: Props) {
           <aside className="purchase-panel product-page-animate slide">
             <div className={compactProduct.priceRow}>
               <div className="detail-price">
-                <span className="price">{money(p.sale ?? p.price, locale)}</span>
+                <bdi className="price" dir="ltr">{money(p.sale ?? p.price, locale)}</bdi>
                 {p.sale !== null && (
                   <div className="price-meta">
-                    <del>{money(p.price, locale)}</del>
+                    <del dir="ltr">{money(p.price, locale)}</del>
                     {savings > 0 && (
                       <span className="price-saving">
-                        {locale === "ar"
-                          ? `وفّر ${savings}%`
-                          : `Save ${savings}%`}
+                        {locale === "ar" ? "وفّر" : "Save"} <bdi dir="ltr">{savings}%</bdi>
                       </span>
                     )}
                   </div>
@@ -1823,7 +1822,7 @@ export default async function Page({ params, searchParams }: Props) {
               />
             </div>
             <div className={compactProduct.purchaseTrust}>
-              <Link href={`/${locale}/policies/shipping`}><Truck size={19} strokeWidth={1.7}/><span>{locale === "ar" ? "الشحن داخل مصر" : "Delivery in Egypt"}</span></Link>
+              <Link href={`/${locale}/policies/shipping`}><Truck size={19} strokeWidth={1.7}/><span>{locale === "ar" ? "توصيل لأي مكان في مصر" : "Delivery anywhere in Egypt"}</span></Link>
               <Link href={`/${locale}/policies/returns`}><RotateCcw size={18} strokeWidth={1.7}/><span>{locale === "ar" ? "سياسة الإرجاع" : "Returns policy"}</span></Link>
               <Link href={`/${locale}/installments`}><ShieldCheck size={19} strokeWidth={1.7}/><span>{locale === "ar" ? "خيارات الدفع والتقسيط" : "Payments & installments"}</span></Link>
             </div>
@@ -1854,7 +1853,7 @@ export default async function Page({ params, searchParams }: Props) {
                         {car.href ? <Link className={compactProduct.applicationVehicle} href={car.href} aria-label={`${car.name} — ${locale === "ar" ? "عرض قطع الغيار" : "Browse spare parts"}`}>{identity}</Link>
                           : <div className={compactProduct.applicationVehicle}>{identity}</div>}
                         <span className={compactProduct.applicationYearStatic}>
-                          {car.years ? <bdi dir="ltr">{car.years}</bdi> : (locale === "ar" ? "السنة غير محددة" : "Year not specified")}
+                          {car.years ? <bdi dir="ltr">{car.years}</bdi> : (locale === "ar" ? "كل السنوات" : "All years")}
                         </span>
                       </li>
                     );
@@ -1893,8 +1892,8 @@ export default async function Page({ params, searchParams }: Props) {
             <div className="product-faq">
               {policies.map((page) => (
                 <details className="accordion" key={page.slug}>
-                  <summary>{page.title[locale]}</summary>
-                  <p>{page.body[locale]}</p>
+                  <summary>{deliveryWording(page.title[locale], locale)}</summary>
+                  <p>{deliveryWording(page.body[locale], locale)}</p>
                 </details>
               ))}
               {p.editorial?.installation && (
@@ -2416,8 +2415,12 @@ export default async function Page({ params, searchParams }: Props) {
       path[0] === "guides" && path.length === 2
         ? buyingGuides.find((g) => g.slug === path[1])
         : undefined;
-    const policyPage =
-      cms ?? (path[0] === "policies" ? builtInPolicy(path[1]) : undefined);
+    const rawPolicyPage = cms ?? (path[0] === "policies" ? builtInPolicy(path[1]) : undefined);
+    const policyPage = rawPolicyPage && path[0] === "policies" ? {
+      ...rawPolicyPage,
+      title: {ar: deliveryWording(rawPolicyPage.title.ar || "", "ar"), en: deliveryWording(rawPolicyPage.title.en || "", "en")},
+      body: {ar: deliveryWording(rawPolicyPage.body.ar || "", "ar"), en: deliveryWording(rawPolicyPage.body.en || "", "en")},
+    } : rawPolicyPage;
     if (path[0] === "guides" && path.length > 1 && !cms && !builtInGuide)
       notFound();
     const guidePages =

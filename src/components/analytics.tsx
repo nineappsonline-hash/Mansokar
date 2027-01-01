@@ -3,6 +3,7 @@ import { useEffect,useState } from "react";
 import { usePathname,useSearchParams } from "next/navigation";
 import { activityConsentCookie,activitySourceKey,activityPage,activityInput,activitySourceInput,sourceFromReferrer } from "@/lib/store-activity";
 import type { Locale } from "@/lib/catalog";
+import styles from "./analytics-consent.module.css";
 
 export function Analytics({locale,enabled}:{locale:Locale;enabled:boolean}) {
   const [consent,setConsent]=useState<string|null>("loading");
@@ -56,9 +57,15 @@ export function Analytics({locale,enabled}:{locale:Locale;enabled:boolean}) {
     return()=>{document.removeEventListener("click",click);window.removeEventListener("analytics-event",custom);};
   },[enabled,consent,path,params,locale,page]);
   if(!enabled||!page||consent==="loading")return null;
-  return consent===null?<aside className="consent-banner" aria-label={ar?"تفضيلات الخصوصية":"Privacy preferences"}>
-    <p>{ar?"تسمح بإحصاءات استخدام المتجر لتحسين التجربة؟ بنسجل أعداد الزيارات والتفاعلات ومصدر الوصول العام، وبنربط المصدر بالطلب لو اشتريت، من غير إرسال بيانات تواصل أو نص بحث أو بيانات لجهات خارجية.":"Allow store usage counts to improve the experience? We count page views and interactions, and associate the broad traffic source with an order if you buy. No contact details, search text, or external analytics."}</p>
-    <button className="button secondary" onClick={()=>choose("no")}>{ar?"رفض":"Reject"}</button>
-    <button className="button" onClick={()=>choose("yes")}>{ar?"موافقة":"Accept"}</button>
+  return consent===null?<aside className={`consent-banner ${styles.banner}`} aria-label={ar?"تفضيلات الخصوصية":"Privacy preferences"}>
+    <div className={styles.copy}>
+      <p className={styles.title}>{ar?"تسمح بإحصاءات استخدام المتجر لتحسين تجربتك؟":"Allow store usage statistics to improve your experience?"}</p>
+      <p className={styles.description}>{ar?"الموافقة اختيارية، والإحصاءات مش بتتبعت لجهات خارجية.":"This is optional. Statistics are not sent to external analytics providers."}</p>
+      <details className={styles.details}><summary>{ar?"تفاصيل الخصوصية":"Privacy details"}</summary><p>{ar?"الإحصاءات بتشمل الزيارات والتفاعلات ومصدر الزيارة العام، وممكن نربط المصدر بالطلب عند الشراء. لا تشمل بيانات التواصل أو نص البحث. تقدر تغير اختيارك في أي وقت.":"Statistics include visits, interactions and broad traffic-source categories, which may be associated with an order if you purchase. They exclude contact details and search text. You can change your choice at any time."}</p></details>
+    </div>
+    <div className={styles.actions}>
+      <button type="button" className={styles.choice} onClick={()=>choose("no")}>{ar?"رفض":"Reject"}</button>
+      <button type="button" className={styles.choice} onClick={()=>choose("yes")}>{ar?"موافقة":"Accept"}</button>
+    </div>
   </aside>:<button className="privacy-choice" onClick={()=>choose("reset")}>{ar?"تفضيلات الخصوصية":"Privacy preferences"}</button>;
 }

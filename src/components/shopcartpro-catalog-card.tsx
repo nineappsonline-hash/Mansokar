@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
 import { countryOfOrigin } from "@/lib/product-specifications";
-import { fitmentEvidence } from "@/lib/product-applications";
+import { fitmentEvidence, readApplications } from "@/lib/product-applications";
 import { productCardVehicles, type CardCarCatalog } from "@/lib/product-card-vehicles";
 import { money, type Locale, type Product, type Vehicle } from "@/lib/catalog";
 import { publicProduct, productContextHref, carContext, type CarContext } from "@/lib/public-product";
@@ -41,6 +41,8 @@ export function ShopCartProCatalogCard({
   const cartVehicle=vehicle?{make:vehicle.brand,model:vehicle.model,year:vehicle.year}:context?{make:context.make,model:context.model,year:context.year}:undefined;
   const first=rows[0];
   const model=first?carCatalog.models.find(m=>m.id===first.id):undefined;
+  const allYears=first ? readApplications(raw.specs).some(a=>a.model_id===first.id && a.years.length===0) : false;
+  const yearLabel=allYears ? (ar?"كل السنوات":"All years") : first?.years || (ar?"الموديل مسجّل":"Model recorded");
   const brand=model?carCatalog.brands.find(b=>b.slug===model.brand):undefined;
   return <article className={`${styles.card} scp-native-card`} aria-label={p.name[locale]}>
     <div className={`${styles.media} scp-native-media`}>
@@ -59,10 +61,10 @@ export function ShopCartProCatalogCard({
       {partRef && <div className={styles.partRef}><span>{ar?"رقم القطعة":"Part no."}</span><bdi title={partRef}>{partRef}</bdi></div>}
       <Heading className={styles.title}><Link href={href} prefetch={false} data-analytics="select_item" data-productid={p.id}>{display.name[locale]}</Link></Heading>
       {first&&model?<div className={styles.compatibility} aria-label={ar?"توافق القطعة مع السيارات":"Vehicle compatibility"}>
-        <span className={styles.compatibilityMain} title={`${brand?(ar?brand.ar:brand.name):model.brand} ${model.name[locale]} ${first.years || (ar?"السنة غير محددة":"Year not specified")}`}>
+        <span className={styles.compatibilityMain} title={`${brand?(ar?brand.ar:brand.name):model.brand} ${model.name[locale]} ${yearLabel}`}>
           <span>{brand?(ar?brand.ar:brand.name):model.brand}</span>
           <strong>{model.name[locale]}</strong>
-          <bdi dir="auto">{evidence==="unconfirmed" ? (ar?"التوافق غير مؤكد":"Fitment not confirmed") : evidence==="model-only" ? (ar?"السنة غير مؤكدة":"Year not confirmed") : first.years || (ar?"السنة غير محددة":"Year not specified")}</bdi>
+          <bdi dir="auto">{evidence==="unconfirmed" ? (ar?"التوافق غير مؤكد":"Fitment not confirmed") : yearLabel}</bdi>
         </span>
         {rows.length>1&&<Link className={styles.moreModels} href={href} aria-label={ar?`${rows.length-1} موديلات إضافية`:`${rows.length-1} more models`}><bdi dir="ltr">+{rows.length-1}</bdi></Link>}
       </div>:<p className={styles.note}>{ar?"راجع توافق القطعة قبل الطلب":"Check compatibility before ordering"}</p>}
