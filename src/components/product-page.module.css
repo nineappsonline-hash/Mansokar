@@ -1057,3 +1057,12 @@
  .applicationYearStatic {min-width:82px;max-width:118px}
 }
 @media(max-width:360px){.applicationYearStatic{min-width:76px;max-width:100px}.applicationDetails .applicationGrid > .applicationRow{grid-template-columns:minmax(0,1fr) minmax(76px,auto)}}
+
+/* Service links: larger, clearer labels and icons, with equal-height cells. */
+.purchaseTrust a {font-size:15px;font-weight:650;line-height:1.45;min-height:82px;padding:10px 7px;gap:8px;color:#303b43;}
+.purchaseTrust a svg {width:26px;height:26px;stroke-width:1.8;}
+.purchaseTrust a span {min-height:2.9em;line-height:1.45;}
+@media(max-width:760px){
+ .purchaseTrust a {font-size:13px;min-height:82px;padding:9px 5px;gap:7px;}
+ .purchaseTrust a svg {width:24px;height:24px;}
+}
