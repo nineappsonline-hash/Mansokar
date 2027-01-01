@@ -1240,29 +1240,43 @@
 }
 
 /* Atelier checkout: low-contrast porcelain panels, high-contrast text and selection. */
-.checkout.checkout :global(.checkout-header h1),.checkout.checkout :global(.checkout-panel-title),.checkout.checkout :global(.checkout-summary-head h2) {color:#192533;}
-.checkout.checkout :global(.checkout-header p),.checkout.checkout :global(.checkout-panel-sub),.checkout.checkout :global(.checkout-cta-note) {color:#586a7c;}
-.checkout.checkout :global(.checkout-panel),.checkout.checkout :global(.checkout-summary) {background:#fff;border-color:#dce4ec;border-radius:22px;box-shadow:0 25px 56px -51px #28302c60;}
-.checkout.checkout :global(.checkout-panel-icon),.checkout.checkout :global(.checkout-summary-icon) {background:#e9eff5;color:#a83821;}
-.checkout.checkout :global(.checkout-label) {color:#405468;}
-.checkout.checkout :global(.checkout-input),.checkout.checkout :global(.checkout-select),.checkout.checkout :global(.checkout-textarea) {background:#f6f8fb;border-color:#dce4ec;color:#192533;border-radius:13px;}
-.checkout.checkout :global(.checkout-input:focus),.checkout.checkout :global(.checkout-select:focus),.checkout.checkout :global(.checkout-textarea:focus) {border-color:#b83c22;outline:2px solid #9a6b4e26;}
-.checkout.checkout :global(.payment-method-card) {border-color:#dbe3ec;border-radius:16px;}
-.checkout.checkout:global(.checkout-page) :global(.payment-method-card.selected) {background:#fff1eb!important;border-color:#bd3d22!important;box-shadow:0 0 0 1px #bd3d22!important;}
-.checkout.checkout:global(.checkout-page) :global(.payment-method-choice:focus-within) {outline-color:#bd3d22!important;}
-.checkout.checkout:global(.checkout-page) :global(.payment-method-card:hover) {border-color:#b66a57!important;}
-.checkout.checkout :global(.payment-radio) {accent-color:#bd3d22;}
-.checkout.checkout :global(.payment-method-title),.checkout.checkout :global(.order-item-name) {color:#192533;}
-.checkout.checkout :global(.payment-method-sub),.checkout.checkout :global(.order-item-detail) {color:#596a7d;}
-.checkout.checkout :global(.checkout-policy-note),.checkout.checkout :global(.order-item-fitments) {background:#edf2f7;color:#455f75;}
-.checkout.checkout:global(.checkout-page) :global(.checkout-consent a) {color:#a73920!important;}
-.checkout.checkout .deliverySelected {background:#fff1eb!important;border-color:#bd3d22!important;box-shadow:0 0 0 1px #bd3d22!important;}
-.cart.cart :global(.cart-row),.cart.cart .summary {background:#fff;border-color:#dce4ec;border-radius:19px;box-shadow:0 22px 45px -40px #28302c44;}
-.cart.cart :global(.cart-row-info a) {color:#192533;}
-.cart.cart :global(.cart-product-details) {color:#596a7d;}
-.cart.cart :global(.cart-vehicle),.cart.cart :global(.cart-compatible-vehicles) {background:#edf2f7;color:#4b6074;}
+.checkout.checkout :global(.checkout-header h1),.checkout.checkout :global(.checkout-panel-title),.checkout.checkout :global(.checkout-summary-head h2) {color:#1d1d1d;}
+.checkout.checkout :global(.checkout-header p),.checkout.checkout :global(.checkout-panel-sub),.checkout.checkout :global(.checkout-cta-note) {color:#676767;}
+.checkout.checkout :global(.checkout-panel),.checkout.checkout :global(.checkout-summary) {background:#fff;border-color:#e3e3e3;border-radius:22px;box-shadow:0 25px 56px -51px #2e2e2e60;}
+.checkout.checkout :global(.checkout-panel-icon),.checkout.checkout :global(.checkout-summary-icon) {background:#eeeeee;color:#4e4e4e;}
+.checkout.checkout :global(.checkout-label) {color:#515151;}
+.checkout.checkout :global(.checkout-input),.checkout.checkout :global(.checkout-select),.checkout.checkout :global(.checkout-textarea) {background:#f8f8f8;border-color:#e3e3e3;color:#1d1d1d;border-radius:13px;}
+.checkout.checkout :global(.checkout-input:focus),.checkout.checkout :global(.checkout-select:focus),.checkout.checkout :global(.checkout-textarea:focus) {border-color:#545454;outline:2px solid #73737326;}
+.checkout.checkout :global(.payment-method-card) {border-color:#e2e2e2;border-radius:16px;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-card.selected) {background:#f4f4f4!important;border-color:#565656!important;box-shadow:0 0 0 1px #565656!important;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-choice:focus-within) {outline-color:#565656!important;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-card:hover) {border-color:#797979!important;}
+.checkout.checkout :global(.payment-radio) {accent-color:#565656;}
+.checkout.checkout :global(.payment-method-title),.checkout.checkout :global(.order-item-name) {color:#1d1d1d;}
+.checkout.checkout :global(.payment-method-sub),.checkout.checkout :global(.order-item-detail) {color:#686868;}
+.checkout.checkout :global(.checkout-policy-note),.checkout.checkout :global(.order-item-fitments) {background:#f1f1f1;color:#5b5b5b;}
+.checkout.checkout:global(.checkout-page) :global(.checkout-consent a) {color:#4f4f4f!important;}
+.checkout.checkout .deliverySelected {background:#f4f4f4!important;border-color:#565656!important;box-shadow:0 0 0 1px #565656!important;}
+.cart.cart :global(.cart-row),.cart.cart .summary {background:#fff;border-color:#e3e3e3;border-radius:19px;box-shadow:0 22px 45px -40px #2e2e2e44;}
+.cart.cart :global(.cart-row-info a) {color:#1d1d1d;}
+.cart.cart :global(.cart-product-details) {color:#686868;}
+.cart.cart :global(.cart-vehicle),.cart.cart :global(.cart-compatible-vehicles) {background:#f1f1f1;color:#5d5d5d;}
 @media(max-width:760px){
  .checkout.checkout :global(.checkout-panel),.checkout.checkout :global(.checkout-summary){border-radius:17px;}
- .checkout.checkout :global(.checkout-mobile-summary) {border-color:#dce4ec;border-radius:15px;background:#fff;color:#192533;}
+ .checkout.checkout :global(.checkout-mobile-summary) {border-color:#e3e3e3;border-radius:15px;background:#fff;color:#1d1d1d;}
  .checkout.checkout :global(.payment-method-card) {border-radius:13px;}
 }
+
+.checkout.checkout :global(.checkout-panel),.checkout.checkout :global(.checkout-summary) {border-radius:11px;border-color:#dedede;box-shadow:none;}
+.checkout.checkout :global(.checkout-panel-icon),.checkout.checkout :global(.checkout-summary-icon) {background:#f0f0f0;color:#333;border-radius:7px;}
+.checkout.checkout :global(.checkout-input),.checkout.checkout :global(.checkout-select),.checkout.checkout :global(.checkout-textarea) {border-color:#d7d7d7;background:#fafafa;color:#222;border-radius:7px;}
+.checkout.checkout :global(.checkout-input:focus),.checkout.checkout :global(.checkout-select:focus),.checkout.checkout :global(.checkout-textarea:focus) {border-color:#151515;outline:2px solid #15151516;}
+.checkout.checkout :global(.payment-method-card) {border-radius:9px;border-color:#dedede;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-card.selected) {background:#f3f3f3!important;border-color:#202020!important;box-shadow:0 0 0 1px #202020!important;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-choice:focus-within) {outline-color:#151515!important;}
+.checkout.checkout :global(.payment-radio) {accent-color:#151515;}
+.checkout.checkout .deliverySelected {background:#f3f3f3!important;border-color:#202020!important;box-shadow:0 0 0 1px #202020!important;}
+.checkout.checkout :global(.checkout-policy-note),.checkout.checkout :global(.order-item-fitments) {background:#f2f2f2;color:#444;}
+.cart.cart :global(.cart-row),.cart.cart .summary {border-color:#dedede;border-radius:10px;box-shadow:none;}
+.cart.cart :global(.cart-vehicle),.cart.cart :global(.cart-compatible-vehicles) {background:#f2f2f2;color:#444;}
+@media(max-width:760px){.checkout.checkout :global(.checkout-panel),.checkout.checkout :global(.checkout-summary) {border-radius:10px;}}

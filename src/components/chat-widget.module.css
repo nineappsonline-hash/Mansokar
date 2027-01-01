@@ -315,3 +315,21 @@
   .launcher:hover { transform: none; }
   .overlay,.panel { animation: none; }
 }
+
+/* Same neutral storefront signature, including the support surface. */
+.launcher,.head {background:#151515;color:#fff;}
+.launcher:hover {background:#343434;color:#fff;}
+.launcher:focus-visible {outline-color:#151515;}
+.panel {border-color:#ddd;border-radius:11px;color:#222;}
+.head {border-radius:11px 11px 0 0;}
+.bot {background:#eeeeee;color:#171717;}
+.kicker {color:#d6d6d6;}
+.headCopy h2 {color:#fff;}.headCopy p {color:#d5d5d5;}
+.form label {color:#494949;}
+.form input,.form textarea {background:#fafafa;color:#222;border-color:#ddd;border-radius:7px;}
+.form input:focus,.form textarea:focus {border-color:#222;outline-color:#2223;}
+.submit {background:#151515;color:#fff;border-radius:7px;}
+.submit:hover:not(:disabled) {background:#353535;}
+.status,.success p {color:#565656;}
+.success h3 {color:#222;}
+@media(max-width:760px){.panel{border-radius:11px 11px 0 0;}}
