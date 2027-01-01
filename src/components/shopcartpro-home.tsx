@@ -106,7 +106,6 @@ export function ShopCartProHome({
     <section className={styles.directoryBrands} id="brands">
       <div className={styles.directoryHeading}>
         <div><h2>{headings.brands}</h2><p>{ar?"قطع غيار للماركات اللي بنخدمها":"Explore parts for the makes we cover"}</p></div>
-        <span className={styles.directoryCount}><bdi>{orderedBrands.length}</bdi> {ar?"ماركات":"makes"}</span>
       </div>
       <div className={styles.directoryBrandGrid}>
         {orderedBrands.map(b=><Link className={`${styles.directoryBrand} ${priority.includes(b.slug) ? styles.cinematicBrand : ""}`} data-make={b.slug} key={b.slug} href={`/${locale}/brands/${b.slug}`} prefetch={false}>

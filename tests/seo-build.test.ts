@@ -2235,3 +2235,15 @@ test("privacy preferences are accessible in the footer rather than above the hea
   assert.ok(analytics.includes('onClick={()=>choose("no")}'));
   assert.ok(analytics.includes('onClick={()=>choose("yes")}'));
 });
+
+
+test("home and footer remove redundant brand count and repeated service divider", () => {
+  const home = readFileSync("src/components/shopcartpro-home.tsx", "utf8");
+  const css = readFileSync("src/components/shopcartpro-home.module.css", "utf8");
+  const footer = readFileSync("src/components/shopcartpro-footer.tsx", "utf8");
+  assert.ok(!home.includes('className={styles.directoryCount}'));
+  assert.ok(css.includes('.directoryTrust {margin-top:15px;padding:0 0 17px;border-bottom:0;}'));
+  assert.ok(home.includes('توصيل لأي مكان في مصر'));
+  assert.ok(!footer.includes('className={styles.top}'));
+  assert.ok(footer.includes('{privacyControls}'));
+});
