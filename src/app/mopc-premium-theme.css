@@ -1717,3 +1717,17 @@ html { scroll-padding-top: 96px; }
  .mopc-reference-nav a{color:#656565;}.mopc-reference-nav a.is-current {color:#151515;}
  .mopc-reference-nav a.is-current span {background:#e9e9e9;}
 }
+
+/* MOPC brand accent: the sampled logo orange is for markers; a deeper
+   accessible orange-red is used for text and white-on-color actions. */
+:root {
+  --mopc-brand: #f5461a;
+  --mopc-brand-action: #c83412;
+  --mopc-brand-hover: #a72b12;
+  --mopc-brand-tint: #fff0e9;
+  --mopc-brand-line: #efc0ae;
+}
+@media(max-width:760px) {
+  .mopc-reference-nav a.is-current {color:var(--mopc-brand-action);}
+  .mopc-reference-nav a.is-current span {background:var(--mopc-brand-tint);}
+}

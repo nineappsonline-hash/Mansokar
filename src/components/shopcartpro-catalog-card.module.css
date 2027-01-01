@@ -326,3 +326,9 @@
  .card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) {background:#f0f0f0!important;}
  .card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) {background:#333!important;}
 }
+
+/* One primary purchase action, with the secondary action kept neutral. */
+.discount {background:var(--mopc-brand-tint);color:var(--mopc-brand-action);}
+.card .actions :global(.purchase-buttons .button.purchase-buy:not(:disabled)) {background:var(--mopc-brand-action)!important;border-color:var(--mopc-brand-action)!important;color:#fff!important;}
+.card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) {background:var(--mopc-brand-hover)!important;border-color:var(--mopc-brand-hover)!important;}
+.card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) {background:var(--mopc-brand-tint)!important;border-color:var(--mopc-brand-action)!important;color:var(--mopc-brand-action)!important;}

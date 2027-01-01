@@ -832,3 +832,12 @@
 /* Warm MOPC accent within the existing monochrome hero. */
 .page .banner .bannerCopy h1 {color:#fff4e9!important;-webkit-text-fill-color:#fff4e9;}
 .page .banner .bannerCopy h1 em {color:#ff9b64!important;-webkit-text-fill-color:#ff9b64;font-weight:600;}
+
+/* Brand accent: keep the approved layout and white category cards intact. */
+.page .finderPanel .finder form button:not(:disabled) {background:var(--mopc-brand-action)!important;border-color:var(--mopc-brand-action)!important;color:#fff!important;}
+.page .finderPanel .finder form button:hover:not(:disabled) {background:var(--mopc-brand-hover)!important;border-color:var(--mopc-brand-hover)!important;}
+.finderPanel {border-top-color:var(--mopc-brand);}
+.directoryHeading>div::before,.productHeading>.heading::before {background:var(--mopc-brand);}
+.directoryTrust a svg,.directoryBrandName svg {color:var(--mopc-brand-action);}
+.directoryTile:not(.directoryExplore) .directoryTileLabel svg {background:var(--mopc-brand-action);}
+.directoryExploreIcon {color:#ff9b64;}

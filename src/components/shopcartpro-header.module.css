@@ -126,3 +126,11 @@
 .dropdown a {color:#222!important;}.dropdown a:hover {background:#f1f1f1;}
 .header :focus-visible {outline-color:#161616;}
 @media(max-width:760px) {.header .search :global(.hero-search) {border-radius:7px!important;}}
+
+/* Brand accent for current navigation and subtle interactive details. */
+.desktopNav>a.active,.desktopNav>a:hover,.menu>summary:hover {color:var(--mopc-brand-action)!important;}
+.desktopNav>a::after,.menu>summary::after {background:var(--mopc-brand);}
+.header .search :global(.hero-search:focus-within) {border-color:var(--mopc-brand-action)!important;box-shadow:0 0 0 3px var(--mopc-brand-tint)!important;}
+.action:hover {color:var(--mopc-brand-action)!important;background:var(--mopc-brand-tint);}
+.cartIcon :global(.cart-count) {background:var(--mopc-brand-action)!important;color:#fff!important;}
+.dropdown a:hover {background:var(--mopc-brand-tint);color:var(--mopc-brand-action)!important;}

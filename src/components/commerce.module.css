@@ -1280,3 +1280,14 @@
 .cart.cart :global(.cart-row),.cart.cart .summary {border-color:#dedede;border-radius:10px;box-shadow:none;}
 .cart.cart :global(.cart-vehicle),.cart.cart :global(.cart-compatible-vehicles) {background:#f2f2f2;color:#444;}
 @media(max-width:760px){.checkout.checkout :global(.checkout-panel),.checkout.checkout :global(.checkout-summary) {border-radius:10px;}}
+
+/* Color guides the shopper without changing payment, shipping, or status. */
+.cart.cart :global(.button:not(.secondary):not(:disabled)),
+.checkout.checkout :global(.checkout-button:not(:disabled)) {background:var(--mopc-brand-action)!important;border-color:var(--mopc-brand-action)!important;color:#fff!important;}
+.cart.cart :global(.button:not(.secondary):hover:not(:disabled)),
+.checkout.checkout :global(.checkout-button:hover:not(:disabled)) {background:var(--mopc-brand-hover)!important;border-color:var(--mopc-brand-hover)!important;}
+.checkout.checkout:global(.checkout-page) :global(.payment-method-card.selected),
+.checkout.checkout .deliverySelected {background:var(--mopc-brand-tint)!important;border-color:var(--mopc-brand-action)!important;box-shadow:0 0 0 1px var(--mopc-brand-action)!important;}
+.checkout.checkout :global(.payment-radio) {accent-color:var(--mopc-brand-action);}
+.checkout.checkout :global(.checkout-panel-icon),.checkout.checkout :global(.checkout-summary-icon) {background:var(--mopc-brand-tint);color:var(--mopc-brand-action);}
+.checkout.checkout :global(.checkout-input:focus),.checkout.checkout :global(.checkout-select:focus),.checkout.checkout :global(.checkout-textarea:focus) {border-color:var(--mopc-brand-action);outline:2px solid var(--mopc-brand-line);}

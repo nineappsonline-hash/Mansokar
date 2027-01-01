@@ -556,3 +556,26 @@
  outline:3px solid #171717!important;
  outline-offset:2px;
 }
+
+/* Brand accents are reserved for action, navigation, and selection. */
+.mopc-reference-app.mopc-cyan .showroom-announcement b {background:#ffffff14!important;color:#ff9b64!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile.active {
+  border-color:var(--mopc-brand-action)!important;
+  box-shadow:inset 0 0 0 1px var(--mopc-brand-action),0 2px 0 var(--mopc-brand-line)!important;
+}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile.active .category-card-title {
+  color:var(--mopc-brand-action)!important;
+}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>button.button:not(:disabled),
+.mopc-reference-app main .panel.narrow .button:not(.secondary):not(:disabled) {
+  background:var(--mopc-brand-action)!important;color:#fff!important;border-color:var(--mopc-brand-action)!important;
+}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .premium-catalog-filters>button.button:hover:not(:disabled),
+.mopc-reference-app main .panel.narrow .button:not(.secondary):hover:not(:disabled) {
+  background:var(--mopc-brand-hover)!important;border-color:var(--mopc-brand-hover)!important;
+}
+
+.mopc-reference-app .mopc-catalog-listing.shell.section > h1 {border-inline-start:4px solid var(--mopc-brand);padding-inline-start:12px;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-category-arrow {background:var(--mopc-brand-action)!important;border-color:var(--mopc-brand-action)!important;color:#fff!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-category-arrow:hover {background:var(--mopc-brand-hover)!important;border-color:var(--mopc-brand-hover)!important;}
+.mopc-reference-app .mopc-catalog-listing .catalog-filter-trigger>svg:first-child {color:var(--mopc-brand-action);}
