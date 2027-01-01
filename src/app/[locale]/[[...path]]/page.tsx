@@ -1101,31 +1101,21 @@ export default async function Page({ params, searchParams }: Props) {
       );
     // Avoid building the entire public sitemap (all catalog, image and CMS
     // records) just to render a single model's category navigation.
-    const indexableModelCategoryPaths =
-      configured() && modelListing && listingBrand && listingModel
-        ? await (async () => {
-            // Counts are public and model-scoped: no year, cookies, query,
-            // sort or pagination can enter the shared short-lived cache.
-            const counts = await cachedModelCategoryTotals(
-              listingBrand.slug,
-              listingModel.slug,
-              categories.map((item) => item.slug),
-            );
-            return modelCategoryBrowsePaths({
-              locale,
-              make: listingBrand.slug,
-              model: listingModel.slug,
-              makeName: { ar: listingBrand.ar, en: listingBrand.name },
-              modelName: listingModel.name,
-              modelTotal: counts.modelTotal,
-              categories: categories.map((item) => ({
-                slug: item.slug,
-                name: item.name,
-                total: counts.categoryTotals[item.slug] ?? 0,
-              })),
-            });
-          })()
-        : null;
+    const modelInventory = configured() && modelListing && listingBrand && listingModel
+      ? await cachedModelCategoryTotals(listingBrand.slug, listingModel.slug, categories.map((item) => item.slug))
+      : null;
+    const indexableModelCategoryPaths = modelInventory && listingBrand && listingModel
+      ? (() => {
+          const counts = modelInventory;
+          return modelCategoryBrowsePaths({
+            locale, make: listingBrand.slug, model: listingModel.slug,
+            makeName: { ar: listingBrand.ar, en: listingBrand.name },
+            modelName: listingModel.name, modelTotal: counts.modelTotal,
+            categories: categories.map((item) => ({
+              slug: item.slug, name: item.name, total: counts.categoryTotals[item.slug] ?? 0,
+            })),
+          });
+        })() : null;
     const page = Math.max(1, Math.min(10000, Number(q.page) || 1));
     const publicModelCollection =
       modelListing && listingBrand && listingModel && !vehicle &&
@@ -1242,6 +1232,25 @@ export default async function Page({ params, searchParams }: Props) {
           </header>
         ) : (
           <h1>{listingTitle}</h1>
+        )}
+        {publicModelCollection && page === 1 && modelInventory && (
+          <p className="muted small">
+            {(() => {
+              const summary = currentCategory
+                ? modelInventory.categoryPrices[currentCategory.slug]
+                : modelInventory.modelPrices;
+              if (!summary?.count) return locale === "ar"
+                ? "راجع رقم القطعة والتوافق مع سنة وموتور عربيتك قبل الشراء."
+                : "Check the part number, year and engine before ordering.";
+              const price = summary.min === summary.max
+                ? money(summary.min, locale)
+                : `${money(summary.min, locale)} – ${money(summary.max, locale)}`;
+              return locale === "ar"
+                ? `${summary.count} قطعة مسجلة متاحة للطلب · الأسعار الحالية ${price} · راجع التوافق قبل الشراء.`
+                : `${summary.count} listed in-stock parts · Current prices ${price} · Check fitment before ordering.`;
+            })()}
+            {" "}<Link href={`/${locale}/guides/check-part-compatibility`}>{locale === "ar" ? "دليل التوافق" : "Fitment guide"}</Link>
+          </p>
         )}
         {route === "catalog" && <p className="muted small">{locale === "ar"
           ? "تصفح قطع غيار العربيات حسب القسم والماركة والموديل وقارن الأسعار بالجنيه المصري."
@@ -2491,7 +2500,16 @@ export default async function Page({ params, searchParams }: Props) {
             </div>
           )}
           {route === "contact" && (
-            <ContactForm locale={locale} enabled={configured()} />
+            <div className="stack">
+              <p className="lead">{locale === "ar"
+                ? "عندك سؤال عن قطعة غيار أو طلب؟ ابعتلنا رقم القطعة وبيانات العربية، أو رقم الطلب لو اشتريت بالفعل. فريق موبِك يراجع استفسارك ويتواصل معاك."
+                : "Need help with a part or order? Send the part reference and vehicle details, or your existing order number. MOPC will review your inquiry and contact you."}</p>
+              <ContactForm locale={locale} enabled={configured()} />
+              <nav className="admin-nav" aria-label={locale === "ar" ? "معلومات الطلبات" : "Order information"}>
+                <Link href={`/${locale}/policies/shipping`}>{locale === "ar" ? "الشحن والتوصيل" : "Shipping"}</Link>
+                <Link href={`/${locale}/policies/returns`}>{locale === "ar" ? "الاسترجاع والاستبدال" : "Returns and exchanges"}</Link>
+              </nav>
+            </div>
           )}
           {path[0] === "policies" &&
           ["shipping", "returns", "warranty"].includes(path[1]) &&
@@ -2532,7 +2550,34 @@ export default async function Page({ params, searchParams }: Props) {
             </section>
           ) : route === "guides" || route === "contact" ? null : route ===
             "about" ? (
-            <p className="lead">{w.intro}</p>
+            <div className="stack">
+              <p className="lead">{locale === "ar"
+                ? "موبِك (MOPC) متجر إلكتروني مصري لقطع غيار السيارات الأصلية والبديلة. بنسهّل عليك اختيار القطعة المناسبة ومقارنة الماركات والأسعار بالجنيه المصري والطلب أونلاين."
+                : "MOPC is an Egyptian online store for genuine and aftermarket car spare parts. Compare brands, part references and prices in Egyptian pounds, and order online."}</p>
+              <section className="stack">
+                <h2>{locale === "ar" ? "اختار القطعة بثقة" : "Choose the right part with confidence"}</h2>
+                <p>{locale === "ar"
+                  ? "ابدأ بماركة عربيتك والموديل أو رقم القطعة. راجع الشركة المصنعة والمواصفات والسنين المسجلة، واتأكد من الموتور لو التوافق محتاج مراجعة. لو الصورة أو بيانات التوافق مش متاحة، تواصل معانا قبل الطلب."
+                  : "Start with your vehicle make and model or part number. Check the maker, specifications and recorded years, and confirm the engine where needed. If a photo or fitment details are missing, contact us before ordering."}</p>
+                <nav className="admin-nav" aria-label={locale === "ar" ? "تصفح قطع الغيار" : "Browse car parts"}>
+                  {brands.filter(b => ["opel", "chevrolet", "mg"].includes(b.slug)).map(b =>
+                    <Link key={b.slug} href={`/${locale}/brands/${b.slug}`}>{locale === "ar" ? `قطع غيار ${b.ar}` : `${b.name} parts`}</Link>)}
+                  <Link href={`/${locale}/catalog`}>{locale === "ar" ? "كل المنتجات" : "All products"}</Link>
+                </nav>
+              </section>
+              <section className="stack">
+                <h2>{locale === "ar" ? "تواصل مع موبِك" : "Get help from MOPC"}</h2>
+                <p>{locale === "ar"
+                  ? "لو محتاج مساعدة في اختيار القطعة أو عندك استفسار عن طلب سابق، استخدم نموذج التواصل. تقدر تراجع سياسات التوصيل والاسترجاع قبل الشراء."
+                  : "For help choosing a part or with an existing order, use our contact form. Read our shipping and returns policies before buying."}</p>
+                <nav className="admin-nav">
+                  <Link href={`/${locale}/contact`}>{locale === "ar" ? "تواصل معنا" : "Contact us"}</Link>
+                  <Link href={`/${locale}/guides/check-part-compatibility`}>{locale === "ar" ? "دليل توافق القطع" : "Fitment guide"}</Link>
+                  <Link href={`/${locale}/policies/shipping`}>{locale === "ar" ? "سياسة الشحن" : "Shipping policy"}</Link>
+                  <Link href={`/${locale}/policies/returns`}>{locale === "ar" ? "سياسة الاسترجاع" : "Return policy"}</Link>
+                </nav>
+              </section>
+            </div>
           ) : route === "faq" ? (
             <StoreQuestions locale={locale} />
           ) : (

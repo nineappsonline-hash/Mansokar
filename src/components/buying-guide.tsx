@@ -1,17 +1,27 @@
 import { FitmentExamples } from "@/components/fitment-examples";
 import { siteOrigin } from "@/lib/site-url";
 import Link from "next/link";
-import type { Locale } from "@/lib/catalog";
+import { money, type Locale } from "@/lib/catalog";
 import { buyingGuides } from "@/lib/buying-guides";
-import { catalog, vehicleCatalog } from "@/lib/db";
+import { catalog, searchCatalog, vehicleCatalog } from "@/lib/db";
 import { unstable_cache } from "next/cache";
-import { eligibleProduct } from "@/lib/seo-policy";
+import { eligibleProduct, verifiedAvailability, merchantPriceReady } from "@/lib/seo-policy";
 import { publicProduct } from "@/lib/public-product";
 import { readApplications } from "@/lib/product-applications";
 import { guideMake, guideTargetModelSlugs, guideVerifiedProductIds } from "@/lib/guide-related-links";
 // Guides show at most four SKU links and eight model links. Avoid scanning
 // the complete inventory on every article request; refresh published candidates
 // regularly so links remain representative of the live catalog.
+const guideModelCandidates = unstable_cache(
+  async (make: string, model: string) => (await searchCatalog({ make, model, size: 24 })).products,
+  ["mopc-public-guide-model-candidates-v1"],
+  { revalidate: 120 },
+);
+const guideCategoryCandidates = unstable_cache(
+  async (category: string) => (await searchCatalog({ category, size: 24 })).products,
+  ["mopc-public-guide-category-candidates-v1"],
+  { revalidate: 120 },
+);
 const guideProductCandidates = unstable_cache(
   async () => catalog({ limit: 96 }),
   ["mopc-public-guide-candidates-v1"],
@@ -24,13 +34,24 @@ export async function BuyingGuide({
   guide: (typeof buyingGuides)[number];
   locale: Locale;
 }) {
-  const [products, { models, brands }] = await Promise.all([
-    guideProductCandidates(),
-    vehicleCatalog(),
-  ]);
-  const eligible = products.filter((p) => eligibleProduct(p, locale));
   const focusedMake = guideMake(guide.slug);
   const targetModelSlugs = guideTargetModelSlugs(guide.slug);
+  const { models, brands } = await vehicleCatalog();
+  const products = focusedMake && targetModelSlugs
+    ? [...new Map((await Promise.all(
+        models.filter(m => m.brand === focusedMake && targetModelSlugs.has(m.slug))
+          .map(m => guideModelCandidates(m.brand, m.slug).catch(() => []))
+      )).flat().map(p => [p.id, p])).values()]
+    : await guideProductCandidates();
+  const eligible = products.filter((p) => eligibleProduct(p, locale));
+  // Live examples, not a service quote or assumed interchangeable parts.
+  const maintenanceExamples = guide.slug === "calculate-car-service-cost-egypt"
+    ? (await Promise.all(["filters", "oils-fluids"].map(category =>
+        guideCategoryCandidates(category).catch(() => [])
+      ))).map(rows => rows.find(p => eligibleProduct(p, locale) && p.orderable &&
+        verifiedAvailability(p) === "https://schema.org/InStock" && merchantPriceReady(p)))
+        .filter((part): part is NonNullable<typeof part> => Boolean(part))
+    : [];
   // Numeric vehicle model names and model-wide applications are valid.
   // Never infer compatibility from a marketing title.
   const verifiedIds = focusedMake
@@ -112,10 +133,20 @@ export async function BuyingGuide({
         </nav>
       )}
       {guide.slug === "calculate-car-service-cost-egypt" ? (
-        <nav className="admin-nav">
+        <section className="stack">
+          {maintenanceExamples.length > 0 && <>
+            <h2>{locale === "ar" ? "أمثلة أسعار من الكتالوج الحالي" : "Current catalog price examples"}</h2>
+            <p>{locale === "ar" ? "كل سعر لقطعة منفردة، مش عرض صيانة لعربية بعينها. المصنعية والشحن مش داخلين في الأسعار دي. اتأكد من التوافق قبل اختيار القطع." : "Each price is for an individual item, not a service quote for a particular vehicle. Labour and delivery are excluded. Confirm fitment before choosing parts."}</p>
+            <ul>{maintenanceExamples.map(raw => {
+              const p = publicProduct(raw);
+              return <li key={p.id}><Link href={`/${locale}/products/${p.slug}`}>{p.name[locale]} · {p.manufacturer} · {p.partNumber} · {money(p.sale ?? p.price, locale)}</Link></li>;
+            })}</ul>
+          </>}
+          <nav className="admin-nav">
           <Link href={`/${locale}/categories/filters`}>{locale === "ar" ? "أسعار الفلاتر" : "Filter prices"}</Link>
           <Link href={`/${locale}/categories/oils-fluids`}>{locale === "ar" ? "أسعار الزيوت والسوائل" : "Oil and fluid prices"}</Link>
-        </nav>
+          </nav>
+        </section>
       ) : guide.slug === "choose-brake-pads" ? (
         <FitmentExamples locale={locale} model="astra-j" current={`guides/${guide.slug}`} />
       ) : (
@@ -134,6 +165,9 @@ export async function BuyingGuide({
           className="admin-nav"
           aria-label={locale === "ar" ? "موديلات مسجلة" : "Saved models"}
         >
+          {focusedMake && brands.some(b => b.slug === focusedMake) && (
+            <Link href={`/${locale}/brands/${focusedMake}`}>{locale === "ar" ? `كل موديلات ${brands.find(b => b.slug === focusedMake)?.ar}` : `All ${brands.find(b => b.slug === focusedMake)?.name} models`}</Link>
+          )}
           {guideModels.slice(0, 8).map((m) => (
             <Link key={m.id} href={`/${locale}/brands/${m.brand}/${m.slug}`}>
               {brands.find((b) => b.slug === m.brand)?.name} {m.name[locale]}
@@ -150,7 +184,7 @@ export async function BuyingGuide({
             const p = publicProduct(raw);
             return (
               <Link key={p.id} href={`/${locale}/products/${p.slug}`}>
-                {p.name[locale]} · {p.partNumber}
+                {p.name[locale]} · {p.manufacturer} · {p.partNumber}{p.orderable && merchantPriceReady(p) ? ` · ${money(p.sale ?? p.price, locale)}` : ""}
               </Link>
             );
           })}

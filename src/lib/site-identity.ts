@@ -13,7 +13,21 @@ export function siteIdentity(
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        "@type": "OnlineStore",
+        areaServed: { "@type": "Country", name: "Egypt" },
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "EG",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 14,
+          merchantReturnLink: `${origin}/${locale}/policies/returns`,
+        },
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          url: `${origin}/${locale}/contact`,
+          availableLanguage: ["Arabic", "English"],
+        },
         "@id": `${origin}/#organization`,
         name,
         alternateName,

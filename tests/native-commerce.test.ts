@@ -145,7 +145,11 @@ test("native filter matching years, all years and exact SKU", async () => {
       p_make: "opel",
       p_model: "astra-j",
     });
-    assert.deepEqual(counts, { modelTotal: 2, categoryTotals: { filters: 2 } });
+    assert.deepEqual(counts, { modelTotal: 2, categoryTotals: { filters: 2 }, modelPrices: undefined, categoryPrices: {} });
+    sql.exec(`UPDATE products SET specs=json_set(specs,'$.stock_status','in_stock','$.stock_quantity','2'), sale=60025 WHERE id='p1'; UPDATE products SET specs=json_set(specs,'$.stock_status','in_stock','$.stock_quantity','0') WHERE id='p2';`);
+    const priced = await modelCategoryTotals(db, { p_make: "opel", p_model: "astra-j" });
+    assert.deepEqual(priced.modelPrices, { count: 1, min: 60025, max: 60025 });
+    assert.deepEqual(priced.categoryPrices, { filters: { count: 1, min: 60025, max: 60025 } });
   } finally {
     sql.close();
   }

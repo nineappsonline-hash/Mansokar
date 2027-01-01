@@ -34,7 +34,11 @@ export default defineConfig({
       ALLOW_DEMO_CHECKOUT: bindings.text("false"),
       COD_ENABLED: bindings.text("true"),
       PAYMENT_MODE: bindings.text("online"),
-      MERCHANT_FEED_ENABLED: bindings.text("false"),
+      // Export only public, eligible catalog products; admin and customer data remain private.
+      MERCHANT_FEED_ENABLED: bindings.text("true"),
+      MERCHANT_FEED_PUBLIC: bindings.text("true"),
+      MERCHANT_EG_ELIGIBILITY_CONFIRMED: bindings.text("true"),
+      MERCHANT_SHIPPING_CONFIGURED: bindings.text("true"),
     },
   }),
 });

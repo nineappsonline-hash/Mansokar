@@ -4,6 +4,7 @@ import { TARGET_ORIGIN } from "@/lib/site-url";
 import { merchantFeed, feedExclusionReasons } from "@/lib/merchant-feed";
 import { isRemoteImageUrl } from "@/lib/image-links";
 import { merchantImagesByProduct } from "@/lib/merchant-readiness";
+import { currentMerchantShippingDetails } from "@/lib/seo-shipping-data";
 import type { Product } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
@@ -60,12 +61,16 @@ export async function GET(request: Request) {
         },
         { status: 503, headers },
       );
-    const [products, images] = await Promise.all([
-      allRows<Product>("products"),
-      allRows<{ id: string; product_id: string; path: string }>(
-        "product_images",
+    const [products, images, shipping] = await Promise.all([
+      allRows<Product>("products", "id,sku,slug,name,description,manufacturer,category,family,type,price,sale,partNumber,condition,demo,orderable,status,specs", { status: "published", demo: false }),
+      allRows<{ id: string; product_id: string; path: string; position: number }>(
+        "product_images", "id,product_id,path,position",
       ),
+      currentMerchantShippingDetails(),
     ]);
+    if (!shipping.length) {
+      return Response.json({ error: "Verified national shipping data is unavailable." }, { status: 503, headers });
+    }
     const locale =
       new URL(request.url).searchParams.get("locale") === "en" ? "en" : "ar";
     const imagesByProduct = merchantImagesByProduct(images, isRemoteImageUrl);

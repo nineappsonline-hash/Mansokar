@@ -9,7 +9,7 @@ import { publicProductSlug } from "./public-product";
  * Only used to order already-linked catalog products, never create fitment.
  * Expire automatically until a fresh verified snapshot is supplied.
  */
-export const GSC_PART_REFERENCE_WINDOW_END = "2027-01-07";
+export const GSC_PART_REFERENCE_WINDOW_END = "2027-02-02";
 const gscPartImpressions = new Map<string, number>([
   ["23762061", 14],
   ["23632160", 10],
@@ -19,11 +19,16 @@ const gscPartImpressions = new Map<string, number>([
   ["23186422", 6],
   ["1693580680", 4],
 ]);
+// Dec 1–28 Search Console observed impressions, not a demand estimate.
+const januaryPartImpressions = new Map<string, number>([
+  ["23632160", 47], ["23762061", 18], ["23731594", 13], ["55559352", 4],
+]);
 function gscReferenceImpressions(part: Product, now: Date): number {
   if (!Number.isFinite(now.getTime()) ||
       now.toISOString().slice(0, 10) > GSC_PART_REFERENCE_WINDOW_END) return 0;
   const reference = part.partNumber.trim().toUpperCase().replace(/^OP[- ]/, "");
-  return gscPartImpressions.get(reference) ?? 0;
+  return (now.toISOString().slice(0, 10) >= "2027-01-01"
+    ? januaryPartImpressions : gscPartImpressions).get(reference) ?? 0;
 }
 
 export type ModelPartLink = {
