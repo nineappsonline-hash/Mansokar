@@ -1,5 +1,6 @@
 "use client";
 import commerce from "./commerce.module.css";
+import { trackCommerceEvent } from "./commerce-funnel-tracker";
 import { addCartItem, readCanonicalCart, canonicalCartItems } from "@/lib/cart";
 import { partArt } from "@/lib/visuals";
 import { groupVehicleYears } from "@/lib/vehicle-year-ranges";
@@ -165,6 +166,7 @@ export function ProductActions({
                     }
                   : undefined,
             );
+            trackCommerceEvent("add_to_cart");
             setAdded(true);
           } catch {
             setMessage(t(locale).cartStorageError);
@@ -202,6 +204,7 @@ export function ProductActions({
                     }
                   : undefined,
             );
+            trackCommerceEvent("add_to_cart");
             setBuying(true);
             router.push(`/${locale}/checkout`);
           } catch {
@@ -918,6 +921,7 @@ export function MobileBuyBar({
           if (line) line.qty = Math.min(99, line.qty + 1);
           else lines.push({ id: product.id, qty: 1 });
           save("cart", lines);
+          trackCommerceEvent("add_to_cart");
           setAdded(true);
         }}
       >

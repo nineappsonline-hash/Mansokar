@@ -1,3 +1,4 @@
+import { activityConsentCookie } from "@/lib/store-activity";
 import { storeSupportInput } from "@/lib/store-contact";
 import { siteOrigin } from "@/lib/site-url";
 import { browserAnalyticsInput } from "@/lib/analytics-input";
@@ -562,6 +563,7 @@ export async function POST(
       const { data, error } = await db.rpc("place_order", {
         p_key: input.key,
         p_items: migratedItems,
+        p_activity_source: process.env.MOPC_ACTIVITY_ENABLED==="true" && request.cookies.get(activityConsentCookie)?.value==="yes" ? input.activity_source : undefined,
         p_customer: {
           review_total: input.review_total,
           delivery_notes: input.notes || "",

@@ -162,8 +162,9 @@ test("native checkout quote/order: totals, idempotency, coupon and counted stock
     assert.equal(quote.discount, 3500);
     assert.equal(quote.shipping, 9000);
     assert.equal(quote.total, 75500);
-    const order = await placeOrder(db, args);
-    const repeat = await placeOrder(db, args);
+    const order = await placeOrder(db, {...args,p_activity_source:"organic"});
+    const repeat = await placeOrder(db, {...args,p_activity_source:"direct"});
+    assert.equal(sql.prepare("SELECT json_extract(customer,'$.activity_source') source FROM orders").get()?.source,"organic");
     assert.deepEqual(repeat, order);
     assert.equal(sql.prepare("select count(*) n from orders").get()?.n, 1);
     assert.equal(sql.prepare("select redemptions n from coupons").get()?.n, 1);

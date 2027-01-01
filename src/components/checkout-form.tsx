@@ -12,6 +12,7 @@ import type { Locale, Vehicle } from "@/lib/catalog";
 import { money } from "@/lib/catalog";
 import { readCanonicalCart } from "@/lib/cart";
 import { trackCommerceEvent } from "./commerce-funnel-tracker";
+import { activityConsentCookie,activitySourceKey,activitySourceInput } from "@/lib/store-activity";
 import { t } from "@/lib/i18n";
 import {
   WALLET_NUMBER,
@@ -334,6 +335,13 @@ export function Checkout({
               key = crypto.randomUUID();
               sessionStorage.setItem("checkout-key", key);
             }
+            let activitySource: unknown;
+            try {
+              if(localStorage.getItem(activityConsentCookie)==="yes"){
+                const parsed=activitySourceInput.safeParse(sessionStorage.getItem(activitySourceKey));
+                if(parsed.success)activitySource=parsed.data;
+              }
+            } catch { /* Analytics never blocks ordering. */ }
             const response = await fetch("/api/checkout", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -343,6 +351,7 @@ export function Checkout({
                 imageToken,
                 vehicle,
                 review_total: quote.total,
+                ...(activitySource ? {activity_source:activitySource} : {}),
                 items: readCanonicalCart(),
                 key,
                 locale,

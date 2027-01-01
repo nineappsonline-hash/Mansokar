@@ -64,7 +64,7 @@ export async function Shell({
     >
       <VehicleSync id={vehicle?.id} />
       <CartSync />
-      {!privatePage && process.env.ANALYTICS_ENABLED === "true" && (
+      {!privatePage && process.env.MOPC_ACTIVITY_ENABLED === "true" && (
         <Analytics locale={locale} enabled />
       )}
       <a href="#main" className="skip">

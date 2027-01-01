@@ -37,6 +37,7 @@ jobs:
       - run: node --import tsx tests/native-commerce.test.ts
       - run: node --import tsx --test tests/store-trust.test.ts
       - run: node --import tsx --test tests/private-order-link.test.ts
+      - run: node --import tsx --test tests/store-activity.test.ts
       - run: npm run build:vinext
       - name: Deploy isolated Cloudflare Worker
         run: npx cf deploy --force

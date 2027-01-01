@@ -1267,7 +1267,7 @@ test("global cart counter stays independent of favorites and checkout bundles", 
 
 test("disabled analytics never hydrates the analytics client bundle", () => {
   const shell = readFileSync("src/components/shell.tsx", "utf8");
-  assert.ok(shell.includes('process.env.ANALYTICS_ENABLED === "true" && ('));
+  assert.ok(shell.includes('process.env.MOPC_ACTIVITY_ENABLED === "true" && ('));
   assert.ok(shell.includes("<Analytics locale={locale} enabled />"));
   assert.ok(!shell.includes('enabled={process.env.ANALYTICS_ENABLED === "true"}'));
   assert.ok(shell.includes('<CartSync />'));
@@ -2083,10 +2083,12 @@ test("commerce funnel instrumentation is private, non-blocking and uses accepted
   const model = readFileSync("src/components/model-search-content.tsx", "utf8");
   for (const event of ["view_model", "view_item", "select_item", "add_to_cart", "begin_checkout", "order_submitted"])
     assert.ok(tracker.includes(event));
-  assert.ok(tracker.includes("window.zaraz.track"));
-  assert.ok(tracker.includes("window.gtag"));
-  assert.ok(tracker.includes("window.dataLayer.push"));
-  assert.ok(layout.includes("<CommerceFunnelTracker />"));
+  assert.ok(!tracker.includes("window.zaraz.track"));
+  assert.ok(!tracker.includes("window.gtag"));
+  assert.ok(!tracker.includes("window.dataLayer.push"));
+  assert.ok(!layout.includes("<CommerceFunnelTracker />"));
+  assert.ok(tracker.includes("activityConsentCookie"));
+  assert.ok(readFileSync("src/components/analytics.tsx","utf8").includes("/api/store-activity"));
   assert.ok(model.includes('data-analytics="model_to_product"'));
   assert.ok(purchase.includes('trackCommerceEvent("add_to_cart"'));
   assert.ok(actions.includes('trackCommerceEvent("add_to_cart"'));

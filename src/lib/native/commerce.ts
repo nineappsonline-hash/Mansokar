@@ -1,3 +1,4 @@
+import { activitySourceInput } from "../store-activity";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
   nativeQuery,
@@ -516,7 +517,7 @@ export async function placeOrder(db: D1Database, a: Row) {
       key,
       requestHash,
       user,
-      JSON.stringify(customer),
+      JSON.stringify({...customer,...(activitySourceInput.safeParse(a.p_activity_source).success ? {activity_source:a.p_activity_source} : {})}),
       JSON.stringify(shipping),
       quote.subtotal,
       quote.discount,

@@ -29,6 +29,7 @@ export default defineConfig({
       ),
       MOPC_CLOUDFLARE_NATIVE: bindings.text("true"),
       MOPC_NATIVE_PREVIEW: bindings.text("true"),
+      MOPC_ACTIVITY_ENABLED: bindings.text("true"),
       STORE_LAUNCH_APPROVED: bindings.text("false"),
       SEO_DOMAIN_MIGRATION: bindings.text("false"),
       ALLOW_DEMO_CHECKOUT: bindings.text("false"),
