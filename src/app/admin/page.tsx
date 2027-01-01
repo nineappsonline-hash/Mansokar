@@ -1,3 +1,4 @@
+import { storeActivityReport } from "@/lib/native/store-activity";
 import { recentOrderFeedback } from "@/lib/native/order-feedback";
 import { nativeEnv } from "@/lib/native/client";
 import "./admin-overrides.css";
@@ -169,51 +170,21 @@ export default async function Admin({
     content = <AdminReports module={module} from={from} to={to} />;
   } else if (module === "seo") content = <AdminSeo view={view} />;
   else if (module === "analytics") {
-    const { data, error } = await db
-      .from("analytics_events")
-      .select("event,amount")
-      .order("created_at", { ascending: false })
-      .limit(1000);
-    if (error) throw error;
-    const counts = (data ?? []).reduce((acc: Record<string, number>, row) => {
-      acc[row.event] = (acc[row.event] ?? 0) + 1;
-      return acc;
-    }, {});
-    content = (
-      <div className="panel">
-        <h2>Storefront activity</h2>
-        <p>
-          Enabled: {process.env.ANALYTICS_ENABLED === "true" ? "Yes" : "No"}.
-          Consent required; no contact details, search queries or browser
-          purchase events accepted. Latest 1000 records.
-        </p>
-        {Object.keys(counts).length ? (
-          <table>
-            <thead>
-              <tr>
-                <th>Activity</th>
-                <th>Events</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(counts)
-                .sort((a, b) => b[1] - a[1])
-                .map(([event, count]) => (
-                  <tr key={event}>
-                    <td>{event.replaceAll("_", " ")}</td>
-                    <td>{count}</td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        ) : (
-          <p className="notice">
-            No activity recorded yet. Events appear here after visitors consent
-            to analytics and tracking is enabled.
-          </p>
-        )}
-      </div>
-    );
+    const report = await storeActivityReport(nativeEnv().DB);
+    const labels: Record<string,string> = {organic:"محركات البحث",ai_referral:"إحالات الذكاء الاصطناعي",referral:"مواقع أخرى",direct:"مباشر",unknown:"غير معروف",unattributed:"غير منسوب"};
+    const counts = (source:string,event:string)=>report.events.find(x=>x.source===source&&x.event===event)?.count??0;
+    content = <div className="stack" dir="rtl" lang="ar">
+      <section className="panel stack">
+        <h2>إحصاءات المتجر · آخر 28 يومًا</h2>
+        <p>من {report.from} بتوقيت UTC. {process.env.MOPC_ACTIVITY_ENABLED==="true"?"القياس مفعّل":"القياس متوقف"}. التفاعلات من الزوار الموافقين فقط؛ الأعداد ليست عدد زوار فريدين أو معدل تحويل. الطلبات المدفوعة من قاعدة الطلبات الفعلية، وليس من أحداث المتصفح.</p>
+        <div style={{overflowX:"auto"}}><table><thead><tr><th>المصدر</th><th>مشاهدات الصفحات</th><th>مشاهدات المنتجات</th><th>إضافة للسلة</th><th>بدء الطلب</th><th>طلبات غير ملغاة</th><th>مدفوعة</th><th>إجمالي مدفوع (جنيه)</th></tr></thead>
+        <tbody>{Object.entries(labels).map(([source,label])=>{
+          const orders=report.orders.find(x=>x.source===source);
+          return <tr key={source}><th>{label}</th>{["page_view","view_item","add_to_cart","begin_checkout"].map(event=><td key={event}>{source==="unattributed"?"—":counts(source,event)}</td>)}<td>{orders?.orders??0}</td><td>{orders?.paid_orders??0}</td><td>{((orders?.paid_total??0)/100).toLocaleString("ar-EG")}</td></tr>;
+        })}</tbody></table></div>
+        <p className="muted">مصدر الذكاء الاصطناعي يعتمد على الإحالات الظاهرة فقط؛ Google AI Overviews جزء من نتائج Google ولا يمكن عزله هنا.</p>
+      </section>
+    </div>;
   } else if (module === "products") {
     const [
       products,

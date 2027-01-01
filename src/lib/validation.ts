@@ -1,3 +1,4 @@
+import { activitySourceInput } from "./store-activity";
 import { z } from "zod";
 import { isProductImagePath } from "./image-links";
 export const localized = z.object({
@@ -84,6 +85,7 @@ export const productInput = z
     message: "Sale must be less than list price",
   });
 export const checkoutInput = z.object({
+  activity_source: activitySourceInput.optional(),
   key: z.uuid(),
   review_total: z.number().int().min(0).max(100000000000),
   notes: z.string().max(1000).optional(),
