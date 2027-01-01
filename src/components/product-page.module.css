@@ -792,3 +792,13 @@
 .brandLabel {background:#f4f4f4;border-color:#dedede;color:#333;}
 .page.page :global(.price-saving){background:#eeeeee!important;color:#484848!important;}
 .page.page :global(.price-meta){color:#666;}
+
+/* The same purchase hierarchy on detail and sticky mobile controls. */
+.page.page :global(.product-actions .product-buy-now:not(:disabled)),
+.page.page :global(.showroom-buy-bar .mobile-purchase:not(:disabled)) {background:var(--mopc-brand-action)!important;border-color:var(--mopc-brand-action)!important;color:#fff!important;}
+.page.page :global(.product-actions .product-buy-now:hover:not(:disabled)),
+.page.page :global(.showroom-buy-bar .mobile-purchase:hover:not(:disabled)) {background:var(--mopc-brand-hover)!important;border-color:var(--mopc-brand-hover)!important;}
+.page.page :global(.price-saving) {background:var(--mopc-brand-tint)!important;color:var(--mopc-brand-action)!important;}
+.page.page :global(.gallery-thumbs button[aria-pressed="true"]) {border-color:var(--mopc-brand-action)!important;}
+
+.page.page :global(.purchase-heading > .eyebrow) {color:var(--mopc-brand-action);}
