@@ -935,3 +935,7 @@
 .mopc-admin[data-admin-module] .admin-overview-redesign :is(.admin-overview-section,section)>h2{color:var(--light)!important}
 .mopc-admin[data-admin-module] :is(.admin-customers-redesign .filters,.admin-customers-redesign .accordion,.admin-product-applications details,.admin-product-applications fieldset,.admin-product-images,.admin-product-editor,.admin-product-image-card){background:var(--surface)!important;border-color:var(--border)!important;color:var(--light)!important;}
 .mopc-admin[data-admin-module] .admin-order-vehicle{color:var(--muted)!important;}
+.mopc-admin .admin-form-group{border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--surface);}
+.mopc-admin .admin-form-group summary{padding:2px 0;font-weight:750}
+.mopc-admin .admin-form-group[open] summary{margin-bottom:12px}
+.mopc-admin .admin-form-group h3{margin-bottom:10px}

@@ -1012,11 +1012,13 @@ export function MerchantForm({
   action,
   initial,
   fields,
+  groups,
 }: {
   title: string;
   action: string;
   initial: Record<string, any>;
   fields: MerchantField[];
+  groups?: {title:string;paths:string[];collapsed?:boolean}[];
 }) {
   const [value, setValue] = useState(initial);
   const get = (path: string) =>
@@ -1034,11 +1036,11 @@ export function MerchantForm({
       <h2>{title}</h2>
       <ApiForm
         action={action}
-        label="Save"
+        label="حفظ التعديلات"
         extra={{ json: JSON.stringify(value) }}
       >
-        <div className="merchant-form-fields">
-          {fields.map((field) => {
+        {(() => {
+          const renderFields=(items:MerchantField[]) => <div className="merchant-form-fields">{items.map((field) => {
             const current = get(field.path);
             return (
               <label
@@ -1102,8 +1104,14 @@ export function MerchantForm({
                 )}
               </label>
             );
-          })}
-        </div>
+          })}</div>;
+          if(!groups?.length)return renderFields(fields);
+          const grouped=new Set(groups.flatMap(group=>group.paths));
+          return <div className="stack">{groups.map(group=>{
+            const items=fields.filter(field=>group.paths.includes(field.path));
+            return group.collapsed?<details className="admin-form-group" key={group.title}><summary>{group.title}</summary>{renderFields(items)}</details>:<section className="admin-form-group" key={group.title}><h3>{group.title}</h3>{renderFields(items)}</section>;
+          })}{renderFields(fields.filter(field=>!grouped.has(field.path)))}</div>;
+        })()}
       </ApiForm>
     </section>
   );

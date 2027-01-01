@@ -1695,6 +1695,12 @@ export default async function Admin({
         <MerchantForm
           title="بيانات المتجر"
           action="admin-settings"
+          groups={[
+            {title:"اسم المتجر",paths:["storeName.ar","storeName.en"]},
+            {title:"التواصل مع العملاء",paths:["support.phone","support.whatsapp","support.email"]},
+            {title:"روابط التواصل الاجتماعي",paths:["support.facebook","support.instagram"],collapsed:true},
+            {title:"محتوى الواجهة",paths:["heroImage","heroTitle.ar","heroTitle.en","heroIntro.ar","heroIntro.en"],collapsed:true},
+          ]}
           initial={{
             heroImage: "/images/cyan/hero-blue.webp",
             heroTitle: {
