@@ -354,6 +354,13 @@ export function categoryImageFromSeo(seo: unknown): CategoryImage | null {
     return null;
   return { path, alt: { ar: localized.ar, en: localized.en } };
 }
+// Versioned studio illustrations replace only the stock, bundled category art.
+// An administrator's uploaded or custom image continues to take precedence.
+const studioCategorySlugs = new Set([
+  "filters", "brakes", "oils-fluids", "suspension", "ignition", "gaskets-seals",
+  "sensors", "clutch-transmission", "fuel-system", "cooling", "belts-bearings",
+  "mechanical-parts", "wipers",
+]);
 export async function categoryImageUrls(categories: CategoryRecord[]) {
   const entries = categories.flatMap((category) => {
     const image = categoryImageFromSeo(category.seo);
@@ -371,8 +378,14 @@ export async function categoryImageUrls(categories: CategoryRecord[]) {
   // Static WebP category banners are deployed with the frontend for
   // reliable public delivery and do not need short-lived signed URLs.
   for (const item of entries) {
-    if (item.path.startsWith("https://") || item.path.startsWith("/images/categories/"))
-      result[item.slug] = { url: item.path, alt: item.alt };
+    if (item.path.startsWith("https://") || item.path.startsWith("/images/categories/")) {
+      const studio = studioCategorySlugs.has(item.slug) &&
+        item.path === `/images/categories/${item.slug}.webp`;
+      result[item.slug] = {
+        url: studio ? `/images/categories/studio-${item.slug}.webp` : item.path,
+        alt: studio ? categories.find(category => category.slug === item.slug)?.name ?? item.alt : item.alt,
+      };
+    }
   }
   const stored = entries.filter((item) =>
     !item.path.startsWith("https://") && !item.path.startsWith("/images/categories/")
