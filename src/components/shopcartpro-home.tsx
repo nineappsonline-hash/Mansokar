@@ -38,6 +38,7 @@ export function ShopCartProHome({
     ...(methods.includes("card") ? [
       { name: "Visa", file: "visa.svg" },
       { name: "Mastercard", file: "mastercard.svg" },
+      { name: "Fawry", file: "fawry.svg" },
     ] : []),
     ...(methods.includes("instapay") ? [{ name: "InstaPay", file: "instapay.webp" }] : []),
     ...(methods.includes("wallet") ? [{ name: "Vodafone Cash", file: "vodafone.webp" }] : []),
@@ -47,8 +48,9 @@ export function ShopCartProHome({
   const financeLogos = methods.includes("card") ? [
     { name: "Valu", file: "valu.webp" },
     { name: "Contact", file: "contact.webp" },
-    { name: "Souhoola", file: "souhoola.webp" },
-    { name: "Aman", file: "aman.webp" },
+    { name: "Souhoola", file: "souhoola.webp", surface: styles.souhoolaBadge },
+    { name: "Aman", file: "aman.webp", surface: styles.amanBadge },
+    { name: "Forsa", file: "forsa.webp" },
   ] : [];
   const priority = ["chevrolet", "opel", "peugeot", "mg", "citroen"];
   const orderedBrands = [...brands].sort((a,b) =>
@@ -167,7 +169,7 @@ export function ShopCartProHome({
           </ul>
           {financeLogos.length > 0 && <>
             <ul className={styles.paymentBadges} aria-label={ar?"شركات التقسيط عبر EasyKash":"Installment providers via EasyKash"}>
-              {financeLogos.map(logo=><li key={logo.name}><img src={`/images/payment-logos/${logo.file}`} alt={logo.name} width={64} height={32} loading="lazy" decoding="async"/></li>)}
+              {financeLogos.map(logo=><li key={logo.name} className={logo.surface}><img src={`/images/payment-logos/${logo.file}`} alt={logo.name} width={64} height={32} loading="lazy" decoding="async"/></li>)}
             </ul>
             <small className={styles.paymentNote}>{ar?"خيارات التقسيط حسب المتاح وقت الدفع":"Installment options subject to availability"}</small>
           </>}

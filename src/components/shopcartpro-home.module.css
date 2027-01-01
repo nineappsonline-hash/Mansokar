@@ -928,6 +928,8 @@
 .paymentBadges li {background:#fff;color:#18232c;border:1px solid #ffffffbf;border-radius:7px;width:66px;height:40px;padding:4px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #07132335;flex:0 0 auto;}
 .paymentBadges li img{display:block;width:100%;height:100%;object-fit:contain;}
 .paymentBadges .cashBadge{color:#237247;}
+.paymentBadges .souhoolaBadge{background:#35de75;border-color:#35de75;padding:1px;}
+.paymentBadges .amanBadge{background:#01b7c5;border-color:#01b7c5;padding:3px;}
 .paymentNote{display:block;color:#d5dce4;line-height:1.5;font-size:11px;margin:2px 0 4px;}
 .paymentBanner .serviceContent h2{margin-bottom:11px;}
 @media(min-width:761px) and (max-width:1000px){.paymentBadges li{width:53px;height:36px;padding:3px;}}
