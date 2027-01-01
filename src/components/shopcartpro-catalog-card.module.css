@@ -332,3 +332,30 @@
 .card .actions :global(.purchase-buttons .button.purchase-buy:not(:disabled)) {background:var(--mopc-brand-action)!important;border-color:var(--mopc-brand-action)!important;color:#fff!important;}
 .card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) {background:var(--mopc-brand-hover)!important;border-color:var(--mopc-brand-hover)!important;}
 .card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) {background:var(--mopc-brand-tint)!important;border-color:var(--mopc-brand-action)!important;color:var(--mopc-brand-action)!important;}
+
+/* Compact information rhythm: don't reserve a second line for short titles.
+   Real multi-line names remain readable and row actions stay aligned. */
+.content {padding:12px 14px;gap:5px;}
+.content .title {min-height:0;line-height:1.45;}
+.compatibility {line-height:1.45;}
+.moreModels {min-height:24px;min-width:24px;}
+.bottom {padding-top:2px;}
+.price {padding-block:8px;}
+@container(max-width:276px) {
+  .content {padding:9px 9px 10px;gap:4px;}
+  .content .title {min-height:0;line-height:1.45;}
+  .compatibility {line-height:1.45;}
+  .bottom {padding-top:2px;}
+  .price {padding-block:7px;}
+}
+
+/* Listing routes wrap cards in an extra div; stretch through that wrapper
+   so each grid row shares one height and the purchase controls line up. */
+.grid > div {display:flex;min-width:0;align-items:stretch;}
+.grid .card {align-self:stretch;}
+.media {flex:none;}
+/* Keep the small extra-model count alongside the fitment text whenever
+   it fits; when it wraps, don't reserve a tall extra line for the badge. */
+@container(max-width:276px) {
+  .moreModels {min-height:20px;min-width:20px;padding-inline:4px;font-size:11px;line-height:1.2;}
+}
