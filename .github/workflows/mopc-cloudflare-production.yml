@@ -171,4 +171,4 @@ jobs:
           curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -F "metadata=@$RUNNER_TEMP/cart-worker.json;type=application/json" -F "cart-recovery.mjs=@$RUNNER_TEMP/cart-recovery.mjs;type=application/javascript+module" "$endpoint" | jq -e '.success'
           curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '{"enabled":false,"previews_enabled":false}' "$endpoint/subdomain" | jq -e '.success and .result.enabled==false'
           curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '[{"cron":"*/5 * * * *"}]' "$endpoint/schedules" | jq -e '.success'
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$endpoint/schedules" | jq -e '.success and any(.result[]; .cron=="*/5 * * * *")'
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$endpoint/schedules" | jq -e '.success and any(.result.schedules[]; .cron=="*/5 * * * *")'
