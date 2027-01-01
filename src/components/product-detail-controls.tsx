@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { addCartItem } from "@/lib/cart";
@@ -26,6 +26,18 @@ function save(key: string, value: unknown) {
   window.dispatchEvent(new Event("store-change"));
 }
 
+// Keep the quantity identical in the two purchase surfaces on the PDP.
+const ProductQuantityContext = createContext<{qty: number; setQty: (quantity: number) => void} | null>(null);
+export function ProductQuantityProvider({ children }: { children: ReactNode }) {
+  const [qty, setQty] = useState(1);
+  return <ProductQuantityContext.Provider value={{qty, setQty}}>{children}</ProductQuantityContext.Provider>;
+}
+function useProductQuantity() {
+  const quantity = useContext(ProductQuantityContext);
+  if (!quantity) throw new Error("Product purchase controls require a quantity provider");
+  return quantity;
+}
+
 export function ProductActions({
   product,
   locale,
@@ -39,7 +51,7 @@ export function ProductActions({
 }) {
   const router = useRouter();
   const [buying, setBuying] = useState(false);
-  const [qty, setQty] = useState(1);
+  const { qty, setQty } = useProductQuantity();
   const [added, setAdded] = useState(false);
   const [message, setMessage] = useState("");
   return (
@@ -381,6 +393,7 @@ export function MobileBuyBar({
   vehicle?: Vehicle;
   context?: CarContext;
 }) {
+  const { qty } = useProductQuantity();
   const [added, setAdded] = useState(false);
   const [buying, setBuying] = useState(false);
   const [error, setError] = useState("");
@@ -392,8 +405,8 @@ export function MobileBuyBar({
       const selected = vehicle
         ? { make: vehicle.brand, model: vehicle.model, year: vehicle.year }
         : context ? { make: context.make, model: context.model, year: context.year } : undefined;
-      addCartItem(product.id, 1, buyNow, selected);
-      trackCommerceEvent("add_to_cart", { product_id: product.id, quantity: 1 });
+      addCartItem(product.id, qty, buyNow, selected);
+      trackCommerceEvent("add_to_cart", { product_id: product.id, quantity: qty });
       if (buyNow) { setBuying(true); router.push(`/${locale}/checkout`); }
       else setAdded(true);
     } catch {
@@ -403,7 +416,7 @@ export function MobileBuyBar({
   }
   return (
     <div className="mobile-buy-bar showroom-buy-bar">
-      <span>{money(product.sale ?? product.price, locale)}</span>
+      <span title={qty > 1 ? (locale === "ar" ? `إجمالي ${qty} قطع` : `Total for ${qty} units`) : undefined}>{money((product.sale ?? product.price) * qty, locale)}</span>
       <button type="button" className="button mobile-add" aria-label={t(locale).add}
         disabled={!product.orderable || buying} onClick={() => purchase(false)}>
         {added ? <Check size={20}/> : <ShoppingBag size={20}/>}
