@@ -1818,9 +1818,11 @@ test("Opel and Captiva guides are bilingual, discoverable and link only their ve
     assert.ok(xml.includes(`<loc>https://mopc.store/${locale}/guides/${item.slug}</loc>`));
 });
 
-test("Astra J, Insignia A and Cruze guides have bilingual useful content and model-specific links", () => {
+test("Focused Opel and Chevrolet guides have bilingual useful content and model-specific links", () => {
   const target = [
     { slug: "opel-mokka-parts-check", brand: "opel", model: "mokka" },
+    { slug: "opel-astra-h-parts-check", brand: "opel", model: "astra-h" },
+    { slug: "chevrolet-malibu-parts-check", brand: "chevrolet", model: "malibu" },
     { slug: "opel-astra-j-parts-check", brand: "opel", model: "astra-j" },
     { slug: "opel-insignia-a-parts-check", brand: "opel", model: "insignia-a" },
     { slug: "chevrolet-cruze-parts-check", brand: "chevrolet", model: "cruze" },
@@ -1840,6 +1842,8 @@ test("Astra J, Insignia A and Cruze guides have bilingual useful content and mod
   }
   const models = [
     { id: "mokka", brand: "opel", slug: "mokka" },
+    { id: "astra-h", brand: "opel", slug: "astra-h" },
+    { id: "malibu", brand: "chevrolet", slug: "malibu" },
     { id: "astra-j", brand: "opel", slug: "astra-j" },
     { id: "insignia-a", brand: "opel", slug: "insignia-a" },
     { id: "cruze", brand: "chevrolet", slug: "cruze" },
@@ -1869,6 +1873,8 @@ test("live SEO audit checks focused model buying guides in both languages", () =
     "opel-grandland-crossland-parts-prices",
     "chevrolet-captiva-part-number-check",
     "opel-mokka-parts-check",
+    "opel-astra-h-parts-check",
+    "chevrolet-malibu-parts-check",
     "opel-astra-j-parts-check",
     "opel-insignia-a-parts-check",
     "chevrolet-cruze-parts-check",
@@ -1881,6 +1887,8 @@ test("live SEO audit checks focused model buying guides in both languages", () =
 test("product-to-guide links never confuse Opel models or Chevrolet models", () => {
   const models = [
     { id: "mokka", brand: "opel", slug: "mokka" },
+    { id: "astra-h", brand: "opel", slug: "astra-h" },
+    { id: "malibu", brand: "chevrolet", slug: "malibu" },
     { id: "astra", brand: "opel", slug: "astra-j" },
     { id: "insignia", brand: "opel", slug: "insignia-a" },
     { id: "crossland", brand: "opel", slug: "crossland-x" },
@@ -1889,6 +1897,10 @@ test("product-to-guide links never confuse Opel models or Chevrolet models", () 
   ];
   const guides = buyingGuides.map(({ slug }) => ({ slug }));
   const forModel = (id: string) => relatedGuideSlugsForModels(models, [id], guides);
+  assert.ok(forModel("astra-h").includes("opel-astra-h-parts-check"));
+  assert.ok(!forModel("astra").includes("opel-astra-h-parts-check"));
+  assert.ok(forModel("malibu").includes("chevrolet-malibu-parts-check"));
+  assert.ok(!forModel("cruze").includes("chevrolet-malibu-parts-check"));
   assert.ok(forModel("mokka").includes("opel-mokka-parts-check"));
   assert.ok(!forModel("mokka").includes("opel-astra-j-parts-check"));
   assert.ok(!forModel("astra").includes("opel-mokka-parts-check"));

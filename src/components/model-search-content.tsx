@@ -196,6 +196,16 @@ export function ModelSearchContent({
             {ar ? "دليل أرقام قطع كابتيفا والأجيال" : "Captiva part numbers and generations"}
           </Link>
         )}
+        {make === "opel" && model === "astra-h" && (
+          <Link href={`/${locale}/guides/opel-astra-h-parts-check`}>
+            {ar ? "دليل فلاتر وزيوت أسترا H" : "Astra H filters and fluids guide"}
+          </Link>
+        )}
+        {make === "chevrolet" && model === "malibu" && (
+          <Link href={`/${locale}/guides/chevrolet-malibu-parts-check`}>
+            {ar ? "دليل عفشة وتبريد ماليبو" : "Malibu suspension and cooling guide"}
+          </Link>
+        )}
         {make === "opel" && model === "mokka" && (
           <Link href={`/${locale}/guides/opel-mokka-parts-check`}>
             {ar ? "دليل قطع غيار موكا والأسعار" : "Mokka spare-parts guide and prices"}

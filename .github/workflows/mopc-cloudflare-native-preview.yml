@@ -36,6 +36,7 @@ jobs:
       - run: npm run typecheck
       - run: node --import tsx tests/native-commerce.test.ts
       - run: node --import tsx --test tests/store-trust.test.ts
+      - run: node --import tsx --test tests/private-order-link.test.ts
       - run: npm run build:vinext
       - name: Deploy isolated Cloudflare Worker
         run: npx cf deploy --force
@@ -58,5 +59,7 @@ jobs:
           grep -q 'MOPC' "$RUNNER_TEMP/native-home.html"
           curl -fsSL --max-time 60 "$base/ar/catalog?make=opel&model=astra-j&year=2016" -o "$RUNNER_TEMP/native-catalog.html"
           grep -q 'product-media' "$RUNNER_TEMP/native-catalog.html"
+          curl -fsSL --max-time 60 "$base/ar/track-order" -o "$RUNNER_TEMP/track-order.html"
+          grep -q 'private-order-url' "$RUNNER_TEMP/track-order.html"
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/admin")" = 404
           test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$base/api/checkout" -H 'Content-Type: application/json' --data '{}')" = 403
