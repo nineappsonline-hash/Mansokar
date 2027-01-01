@@ -36,9 +36,8 @@ export function ShopCartProHome({
     (priority.includes(a.slug) ? priority.indexOf(a.slug) : 99) -
     (priority.includes(b.slug) ? priority.indexOf(b.slug) : 99));
   const categoryList = categories.filter(c => !["parts","spare-parts"].includes(c.slug));
-  const leadSlugs = ["filters","brakes","oils-fluids"];
-  const leadCategories = leadSlugs.map(slug => categoryList.find(c=>c.slug===slug)).filter((c): c is Category => Boolean(c));
-  const otherCategories = categoryList.filter(c=>!leadCategories.some(lead=>lead.slug===c.slug));
+  const categoryPriority = ["filters","brakes","oils-fluids","suspension"];
+  const orderedCategories = [...categoryList].sort((a,b)=>(categoryPriority.includes(a.slug)?categoryPriority.indexOf(a.slug):99)-(categoryPriority.includes(b.slug)?categoryPriority.indexOf(b.slug):99));
   const headings = {
     featured: ar ? "قطع غيار مختارة" : "Selected parts",
     featuredDetail: ar ? "تصفح الماركات والمواصفات والأسعار" : "Compare brands, specifications and prices",
@@ -75,45 +74,50 @@ export function ShopCartProHome({
       </section>
     </div>
 
-    <div className={styles.trustRow} aria-label={ar?"خدمات MOPC":"MOPC services"}>
+    <div className={styles.trustRow+" "+styles.directoryTrust} aria-label={ar?"خدمات MOPC":"MOPC services"}>
       <Link href={`/${locale}/request-part`}><CarFront size={21} strokeWidth={1.7}/><span>{ar?"مساعدة في اختيار القطعة":"Fitment assistance"}</span></Link>
       <Link href={`/${locale}/policies/shipping`}><Truck size={21} strokeWidth={1.7}/><span>{ar?"شحن داخل مصر":"Delivery in Egypt"}</span></Link>
       <Link href={`/${locale}/installments`}><Wallet size={21} strokeWidth={1.7}/><span>{ar?"دفع وتقسيط":"Payment & installments"}</span></Link>
       <Link href={`/${locale}/policies/returns`}><ShieldCheck size={21} strokeWidth={1.7}/><span>{ar?"سياسة إرجاع واضحة":"Clear returns policy"}</span></Link>
     </div>
-    <section className={styles.makeSection} id="brands">
-      <h2>{headings.brands}</h2>
-      <div className={styles.brands}>
-        {orderedBrands.map(b=><Link className={styles.brandCard} key={b.slug} href={`/${locale}/brands/${b.slug}`} prefetch={false}>
-          {(["chevrolet","opel","peugeot","mg","citroen"].includes(b.slug)) ?
-            <Image
-              src={b.slug==="chevrolet" ? "/images/brands/chevrolet.png" : b.slug==="citroen" ? "/images/brands/citroen-2022.svg" : `/images/brands/${b.slug}.svg`}
-              alt={b.name} width={120} height={68} unoptimized
-              className={b.slug==="chevrolet" ? styles.brandLogo : b.slug==="mg" ? styles.brandLogoMg : styles.brandLogoDark}
-            /> :
-            b.logo ? <img src={b.logo} alt={b.name} loading="lazy" /> :
-            <span className={styles.brandLettermark} aria-label={b.name}>{b.name}</span>}
-          <strong>{ar ? b.ar : b.name}</strong><ArrowUpRight size={15} strokeWidth={1.6} className={styles.brandArrow} aria-hidden="true"/>
+    <section className={styles.directoryBrands} id="brands">
+      <div className={styles.directoryHeading}>
+        <div><h2>{headings.brands}</h2><p>{ar?"قطع غيار للماركات اللي بنخدمها":"Explore parts for the makes we cover"}</p></div>
+        <span className={styles.directoryCount}><bdi>{orderedBrands.length}</bdi> {ar?"ماركات":"makes"}</span>
+      </div>
+      <div className={styles.directoryBrandGrid}>
+        {orderedBrands.map(b=><Link className={styles.directoryBrand} key={b.slug} href={`/${locale}/brands/${b.slug}`} prefetch={false}>
+          <span className={styles.directoryBrandMark}>
+            {(["chevrolet","opel","peugeot","mg","citroen"].includes(b.slug)) ?
+              <Image
+                src={b.slug==="chevrolet" ? "/images/brands/chevrolet.png" : b.slug==="citroen" ? "/images/brands/citroen-2022.svg" : `/images/brands/${b.slug}.svg`}
+                alt="" width={120} height={68} unoptimized
+                className={b.slug==="chevrolet" ? styles.brandLogo : b.slug==="mg" ? styles.brandLogoMg : styles.brandLogoDark}
+              /> :
+              b.logo ? <img src={b.logo} alt="" loading="lazy" /> :
+              <span className={styles.brandLettermark}>{b.name}</span>}
+          </span>
+          <span className={styles.directoryBrandName}><strong>{ar ? b.ar : b.name}</strong><ArrowUpRight size={16} strokeWidth={1.6} aria-hidden="true"/></span>
         </Link>)}
       </div>
     </section>
 
-    <section className={styles.section+" reference-category-strip"} id="categories">
-      <div className={styles.productHeading}>
-        <SectionHeading title={headings.categories} description={headings.categoriesDetail}/>
-        <Link href={`/${locale}/catalog`}>{ar?"كل المنتجات":"All parts"}<ArrowUpRight size={16}/></Link>
+    <section className={styles.directorySection+" reference-category-strip"} id="categories">
+      <div className={styles.directoryHeading}>
+        <div><h2>{headings.categories}</h2><p>{headings.categoriesDetail}</p></div>
+        <Link className={styles.directoryAll} href={`/${locale}/catalog`}>{ar?"كل المنتجات":"All parts"}<ArrowUpRight size={17} strokeWidth={1.6}/></Link>
       </div>
-      <div className={styles.leadCategories}>
-        {leadCategories.map(cat=><Link className={styles.leadCategory} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
-          {cat.image ? <img src={cat.image} alt="" loading="lazy" decoding="async"/> : <CarFront size={42} aria-hidden="true"/>}
-          <span className={styles.leadLabel}><strong>{cat.name[locale]}</strong><span><ArrowUpRight size={20} strokeWidth={1.7}/></span></span>
+      <div className={styles.directoryGrid} aria-label={ar?"أقسام قطع الغيار":"Part categories"}>
+        {orderedCategories.map(cat=><Link className={styles.directoryTile} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
+          <span className={styles.directoryPhoto}>{cat.image
+            ? <img src={cat.image} alt="" loading="lazy" decoding="async"/>
+            : <CarFront size={38} strokeWidth={1.5} aria-hidden="true"/>}</span>
+          <span className={styles.directoryTileLabel}><strong>{cat.name[locale]}</strong><ChevronLeft size={17} strokeWidth={1.6} aria-hidden="true"/></span>
         </Link>)}
-      </div>
-      <div className={styles.otherCategories} aria-label={ar?"باقي أقسام قطع الغيار":"More part categories"}>
-        {otherCategories.map(cat=><Link className={styles.compactCategory} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
-          <span className={styles.compactThumb}>{cat.image ? <img src={cat.image} alt="" loading="lazy" decoding="async"/> : <CarFront size={26} aria-hidden="true"/>}</span>
-          <strong>{cat.name[locale]}</strong><ChevronLeft size={17} strokeWidth={1.5} aria-hidden="true"/>
-        </Link>)}
+        <Link className={styles.directoryTile+" "+styles.directoryExplore} href={`/${locale}/request-part`}>
+          <span className={styles.directoryExploreIcon}><ArrowUpRight size={32} strokeWidth={1.5}/></span>
+          <span><strong>{ar?"مش لاقي قطعة؟":"Can’t find a part?"}</strong><small>{ar?"اطلب المساعدة":"Get help finding it"}</small></span>
+        </Link>
       </div>
     </section>
 
