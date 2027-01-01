@@ -121,7 +121,6 @@ import {
   MobileBuyBar,
 } from "@/components/product-detail-controls";
 import { OriginalBadge } from "@/components/original-badge";
-import { VehicleBadge } from "@/components/vehicle-badge";
 import { AuthForm, RequestForm, ApiForm } from "@/components/forms";
 import { Checkout } from "@/components/checkout-form";
 import { PaymentStatus } from "@/components/payment-status";
@@ -1552,7 +1551,6 @@ export default async function Page({ params, searchParams }: Props) {
     const showApplications = !vehicle && !browsingContext;
     // Keep verified model links available even when a visitor has selected
     // a car: selection only changes the fitment panel, not crawlable links.
-    const yearsByModel = new Map(readApplications(raw.specs).map(a => [a.model_id, [...new Set(a.years)].sort((a,b) => a-b)]));
     const compatibleCars = productCardVehicles(raw, { brands, models: vehicleModels }, locale).map(
           (car) => {
             const model = vehicleModels.find((m) => m.id === car.id);
@@ -1569,7 +1567,6 @@ export default async function Page({ params, searchParams }: Props) {
                 : undefined;
             return {
               ...car,
-              individualYears: yearsByModel.get(car.id) ?? [],
               make: locale === "ar" ? brand?.ar : brand?.name,
               model: model?.name[locale],
               href: model && brand ? `/${locale}/brands/${brand.slug}/${model.slug}` : undefined,
@@ -1838,20 +1835,30 @@ export default async function Page({ params, searchParams }: Props) {
           <div className={compatibilityStyles.applications}>
             {compatibleCars.length > 0 ? (
               <>
-                <p className={compactProduct.applicationNote}>{locale === "ar" ? "اختار الموديل والسنة، وراجع مواصفات الموتور ورقم القطعة قبل الشراء." : "Check the model year, engine and part reference before buying."}</p>
+                <p className={compactProduct.applicationNote}>{locale === "ar" ? "راجع سنة الصنع والموتور ورقم القطعة قبل الشراء." : "Check the model year, engine and part reference before buying."}</p>
                 <ul className={compactProduct.applicationGrid} aria-label={locale === "ar" ? "العربيات المسجّلة" : "Recorded vehicles"}>
-                  {compatibleCars.map((car) => (
-                    <li key={car.id}>
-                      {car.href ? <Link href={car.href} aria-label={`${car.name} — ${locale === "ar" ? "عرض قطع الغيار" : "Browse spare parts"}`}>
-                        <VehicleBadge locale={locale} make={car.make} model={car.model || car.name} years={car.years} size="compact"/>
-                      </Link> : <VehicleBadge locale={locale} make={car.make} model={car.model || car.name} years={car.years} size="compact"/>}
-                      {!car.individualYears.length && <small>{locale === "ar" ? "السنة غير محددة في الكتالوج" : "Year not specified in catalog"}</small>}
-                      {car.individualYears.length > 1 && <details className={compatibilityStyles.years}>
-                        <summary>{locale === "ar" ? "عرض السنوات" : "View years"}</summary>
-                        <div>{car.individualYears.map(year => <span key={year}>{year}</span>)}</div>
-                      </details>}
-                    </li>
-                  ))}
+                  {compatibleCars.map((car) => {
+                    const identity = (
+                      <>
+                        <span className={compactProduct.applicationMark}>
+                          {car.logo ? <img src={car.logo} alt="" width={28} height={28} loading="lazy"/> : <CarFront size={21} strokeWidth={1.6} aria-hidden="true"/>}
+                        </span>
+                        <span className={compactProduct.applicationIdentity}>
+                          {car.make && <small dir="auto">{car.make}</small>}
+                          <strong dir="auto">{car.model || car.name}</strong>
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li className={compactProduct.applicationRow} key={car.id}>
+                        {car.href ? <Link className={compactProduct.applicationVehicle} href={car.href} aria-label={`${car.name} — ${locale === "ar" ? "عرض قطع الغيار" : "Browse spare parts"}`}>{identity}</Link>
+                          : <div className={compactProduct.applicationVehicle}>{identity}</div>}
+                        <span className={compactProduct.applicationYearStatic}>
+                          {car.years ? <bdi dir="ltr">{car.years}</bdi> : (locale === "ar" ? "السنة غير محددة" : "Year not specified")}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             ) : <p>{locale === "ar" ? "لسه مفيش موديلات مسجّلة. ابعتلنا بيانات عربيتك ورقم القطعة." : "No models are recorded yet. Share your vehicle details and part reference."} <Link href={fitmentHelpHref}>{locale === "ar" ? "اطلب مساعدة" : "Ask for help"}</Link></p>}

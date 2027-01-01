@@ -961,3 +961,62 @@
 }
 /* Explicitly collapse the legacy flex navigation until its summary is opened. */
 .relatedDisclosure:not([open]) > .relatedLinks.relatedLinks {display:none!important;}
+
+/* Fitment directory: each recorded model is a single, compact selection row.
+   Actual make logos and exact recorded years, rather than nested blue cards. */
+.applicationDetails > div {padding:0 16px 16px;}
+.applicationDetails .applicationNote {color:#61666a;font-size:13px;margin:10px 0 12px;line-height:1.55;}
+.applicationDetails .applicationGrid {
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))!important;gap:9px!important;
+}
+.applicationDetails .applicationGrid > .applicationRow {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  align-items:start;gap:10px;margin:0;padding:10px 12px;
+  background:#fff;border:1px solid #e0e2e3;border-radius:9px;min-width:0;
+}
+.applicationVehicle {
+  display:flex;align-items:center;gap:10px;min-width:0;min-height:46px;
+  color:#101c26!important;text-decoration:none!important;border-radius:7px;
+}
+.applicationMark {
+  display:grid;place-items:center;flex:none;width:44px;height:44px;
+  border:1px solid #e8e8e5;border-radius:7px;background:#f4f4f3;color:#101c26;
+}
+.applicationMark img {display:block;width:28px;height:28px;object-fit:contain;}
+.applicationIdentity {display:flex;flex-direction:column;gap:2px;min-width:0;text-align:start;}
+.applicationIdentity small {
+  margin:0!important;font-size:12px!important;font-weight:500;line-height:1.3;color:#666!important;
+}
+.applicationIdentity strong {font-size:16px;line-height:1.4;font-weight:700;color:#101c26;overflow-wrap:anywhere;}
+.applicationYearStatic {
+  display:flex;align-self:center;align-items:center;justify-content:center;min-width:0;max-width:150px;min-height:32px;
+  padding:6px 10px;color:#101c26;background:#f4f4f3;border-radius:6px;
+  font-size:12.5px;font-weight:650;line-height:1.4;text-align:center;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.applicationYearStatic bdi {min-width:0;overflow-wrap:anywhere;}
+.applicationVehicle:focus-visible {outline:2px solid var(--mopc-brand-action);outline-offset:2px;}
+@media(max-width:760px) {
+ .applicationDetails > div {padding:0 12px 12px;}
+ .applicationDetails .applicationGrid {grid-template-columns:minmax(0,1fr)!important;gap:7px!important;}
+ .applicationDetails .applicationGrid > .applicationRow {padding:9px 10px;gap:7px;}
+ .applicationVehicle {gap:8px;}
+ .applicationMark {width:40px;height:40px;}
+ .applicationMark img {width:26px;height:26px;}
+ .applicationIdentity strong {font-size:15px;}
+ .applicationIdentity small {font-size:11px!important;}
+ .applicationYearStatic{max-width:118px;}
+ .applicationYearStatic {font-size:11.5px;padding:6px 7px;}
+}
+@media(max-width:360px) {
+ .applicationMark {width:35px;height:35px;}
+ .applicationIdentity strong {font-size:14px;}
+ .applicationYearStatic {max-width:102px;}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .applicationRow {transition:border-color .22s cubic-bezier(.2,.75,.2,1),background-color .22s cubic-bezier(.2,.75,.2,1);}
+ .applicationRow:hover {border-color:#acb3b7!important;}
+}
+/* Existing monochrome make SVGs are white for dark backgrounds. */
+.applicationMark img[src$=".svg"] {filter:brightness(.22);}
+.applicationDetails .applicationGrid {align-items:start;}
