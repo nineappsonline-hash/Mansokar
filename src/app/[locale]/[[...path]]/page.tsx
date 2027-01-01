@@ -3,6 +3,10 @@ import { modelSectionProducts } from "@/lib/db";
 import { FitmentExamples } from "@/components/fitment-examples";
 import { arabicVehicle, egyptCategories } from "@/lib/egypt-search";
 import { orderItemVehicles } from "@/lib/order-item-details";
+import { StoreContactLinks } from "@/components/store-contact-links";
+import { OrderFeedback } from "@/components/order-feedback";
+import { storedOrderFeedback } from "@/lib/native/order-feedback";
+import { nativeEnv } from "@/lib/native/client";
 import { OrderConfirmation } from "@/components/order-confirmation";
 import compactProduct from "@/components/product-page.module.css";
 import { productCardVehicles } from "@/lib/product-card-vehicles";
@@ -2331,6 +2335,9 @@ export default async function Page({ params, searchParams }: Props) {
         vehicles: orderItemVehicles(item.snapshot, specs, { brands: storedBrands, models: vehicleModels }, locale),
       };
     });
+    const feedback = data.status === "delivered" && !data.demo
+      ? await storedOrderFeedback(nativeEnv().DB, data.id)
+      : undefined;
     content = (
       <OrderConfirmation locale={locale} order={data} items={detailedItems}>
         <PaymentStatus
@@ -2340,6 +2347,7 @@ export default async function Page({ params, searchParams }: Props) {
           initialPaymentStatus={data.payment_status}
           method={data.payment_method}
         />
+        {feedback !== undefined && <OrderFeedback locale={locale} token={path[2]} submitted={feedback !== null} />}
       </OrderConfirmation>
     );
   } else if (route === "track-order")
@@ -2430,7 +2438,7 @@ export default async function Page({ params, searchParams }: Props) {
                 : []),
               {
                 label:
-                  policyPage?.title[locale] ?? route.replaceAll("/", " / "),
+                  policyPage?.title[locale] ?? ({ about: locale === "ar" ? "من نحن" : "About MOPC", contact: locale === "ar" ? "تواصل معنا" : "Contact", faq: locale === "ar" ? "أسئلة شائعة" : "FAQ", guides: w.guides }[route]) ?? route.replaceAll("/", " / "),
                 href: `/${locale}/${route}`,
               },
             ]}
@@ -2490,6 +2498,7 @@ export default async function Page({ params, searchParams }: Props) {
               <p className="lead">{locale === "ar"
                 ? "عندك سؤال عن قطعة غيار أو طلب؟ ابعتلنا رقم القطعة وبيانات العربية، أو رقم الطلب لو اشتريت بالفعل. فريق موبِك يراجع استفسارك ويتواصل معاك."
                 : "Need help with a part or order? Send the part reference and vehicle details, or your existing order number. MOPC will review your inquiry and contact you."}</p>
+              <StoreContactLinks locale={locale} support={(await shellDataPromise)[0].support} />
               <ContactForm locale={locale} enabled={configured()} />
               <nav className="admin-nav" aria-label={locale === "ar" ? "معلومات الطلبات" : "Order information"}>
                 <Link href={`/${locale}/policies/shipping`}>{locale === "ar" ? "الشحن والتوصيل" : "Shipping"}</Link>
@@ -2497,9 +2506,7 @@ export default async function Page({ params, searchParams }: Props) {
               </nav>
             </div>
           )}
-          {path[0] === "policies" &&
-          ["shipping", "returns", "warranty"].includes(path[1]) &&
-          policyPage ? (
+          {path[0] === "policies" && policyPage ? (
             <section className="policy-page">
               <link rel="stylesheet" href="/styles/policy-only.css" precedence="default" />
               <div className="policy-header">
@@ -2577,7 +2584,7 @@ export default async function Page({ params, searchParams }: Props) {
       );
   } else notFound();
   return (
-    <Shell locale={locale} vehicle={vehicle} home={!route} navBrands={brands} shellData={shellDataPromise}>
+    <Shell locale={locale} vehicle={vehicle} home={!route} privatePage={path[0] === "order"} navBrands={brands} shellData={shellDataPromise}>
       {content}
     </Shell>
   );

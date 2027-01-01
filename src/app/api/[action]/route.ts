@@ -1,3 +1,4 @@
+import { storeSupportInput } from "@/lib/store-contact";
 import { siteOrigin } from "@/lib/site-url";
 import { browserAnalyticsInput } from "@/lib/analytics-input";
 import { publicProductSlug, publicProductId } from "@/lib/public-product";
@@ -1334,6 +1335,7 @@ export async function POST(
             contact: z
               .object({ ar: z.string().max(1000), en: z.string().max(1000) })
               .optional(),
+            support: storeSupportInput.optional(),
           })
           .parse(JSON.parse(b.json));
         const { error } = await commit(input);

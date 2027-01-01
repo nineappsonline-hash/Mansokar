@@ -51,11 +51,16 @@ jobs:
           cache: npm
       - run: npm test
       - run: node --import tsx tests/native-commerce.test.ts
+      - run: node --import tsx --test tests/store-trust.test.ts
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm run build:vinext
+      - name: Ensure verified feedback D1 table exists
+        run: |
+          set -euo pipefail
+          jq -n --rawfile sql cloudflare-native/0003_order_feedback.sql '{sql:$sql}' | curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data-binary @- "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/c0577a9c-a6e6-486a-a064-020540652938/query" | jq -e '.success and ([.result[].success] | all)'
       - name: Deploy existing worker through Cloudflare API
         id: deploy
         run: npx cf deploy --force

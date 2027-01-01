@@ -258,6 +258,7 @@ const sharedStorefrontSettings = unstable_cache(
     heroIntro?: { ar: string; en: string };
     heroImage?: string;
     contact?: { ar: string; en: string };
+    support?: import("./store-contact").StoreSupport;
   }> => {
     if (!configured()) return { storeName: { ar: "موبِك", en: "MOPC" } };
     const { data, error } = await service()

@@ -1,0 +1,5 @@
+.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.links a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 11px;border:1px solid currentColor;border-radius:8px;color:inherit;font-size:13px;line-height:1.5;overflow-wrap:anywhere;text-decoration:none}
+.links a:hover{text-decoration:underline;text-underline-offset:3px}
+.links a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.links svg{flex-shrink:0}

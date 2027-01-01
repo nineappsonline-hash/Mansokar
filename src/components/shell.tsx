@@ -34,6 +34,7 @@ export async function Shell({
   vehicle,
   children,
   home = false,
+  privatePage = false,
   navBrands = [],
   shellData,
 }: {
@@ -41,6 +42,7 @@ export async function Shell({
   vehicle?: Vehicle;
   children: React.ReactNode;
   home?: boolean;
+  privatePage?: boolean;
   navBrands?: { slug: string; name: string; ar: string }[];
   shellData?: Promise<[
     Awaited<ReturnType<typeof storefrontSettings>>,
@@ -62,7 +64,7 @@ export async function Shell({
     >
       <VehicleSync id={vehicle?.id} />
       <CartSync />
-      {process.env.ANALYTICS_ENABLED === "true" && (
+      {!privatePage && process.env.ANALYTICS_ENABLED === "true" && (
         <Analytics locale={locale} enabled />
       )}
       <a href="#main" className="skip">
@@ -88,7 +90,7 @@ export async function Shell({
         </div>
       )}
       <main id="main">{children}</main>
-      <ShopCartProFooter locale={locale} logo={media.logo?.url} contact={settings.contact?.[locale]}/>
+      <ShopCartProFooter locale={locale} logo={media.logo?.url} contact={settings.contact?.[locale]} support={settings.support}/>
       <LazyChatWidget locale={locale} enabled={configured()} />
     </div>
   );
