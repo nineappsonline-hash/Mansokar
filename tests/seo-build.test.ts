@@ -1153,7 +1153,12 @@ test("measured mobile image and font bottlenecks are addressed without modifying
     }
   }
   assert.ok(css.includes('font-display: swap;'));
-  assert.ok(css.includes('--font-arabic: Tajawal'));
+  assert.ok(css.includes('--font-arabic: "Noto Kufi Arabic"'));
+  for (const weight of ['regular','bold']) {
+    const file = `noto-kufi-arabic-${weight}.woff2`;
+    assert.ok(css.includes(`src: url(/fonts/${file})`));
+    assert.equal(readFileSync(`public/fonts/${file}`).subarray(0,4).toString(), 'wOF2');
+  }
 });
 
 test("model year expansion does not require motion/react in client bundle", () => {

@@ -88,13 +88,14 @@ export function ShopCartProHome({
         <span className={styles.directoryCount}><bdi>{orderedBrands.length}</bdi> {ar?"ماركات":"makes"}</span>
       </div>
       <div className={styles.directoryBrandGrid}>
-        {orderedBrands.map(b=><Link className={styles.directoryBrand} key={b.slug} href={`/${locale}/brands/${b.slug}`} prefetch={false}>
+        {orderedBrands.map(b=><Link className={`${styles.directoryBrand} ${priority.includes(b.slug) ? styles.cinematicBrand : ""}`} data-make={b.slug} key={b.slug} href={`/${locale}/brands/${b.slug}`} prefetch={false}>
           <span className={styles.directoryBrandMark}>
+            {priority.includes(b.slug) && <img className={styles.cinematicPhoto} src={`/images/cinematic/${b.slug}-v2.webp`} alt="" width={700} height={875} loading="lazy" decoding="async"/>}
             {(["chevrolet","opel","peugeot","mg","citroen"].includes(b.slug)) ?
               <Image
                 src={b.slug==="chevrolet" ? "/images/brands/chevrolet.png" : b.slug==="citroen" ? "/images/brands/citroen-2022.svg" : `/images/brands/${b.slug}.svg`}
                 alt="" width={120} height={68} unoptimized
-                className={b.slug==="chevrolet" ? styles.brandLogo : b.slug==="mg" ? styles.brandLogoMg : styles.brandLogoDark}
+                className={`${styles.cinematicLogo} ${b.slug==="chevrolet" ? styles.brandLogo : b.slug==="mg" ? styles.brandLogoMg : styles.brandLogoDark}`}
               /> :
               b.logo ? <img src={b.logo} alt="" loading="lazy" /> :
               <span className={styles.brandLettermark}>{b.name}</span>}
