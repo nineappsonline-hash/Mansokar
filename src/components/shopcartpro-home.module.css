@@ -892,3 +892,15 @@
   .cinematicBrand .directoryBrandName {padding:9px 9px;min-height:43px;}
   .cinematicBrand .directoryBrandName strong {font-size:14px;}
 }
+
+/* Lower-right make emblem: preserve the photo crop and make branding clearer. */
+.cinematicBrand .directoryBrandMark .cinematicLogo {
+  inset-block-start:auto;inset-block-end:9px;left:auto;right:9px;
+  width:52px;height:44px;padding:7px;border-radius:8px;
+}
+@media(max-width:760px){
+  .cinematicBrand .directoryBrandMark .cinematicLogo {
+    inset-block-start:auto;inset-block-end:6px;left:auto;right:6px;
+    width:39px;height:34px;padding:5px;
+  }
+}
