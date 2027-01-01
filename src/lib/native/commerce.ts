@@ -1,3 +1,4 @@
+import { orderMailStatements } from "./order-email";
 import { activitySourceInput } from "../store-activity";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
@@ -527,6 +528,9 @@ export async function placeOrder(db: D1Database, a: Row) {
       stamp,
     ),
   );
+  if (!c.demo && a.p_order_email_enabled === true) {
+    statements.push(...orderMailStatements(db,id,customer.email,a.p_order_email_admin,a.p_order_email_locale,a.p_order_email_method));
+  }
   for (const item of c.items) {
     const p = c.products.find((x) => x.id === item.id)!;
     const snapshot = {
