@@ -1167,6 +1167,11 @@ export default async function Page({ params, searchParams }: Props) {
         ...vehicles.filter(v => v.brand === m.brand && v.model === m.slug).map(v => v.year),
       ])],
     }));
+    const listingTitle = listingBrand && listingModel
+      ? locale === "ar"
+        ? `${currentCategory?.name.ar ?? "قطع غيار"} ${listingBrand.ar} ${targetModel(listingBrand.slug, listingModel.slug)?.name.ar ?? listingModel.name.ar}`
+        : `${listingBrand.name} ${targetModel(listingBrand.slug, listingModel.slug)?.name.en ?? listingModel.name.en} ${currentCategory?.name.en ?? "parts"}`
+      : currentCategory?.name[locale] ?? (route === "offers" ? w.offers : (locale === "ar" ? "كتالوج قطع غيار السيارات" : "Car spare parts catalog"));
     content = (
       <div className="shell section mopc-catalog-listing">
         {publicModelCollection && (
@@ -1221,31 +1226,29 @@ export default async function Page({ params, searchParams }: Props) {
                   ]
           }
         />
-        <h1>
-          {listingBrand && listingModel
-            ? locale === "ar"
-              ? `${currentCategory?.name.ar ?? "قطع غيار"} ${listingBrand.ar} ${targetModel(listingBrand.slug, listingModel.slug)?.name.ar ?? listingModel.name.ar}`
-              : `${listingBrand.name} ${targetModel(listingBrand.slug, listingModel.slug)?.name.en ?? listingModel.name.en} ${currentCategory?.name.en ?? "parts"}`
-            : (currentCategory?.name[locale] ??
-              (route === "offers" ? w.offers : (locale === "ar" ? "كتالوج قطع غيار السيارات" : "Car spare parts catalog")))}
-        </h1>
-        {route === "catalog" && <p className="muted small">{locale === "ar"
-          ? "تصفح قطع غيار العربيات حسب القسم والماركة والموديل وقارن الأسعار بالجنيه المصري."
-          : "Browse car parts by category, make and model and compare prices in Egyptian pounds."}</p>}
-        {currentCategory && (
-          <>
+        {currentCategory ? (
+          <header className={`category-masthead${categoryImages[currentCategory.slug] ? " has-category-art" : ""}`}>
+            <h1>{listingTitle}</h1>
+            {currentCategory.description?.[locale] && <p>{currentCategory.description[locale]}</p>}
             {categoryImages[currentCategory.slug] && (
-              <div className="category-hero-image">
+              <div className="category-masthead-art">
                 <img
                   src={categoryImages[currentCategory.slug].url}
-                  alt={
-                    categoryImages[currentCategory.slug].alt[locale] ||
-                    currentCategory.name[locale]
-                  }
+                  alt={categoryImages[currentCategory.slug].alt[locale] || currentCategory.name[locale]}
+                  fetchPriority="high"
+                  decoding="async"
                 />
               </div>
             )}
-            <p className="lead">{currentCategory.description?.[locale]}</p>
+          </header>
+        ) : (
+          <h1>{listingTitle}</h1>
+        )}
+        {route === "catalog" && <p className="muted small">{locale === "ar"
+          ? "تصفح قطع غيار العربيات حسب القسم والماركة والموديل وقارن الأسعار بالجنيه المصري."
+          : "Browse car parts by category, make and model and compare prices in Egyptian pounds."}</p>}
+        {currentCategory && (currentCategory.parent_slug || categories.some(c => c.parent_slug === currentCategory.slug)) && (
+          <>
             <nav
               className="admin-nav"
               aria-label={locale === "ar" ? "الفئات الفرعية" : "Subcategories"}
