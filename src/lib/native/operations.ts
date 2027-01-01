@@ -855,6 +855,11 @@ export async function adminCommit(db: D1Database, a: Row) {
     if (!tuple) throw Error("Unknown operation");
     const [table, primary] = tuple;
     if (payload[primary] == null) throw Error("Missing record key");
+    if (action === "admin-coupon") {
+      const couponKey=key+":recovery-coupon";
+      s.push(guard(db,couponKey,"NOT EXISTS(SELECT 1 FROM abandoned_carts WHERE code=?)",String(payload[primary])));
+      s.push(release(db,couponKey));
+    }
     let existing = await get(
       db,
       "SELECT * FROM " + id(table) + " WHERE " + id(primary) + "=?",
@@ -885,3 +890,4 @@ export async function adminCommit(db: D1Database, a: Row) {
   );
   await tx(db, s);
 }
+

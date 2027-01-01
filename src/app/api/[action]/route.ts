@@ -1365,7 +1365,7 @@ export async function POST(
         details = { key: "storefront" };
       } else if (action === "admin-coupon") {
         const input = couponInput.parse(JSON.parse(b.json));
-        if(input.code.toUpperCase().startsWith("BACK5-"))throw Error("Reserved recovery coupon");
+        if(await nativeEnv().DB.prepare("SELECT id FROM abandoned_carts WHERE code=?").bind(input.code.toUpperCase()).first())throw Error("Reserved recovery coupon");
         const { error } = await commit(input);
         if (error) throw error;
         revalidatePath("/", "layout");

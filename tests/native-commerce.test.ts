@@ -766,6 +766,7 @@ test("abandoned carts: after two hours opt-in only, real single-use coupon, rest
   assert.equal(count,1);
   const row=sql.prepare("SELECT * FROM abandoned_carts WHERE id=?").get(input.id) as any;
   assert.equal(row.status,"sent");
+  assert.match(row.code,/^[A-HJ-NP-Z2-9]{6}$/);
   assert.equal(row.subtotal,70000);
   assert.equal(row.expires_at,new Date(now+24*3600000).toISOString());
   assert.ok((await restoreCart(db,row.recovery_token,now))?.code===row.code);
@@ -775,6 +776,9 @@ test("abandoned carts: after two hours opt-in only, real single-use coupon, rest
   const a={...args,p_coupon:row.code,p_customer:{...args.p_customer,email:input.email},p_recovery_cart_id:input.id};
   assert.equal((await checkoutQuote(db,a)).discount,3500);
   await assert.rejects(()=>checkoutQuote(db,{...a,p_customer:{...a.p_customer,email:"other@example.com"}}),/Invalid or expired coupon/);
+  sql.prepare("UPDATE coupons SET starts_at=?,ends_at=? WHERE code=?").run(new Date(now-3600000).toISOString(),new Date(now-1).toISOString(),row.code);
+  await assert.rejects(()=>checkoutQuote(db,a),/Invalid or expired coupon/);
+  sql.prepare("UPDATE coupons SET ends_at=? WHERE code=?").run(row.expires_at,row.code);
   await placeOrder(db,a);
   assert.equal((sql.prepare("SELECT status FROM abandoned_carts WHERE id=?").get(input.id) as any).status,"recovered");
   assert.equal((await listAbandonedCarts(db,now)).summary.recovered,1);

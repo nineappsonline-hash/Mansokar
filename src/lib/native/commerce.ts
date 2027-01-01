@@ -292,7 +292,9 @@ async function calculate(db: D1Database, a: Row): Promise<Calculated> {
       stamp,
     );
     if (!coupon) throw Error("Invalid or expired coupon");
-    if (String(coupon.code).startsWith("BACK5-")) {
+    const recoveryCoupon=await first(db,"SELECT id FROM abandoned_carts WHERE code=?",coupon.code);
+    coupon.recovery_coupon=!!recoveryCoupon;
+    if (recoveryCoupon) {
       const recovery=await first(db,"SELECT id FROM abandoned_carts WHERE code=? AND status IN ('sending','sent') AND email=? COLLATE NOCASE AND expires_at>?",coupon.code,String(customer.email??"").trim(),stamp);
       if(!recovery)throw Error("Invalid or expired coupon");
     }
@@ -469,8 +471,9 @@ export async function placeOrder(db: D1Database, a: Row) {
       cp.scope_category ?? null,
       cp.per_customer_limit ?? null,
     );
-    if(String(cp.code).startsWith("BACK5-"))
+    if(cp.recovery_coupon)
       add("EXISTS(SELECT 1 FROM abandoned_carts WHERE code=? AND status IN ('sending','sent') AND email=? COLLATE NOCASE AND expires_at>?)",cp.code,String(customer.email??"").trim(),stamp);
+    else add("NOT EXISTS(SELECT 1 FROM abandoned_carts WHERE code=?)",cp.code);
     if (cp.code === "FIRST5")
       add(
         "NOT EXISTS(SELECT 1 FROM orders WHERE demo=0 AND ((? IS NOT NULL AND user_id=?) OR json_extract(customer,'$.phone')=?))",

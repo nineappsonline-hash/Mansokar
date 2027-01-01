@@ -1663,7 +1663,7 @@ export default async function Admin({
       />
     );
   } else if (module === "promotions") {
-    const coupons = (await allRows<any>("coupons")).filter(c=>!String(c.code).startsWith("BACK5-"));
+    const coupons = (await nativeEnv().DB.prepare("SELECT c.* FROM coupons c WHERE NOT EXISTS(SELECT 1 FROM abandoned_carts a WHERE a.code=c.code) ORDER BY c.code").all()).results;
     content = (
       <div className="two-col">
         <section className="panel stack">

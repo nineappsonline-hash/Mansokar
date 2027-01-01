@@ -5,6 +5,8 @@ import { renderCartEmail } from "../cart-email";
 const twoHours=2*60*60*1000, day=24*60*60*1000;
 const iso=(ms:number)=>new Date(ms).toISOString();
 const token=()=>randomBytes(32).toString("hex");
+const couponAlphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const shortCoupon=()=>Array.from(randomBytes(6),b=>couponAlphabet[b&31]).join("");
 const query=(db:D1Database,sql:string,...args:Value[])=>db.prepare(sql).bind(...args);
 export type RecoveryEnv={DB:D1Database;RESEND_API_KEY?:string;CART_EMAIL_FROM?:string};
 type Snapshot={id:string;qty:number;name:{ar?:string;en?:string};price:number};
@@ -87,7 +89,8 @@ export async function processAbandonedCarts(env:RecoveryEnv,now=Date.now(),send=
   for(const cart of due){
     const products=(await query(db,"SELECT id FROM products WHERE status='published' AND orderable=1 AND demo=0 AND id IN (SELECT json_extract(value,'$.id') FROM json_each(?))",cart.items).all<Row>()).results;
     if(!products.length)continue;
-    const code="BACK5-"+randomBytes(3).toString("hex").toUpperCase(), recovery=token(), unsubscribe=token(), expiry=iso(now+day);
+    const code=shortCoupon(), recovery=token(), unsubscribe=token(), expiry=iso(now+day);
+    if(await query(db,"SELECT code FROM coupons WHERE code=?",code).first())continue;
     // Claim and create the real coupon atomically; the guard stops concurrent runs
     // or newer customer activity from generating a second offer.
     try{
