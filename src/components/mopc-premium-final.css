@@ -579,3 +579,124 @@
 .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-category-arrow {background:var(--mopc-brand-action)!important;border-color:var(--mopc-brand-action)!important;color:#fff!important;}
 .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-category-arrow:hover {background:var(--mopc-brand-hover)!important;border-color:var(--mopc-brand-hover)!important;}
 .mopc-reference-app .mopc-catalog-listing .catalog-filter-trigger>svg:first-child {color:var(--mopc-brand-action);}
+
+/* Automotive editorial masthead: a machined silver stage meets the logo's
+   deep ink-blue along an angled orange signature. No inset image card. */
+.mopc-reference-app .mopc-catalog-listing .category-masthead {
+  --masthead-ink:#101c26;
+  --masthead-silver:#f3f3f3;
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"title" "description";
+  align-items:center;
+  gap:10px 28px;
+  background:var(--masthead-ink);
+  color:#fff4e9;
+  border-radius:12px;
+  padding:30px 36px;
+  margin:0 0 18px;
+  overflow:hidden;
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead.has-category-art {
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  grid-template-areas:"title art" "description art";
+  grid-template-rows:1fr 1fr;
+  column-gap:24px;
+  padding:0 40px;
+  min-height:252px;
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead.has-category-art::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  background:var(--masthead-silver);
+  clip-path:polygon(0 0,47% 0,39% 100%,0 100%);
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead.has-category-art::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:var(--mopc-brand,#f5461a);
+  clip-path:polygon(47% 0,47.55% 0,39.55% 100%,39% 100%);
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead:dir(ltr).has-category-art::before,
+.mopc-reference-app .mopc-catalog-listing .category-masthead:dir(ltr).has-category-art::after {transform:scaleX(-1);}
+.mopc-reference-app .mopc-catalog-listing .category-masthead h1 {
+  grid-area:title;
+  align-self:end;
+  margin:0;
+  min-width:0;
+  color:#fff4e9!important;
+  font-size:clamp(33px,3.4vw,52px)!important;
+  font-weight:700;
+  line-height:1.22;
+  letter-spacing:normal;
+  overflow-wrap:anywhere;
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead h1::before {
+  content:"";
+  display:block;
+  width:36px;
+  height:3px;
+  margin-bottom:12px;
+  border-radius:2px;
+  background:var(--mopc-brand,#f5461a);
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead p {
+  grid-area:description;
+  align-self:start;
+  margin:0;
+  max-width:48ch;
+  color:#e4e8ea;
+  font-size:clamp(15px,1.2vw,18px);
+  line-height:1.65;
+  font-weight:400;
+  overflow-wrap:anywhere;
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead-art {
+  grid-area:art;
+  min-width:0;
+  position:relative;
+  height:252px;
+  overflow:hidden;
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead-art img {
+  position:absolute;inset:0;width:100%;height:100%;min-width:0;display:block;object-fit:contain;object-position:center;
+}
+.mopc-reference-app .mopc-catalog-listing .category-masthead-art img[src*="/images/categories/studio-"] {
+  width:auto;max-width:100%;left:50%;right:auto;transform:translateX(-50%);
+  mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);
+  mask-composite:intersect;
+}
+@media(max-width:700px) {
+  .mopc-reference-app .mopc-catalog-listing .category-masthead {padding:16px;gap:8px;margin-bottom:14px;border-radius:11px;}
+  .mopc-reference-app .mopc-catalog-listing .category-masthead.has-category-art {
+    grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    grid-template-areas:"title art" "description description";
+    grid-template-rows:auto auto;
+    min-height:0;
+    padding:0 16px 15px;
+    column-gap:8px;
+  }
+  .mopc-reference-app .mopc-catalog-listing .category-masthead.has-category-art::before {
+    height:clamp(116px,34vw,152px);
+    clip-path:polygon(0 0,49% 0,44% 100%,0 100%);
+  }
+  .mopc-reference-app .mopc-catalog-listing .category-masthead.has-category-art::after {
+    height:clamp(116px,34vw,152px);
+    clip-path:polygon(49% 0,50% 0,45% 100%,44% 100%);
+  }
+  .mopc-reference-app .mopc-catalog-listing .category-masthead h1 {
+    align-self:center;font-size:clamp(23px,6.4vw,31px)!important;line-height:1.25;
+    padding-top:5px;
+  }
+  .mopc-reference-app .mopc-catalog-listing .category-masthead h1::before {width:25px;height:3px;margin-bottom:8px;}
+  .mopc-reference-app .mopc-catalog-listing .category-masthead p {
+    max-width:none;color:#e4e8ea;font-size:14px;line-height:1.65;padding-top:3px;
+  }
+  .mopc-reference-app .mopc-catalog-listing .category-masthead-art {height:clamp(116px,34vw,152px);}
+}
