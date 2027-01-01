@@ -59,10 +59,11 @@ export function merchantFeed(
       return (
         "<item>" +
         tag("id", p.id) +
-        tag("title", p.name[locale]) +
+        tag("title", `${p.name[locale].slice(0, 85)} | ${p.manufacturer.slice(0, 25)} | ${p.partNumber.slice(0, 32)}`.slice(0, 150)) +
         tag("description", p.description[locale]) +
         tag("link", `${base}/${locale}/products/${p.slug}`) +
         tag("image_link", new URL(images[0], base).href) +
+        images.slice(1, 11).map((image) => tag("additional_image_link", new URL(image, base).href)).join("") +
         tag("price", `${((p.sale ?? p.price) / 100).toFixed(2)} EGP`) +
         tag(
           "availability",

@@ -2015,6 +2015,8 @@ test("model SEO commercial links show real EGP prices and never fabricate discou
   assert.ok(component.includes("partLinks.map((part)"));
   assert.ok(component.includes("part.price !== undefined"));
   assert.ok(component.includes("part.originalPrice !== undefined"));
+  assert.ok(component.includes("formatEgp.format(part.price / 100)"));
+  assert.ok(component.includes("formatEgp.format(part.originalPrice / 100)"));
   assert.ok(component.includes('currency: "EGP"'));
   assert.ok(component.includes("part.orderable"));
   assert.ok(component.includes("total === 0 && ("));
@@ -2040,6 +2042,8 @@ test("Search Console part demand only reorders genuine model results and expires
   assert.deepEqual(catalog.map(p => p.partNumber), ["UNOBSERVED", "23632160", "23762061"],
     "Model search order must remain unchanged");
   assert.deepEqual(modelPartLinks(catalog, "ar", 3, new Date("2027-01-08T00:00:00Z")).map(p => p.number),
+    ["23632160", "23762061", "UNOBSERVED"]);
+  assert.deepEqual(modelPartLinks(catalog, "ar", 3, new Date("2027-02-03T00:00:00Z")).map(p => p.number),
     ["UNOBSERVED", "23632160", "23762061"], "Stale GSC snapshots must stop steering links");
   assert.equal(modelPartLinks([unobserved], "ar", 6, new Date("2026-12-07T00:00:00Z")).length, 1);
   assert.equal(modelPartLinks([], "ar", 6, new Date("2026-12-07T00:00:00Z")).length, 0);

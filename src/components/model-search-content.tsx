@@ -32,7 +32,8 @@ export function ModelSearchContent({
   const formatEgp = new Intl.NumberFormat(ar ? "ar-EG" : "en-EG", {
     style: "currency",
     currency: "EGP",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   });
   return (
     <section
@@ -133,10 +134,10 @@ export function ModelSearchContent({
               </span>
               {part.price !== undefined && (
                 <span className={styles.partPrice}>
-                  {formatEgp.format(part.price)}
+                  {formatEgp.format(part.price / 100)}
                   {part.originalPrice !== undefined && (
                     <del className={styles.partOriginalPrice}>
-                      {formatEgp.format(part.originalPrice)}
+                      {formatEgp.format(part.originalPrice / 100)}
                     </del>
                   )}
                 </span>

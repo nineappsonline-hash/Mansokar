@@ -917,3 +917,21 @@ test("metadata descriptions normalize whitespace and stay within the search snip
   assert.ok(snippet.endsWith("…"));
 });
 
+
+test("merchant feed orders real photos, includes identifying title fields and excludes products without photos", async () => {
+  const { merchantImagesByProduct } = await import("../src/lib/merchant-readiness");
+  const { isRemoteImageUrl } = await import("../src/lib/image-links");
+  const stocked = { ...product, orderable: true, specs: { stock_status: "in_stock", product_condition: "new" } };
+  const images = merchantImagesByProduct([
+    { id: "second", product_id: product.id, path: "aabb.jpg", position: 2 },
+    { id: "first", product_id: product.id, path: "aacc.jpg", position: 0 },
+    { id: "invalid", product_id: product.id, path: "../file", position: -1 },
+  ], isRemoteImageUrl).get(product.id)!;
+  assert.deepEqual(images, ["/product-media/first", "/product-media/second"]);
+  const xml = merchantFeed([{ product: stocked, images }], "ar", "https://mopc.store");
+  assert.ok(xml.includes(stocked.partNumber));
+  assert.ok(xml.includes("<g:image_link>https://mopc.store/product-media/first</g:image_link>"));
+  assert.ok(xml.includes("<g:additional_image_link>https://mopc.store/product-media/second</g:additional_image_link>"));
+  assert.equal(merchantFeed([{ product: stocked, images: [] }], "ar", "https://mopc.store").includes("<item>"), false);
+  assert.equal(merchantFeed([{ product: { ...stocked, status: "draft" }, images }], "ar", "https://mopc.store").includes("<item>"), false);
+});

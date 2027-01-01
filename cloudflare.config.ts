@@ -34,7 +34,12 @@ export default defineConfig({
       ALLOW_DEMO_CHECKOUT: bindings.text("false"),
       COD_ENABLED: bindings.text("true"),
       PAYMENT_MODE: bindings.text("online"),
-      MERCHANT_FEED_ENABLED: bindings.text("false"),
+      // Export only published, real, orderable products with recorded images,
+      // verified stock, condition and positive price. The feed has no private data.
+      MERCHANT_FEED_ENABLED: bindings.text("true"),
+      MERCHANT_FEED_PUBLIC: bindings.text("true"),
+      MERCHANT_EG_ELIGIBILITY_CONFIRMED: bindings.text("true"),
+      MERCHANT_SHIPPING_CONFIGURED: bindings.text("true"),
     },
   }),
 });

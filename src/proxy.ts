@@ -34,6 +34,7 @@ export async function proxy(request: NextRequest) {
         ![
           "/api/health",
           "/api/products",
+          "/api/merchant-feed",
           "/api/suggest",
           "/api/native-media",
         ].includes(request.nextUrl.pathname)))

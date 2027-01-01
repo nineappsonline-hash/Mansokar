@@ -137,7 +137,10 @@ export async function AdminSeo({ view }: { view?: string } = {}) {
           {process.env.MERCHANT_FEED_ENABLED === "true"
             ? "flag enabled; policy and verified data gates still apply"
             : "disabled pending eligibility, shipping, policy and stock verification"}
-          . <Link href="/admin?module=settings">Review checkout readiness</Link>
+          . <a href="/api/admin/merchant-readiness">Merchant eligibility report</a>
+          {" · "}<a href="/api/merchant-feed?locale=ar">Arabic product feed</a>
+          {" · "}<a href="/api/merchant-feed?locale=en">English product feed</a>
+          {" · "}<Link href="/admin?module=settings">Review checkout readiness</Link>
           .
         </p>
         <p>

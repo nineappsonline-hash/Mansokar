@@ -163,9 +163,15 @@ export async function searchProducts(db: D1Database, args: Row) {
 }
 export async function modelCategoryTotals(db: D1Database, args: Row) {
   const f = searchFilter({ p_make: args.p_make, p_model: args.p_model });
+  // Price summaries describe only real, orderable, explicitly in-stock items.
+  // The same recorded vehicle filter is used for navigation and prices.
+  const stock = "p.demo=0 AND p.orderable=1 AND coalesce(p.sale,p.price)>0 AND (NOT EXISTS(SELECT 1 FROM product_inventory inv WHERE inv.product_id=p.id AND inv.quantity IS NOT NULL AND inv.quantity<=0)) AND json_extract(p.specs,'$.stock_status')='in_stock' AND (coalesce(json_extract(p.specs,'$.stock_quantity'),'')='' OR (CAST(json_extract(p.specs,'$.stock_quantity') AS TEXT) NOT GLOB '*[^0-9]*' AND CAST(json_extract(p.specs,'$.stock_quantity') AS INTEGER)>0))";
   const rows = await all(
     db,
-    "SELECT p.category,count(*) n FROM products p WHERE " +
+    "SELECT p.category,count(*) n," +
+      "SUM(CASE WHEN " + stock + " THEN 1 ELSE 0 END) stocked," +
+      "MIN(CASE WHEN " + stock + " THEN coalesce(p.sale,p.price) END) low," +
+      "MAX(CASE WHEN " + stock + " THEN coalesce(p.sale,p.price) END) high FROM products p WHERE " +
       f.where +
       " GROUP BY p.category",
     ...f.params,
@@ -173,19 +179,28 @@ export async function modelCategoryTotals(db: D1Database, args: Row) {
   const cats = await query(db, "categories", "slug,parent_slug"),
     parents = new Map(cats.map((x) => [x.slug, x.parent_slug]));
   const categoryTotals: Record<string, number> = {};
+  const categoryPrices: Record<string, { count: number; min: number; max: number }> = {};
+  let modelPrices: { count: number; min: number; max: number } | undefined;
+  const merge = (old: typeof modelPrices, value: NonNullable<typeof modelPrices>) =>
+    old ? { count: old.count + value.count, min: Math.min(old.min, value.min), max: Math.max(old.max, value.max) } : value;
   let modelTotal = 0;
   for (const row of rows) {
     const count = Number(row.n),
       seen = new Set<string>();
     modelTotal += count;
+    const prices = Number(row.stocked) > 0
+      ? { count: Number(row.stocked), min: Number(row.low), max: Number(row.high) }
+      : undefined;
+    if (prices) modelPrices = merge(modelPrices, prices);
     let c = row.category;
     while (c && !seen.has(c)) {
       seen.add(c);
       categoryTotals[c] = (categoryTotals[c] || 0) + count;
+      if (prices) categoryPrices[c] = merge(categoryPrices[c], prices);
       c = parents.get(c);
     }
   }
-  return { modelTotal, categoryTotals };
+  return { modelTotal, categoryTotals, modelPrices, categoryPrices };
 }
 type Item = { id: string; qty: number };
 type Quote = {

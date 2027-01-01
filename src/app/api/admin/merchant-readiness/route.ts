@@ -1,6 +1,7 @@
 import { requireAdmin, allRows, configured, service } from "@/lib/db";
 import { merchantImagesByProduct, merchantReadiness } from "@/lib/merchant-readiness";
 import { isRemoteImageUrl } from "@/lib/image-links";
+import { currentMerchantShippingDetails } from "@/lib/seo-shipping-data";
 import type { Product } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -15,16 +16,17 @@ export async function GET() {
   }
   if (!configured()) return Response.json({ error: "Database not configured" }, { status: 503, headers });
   try {
-    const [products, images, policies] = await Promise.all([
-      allRows<Product>("products"),
-      allRows<{ id: string; product_id: string; path: string }>(
-        "product_images", "id,product_id,path"
+    const [products, images, policies, shipping] = await Promise.all([
+      allRows<Product>("products", "id,sku,slug,name,description,manufacturer,category,family,type,price,sale,partNumber,condition,demo,orderable,status,specs", { status: "published", demo: false }),
+      allRows<{ id: string; product_id: string; path: string; position: number }>(
+        "product_images", "id,product_id,path,position"
       ),
       service()
         .from("cms_pages")
         .select("slug")
         .in("slug", ["policies/privacy", "policies/terms", "policies/returns"])
         .eq("published", true),
+      currentMerchantShippingDetails(),
     ]);
     if (policies.error) throw policies.error;
     const imagesByProduct = merchantImagesByProduct(images, isRemoteImageUrl);
@@ -41,8 +43,8 @@ export async function GET() {
     const gates = {
       feedEnabled: process.env.MERCHANT_FEED_ENABLED === "true",
       egyptEligibilityConfirmed: process.env.MERCHANT_EG_ELIGIBILITY_CONFIRMED === "true",
-      shippingConfigured: process.env.MERCHANT_SHIPPING_CONFIGURED === "true",
-      feedCredentialConfigured: Boolean(process.env.MERCHANT_FEED_TOKEN),
+      shippingConfigured: process.env.MERCHANT_SHIPPING_CONFIGURED === "true" && shipping.length > 0,
+      feedCredentialConfigured: Boolean(process.env.MERCHANT_FEED_TOKEN) || process.env.MERCHANT_FEED_PUBLIC === "true",
     };
     const arabic = merchantReadiness(rows, "ar");
     const english = merchantReadiness(rows, "en");

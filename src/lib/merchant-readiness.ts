@@ -27,14 +27,18 @@ export function merchantReadiness(rows: MerchantRow[], locale: Locale) {
 }
 
 export function merchantImagesByProduct(
-  images: { id: string; product_id: string; path: string }[],
+  images: { id: string; product_id: string; path: string; position?: number }[],
   isRemote: (path: string) => boolean,
 ) {
   const grouped = new Map<string, string[]>();
-  for (const image of images) {
+  for (const image of [...images].sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.id.localeCompare(b.id))) {
     if (!image.path?.trim()) continue;
     const list = grouped.get(image.product_id) ?? [];
-    list.push(isRemote(image.path) ? image.path : `/product-media/${image.id}`);
+    // The public image endpoint maps legacy remote records to migrated R2 objects.
+    if (isRemote(image.path) || /^[a-f0-9-]+\.jpg$/i.test(image.path)) {
+      const url = `/product-media/${image.id}`;
+      if (!list.includes(url)) list.push(url);
+    }
     grouped.set(image.product_id, list);
   }
   return grouped;
