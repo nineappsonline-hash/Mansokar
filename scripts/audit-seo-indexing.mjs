@@ -135,6 +135,7 @@ await inspect("guide sitemap", async () => {
 const recentlyPublishedGuideSlugs = [
   "opel-grandland-crossland-parts-prices",
   "chevrolet-captiva-part-number-check",
+  "opel-mokka-parts-check",
   "opel-astra-j-parts-check",
   "opel-insignia-a-parts-check",
   "chevrolet-cruze-parts-check",

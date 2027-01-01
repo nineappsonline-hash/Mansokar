@@ -88,7 +88,6 @@ import {
   deliveryAreas,
   allRows,
   siteMedia,
-  heroSlideshow,
   publicModelYears,
   catalog,
   catalogBySlug,
@@ -786,14 +785,13 @@ export default async function Page({ params, searchParams }: Props) {
       q.category = path[3];
     }
   }
-  // Only the homepage needs slideshow/media for every make. Brand landings
-  // require media for their own models; product/category routes need neither.
+  // The approved homepage uses bundled hero art and make logos; only uploaded
+  // brand logos are used as fallbacks. Don't fetch discarded slideshow/media.
   const home = !route;
   const brandLanding = path[0] === "brands" && path.length === 2;
   const mediaSlots = home
-    ? ["hero", ...brands.flatMap((b) => [
-        `brand-${b.slug}-photo`, `brand-${b.slug}-logo`,
-      ])]
+    ? brands.filter(b => !["chevrolet", "opel", "peugeot", "mg", "citroen"].includes(b.slug))
+      .map(b => `brand-${b.slug}-logo`)
     : brandLanding
       ? [
           `brand-${path[1]}-logo`,
@@ -802,22 +800,13 @@ export default async function Page({ params, searchParams }: Props) {
           ) ?? []),
         ]
       : [];
-  const [settings, branding, categoryImages] = await Promise.all([
-    home ? shellDataPromise.then(([storeSettings]) => storeSettings) : Promise.resolve(null),
-    siteMedia(mediaSlots),
-    home || path[0] === "categories" || modelListing || route === "catalog"
-      ? categoryImageUrls(categories)
-      : Promise.resolve({} as Awaited<ReturnType<typeof categoryImageUrls>>),
-  ]);
-  // Begin homepage-only years and slideshow queries while product inventory loads.
-  const homeDataPromise = !route
-    ? Promise.all([
-        publicModelYears(),
-        heroSlideshow(
-          branding.hero?.url ?? settings!.heroImage ?? "/images/cyan/hero-blue.webp",
-        ),
-      ])
-    : null;
+  // Start public inventory/year reads alongside media and the selected-car
+  // lookup. The price and vehicle-specific offers retain live semantics.
+  const homeDataPromise = !route ? publicModelYears() : null;
+  const homeProductsPromise = !route ? catalog({ limit: 10 }) : Promise.resolve([] as Product[]);
+  const brandingPromise = siteMedia(mediaSlots);
+  const categoryImagesPromise = home || path[0] === "categories" || modelListing || route === "catalog"
+    ? categoryImageUrls(categories) : Promise.resolve({} as Awaited<ReturnType<typeof categoryImageUrls>>);
   const selectedId = await selectedIdPromise;
   const vehicle = vehicles.find((v) => v.id === selectedId);
   const isCatalog =
@@ -872,12 +861,12 @@ export default async function Page({ params, searchParams }: Props) {
             .then((result) => result.products)
         : catalog().then((items) => items.filter((p) => p.sale !== null))
       : Promise.resolve([] as Product[]),
-    !route ? catalog({ limit: 10 }) : Promise.resolve([] as Product[]),
+    homeProductsPromise,
   ]);
   // Detail and related-family queries were started as soon as the SKU
   // lookup began, before waiting on the vehicle/category/site-shell data.
   // Resolve the already-running family lookup only when constructing cards.
-  const family = await familyPromise;
+  const [family, branding, categoryImages] = await Promise.all([familyPromise, brandingPromise, categoryImagesPromise]);
   const products =
     serverResults?.products ??
     (primary.length
@@ -930,7 +919,7 @@ export default async function Page({ params, searchParams }: Props) {
   );
   let content: React.ReactNode;
   if (!route) {
-    const [registeredYears, slideshow] = await homeDataPromise!;
+    const registeredYears = await homeDataPromise!;
     // Group year records once; avoid rescanning every vehicle and year for
     // each model when building the homepage's car selector.
     const yearsByModelId = new Map<string, Set<number>>();
@@ -960,7 +949,6 @@ export default async function Page({ params, searchParams }: Props) {
         }))}
         brands={brands.map(b=>({
           ...b,
-          photo: branding[`brand-${b.slug}-photo`]?.url,
           logo: branding[`brand-${b.slug}-logo`]?.url,
         }))}
         models={vehicleModels.map(m=>({

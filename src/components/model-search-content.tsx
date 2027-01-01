@@ -196,6 +196,11 @@ export function ModelSearchContent({
             {ar ? "دليل أرقام قطع كابتيفا والأجيال" : "Captiva part numbers and generations"}
           </Link>
         )}
+        {make === "opel" && model === "mokka" && (
+          <Link href={`/${locale}/guides/opel-mokka-parts-check`}>
+            {ar ? "دليل قطع غيار موكا والأسعار" : "Mokka spare-parts guide and prices"}
+          </Link>
+        )}
         {make === "opel" && model === "astra-j" && (
           <Link href={`/${locale}/guides/opel-astra-j-parts-check`}>
             {ar ? "دليل قطع غيار أسترا J والأسعار" : "Astra J spare-parts guide and prices"}

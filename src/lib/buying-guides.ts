@@ -461,13 +461,36 @@ export const buyingGuides = [
     ],
   },
   {
+    slug: "opel-mokka-parts-check",
+    title: text("قطع غيار أوبل موكا: دليل الأسعار والتوافق قبل الشراء", "Opel Mokka spare parts: price and fitment guide"),
+    description: text("دليل شراء قطع غيار أوبل موكا في مصر: الفرق بين الأجيال، اختيار الفلاتر والفرامل والعفشة، وأمثلة حقيقية بأرقام القطع وأسعارها الحالية.", "Buy Opel Mokka parts in Egypt: distinguish generations, compare filters, brakes and suspension, and browse model-linked references with current prices."),
+    sections: [
+      {
+        heading: text("إزاي تلاقي قطع غيار أوبل موكا المناسبة؟", "How do you find the right Opel Mokka parts?"),
+        body: text("ابدأ من صفحة موكا في الكتالوج واختار القسم، وبعدها راجع سنة التصنيع ونسخة العربية ورقم القطعة. اسم موكا أو موكا X مش كفاية لتأكيد التوافق؛ لو العربية من جيل مختلف أو رقم القطعة مش واضح، اطلب مراجعة قبل الطلب.", "Start from the Mokka catalog and choose the part category. Check the exact vehicle generation, model year and part number. A Mokka or Mokka X name alone is not proof of fitment; request a review for a different generation or missing reference."),
+      },
+      {
+        heading: text("زيت وفلاتر الصيانة: إيه اللي تقارنه؟", "Maintenance oil and filters: what should you compare?"),
+        body: text("راجع دليل عربيتك للتأكد من مواصفة الزيت ولزوجته والكمية المطلوبة للموتور المحدد. قارن سعر اللتر لو العبوات مختلفة في الحجم. وفي فلتر الزيت أو الهواء أو التكييف، طابق رقم القطعة ونوع الفلتر مع القطعة المطلوبة، لأن تشابه شكل الفلتر أو اسم العربية مش دليل توافق.", "Consult your vehicle manual for the oil specification, viscosity and required volume for the exact engine. Compare price per litre across pack sizes. Match the filter type and part reference for oil, air and cabin filters rather than relying on appearance or a vehicle name."),
+      },
+      {
+        heading: text("فرامل وعفشة موكا: أمامي ولا خلفي؟", "Mokka brakes and suspension: front or rear?"),
+        body: text("عند مقارنة تيل أو طنابير الفرامل، راجع المحور الأمامي أو الخلفي والمقاسات ومحتويات الطقم. وفي المقصات وأطراف الدركسيون، حدد يمين أو شمال والموضع الصحيح. خَلّي فني متخصص يحدد القطعة المطلوبة ويتأكد من أبعادها ومواصفاتها قبل التركيب.", "When comparing brake pads or discs, confirm the front or rear axle, dimensions and kit contents. For control arms and tie-rod ends, identify the correct side and component position. Have a qualified technician verify the selected component and specification before installation."),
+      },
+      {
+        heading: text("أسعار قطع غيار أوبل موكا في مصر", "Opel Mokka spare-part prices in Egypt"),
+        body: text("مفيش سعر واحد لكل قطع موكا. قارن رقم القطعة والماركة ومحتويات العبوة، وبعدها السعر بالجنيه المصري المعروض على المنتج. الأمثلة المرتبطة بالكتالوج تحت الدليل أسعار قطع منفردة وليست تكلفة تركيب أو صيانة كاملة، وقد تتغير مع تحديث المخزون.", "There is no single price for all Mokka parts. Compare the item reference, maker and pack contents, then the listed EGP price. The model-linked examples below reflect individual catalog items, not a complete maintenance or installation quote, and can change as stock is updated."),
+      },
+    ],
+  },
+  {
     slug: "opel-astra-j-parts-check",
     title: text("قطع غيار أوبل أسترا J: مقارنة الأرقام والأسعار", "Opel Astra J parts: part numbers, fitment and prices"),
     description: text("خطوات شراء قطع غيار أوبل أسترا J في مصر: تحديد الجيل والموتور ورقم القطعة ومقارنة الأسعار بدقة.", "A practical checklist for Astra J parts in Egypt: generation, engine, manufacturer reference and price comparison."),
     sections: [
       { heading: text("أسترا J ولا أسترا H؟", "Astra J or Astra H?"), body: text("قبل البحث عن قطعة غيار، أكد الجيل المكتوب في بيانات العربية وسنة الإنتاج. بعض مسميات أسترا متشابهة لكن ده مش دليل إن رقم القطعة أو مكان تركيبها واحد. ما تعتمدش على سنة الصنع فقط لو الجيل أو الموتور غير واضح.", "Confirm the car's generation and build year first. Astra generations can have similar names without sharing part numbers or fitting positions. Do not rely on the model year alone when the engine or generation is unclear.") },
       { heading: text("راجع الموتور والفتيس ومكان التركيب", "Check engine, gearbox and fitting side"), body: text("القطعة الميكانيكية أو حساس الموتور ممكن يختلف حسب سعة الموتور ونوع الفتيس. وفي الفرامل والعفشة مهم تعرف القطعة أمامي ولا خلفي، يمين ولا شمال، وتطابق رقمها مع القديم أو كتالوج موثوق.", "Mechanical parts and sensors can vary by engine or transmission. For brakes and suspension, check front or rear, left or right, and compare the reference against the removed component or trustworthy documentation.") },
-      { heading: text("إزاي تقارن أسعار قطع أسترا J؟", "How to compare Astra J part prices"), body: text("قارن نفس رقم القطعة وماركة المنتج وحالة العبوة ومحتويات الطقم، وبعدها قارن السعر بالجنيه المصري وتكلفة التوصيل. نفس اسم القطعة في منتجين مختلفين مش بالضرورة يعني نفس المواصفات.", "Compare the identical part reference, item brand, packaging and kit contents before comparing EGP prices and delivery. Two listings with a similar part name need not have identical specifications.") },
+      { heading: text("إزاي تقارن أسعار قطع أسترا J؟", "How to compare Astra J part prices"), body: text("قارن رقم القطعة وماركتها والعدد في العبوة قبل السعر بالجنيه والشحن. في الحساسات راجع الوظيفة ومكان التركيب وقارن رقم المصنع وشكل الوصلة؛ وفي الزيت راجع المواصفة واللزوجة والكمية المطلوبة من دليل عربيتك. نفس اسم القطعة مش معناه نفس المواصفات.", "Match the part reference, maker and pack quantity before comparing the EGP price and delivery. For sensors, compare function, fitting location, reference and connector. For oil, check specification, viscosity and required quantity in your vehicle manual. Identical names do not establish identical specifications.") },
       { heading: text("لو رقم القطعة مش متاح", "When a part reference is missing"), body: text("دوّن بيانات العربية والموتور والسنة وصوّر ملصق القطعة القديمة لو موجود. اطلب مراجعة من MOPC بدل اختيار قطعة من أسترا تانية بمجرد تشابه الصورة أو الوصف.", "Prepare the car details, engine, year and old-part label if available. Request an MOPC review rather than choosing a component from a different Astra generation based on appearance or description.") },
     ],
   },

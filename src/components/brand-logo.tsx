@@ -16,14 +16,14 @@ export function BrandLogo({
     <span className={`${styles.root} ${className}`}>
       <span className={original ? styles.mark : styles.full}>
         <Image
-          src={src || "/images/mopc/logo-dark.png"}
+          src={original ? "/images/mopc/logo-dark-web-v1.webp" : src!}
           alt={alt}
           width={360}
           height={120}
           sizes="180px"
-          // Dynamic merchant media can use an external host not in Next image
-          // remotePatterns. Keep it working; optimize the heavy local default.
-          unoptimized={!original}
+          // The Cloudflare adapter serves the original PNG through its image
+          // endpoint. The bundled WebP is pre-sized for high-DPI logo display.
+          unoptimized
         />
       </span>
     </span>

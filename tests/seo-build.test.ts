@@ -993,11 +993,14 @@ test("product and home data sources fetch independently in parallel without hidi
   assert.ok(page.includes("deliveryAreas(),"));
   assert.ok(page.includes("relatedProductGroups(raw.id, selectedId)"));
   assert.ok(page.includes("const { together, alternative: curatedAlternatives } = relationGroups;"));
-  assert.ok(page.includes("const homeDataPromise = !route"));
-  assert.ok(page.includes("const [registeredYears, slideshow] = await homeDataPromise!;"));
+  assert.ok(page.includes("const homeDataPromise = !route ? publicModelYears()"));
+  assert.ok(page.includes("const registeredYears = await homeDataPromise!;"));
   assert.ok(page.includes("const selectedIdPromise = (async () =>"));
   assert.ok(page.includes("const selectedId = await selectedIdPromise;"));
-  assert.ok(page.includes("heroSlideshow("));
+  assert.ok(!page.includes("heroSlideshow("));
+  assert.ok(page.includes("const homeProductsPromise = !route"));
+  assert.ok(page.includes("const categoryImagesPromise ="));
+  assert.ok(page.includes("Promise.all([familyPromise, brandingPromise, categoryImagesPromise])"));
   assert.ok(!page.includes("const areas = await deliveryAreas()"));
   assert.ok(!page.includes("const slideshow = await heroSlideshow("));
 });
@@ -1067,7 +1070,7 @@ test("published SKU, policies and related inventory start before independent lay
   const kickoff = page.indexOf('const productDetailsPromise = path[0] === "products"');
   const catalogs = page.indexOf("const [vehicleData, categories] = await Promise.all([");
   const family = page.indexOf('const familyPromise = path[0] === "products"');
-  const consumption = page.indexOf("const family = await familyPromise;");
+  const consumption = page.indexOf("const [family, branding, categoryImages] = await Promise.all([familyPromise, brandingPromise, categoryImagesPromise]);");
   assert.ok(kickoff > 0 && family > kickoff && catalogs > family && consumption > catalogs);
   assert.ok(page.includes("Promise.all([productLookupPromise, selectedIdPromise]).then("));
   assert.ok(page.includes("relatedProductGroups(raw.id, selectedId)"));
@@ -1080,7 +1083,8 @@ test("product and category pages do not request unused brand/slideshow media", (
   const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
   assert.ok(page.includes('const home = !route;'));
   assert.ok(page.includes('const brandLanding = path[0] === "brands" && path.length === 2;'));
-  assert.ok(page.includes('home ? shellDataPromise.then(([storeSettings]) => storeSettings) : Promise.resolve(null)'));
+  assert.ok(!page.includes("heroSlideshow("));
+  assert.ok(!page.includes("brand-${b.slug}-photo"));
   assert.ok(page.includes('const [vehicleData, categories] = await Promise.all(['));
   assert.ok(page.includes("siteMedia(mediaSlots)"));
 });
@@ -1113,7 +1117,8 @@ test("product relation sections reuse a batched cover map with a safe fallback",
 test("homepage regular items and special offers load concurrently", () => {
   const page = readFileSync("src/app/[locale]/[[...path]]/page.tsx", "utf8");
   assert.ok(page.includes("const [primary, homeOffers, homeProducts] = await Promise.all(["));
-  assert.ok(page.includes("!route ? catalog({ limit: 10 }) : Promise.resolve([] as Product[])"));
+  assert.ok(page.includes("const homeProductsPromise = !route ? catalog({ limit: 10 })"));
+  assert.ok(page.indexOf("const homeProductsPromise") < page.indexOf("const [primary, homeOffers, homeProducts]"));
   assert.ok(page.includes("...homeProducts, ...homeOffers"));
   assert.ok(!page.includes("...(await catalog({ limit: 10 })), ...homeOffers"));
 });
@@ -1133,9 +1138,10 @@ test("measured mobile image and font bottlenecks are addressed without modifying
   const logo = readFileSync("src/components/brand-logo.tsx", "utf8");
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.ok(logo.includes('import Image from "next/image"'));
-  assert.ok(logo.includes('src={src || "/images/mopc/logo-dark.png"}'));
+  assert.ok(logo.includes('src={original ? "/images/mopc/logo-dark-web-v1.webp" : src!}'));
+  assert.ok(logo.includes("unoptimized"));
   assert.ok(logo.includes('sizes="180px"'));
-  assert.ok(logo.includes("unoptimized={!original}"));
+  assert.ok(!logo.includes("unoptimized={!original}"));
   assert.ok(!logo.includes("width={2172}"));
   assert.ok(!css.includes('fonts.googleapis.com/css2?family=Almarai'));
   for (const weight of ['regular', 'medium', 'bold']) {
@@ -1814,6 +1820,7 @@ test("Opel and Captiva guides are bilingual, discoverable and link only their ve
 
 test("Astra J, Insignia A and Cruze guides have bilingual useful content and model-specific links", () => {
   const target = [
+    { slug: "opel-mokka-parts-check", brand: "opel", model: "mokka" },
     { slug: "opel-astra-j-parts-check", brand: "opel", model: "astra-j" },
     { slug: "opel-insignia-a-parts-check", brand: "opel", model: "insignia-a" },
     { slug: "chevrolet-cruze-parts-check", brand: "chevrolet", model: "cruze" },
@@ -1832,6 +1839,7 @@ test("Astra J, Insignia A and Cruze guides have bilingual useful content and mod
     assert.ok(modelContent.includes(`guides/${item.slug}`));
   }
   const models = [
+    { id: "mokka", brand: "opel", slug: "mokka" },
     { id: "astra-j", brand: "opel", slug: "astra-j" },
     { id: "insignia-a", brand: "opel", slug: "insignia-a" },
     { id: "cruze", brand: "chevrolet", slug: "cruze" },
@@ -1855,11 +1863,12 @@ test("Astra J, Insignia A and Cruze guides have bilingual useful content and mod
   }
 });
 
-test("live SEO audit checks the five model buying guides in both languages", () => {
+test("live SEO audit checks focused model buying guides in both languages", () => {
   const audit = readFileSync("scripts/audit-seo-indexing.mjs", "utf8");
   for (const slug of [
     "opel-grandland-crossland-parts-prices",
     "chevrolet-captiva-part-number-check",
+    "opel-mokka-parts-check",
     "opel-astra-j-parts-check",
     "opel-insignia-a-parts-check",
     "chevrolet-cruze-parts-check",
@@ -1871,6 +1880,7 @@ test("live SEO audit checks the five model buying guides in both languages", () 
 
 test("product-to-guide links never confuse Opel models or Chevrolet models", () => {
   const models = [
+    { id: "mokka", brand: "opel", slug: "mokka" },
     { id: "astra", brand: "opel", slug: "astra-j" },
     { id: "insignia", brand: "opel", slug: "insignia-a" },
     { id: "crossland", brand: "opel", slug: "crossland-x" },
@@ -1879,6 +1889,9 @@ test("product-to-guide links never confuse Opel models or Chevrolet models", () 
   ];
   const guides = buyingGuides.map(({ slug }) => ({ slug }));
   const forModel = (id: string) => relatedGuideSlugsForModels(models, [id], guides);
+  assert.ok(forModel("mokka").includes("opel-mokka-parts-check"));
+  assert.ok(!forModel("mokka").includes("opel-astra-j-parts-check"));
+  assert.ok(!forModel("astra").includes("opel-mokka-parts-check"));
   assert.ok(forModel("astra").includes("opel-astra-j-parts-check"));
   assert.ok(!forModel("astra").includes("opel-insignia-a-parts-check"));
   assert.ok(!forModel("astra").includes("opel-grandland-crossland-parts-prices"));

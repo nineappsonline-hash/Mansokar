@@ -51,7 +51,10 @@ export function ShopCartProHome({
     <div className={styles.precisionMasthead}>
       <section className={styles.banner+" mopc-new-hero"} aria-label={ar?"قطع غيار عربيتك":"Parts for your vehicle"}>
         <div className={styles.bannerVisual} aria-hidden="true">
-          <Image src="/images/vehicles/showcase/opel-astra-j.webp" alt="" width={1100} height={733} priority sizes="(max-width:820px) 100vw, 60vw" className={styles.heroImage}/>
+          <picture>
+            <source media="(max-width: 820px)" srcSet="/images/vehicles/showcase/opel-astra-j-mobile-v1.webp"/>
+            <img src="/images/vehicles/showcase/opel-astra-j.webp" alt="" width={1100} height={733} loading="eager" fetchPriority="high" decoding="async" className={styles.heroImage}/>
+          </picture>
         </div>
         <div className={styles.bannerCopy}>
           <h1>{ar?"كل قطعة.":"The right part."}<br/><em>{ar?"فرق في الأداء.":"Every detail matters."}</em></h1>
