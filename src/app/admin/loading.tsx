@@ -6,7 +6,6 @@ export default function AdminLoading() {
       <section className={styles.card} role="status" aria-live="polite">
         <LayoutDashboard size={30} />
         <h1>جاري التحميل</h1>
-        <p></p>
         <div className={styles.loading} aria-hidden="true" />
       </section>
     </main>

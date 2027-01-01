@@ -48,3 +48,8 @@
 .slide h3 { align-self:center; font-size:1rem; margin:0; }
 .slide > :last-child { grid-column:1/-1; }
 @media(max-width:700px) { .customerLayout { grid-template-columns:minmax(0,1fr); } .slide { grid-template-columns:minmax(0,1fr); } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .metricValue { font-size:1.35rem; } .tableScroll td,.tableScroll th { padding:9px 8px; } }
+.workspace .metric{background:var(--surface)!important;border-color:var(--border)!important;color:var(--light)!important;}
+.workspace .metricValue{color:var(--light)!important;}
+.workspace .metricLabel{color:var(--muted)!important;}
+.workspace .quickLink{background:var(--surface)!important;color:var(--light)!important;}
+.workspace .heading h2{color:var(--light)!important;}
