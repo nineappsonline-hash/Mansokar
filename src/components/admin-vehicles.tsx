@@ -73,23 +73,12 @@ export function AdminVehicles({
     .filter((c) => c.model_id === modelId)
     .sort((a, b) => b.year - a.year || a.engine.localeCompare(b.engine));
   return (
-    <div className="stack">
-      <div className={styles.intro}>
-        <CarFront size={24} />
-        <div>
-          <h2>Add the cars you sell parts for</h2>
-          <p>
-            Choose a make and model, then add each year and engine. These cars
-            will appear when you create a product.
-          </p>
-        </div>
-      </div>
+    <div className={`stack ${styles.workspace}`} lang="ar" dir="rtl">
       <section className="panel stack">
         <div className={styles.stepHeading}>
           <span>1</span>
           <div>
-            <h2>Choose the car make</h2>
-            <p>For example, Opel or Chevrolet.</p>
+            <h2>ماركات العربيات</h2>
           </div>
         </div>
         <div className={styles.makes}>
@@ -116,21 +105,28 @@ export function AdminVehicles({
           ))}
         </div>
         {selectedBrand && (
-          <VehiclePhotoUpload
-            key={`brand-${brand}`}
-            slot={`brand-${brand}-photo`}
-            title="Car make photo"
-            name={{
-              en: selectedBrand.name,
-              ar: selectedBrand.ar || selectedBrand.name,
-            }}
-            initial={media[`brand-${brand}-photo`]}
-            fallback={
-              ["opel", "mg", "chevrolet", "peugeot", "citroen"].includes(brand)
-                ? `/images/cinematic/${brand}-v2.webp`
-                : undefined
-            }
-          />
+          <details className={styles.media}>
+            <summary>
+              صورة ماركة {selectedBrand.ar || selectedBrand.name}
+            </summary>
+            <VehiclePhotoUpload
+              key={`brand-${brand}`}
+              slot={`brand-${brand}-photo`}
+              title="صورة الماركة"
+              name={{
+                en: selectedBrand.name,
+                ar: selectedBrand.ar || selectedBrand.name,
+              }}
+              initial={media[`brand-${brand}-photo`]}
+              fallback={
+                ["opel", "mg", "chevrolet", "peugeot", "citroen"].includes(
+                  brand,
+                )
+                  ? `/images/cinematic/${brand}-v2.webp`
+                  : undefined
+              }
+            />
+          </details>
         )}
       </section>
       <div className={styles.columns}>
@@ -138,19 +134,19 @@ export function AdminVehicles({
           <div className={styles.stepHeading}>
             <span>2</span>
             <div>
-              <h2>Choose the model</h2>
+              <h2>الموديلات</h2>
               <p>
                 {selectedBrand?.ar && selectedBrand.ar !== selectedBrand.name
-                  ? `${selectedBrand.name} — ${selectedBrand.ar} models`
-                  : `${selectedBrand?.name ?? brand} models`}
+                  ? `${selectedBrand.name} — ${selectedBrand.ar}`
+                  : `${selectedBrand?.name ?? brand}`}
               </p>
             </div>
           </div>
           <label className={styles.search}>
             <Search size={16} />
             <input
-              aria-label="Search car models"
-              placeholder="Search models…"
+              aria-label="بحث عن موديل"
+              placeholder="اسم الموديل…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -175,15 +171,13 @@ export function AdminVehicles({
                   </small>
                 </div>
                 <span>
-                  {configs.filter((c) => c.model_id === m.id).length} saved
+                  {configs.filter((c) => c.model_id === m.id).length} مواصفة
                 </span>
                 <ChevronRight size={14} />
               </button>
             ))}
           </div>
-          {!matching.length && (
-            <p>No models found. Add the model below to get started.</p>
-          )}
+          {!matching.length && <p>مفيش موديلات مطابقة.</p>}
           <button
             type="button"
             className="button secondary"
@@ -193,7 +187,7 @@ export function AdminVehicles({
               setConfig(null);
             }}
           >
-            <Plus size={15} /> Add a model
+            <Plus size={15} /> إضافة موديل
           </button>
           {addingModel && <ModelForm key={brand} brand={brand} />}
         </section>
@@ -201,19 +195,19 @@ export function AdminVehicles({
           <div className={styles.stepHeading}>
             <span>3</span>
             <div>
-              <h2>Years & engines</h2>
+              <h2>السنين والمحركات</h2>
               <p>
                 {model
                   ? `${brands.find((b) => b.slug === brand)?.name} ${model.name.en}`
-                  : "Choose a model to see its cars."}
+                  : "اختار موديل."}
               </p>
             </div>
           </div>
           {!model ? (
             <div className={styles.empty}>
               <CarFront size={38} />
-              <h3>Which model are you adding?</h3>
-              <p>Select a model on the left, then add its year and engine.</p>
+              <h3>اختار موديل</h3>
+              <p>هتظهر السنين والمحركات هنا.</p>
             </div>
           ) : (
             <>
@@ -232,7 +226,7 @@ export function AdminVehicles({
                     setEditingModel(false);
                   }}
                 >
-                  <Plus size={16} /> Add year & engine
+                  <Plus size={16} /> إضافة سنة ومحرك
                 </button>
                 <button
                   type="button"
@@ -242,12 +236,12 @@ export function AdminVehicles({
                     setConfig(null);
                   }}
                 >
-                  <Pencil size={14} /> Edit model name
+                  <Pencil size={14} /> تعديل الاسم
                 </button>
                 <DeleteRecord
                   kind="model"
                   id={model.id}
-                  label={`model ${model.name.en}`}
+                  label={`موديل ${model.name.en}`}
                   onDeleted={() => {
                     setModelId("");
                     setConfig(null);
@@ -255,19 +249,22 @@ export function AdminVehicles({
                   }}
                 />
               </div>
-              <VehiclePhotoUpload
-                key={`model-${model.id}`}
-                slot={`model-${model.brand}-${model.slug}`}
-                title="Car model photo"
-                name={{
-                  en: `${selectedBrand?.name || model.brand} ${model.name.en}`,
-                  ar: `${selectedBrand?.ar || model.brand} ${model.name.ar}`,
-                }}
-                initial={media[`model-${model.brand}-${model.slug}`]}
-                fallback={
-                  model.image || modelPhoto(`${model.brand}-${model.slug}`)
-                }
-              />
+              <details className={styles.media}>
+                <summary>صورة الموديل</summary>
+                <VehiclePhotoUpload
+                  key={`model-${model.id}`}
+                  slot={`model-${model.brand}-${model.slug}`}
+                  title="صورة الموديل"
+                  name={{
+                    en: `${selectedBrand?.name || model.brand} ${model.name.en}`,
+                    ar: `${selectedBrand?.ar || model.brand} ${model.name.ar}`,
+                  }}
+                  initial={media[`model-${model.brand}-${model.slug}`]}
+                  fallback={
+                    model.image || modelPhoto(`${model.brand}-${model.slug}`)
+                  }
+                />
+              </details>
               {editingModel && (
                 <ModelForm key={model.id} brand={brand} initial={model} />
               )}
@@ -282,7 +279,7 @@ export function AdminVehicles({
               )}
               {!!modelYears.filter((y) => y.model_id === model.id).length && (
                 <div className="panel">
-                  <h3>Registered model years</h3>
+                  <h3>السنين المسجلة</h3>
                   <p>
                     {modelYears
                       .filter((y) => y.model_id === model.id)
@@ -290,20 +287,12 @@ export function AdminVehicles({
                       .sort((a, b) => a - b)
                       .join(", ")}
                   </p>
-                  <p>
-                    Imported and product year ranges are registered here. Engine
-                    configurations below are optional and added separately.
-                  </p>
                 </div>
               )}
               {!years.length && !config && (
                 <div className={styles.empty}>
                   <CalendarDays size={34} />
-                  <h3>No engine configurations added yet</h3>
-                  <p>
-                    Click “Add year & engine”. For example: 2021, 1.4 petrol
-                    turbo. Add only the years and engines you have verified.
-                  </p>
+                  <h3>لا توجد مواصفات محركات</h3>
                 </div>
               )}
               {years.length > 0 && (
@@ -320,18 +309,18 @@ export function AdminVehicles({
                             c.trim,
                           ]
                             .filter(Boolean)
-                            .join(" · ") || "No additional details"}
+                            .join(" · ") || ""}
                         </small>
                       </div>
                       <button
                         type="button"
-                        aria-label={`Edit ${c.year} ${c.engine}`}
+                        aria-label={`تعديل ${c.year} ${c.engine}`}
                         onClick={() => {
                           setConfig(c);
                           setEditingModel(false);
                         }}
                       >
-                        <Pencil size={14} /> Edit
+                        <Pencil size={14} /> تعديل
                       </button>
                       <DeleteRecord
                         kind="car"
@@ -346,25 +335,21 @@ export function AdminVehicles({
                 </div>
               )}
               <details>
-                <summary>Optional: generations & chassis codes</summary>
-                <p>
-                  Use this only when you know the model’s generation (for
-                  example, Astra J). It is optional when adding a year and
-                  engine.
-                </p>
+                <summary>الأجيال وأكواد الشاسيه (اختياري)</summary>
+
                 <GenerationForm modelId={model.id} />
                 {generations
                   .filter((g) => g.model_id === model.id)
                   .map((g) => (
                     <details key={g.id}>
                       <summary>
-                        {g.name} · {g.year_start}–{g.year_end ?? "present"}
+                        {g.name} · {g.year_start}–{g.year_end ?? "الآن"}
                       </summary>
                       <GenerationForm modelId={model.id} initial={g} />
                       <DeleteRecord
                         kind="generation"
                         id={g.id}
-                        label={`generation ${g.name}`}
+                        label={`جيل ${g.name}`}
                       />
                     </details>
                   ))}
@@ -397,21 +382,21 @@ function DeleteRecord({
         <button
           type="button"
           className={styles.deleteButton}
-          aria-label={`Delete ${label}`}
+          aria-label={`حذف ${label}`}
           onClick={() => {
             setConfirm(true);
             setError("");
           }}
         >
-          Delete
+          حذف
         </button>
       ) : (
         <div
           className={styles.confirm}
           role="group"
-          aria-label={`Confirm deletion of ${label}`}
+          aria-label={`تأكيد حذف ${label}`}
         >
-          <p>Delete {label}? This cannot be undone.</p>
+          <p>حذف {label}؟ لا يمكن التراجع.</p>
           <div>
             <button
               type="button"
@@ -433,13 +418,13 @@ function DeleteRecord({
                   onDeleted?.();
                   router.refresh();
                 } catch (e) {
-                  setError(e instanceof Error ? e.message : "Unable to delete");
+                  setError(e instanceof Error ? e.message : "تعذر الحذف");
                 } finally {
                   setBusy(false);
                 }
               }}
             >
-              {busy ? "Deleting…" : "Confirm delete"}
+              {busy ? "جاري الحذف…" : "تأكيد الحذف"}
             </button>
             <button
               type="button"
@@ -449,7 +434,7 @@ function DeleteRecord({
                 setError("");
               }}
             >
-              Cancel
+              إلغاء
             </button>
           </div>
           {error && <p role="alert">{error}</p>}
@@ -468,10 +453,10 @@ function ModelForm({ brand, initial }: { brand: string; initial?: Model }) {
     .replace(/^-|-$/g, "");
   return (
     <div className={styles.inlineForm}>
-      <h3>{initial ? "Edit model name" : "New model"}</h3>
+      <h3>{initial ? "تعديل الاسم" : "موديل جديد"}</h3>
       <ApiForm
         action="admin-model"
-        label="Save model"
+        label="حفظ الموديل"
         extra={{
           json: JSON.stringify({
             id: initial?.id || `${brand}-${slug}`,
@@ -484,7 +469,7 @@ function ModelForm({ brand, initial }: { brand: string; initial?: Model }) {
       >
         {(["en", "ar"] as const).map((lang) => (
           <label key={lang}>
-            Model name · {lang === "en" ? "English" : "Arabic"}
+            اسم الموديل · {lang === "en" ? "بالإنجليزي" : "بالعربي"}
             <input
               required
               maxLength={100}
@@ -519,7 +504,7 @@ function GenerationForm({
     <div className={styles.inlineForm}>
       <ApiForm
         action="admin-generation"
-        label="Save generation"
+        label="حفظ الجيل"
         extra={{
           json: JSON.stringify({
             ...value,
@@ -530,7 +515,7 @@ function GenerationForm({
         }}
       >
         <label>
-          Generation name
+          اسم الجيل
           <input
             required
             maxLength={100}
@@ -540,7 +525,7 @@ function GenerationForm({
           />
         </label>
         <label>
-          First year
+          أول سنة
           <input
             required
             type="number"
@@ -553,7 +538,7 @@ function GenerationForm({
           />
         </label>
         <label>
-          Last year (leave blank if still produced)
+          آخر سنة (اختياري)
           <input
             type="number"
             min={value.year_start}

@@ -357,3 +357,34 @@
 .yearList small,.yearList button {font-size:12px;}
 .deleteButton {font-size:13px;border-radius:8px;}
 @media(prefers-reduced-motion: reduce){.makes > button{transition:none;}}
+
+.workspace { min-width:0; }
+.stepHeading h2,.makes strong,.modelList strong,.yearList strong {color:var(--light);}
+.stepHeading p,.modelList small,.makes small,.makes small[lang="ar"],.modelList small[lang="ar"],.modelList>button>span,.yearList small,.yearList button {color:var(--muted);}
+.stepHeading>span {background:var(--elevated);color:var(--light);border:1px solid var(--border); border-radius:8px;}
+.makes {grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;}
+.makes>button,.modelList>button {background:var(--surface);border-color:var(--border);color:var(--light);text-align:start;min-height:48px;}
+.makes>button {padding:10px 12px;padding-inline-end:28px;}
+.makes svg {right:auto;inset-inline-end:8px;top:50%;transform:translateY(-50%) rotate(180deg);}
+.modelList>button>svg {transform:rotate(180deg);flex:none;}
+.makes>button[aria-pressed="true"],.modelList>button[aria-pressed="true"] {background:var(--elevated);border-color:var(--amber);box-shadow:none;}
+.makes>button:hover,.modelList>button:hover {border-color:var(--amber);}
+.columns {grid-template-columns:minmax(210px,.7fr) minmax(0,1.5fr);gap:16px;}
+.search svg {left:auto;inset-inline-start:12px;top:13px;color:var(--muted);pointer-events:none;}
+.search input {padding-inline-start:36px!important;padding-inline-end:10px!important;}
+.modelList {gap:0;}
+.modelList>button {border:0;border-bottom:1px solid var(--border);border-radius:0;}
+.modelList>button[aria-pressed="true"] {box-shadow:inset -3px 0 var(--amber);}
+.inlineForm,.media {background:var(--elevated);border:1px solid var(--border);color:var(--light);border-radius:10px;padding:12px;}
+.media summary {cursor:pointer;font-weight:700;color:var(--light);}
+.yearList {border-color:var(--border);}
+.yearList>div {border-color:var(--border);}
+.year {background:var(--elevated);color:var(--light);}
+.empty {color:var(--muted);padding:24px 14px;}
+.confirm {background:var(--surface);color:var(--light);border-color:var(--border);}
+.confirm button {background:var(--elevated);color:var(--light);border-color:var(--border);}
+.yearList .deleteButton,.actions .deleteButton,.deleteButton {color:var(--danger);background:transparent;border-color:color-mix(in srgb,var(--danger) 35%,var(--border));}
+@media(max-width:1000px){.columns{grid-template-columns:1fr;}}
+@media(max-width:500px){.makes{grid-template-columns:repeat(2,minmax(0,1fr));}.yearList>div{flex-wrap:wrap;}}
+.yearList>div>button {color:var(--light);background:var(--elevated);border:1px solid var(--border);border-radius:7px;padding:8px 10px;}
+.yearList>div>button:hover {border-color:var(--amber);}

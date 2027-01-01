@@ -1,3 +1,4 @@
+import styles from "./admin-operations.module.css";
 import Link from "next/link";
 import { allRows, service } from "@/lib/db";
 import { money } from "@/lib/catalog";
@@ -20,7 +21,7 @@ const statusLabels: Record<string, string> = {
 const cut = (value: unknown, max = 90) =>
   typeof value === "string" ? value.slice(0, max) : "—";
 function Toolbar({ view, value, placeholder }: { view: View; value: string; placeholder: string }) {
-  return <form className="mopc-ops-toolbar" action="/admin" method="get">
+  return <form className={`mopc-ops-toolbar ${styles.toolbar}`} action="/admin" method="get">
     <input type="hidden" name="module" value={view} />
     <input type="search" name="q" defaultValue={value} maxLength={80}
       placeholder={placeholder} aria-label="البحث" />
@@ -29,20 +30,20 @@ function Toolbar({ view, value, placeholder }: { view: View; value: string; plac
   </form>;
 }
 function DownloadReport({ view }: { view: View }) {
-  return <a className="mopc-ops-download" href={`/api/admin-operations-export?view=${view}`} download>
-    تنزيل CSV للتقرير
+  return <a className={styles.quickLink} href={`/api/admin-operations-export?view=${view}`} download>
+    تصدير CSV
   </a>;
 }
 function Head({ title, detail }: { title: string; detail: string }) {
-  return <div className="mopc-ops-head"><h2>{title}</h2><p>{detail}</p></div>;
+  return <div className={styles.headingBlock}><h2>{title}</h2><p>{detail}</p></div>;
 }
 function Empty({ text }: { text: string }) { return <p className="notice">{text}</p>; }
 const PAGE_SIZE = 50;
-function Pagination({ view, search, current, total }: { view: View; search: string; current: number; total: number }) {
+function Pagination({ view, search, current, total, status }: { view: View; search: string; current: number; total: number; status?: string }) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (pages < 2) return null;
   const url = (p: number) => "/admin?" + new URLSearchParams({
-    module: view, ...(search ? { q: search } : {}), page: String(p),
+    module: view, ...(search ? { q: search } : {}), ...(status?{status}:{}), page: String(p),
   }).toString();
   return <nav className="mopc-ops-pagination" aria-label="صفحات النتائج">
     <span>صفحة {current} من {pages} · {total.toLocaleString("en-EG")} نتيجة</span>
@@ -50,7 +51,7 @@ function Pagination({ view, search, current, total }: { view: View; search: stri
     {current < pages ? <Link href={url(current + 1)}>التالي</Link> : <span aria-disabled="true">التالي</span>}
   </nav>;
 }
-export async function AdminOperations({ view, search = "", page = "1" }: { view: View; search?: string; page?: string }) {
+export async function AdminOperations({ view, search = "", page = "1", status }: { view: View; search?: string; page?: string; status?: string }) {
   const db = service();
   const needle = search.trim().toLocaleLowerCase("ar").slice(0, 80);
   const requestedPage = Number(page);
@@ -77,6 +78,7 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
     ].filter(row => {
       const order = orderMap.get(row.order_id);
       if (!order || order.demo) return false;
+      if(status==="pending_transfer"&&(row.kind!=="manual"||row.status!=="pending"))return false;
       return [order.order_number, row.method, row.status, row.reference ?? ""]
         .join(" ").toLocaleLowerCase("ar").includes(needle);
     }).sort((a,b) => b.created_at.localeCompare(a.created_at));
@@ -88,18 +90,19 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
         || (row.kind === "manual" && row.status === "verified" && orderStatus !== "paid");
     });
     const flagged = new Set(mismatches.map(row => row.key));
-    return <div className="stack mopc-ops">
-      <div className="mopc-ops-kpis">
+    return <div className={`stack mopc-ops ${styles.workspace}`}>
+      <div className={`mopc-ops-kpis ${styles.metrics}`}>
         <div><small>معاملات معروضة</small><strong>{all.length}</strong></div>
         <div><small>تحويلات تنتظر المراجعة</small><strong>{pending}</strong></div>
         <div><small>مدفوعات مسجلة</small><strong>{all.filter(r => r.kind === "gateway" && r.status === "paid").length}</strong></div>
         <div><small>اختلافات تحتاج مراجعة</small><strong>{mismatches.length}</strong></div>
       </div>
       <section className="panel">
-        <Head title="مركز المدفوعات" detail="معاملات فعلية من التحويلات اليدوية وبوابة الدفع. حالات عدم التطابق تحتاج مراجعة يدوية؛ هذه الصفحة لا تنفذ تسوية بنكية ولا تعتمد إيصالات تلقائيًا." />
+        {status==="pending_transfer"&&<Link className="button secondary" href="/admin?module=payments">عرض كل المدفوعات</Link>}
+        <Head title="المدفوعات" detail="راجع التحويلات ومعاملات الدفع. الاختلافات تتطلب مراجعة يدوية؛ لا اعتماد تلقائي أو تسوية بنكية." />
         <DownloadReport view="payments" />
         <Toolbar view="payments" value={search} placeholder="ابحث برقم الطلب أو الطريقة أو الحالة" />
-        <div className="mopc-ops-scroll"><table><thead><tr>
+        <div className={`mopc-ops-scroll ${styles.tableScroll}`}><table><thead><tr>
           <th>التاريخ</th><th>الطلب</th><th>الطريقة</th><th>المبلغ</th>
           <th>حالة المعاملة</th><th>حالة الطلب</th><th>المراجعة</th><th>الإيصال</th><th>الإجراء</th>
         </tr></thead><tbody>{paged(all).map(row => {
@@ -111,14 +114,14 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
             <td>{money(row.amount, "ar")}</td>
             <td><span className={`mopc-ops-pill ${row.status === "paid" || row.status === "verified" ? "is-ok" : ""}`}>{statusLabels[row.status] ?? cut(row.status)}</span></td>
             <td>{statusLabels[order?.payment_status ?? ""] ?? cut(order?.payment_status)}</td>
-            <td>{flagged.has(row.key) ? <span className="mopc-ops-pill">اختلاف يحتاج مراجعة</span> : "—"}</td>
+            <td>{flagged.has(row.key) ? <span className="mopc-ops-pill">يحتاج مراجعة</span> : "—"}</td>
             <td>{row.kind === "manual" && row.proof_path
               ? <a href={`/api/payment-proof?id=${row.id}`} target="_blank" rel="noreferrer">فتح الإيصال ↗</a> : "—"}</td>
             <td><Link href={`/admin?module=orders&id=${encodeURIComponent(row.order_id)}`}>مراجعة الطلب ←</Link></td>
           </tr>;
         })}</tbody></table></div>
         {!all.length && <Empty text="مفيش معاملات مطابقة للبحث." />}
-        <Pagination view="payments" search={search} current={current} total={all.length} />
+        <Pagination view="payments" search={search} current={current} total={all.length} status={status} />
       </section>
     </div>;
   }
@@ -140,18 +143,18 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
       return stock?.quantity !== null && stock?.quantity !== undefined
         && stock.quantity <= stock.low_stock_threshold;
     }).length;
-    return <div className="stack mopc-ops">
-      <div className="mopc-ops-kpis">
+    return <div className={`stack mopc-ops ${styles.workspace}`}>
+      <div className={`mopc-ops-kpis ${styles.metrics}`}>
         <div><small>منتجات معروضة</small><strong>{rows.length}</strong></div>
         <div><small>مخزون منخفض / نفد</small><strong>{low}</strong></div>
         <div><small>لم يتم جردها</small><strong>{counts.filter(v => v === null).length}</strong></div>
         <div><small>حجوزات نشطة</small><strong>{reservations ?? 0}</strong></div>
       </div>
       <section className="panel">
-        <Head title="إدارة المخزون الفعلي" detail="أدخل الكمية اللي اتأكدت منها، وحد التنبيه لكل منتج. الكمية الفاضية معناها لم يتم جرد المنتج. عند تأكيد الطلب يتم خصم الكمية المجرودة مرة واحدة، وعند الإلغاء يتم إرجاعها. المرتجعات تتطلب فحصًا وجردًا يدويًا، ولا يوجد خصم عند إنشاء الطلب." />
+        <Head title="المخزون الفعلي" detail="الكمية الفارغة = غير مجرود. يُخصم المخزون عند التأكيد مرة واحدة ويُعاد عند الإلغاء؛ المرتجع يحتاج فحصًا وجردًا يدويًا. لا خصم عند إنشاء الطلب." />
         <DownloadReport view="inventory" />
         <Toolbar view="inventory" value={search} placeholder="SKU أو اسم القطعة أو البراند" />
-        <div className="mopc-ops-scroll"><table><thead><tr>
+        <div className={`mopc-ops-scroll ${styles.tableScroll}`}><table><thead><tr>
           <th>SKU</th><th>القطعة</th><th>البراند</th><th>السعر</th><th>الحالة</th>
           <th>الكمية</th><th>حد التنبيه</th><th>حفظ المخزون</th><th>المنتج</th>
         </tr></thead><tbody>{paged(rows).map(p => {
@@ -176,7 +179,7 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
       </section>
       <section className="panel">
         <Head title="حركة حجوزات المخزون" detail="آخر 15 حركة حجز مؤكدة. علامة «أُعيد» تعني أن الطلب أُلغي وأُعيدت كميته، والمرتجع لا يعود تلقائيًا قبل الفحص." />
-        <div className="mopc-ops-scroll"><table><thead><tr><th>الطلب</th><th>SKU المنتج</th><th>الكمية</th><th>تاريخ الحجز</th><th>الحالة</th></tr></thead><tbody>
+        <div className={`mopc-ops-scroll ${styles.tableScroll}`}><table><thead><tr><th>الطلب</th><th>SKU المنتج</th><th>الكمية</th><th>تاريخ الحجز</th><th>الحالة</th></tr></thead><tbody>
           {(movements ?? []).map(m => <tr key={m.order_id + m.product_id}>
             <td><Link href={`/admin?module=orders&id=${m.order_id}`}>فتح الطلب ←</Link></td>
             <td dir="ltr">{m.product_id}</td><td>{m.quantity}</td>
@@ -193,11 +196,11 @@ export async function AdminOperations({ view, search = "", page = "1" }: { view:
   const events = audit.filter(entry =>
     [entry.action, JSON.stringify(entry.details ?? {})]
       .join(" ").toLocaleLowerCase("ar").includes(needle));
-  return <section className="panel mopc-ops">
+  return <section className={`panel mopc-ops ${styles.workspace}`}>
     <Head title="سجل عمليات الإدارة" detail="عمليات الإدارة المسجلة فعليًا مع البحث في جميع السجلات. لا توجد إمكانية حذف العمليات من هذه الشاشة." />
         <DownloadReport view="audit" />
     <Toolbar view="audit" value={search} placeholder="بحث بنوع العملية أو مرجعها" />
-    <div className="mopc-ops-scroll"><table><thead><tr>
+    <div className={`mopc-ops-scroll ${styles.tableScroll}`}><table><thead><tr>
       <th>الوقت</th><th>العملية</th><th>المدير</th><th>التفاصيل</th>
     </tr></thead><tbody>{paged(events).map(event => <tr key={event.id}>
       <td>{dateLabel(event.created_at)}</td>

@@ -78,12 +78,10 @@ export function AdminCategories({
     }
   }
   return (
-    <div className={styles.layout}>
-      <div style={{ gridColumn: "1 / -1" }}><CategoryZipUploader categories={categories} /></div>
+    <div className={styles.layout} lang="ar" dir="rtl">
       <section className={styles.listPanel}>
         <div className={styles.heading}>
           <div>
-            <span className={styles.kicker}>تنظيم المنتجات</span>
             <h2>فئات قطع الغيار</h2>
           </div>
           <button
@@ -102,10 +100,7 @@ export function AdminCategories({
             <Plus size={16} /> فئة جديدة
           </button>
         </div>
-        <p className={styles.intro}>
-          اختار فئة لتعديل بياناتها وصورتها. المنتجات المرتبطة بها هتفضل في نفس
-          الفئة.
-        </p>
+
         <div className={styles.categoryList}>
           {categories.map((item) => {
             const image = images[item.slug];
@@ -143,9 +138,6 @@ export function AdminCategories({
         <section className={styles.editorPanel}>
           <div className={styles.heading}>
             <div>
-              <span className={styles.kicker}>
-                {category ? "تعديل الفئة" : "فئة جديدة"}
-              </span>
               <h2>{category?.name.ar || "إضافة فئة"}</h2>
             </div>
           </div>
@@ -185,26 +177,29 @@ export function AdminCategories({
                 />
               </label>
             </div>
-            <div className={styles.fields}>
-              <label>
-                الوصف بالعربية
-                <textarea
-                  rows={3}
-                  maxLength={5000}
-                  value={descriptionAr}
-                  onChange={(e) => setDescriptionAr(e.target.value)}
-                />
-              </label>
-              <label>
-                الوصف بالإنجليزية
-                <textarea
-                  rows={3}
-                  maxLength={5000}
-                  value={descriptionEn}
-                  onChange={(e) => setDescriptionEn(e.target.value)}
-                />
-              </label>
-            </div>
+            <details>
+              <summary>وصف الفئة (اختياري)</summary>
+              <div className={styles.fields}>
+                <label>
+                  الوصف بالعربية
+                  <textarea
+                    rows={3}
+                    maxLength={5000}
+                    value={descriptionAr}
+                    onChange={(e) => setDescriptionAr(e.target.value)}
+                  />
+                </label>
+                <label>
+                  الوصف بالإنجليزية
+                  <textarea
+                    rows={3}
+                    maxLength={5000}
+                    value={descriptionEn}
+                    onChange={(e) => setDescriptionEn(e.target.value)}
+                  />
+                </label>
+              </div>
+            </details>
             <label>
               رمز الفئة في Excel
               <input
@@ -280,6 +275,10 @@ export function AdminCategories({
           />
         )}
       </div>
+      <details className={styles.bulkUpload}>
+        <summary>رفع صور الأقسام دفعة واحدة (ZIP)</summary>
+        <CategoryZipUploader categories={categories} />
+      </details>
     </div>
   );
 }

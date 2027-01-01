@@ -1,3 +1,4 @@
+import styles from "./admin-operations.module.css";
 import Link from "next/link";
 import { service } from "@/lib/db";
 import { money } from "@/lib/catalog";
@@ -69,7 +70,7 @@ export async function AdminCustomers({
     ]);
     if (account.user)
       detail = (
-        <section className="panel stack admin-customer-profile">
+        <section className={`panel stack admin-customer-profile ${styles.profile}`}>
           <h2>{profile?.name || account.user.email || "عميل"}</h2>
           <p>
             {account.user.email} · {profile?.phone} · {profile?.locale}
@@ -79,7 +80,7 @@ export async function AdminCustomers({
               ? "البريد الإلكتروني مؤكد"
               : "البريد الإلكتروني غير مؤكد"}
           </p>
-          <details>
+          <details className={styles.details}>
             <summary>تعديل بيانات العميل</summary>
             <ApiForm
               action="admin-customer-profile"
@@ -114,15 +115,16 @@ export async function AdminCustomers({
               </label>
             </ApiForm>
           </details>
-          <h3>آخر الطلبات (حتى 100 طلب)</h3>
+          <details className={styles.details} open><summary>آخر الطلبات ({orders?.length ?? 0})</summary>
           {orders?.map((o) => (
             <Link key={o.id} href={"/admin?module=orders&id=" + o.id}>
               {o.order_number} · {o.status} · {money(o.total, "ar")}
             </Link>
           ))}
-          <h3>آخر الاستفسارات (حتى 100 طلب)</h3>
+          </details>
+          <details className={styles.details}><summary>آخر الاستفسارات ({requests?.length ?? 0})</summary>
           {requests?.map((r) => (
-            <article key={r.id}>
+            <article className={styles.listRow} key={r.id}>
               <p>{r.description}</p>
               <p>
                 {r.status}
@@ -135,7 +137,8 @@ export async function AdminCustomers({
               </Link>
             </article>
           ))}
-          <h3>ملاحظات خدمة العملاء الخاصة</h3>
+          </details>
+          <h3>ملاحظات داخلية</h3>
           <p className="muted">
             الملاحظات دي متاحة للمسؤولين المصرّح لهم فقط. ممنوع كتابة كلمات السر أو بيانات الدفع فيها.
           </p>
@@ -163,7 +166,7 @@ export async function AdminCustomers({
       );
   }
   return (
-    <div className="stack admin-customers-redesign" lang="ar" dir="rtl">
+    <div className={`stack admin-customers-redesign ${styles.workspace}`} lang="ar" dir="rtl">
       <form className="panel filters">
         <input type="hidden" name="module" value="customers" />
         <label>
@@ -173,17 +176,20 @@ export async function AdminCustomers({
         <button className="button">بحث</button>
       </form>
       <p className="muted">
-        النتائج بتشمل الحسابات المسجلة حتى لو بيانات الملف الشخصي ناقصة. بيانات العملاء الضيوف موجودة في الطلبات والاستفسارات. {count ?? 0}{" "}
+        الحسابات المسجلة فقط؛ بيانات الضيوف في الطلبات والاستفسارات. {count ?? 0}{" "}
         حساب مطابق.
       </p>
-      <div className="two-col">
+      <div className={styles.customerLayout}>
         <div className="panel stack">
+          <div className={styles.heading}><h2>الحسابات</h2><span className={styles.tag}>{count ?? 0}</span></div>
           {members?.map((m) => (
             <Link
               key={m.user_id}
+              className={styles.customerRow}
+              aria-current={id === m.user_id ? "true" : undefined}
               href={`/admin?module=customers&id=${m.user_id}&q=${encodeURIComponent(q)}`}
             >
-              {m.name || m.email} · {m.email} · {m.phone || "رقم الموبايل غير متوفر"}
+              <strong>{m.name || m.email}</strong><small><bdi>{m.email}</bdi> · <bdi>{m.phone || "بدون موبايل"}</bdi></small>
             </Link>
           ))}
           {!members?.length && <p>مفيش حسابات مطابقة للبحث.</p>}

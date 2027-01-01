@@ -10,6 +10,7 @@ import {
   CarFront,
   Tags,
   FileSpreadsheet,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { Vehicle } from "@/lib/catalog";
 import { readApplications } from "@/lib/product-applications";
@@ -77,7 +78,8 @@ export function AdminProducts({
     [itemBrand, setItemBrand] = useState(""),
     [categoryFilter, setCategoryFilter] = useState(""),
     [photoFilter, setPhotoFilter] = useState("all"),
-    [statusFilter, setStatusFilter] = useState("all");
+    [statusFilter, setStatusFilter] = useState("all"),
+    [showFilters, setShowFilters] = useState(false);
   useEffect(() => setView(initialView), [initialView]);
   useEffect(() => setTab(initialTab), [initialTab]);
   const selected = products.find((p) => p.id === selectedId);
@@ -93,7 +95,11 @@ export function AdminProducts({
     // Re-fetching the server editor element remounts SimpleProductEditor and
     // discards unsaved names, prices, images and vehicle selections.
     // Keep the URL shareable without remounting the current form.
-    window.history.replaceState(window.history.state, "", "/admin?" + params.toString());
+    window.history.replaceState(
+      window.history.state,
+      "",
+      "/admin?" + params.toString(),
+    );
   }
 
   const vehicleById = useMemo(
@@ -227,11 +233,17 @@ export function AdminProducts({
         const modelYearFit = (applicationCarsByProduct.get(p.id) ?? []).some(
           matchesVehicle,
         );
-        const allYearsModelFit = (applicationsByProduct.get(p.id) ?? []).some((application) => {
-          if (application.years.length) return false;
-          const model = modelById.get(application.model_id);
-          return Boolean(model && (!carMake || model.brand === carMake) && (!carModel || model.slug === carModel));
-        });
+        const allYearsModelFit = (applicationsByProduct.get(p.id) ?? []).some(
+          (application) => {
+            if (application.years.length) return false;
+            const model = modelById.get(application.model_id);
+            return Boolean(
+              model &&
+              (!carMake || model.brand === carMake) &&
+              (!carModel || model.slug === carModel),
+            );
+          },
+        );
         if (!exactFit && !modelYearFit && !allYearsModelFit) return false;
       }
       return true;
@@ -297,14 +309,14 @@ export function AdminProducts({
   }
   return (
     <div className="stack admin-products-redesign" lang="ar" dir="rtl">
-      <nav className={styles.tabs} aria-label="Product workspace">
+      <nav className={styles.tabs} aria-label="إدارة الكتالوج">
         <button
           type="button"
           aria-current={view === "products" ? "page" : undefined}
           onClick={() => navigate("products")}
         >
           <Package size={17} />
-          المنتجات <span>{products.length}</span>
+          المنتجات <span>{products.length.toLocaleString("en-US")}</span>
         </button>
         <button
           type="button"
@@ -312,7 +324,7 @@ export function AdminProducts({
           onClick={() => navigate("brands")}
         >
           <Tags size={17} />
-          ماركات قطع الغيار
+          الشركات المصنعة
         </button>
         <button
           type="button"
@@ -320,7 +332,7 @@ export function AdminProducts({
           onClick={() => navigate("categories")}
         >
           <Tags size={17} />
-          فئات القطع
+          الأقسام
         </button>
         <button
           type="button"
@@ -328,7 +340,7 @@ export function AdminProducts({
           onClick={() => navigate("excel")}
         >
           <FileSpreadsheet size={17} />
-          استيراد وتصدير Excel
+          Excel
         </button>
       </nav>
       <div hidden={view !== "products"}>
@@ -342,10 +354,10 @@ export function AdminProducts({
                 </span>
               </h2>
               <Link
+                className={styles.addProduct}
                 href="/admin?module=products#product-editor"
-                aria-label="إضافة منتج جديد"
               >
-                <Plus size={19} />
+                <Plus size={16} aria-hidden="true" /> منتج جديد
               </Link>
             </div>
             <label className={styles.search}>
@@ -357,7 +369,21 @@ export function AdminProducts({
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
-            <div className={styles.filters}>
+            <button
+              type="button"
+              className={styles.filterToggle}
+              aria-expanded={showFilters}
+              aria-controls="catalog-advanced-filters"
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" /> الفلاتر{" "}
+              {hasFilters ? "· مفعلة" : ""}
+            </button>
+            <div
+              id="catalog-advanced-filters"
+              className={styles.filters}
+              hidden={!showFilters}
+            >
               <select
                 aria-label="تصفية حسب ماركة العربية"
                 value={carMake}
@@ -456,9 +482,7 @@ export function AdminProducts({
                 مسح الفلاتر
               </button>
             )}
-            <Link className="button secondary" href="/admin?module=products">
-              <Plus size={15} /> إضافة منتج
-            </Link>
+
             <div className={styles.products}>
               {filtered.map((p) => {
                 const picture = images[p.id];
@@ -477,9 +501,7 @@ export function AdminProducts({
                     </span>
                     <span className={styles.productInfo}>
                       <strong>{p.name.ar || p.name.en}</strong>
-                      <small lang="en" dir="ltr">
-                        {p.name.en}
-                      </small>
+                      <small>{p.manufacturer}</small>
                       <span className={styles.productMeta}>
                         <span>{p.sku}</span>
                         <span
@@ -505,19 +527,19 @@ export function AdminProducts({
               <p>
                 {hasFilters || query
                   ? "مفيش منتجات مطابقة للفلاتر المحددة."
-                  : "No products yet. إضافة منتج جديد to get started."}
+                  : "مفيش منتجات لسه. أضف أول منتج."}
               </p>
             )}
           </section>
           <div className="stack" id="product-editor">
             <div className={styles.context}>
               <div>
-                <h2>{selected?.name.en || "إضافة منتج جديد"}</h2>
-                <p>
-                  {selected
-                    ? "عدّل بيانات القطعة والعربيات المتوافقة والصور من هنا."
-                    : "ابدأ ببيانات القطعة والعربيات المتوافقة، وبعد الحفظ أضف الصور."}
-                </p>
+                <h2>{selected?.name.ar || selected?.name.en || "منتج جديد"}</h2>
+                {selected && (
+                  <p dir="ltr">
+                    {selected.sku} · {selected.manufacturer}
+                  </p>
+                )}
               </div>
               {selected && (
                 <DeleteProduct
@@ -562,17 +584,14 @@ export function AdminProducts({
                 photos
               ) : (
                 <div className="panel stack">
-                  <h2>Add product photos</h2>
-                  <p>
-                    Save the product’s details first. Then you can upload photos
-                    here.
-                  </p>
+                  <h2>صور المنتج</h2>
+                  <p>احفظ بيانات المنتج الأول لرفع الصور.</p>
                   <button
                     type="button"
                     className="button"
                     onClick={() => navigate(view, "details")}
                   >
-                    Enter product details
+                    بيانات المنتج
                   </button>
                 </div>
               )}
@@ -583,17 +602,14 @@ export function AdminProducts({
       <div hidden={view !== "brands"}>
         <div className={styles.brandLayout}>
           <section className="panel stack">
-            <h2>Your item brands</h2>
-            <p>
-              These are the brands of your spare parts, such as Bosch. Select
-              them when creating a product.
-            </p>
+            <h2>الشركات المصنعة</h2>
+
             <label>
-              Search item brands
+              بحث عن شركة
               <input
                 value={brandQuery}
                 onChange={(e) => setBrandQuery(e.target.value)}
-                placeholder="Find a brand…"
+                placeholder="اسم الشركة…"
               />
             </label>
             <div className={styles.brands}>
@@ -607,10 +623,10 @@ export function AdminProducts({
             </div>
           </section>
           <section className="panel stack">
-            <h2>Add an item brand</h2>
+            <h2>شركة جديدة</h2>
             <ApiForm
               action="admin-taxonomy"
-              label="Add item brand"
+              label="إضافة الشركة"
               extra={{
                 json: JSON.stringify({
                   kind: "manufacturer",
@@ -619,7 +635,7 @@ export function AdminProducts({
               }}
             >
               <label>
-                Item brand name
+                اسم الشركة
                 <input
                   required
                   maxLength={100}
@@ -628,7 +644,6 @@ export function AdminProducts({
                 />
               </label>
             </ApiForm>
-            <p>You can also add a new brand directly from the product form.</p>
           </section>
         </div>
       </div>
@@ -660,15 +675,15 @@ function DeleteProduct({ id, label }: { id: string; label: string }) {
             setError("");
           }}
         >
-          Delete product
+          حذف المنتج
         </button>
       ) : (
         <div
           className={styles.confirm}
           role="group"
-          aria-label={`Confirm deletion of ${label}`}
+          aria-label={`تأكيد حذف ${label}`}
         >
-          <p>Delete {label}? This cannot be undone.</p>
+          <p>حذف {label}؟ لا يمكن التراجع.</p>
           <div>
             <button
               type="button"
@@ -686,13 +701,13 @@ function DeleteProduct({ id, label }: { id: string; label: string }) {
                   router.push("/admin?module=products");
                   router.refresh();
                 } catch (e) {
-                  setError(e instanceof Error ? e.message : "Unable to delete");
+                  setError(e instanceof Error ? e.message : "تعذر الحذف");
                 } finally {
                   setBusy(false);
                 }
               }}
             >
-              {busy ? "Deleting…" : "Confirm delete"}
+              {busy ? "جاري الحذف…" : "تأكيد الحذف"}
             </button>
             <button
               type="button"
@@ -702,7 +717,7 @@ function DeleteProduct({ id, label }: { id: string; label: string }) {
                 setError("");
               }}
             >
-              Cancel
+              إلغاء
             </button>
           </div>
           {error && <p role="alert">{error}</p>}

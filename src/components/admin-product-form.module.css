@@ -1,0 +1,36 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.fields > * {
+  min-width: 0;
+}
+.sectionTitle {
+  grid-column: 1/-1;
+  margin: 6px 0 0;
+  border-top: 1px solid var(--border);
+  padding-top: 13px;
+  color: var(--light);
+  font-size: 15px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+.dropzone {
+  border: 1px dashed var(--muted);
+  background: var(--elevated);
+  padding: 16px;
+  border-radius: 10px;
+  text-align: center;
+}
+.dragging {
+  border-color: var(--amber);
+}
+@media (max-width: 580px) {
+  .fields {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}

@@ -9,8 +9,12 @@ import {
 } from "@/lib/product-applications";
 import { ApiForm } from "./forms";
 import { ManufacturerCombobox } from "./manufacturer-combobox";
-import { prepareCatalogImage, catalogUploadResponse } from "@/lib/catalog-photo-client";
+import {
+  prepareCatalogImage,
+  catalogUploadResponse,
+} from "@/lib/catalog-photo-client";
 import type { Vehicle } from "@/lib/catalog";
+import styles from "./admin-product-form.module.css";
 export function SimpleProductEditor({
   initial,
   manufacturers,
@@ -64,14 +68,19 @@ export function SimpleProductEditor({
     return [...groups].map(([model_id, years]) => ({ model_id, years }));
   });
   const [months, setMonths] = useState(initial.specs?.warranty_months ?? "");
-  const [newImages, setNewImages] = useState<{ path: string; url: string; name: string }[]>([]);
+  const [newImages, setجديدImages] = useState<
+    { path: string; url: string; name: string }[]
+  >([]);
   const [imageBusy, setImageBusy] = useState(false);
   const [imageDragging, setImageDragging] = useState(false);
   const [imageError, setImageError] = useState("");
   async function addImages(files: File[]) {
     if (!files.length || imageBusy) return;
     const remaining = 10 - newImages.length;
-    if (remaining <= 0) { setImageError("الحد الأقصى 10 صور للمنتج."); return; }
+    if (remaining <= 0) {
+      setImageError("الحد الأقصى 10 صور للمنتج.");
+      return;
+    }
     setImageBusy(true);
     setImageError("");
     const errors: string[] = [];
@@ -79,18 +88,30 @@ export function SimpleProductEditor({
       try {
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
           throw Error("صيغة الصورة لازم تكون JPG أو PNG أو WebP.");
-        if (file.size > 5_000_000) throw Error("حجم الصورة أكبر من 5 ميجابايت.");
+        if (file.size > 5_000_000)
+          throw Error("حجم الصورة أكبر من 5 ميجابايت.");
         const prepared = await prepareCatalogImage(file);
         const form = new FormData();
         form.append("image", prepared);
-        const response = await fetch("/api/upload?kind=catalog", { method: "POST", body: form });
+        const response = await fetch("/api/upload?kind=catalog", {
+          method: "POST",
+          body: form,
+        });
         const data = await catalogUploadResponse(response);
-        setNewImages((current) => [...current, { path: data.path, url: data.url, name: file.name }]);
+        setجديدImages((current) => [
+          ...current,
+          { path: data.path, url: data.url, name: file.name },
+        ]);
       } catch (error) {
-        errors.push(file.name + ": " + (error instanceof Error ? error.message : "فشل رفع الصورة"));
+        errors.push(
+          file.name +
+            ": " +
+            (error instanceof Error ? error.message : "فشل رفع الصورة"),
+        );
       }
     }
-    if (files.length > remaining) errors.push("مسموح بـ10 صور للمنتج كحد أقصى.");
+    if (files.length > remaining)
+      errors.push("مسموح بـ10 صور للمنتج كحد أقصى.");
     setImageError(errors.join(" • "));
     setImageBusy(false);
   }
@@ -104,20 +125,19 @@ export function SimpleProductEditor({
       issues.push("السعر الأساسي لازم يكون رقم صحيح غير سالب");
     if (value.sale != null && value.price != null && value.sale >= value.price)
       issues.push("سعر الخصم لازم يكون أقل من السعر الأساسي");
-    if (months !== "" && (!Number.isInteger(Number(months)) || Number(months) < 1 || Number(months) > 600))
+    if (
+      months !== "" &&
+      (!Number.isInteger(Number(months)) ||
+        Number(months) < 1 ||
+        Number(months) > 600)
+    )
       issues.push("الضمان لازم يكون من شهر إلى 600 شهر، أو سيبه فارغ");
     if (imageBusy) issues.push("استنى لما رفع الصور يخلص");
     return issues;
   }
   return (
     <section className="panel stack admin-product-editor" lang="ar" dir="rtl">
-      <h2>
-        {activeTab === "vehicles"
-          ? "اختيار العربيات والسنين"
-          : value.id
-            ? "تعديل المنتج"
-            : "إضافة منتج جديد"}
-      </h2>
+      <h2>{activeTab === "vehicles" ? "التوافق" : "بيانات القطعة"}</h2>
       {activeTab === "vehicles" &&
         (!value.name.en.trim() ||
           !value.name.ar.trim() ||
@@ -129,7 +149,9 @@ export function SimpleProductEditor({
           </p>
         )}
       {applications.some((a) => !a.years.length) && (
-        <p className="muted">أي موديل من غير سنين محددة هيتحفظ متوافق مع كل سنين الموديل.</p>
+        <p className="muted">
+          أي موديل من غير سنين محددة هيتحفظ متوافق مع كل سنين الموديل.
+        </p>
       )}
       <ApiForm
         action="admin-product"
@@ -142,22 +164,27 @@ export function SimpleProductEditor({
             automatic: true,
             fitments: ids,
             applications,
-            ...(!value.id && newImages.length ? {
-              images: newImages.map((image) => ({
-                path: image.path,
-                alt: { ar: value.name.ar.trim() || image.name, en: value.name.en.trim() || image.name },
-              })),
-            } : {}),
+            ...(!value.id && newImages.length
+              ? {
+                  images: newImages.map((image) => ({
+                    path: image.path,
+                    alt: {
+                      ar: value.name.ar.trim() || image.name,
+                      en: value.name.en.trim() || image.name,
+                    },
+                  })),
+                }
+              : {}),
             specs: applicationSpecs(value.specs || {}, applications),
             warrantyMonths: months === "" ? null : Number(months),
           }),
         }}
       >
         <div hidden={activeTab !== "details"}>
-          <div className="stack">
-            {(["en", "ar"] as const).map((lang) => (
+          <div className={styles.fields}>
+            {(["ar", "en"] as const).map((lang) => (
               <label key={lang}>
-                اسم قطعة الغيار · {lang}
+                اسم القطعة · {lang === "ar" ? "عربي" : "English"}
                 <input
                   required
                   maxLength={200}
@@ -175,7 +202,9 @@ export function SimpleProductEditor({
             <ManufacturerCombobox
               value={value.manufacturer}
               manufacturers={manufacturers}
-              onChange={(manufacturer) => setValue((current: any) => ({ ...current, manufacturer }))}
+              onChange={(manufacturer) =>
+                setValue((current: any) => ({ ...current, manufacturer }))
+              }
             />
             <label>
               فئة القطعة
@@ -194,7 +223,7 @@ export function SimpleProductEditor({
               </select>
             </label>
             <label>
-              الضمان بالشهور (اتركه فارغًا لو مش متوفر)
+              الضمان (شهور، اختياري)
               <input
                 type="number"
                 min={1}
@@ -221,7 +250,7 @@ export function SimpleProductEditor({
               />
             </label>
             <label>
-              رقم القطعة (اختياري – هيتولد رقم مرجعي داخلي تلقائيًا لو فاضي)
+              رقم القطعة (اختياري)
               <input
                 placeholder="اختياري — مثل رقم الشركة المصنعة"
 
@@ -232,6 +261,7 @@ export function SimpleProductEditor({
                 }
               />
             </label>
+            <h3 className={styles.sectionTitle}>التسعير</h3>
             {(["price", "sale", "cost"] as const).map((key) => (
               <label key={key}>
                 {
@@ -260,8 +290,9 @@ export function SimpleProductEditor({
                 />
               </label>
             ))}
+            <h3 className={styles.sectionTitle}>النشر</h3>
             <label>
-              Type
+              نوع القطعة
               <select
                 value={value.type}
                 onChange={(e) => setValue({ ...value, type: e.target.value })}
@@ -271,7 +302,7 @@ export function SimpleProductEditor({
               </select>
             </label>
             <label>
-              Status
+              حالة النشر
               <select
                 value={value.status}
                 onChange={(e) => setValue({ ...value, status: e.target.value })}
@@ -290,14 +321,13 @@ export function SimpleProductEditor({
               />
               متاح للطلب
             </label>
-            <details className="stack">
+            <details className={`stack ${styles.wide}`}>
               <summary>إعدادات إضافية: حالة المنتج وSEO</summary>
-              <p>
-                بيانات البحث بتتولد تلقائيًا، وتقدر تخصصها من هنا. إتاحة الطلب
-                بتتحدد من الاختيار الموجود فوق.
+              <p className="muted">
+                بيانات البحث تلقائية إلا عند تفعيل التخصيص.
               </p>
               <label>
-                Verified condition
+                حالة القطعة
                 <select
                   value={
                     value.specs?.product_condition ?? value.condition ?? ""
@@ -312,10 +342,10 @@ export function SimpleProductEditor({
                     })
                   }
                 >
-                  <option value="">Unknown</option>
-                  <option value="new">New</option>
-                  <option value="used">Used</option>
-                  <option value="refurbished">Refurbished</option>
+                  <option value="">غير محدد</option>
+                  <option value="new">جديد</option>
+                  <option value="used">مستعمل</option>
+                  <option value="refurbished">مجدد</option>
                 </select>
               </label>
               <label className="check">
@@ -329,13 +359,13 @@ export function SimpleProductEditor({
                     })
                   }
                 />
-                Override generated search titles and descriptions
+                تخصيص عنوان ووصف البحث
               </label>
               {value.seo?.manual &&
                 (["ar", "en"] as const).map((lang) => (
                   <div className="stack" key={lang}>
                     <label>
-                      Search title · {lang}
+                      عنوان البحث · {lang}
                       <input
                         maxLength={200}
                         dir={lang === "ar" ? "rtl" : "ltr"}
@@ -357,7 +387,7 @@ export function SimpleProductEditor({
                       />
                     </label>
                     <label>
-                      Search description · {lang}
+                      وصف البحث · {lang}
                       <textarea
                         maxLength={500}
                         dir={lang === "ar" ? "rtl" : "ltr"}
@@ -381,67 +411,108 @@ export function SimpleProductEditor({
                   </div>
                 ))}
             </details>
-            <div className="stack" style={{ gap: 10 }}>
-              <strong>صور المنتج (سحب وإفلات)</strong>
-              {value.id ? (
-                <p className="muted">صور المنتجات المحفوظة تقدر ترفعها بالسحب والإفلات من تبويب «الصور» فوق.</p>
-              ) : (
-                <>
-                  <div
-                    role="group"
-                    aria-label="رفع صور المنتج بالسحب والإفلات"
-                    onDragOver={(event) => { event.preventDefault(); if (!imageBusy) setImageDragging(true); }}
-                    onDragLeave={() => setImageDragging(false)}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      setImageDragging(false);
-                      void addImages(Array.from(event.dataTransfer.files));
-                    }}
-                    style={{
-                      border: "2px dashed " + (imageDragging ? "#9b8252" : "#cdd5dd"),
-                      background: imageDragging ? "#f8f3e9" : "#f8fafb",
-                      padding: "18px 14px",
-                      borderRadius: 12,
-                      textAlign: "center",
-                    }}
-                  >
-                    <p>{imageBusy ? "جاري رفع الصور…" : "اسحب الصور هنا أو اختارها من جهازك"}</p>
-                    <p className="muted">JPG / PNG / WebP · حتى 5 ميجابايت للصورة · 10 صور كحد أقصى. هتتحفظ مع المنتج.</p>
-                    <input
-                      aria-label="اختيار صور للمنتج الجديد"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      multiple
-                      disabled={imageBusy || newImages.length >= 10}
-                      onChange={(event) => {
-                        const files = Array.from(event.currentTarget.files ?? []);
-                        event.currentTarget.value = "";
-                        void addImages(files);
+            {!value.id && (
+              <div className={`stack ${styles.wide}`}>
+                <h3 className={styles.sectionTitle}>صور المنتج</h3>
+                {
+                  <>
+                    <div
+                      role="group"
+                      aria-label="رفع صور المنتج بالسحب والإفلات"
+                      onDragOver={(event) => {
+                        event.preventDefault();
+                        if (!imageBusy) setImageDragging(true);
                       }}
-                    />
-                  </div>
-                  {!!newImages.length && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                      {newImages.map((image) => (
-                        <div key={image.path} style={{ width: 110, border: "1px solid #dde3e9", borderRadius: 9, padding: 6 }}>
-                          {image.url && <img src={image.url} alt={image.name} style={{ width: "100%", height: 72, objectFit: "contain" }} />}
-                          <button type="button" disabled={imageBusy}
-                            onClick={() => setNewImages((items) => items.filter((item) => item.path !== image.path))}
-                            style={{ fontSize: 12, color: "#a33732" }}
-                          >إزالة</button>
-                        </div>
-                      ))}
+                      onDragLeave={() => setImageDragging(false)}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        setImageDragging(false);
+                        void addImages(Array.from(event.dataTransfer.files));
+                      }}
+                      className={`${styles.dropzone} ${imageDragging ? styles.dragging : ""}`}
+                    >
+                      <p>
+                        {imageBusy
+                          ? "جاري رفع الصور…"
+                          : "اسحب الصور هنا أو اختارها من جهازك"}
+                      </p>
+                      <p className="muted">
+                        JPG / PNG / WebP · حتى 5 ميجابايت للصورة · 10 صور كحد
+                        أقصى. هتتحفظ مع المنتج.
+                      </p>
+                      <input
+                        aria-label="اختيار صور للمنتج الجديد"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        disabled={imageBusy || newImages.length >= 10}
+                        onChange={(event) => {
+                          const files = Array.from(
+                            event.currentTarget.files ?? [],
+                          );
+                          event.currentTarget.value = "";
+                          void addImages(files);
+                        }}
+                      />
                     </div>
-                  )}
-                  {imageError && <p role="alert" style={{ color: "#a33732" }}>{imageError}</p>}
-                </>
-              )}
-            </div>
-            <p>
-              SKU, product URL, Arabic/English descriptions and SEO are
-              generated when you save.
-              {value.id ? ` SKU: ${value.sku}. Existing URL is preserved.` : ""}
-            </p>
+                    {!!newImages.length && (
+                      <div
+                        style={{ display: "flex", flexWrap: "wrap", gap: 10 }}
+                      >
+                        {newImages.map((image) => (
+                          <div
+                            key={image.path}
+                            style={{
+                              width: 110,
+                              border: "1px solid var(--border)",
+                              borderRadius: 9,
+                              padding: 6,
+                            }}
+                          >
+                            {image.url && (
+                              <img
+                                src={image.url}
+                                alt={image.name}
+                                style={{
+                                  width: "100%",
+                                  height: 72,
+                                  objectFit: "contain",
+                                }}
+                              />
+                            )}
+                            <button
+                              type="button"
+                              disabled={imageBusy}
+                              onClick={() =>
+                                setجديدImages((items) =>
+                                  items.filter(
+                                    (item) => item.path !== image.path,
+                                  ),
+                                )
+                              }
+                              style={{ fontSize: 12, color: "var(--danger)" }}
+                            >
+                              إزالة
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {imageError && (
+                      <p role="alert" style={{ color: "var(--danger)" }}>
+                        {imageError}
+                      </p>
+                    )}
+                  </>
+                }
+              </div>
+            )}
+            {!value.id && (
+              <p className={styles.wide}>
+                رقم SKU والرابط والوصف وبيانات البحث بيتولدوا تلقائيًا عند
+                الحفظ.
+              </p>
+            )}
           </div>
         </div>
         <div hidden={activeTab !== "vehicles"}>

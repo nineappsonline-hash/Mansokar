@@ -1,4 +1,5 @@
 "use client";
+import styles from "./admin-operations.module.css";
 import { useState } from "react";
 import { ApiForm } from "./forms";
 export function AdminCoupon({ initial }: { initial: Record<string, any> }) {
@@ -10,10 +11,10 @@ export function AdminCoupon({ initial }: { initial: Record<string, any> }) {
   const change = (key: string, next: unknown) =>
     setValue((v: Record<string, any>) => ({ ...v, [key]: next }));
   return (
-    <section className="panel stack admin-coupon-editor" lang="ar" dir="rtl">
+    <section className={`panel stack admin-coupon-editor ${styles.formPanel}`} lang="ar" dir="rtl">
       <h2>{initial.code ? "تعديل كوبون" : "إضافة كوبون جديد"}</h2>
       <p className="muted">
-        العميل بيستخدم الكود أثناء إتمام الطلب. اختار خصم بالنسبة المئوية أو مبلغ ثابت بالجنيه المصري.
+        خصم بنسبة أو مبلغ ثابت، يُستخدم عند إتمام الطلب.
       </p>
       <ApiForm
         action="admin-coupon"
@@ -25,7 +26,7 @@ export function AdminCoupon({ initial }: { initial: Record<string, any> }) {
           }),
         }}
       >
-        <div className="merchant-form-fields">
+        <div className={`merchant-form-fields ${styles.formGrid}`}>
           <label>
             كود الخصم
             <input
@@ -64,7 +65,7 @@ export function AdminCoupon({ initial }: { initial: Record<string, any> }) {
             />
           </label>
           <label>
-            الحد الأقصى لعدد مرات الاستخدام
+            الحد الإجمالي للاستخدام
             <input
               type="number"
               required
@@ -77,7 +78,7 @@ export function AdminCoupon({ initial }: { initial: Record<string, any> }) {
             />
           </label>
           <label>
-            بداية صلاحية الكوبون (UTC)
+            بداية الصلاحية (UTC)
             <input
               type="datetime-local"
               required
@@ -93,7 +94,7 @@ export function AdminCoupon({ initial }: { initial: Record<string, any> }) {
             />
           </label>
           <label>
-            نهاية صلاحية الكوبون (UTC)
+            نهاية الصلاحية (UTC)
             <input
               type="datetime-local"
               required
@@ -110,7 +111,7 @@ export function AdminCoupon({ initial }: { initial: Record<string, any> }) {
             />
           </label>
           <label>
-            عدد مرات الاستخدام لكل عميل (سيبه فاضي بدون حد)
+            حد الاستخدام لكل عميل (فارغ = بدون حد)
             <input
               type="number"
               min={1}

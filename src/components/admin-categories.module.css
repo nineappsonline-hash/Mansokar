@@ -217,3 +217,21 @@
 .editorPanel input,.editorPanel textarea {font-size:14px;border-radius:9px;}
 .deleteArea {margin-top:12px;padding-top:12px;}
 @media(max-width:600px){.listPanel,.editorPanel{padding:13px;}}
+
+.layout {gap:16px; }
+.listPanel,.editorPanel { background:var(--surface);border-color:var(--border);box-shadow:none; }
+.heading h2,.itemText strong,.editorPanel label {color:var(--light);}
+.intro,.hint,.itemText small,.count,.deleteArea {color:var(--muted);}
+.newButton {background:var(--elevated);border-color:var(--amber);color:var(--light);min-height:40px;}
+.categoryList {gap:0;margin-top:8px;max-height:560px;overflow:auto;}
+.categoryItem {background:transparent;color:var(--light);border:0;border-bottom:1px solid var(--border);border-radius:0;}
+.categoryItem:hover,.selected {background:var(--elevated);border-color:var(--border);}
+.selected {box-shadow:inset -3px 0 var(--amber);}
+.thumb {border-color:var(--border);color:#303030;}
+.editorPanel input,.editorPanel textarea {color:var(--light);}
+.deleteArea {border-color:var(--border);}
+.deleteButton {color:var(--danger);background:transparent;border-color:color-mix(in srgb,var(--danger) 35%,var(--border));}
+.confirm button {background:var(--elevated);color:var(--light);border-color:var(--border);}
+.error {color:var(--danger);}
+.bulkUpload {grid-column:1 / -1; background:var(--surface);border:1px solid var(--border);padding:14px;border-radius:12px;}
+.bulkUpload>summary {cursor:pointer;font-weight:700;color:var(--light);}

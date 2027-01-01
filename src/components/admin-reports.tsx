@@ -1,3 +1,4 @@
+import styles from "./admin-operations.module.css";
 import Link from "next/link";
 import { money } from "@/lib/catalog";
 import { reportRange, summarizeOrders } from "@/lib/reporting";
@@ -30,8 +31,8 @@ export async function AdminReports({
     ["ملغاة / مرتجعة", `${summary.cancelled} / ${summary.returned}`],
   ];
   return (
-    <div className="stack admin-reports-redesign" lang="ar" dir="rtl">
-      <form className="panel filters">
+    <div className={`stack admin-reports-redesign ${styles.workspace}`} lang="ar" dir="rtl">
+      <form className={`panel filters ${styles.toolbar}`}>
         <input type="hidden" name="module" value={module} />
         <label>
           من تاريخ (UTC)
@@ -49,17 +50,15 @@ export async function AdminReports({
           تصدير الطلبات CSV
         </a>
       </form>
-      <div className="three-col">
+      <div className={styles.metrics}>
         {values.map(([label, value]) => (
-          <article className="panel" key={label}>
-            <h3>{label}</h3>
-            <p className="price">{value}</p>
+          <article className={styles.metric} key={label}>
+            <span className={styles.metricLabel}>{label}</span>
+            <strong className={styles.metricValue}>{value}</strong>
           </article>
         ))}
       </div>
-      <p className="notice">
-        الطلبات التجريبية مستبعدة. التقرير يشمل كل الطلبات في الفترة المحددة. إجمالي الطلبات المدفوعة يشمل الشحن، لكنه مش صافي الربح. الطلبات الملغاة والمرتجعة محسوبة بشكل منفصل.
-      </p>
+      <p className="muted">الطلبات التجريبية مستبعدة؛ المدفوع يشمل الشحن وليس صافي الربح. الملغي والمرتجع محسوبان منفصلًا.</p>
       <section className="panel">
         <h3>مساهمة المنتجات بعد الخصومات</h3>
         <p>
@@ -74,9 +73,9 @@ export async function AdminReports({
       <div className="stack">
         {([["العلامة التجارية للقطعة", summary.manufacturers]] as const).map(
           ([title, groups]) => (
-            <section className="panel admin-list" key={title}>
+            <section className={`panel admin-list ${styles.tablePanel}`} key={title}>
               <h3>{title} · القطع المدفوعة بالكامل</h3>
-              <table>
+              <div className={styles.tableScroll}><table>
                 <thead>
                   <tr>
                     <th>{title}</th>
@@ -98,18 +97,18 @@ export async function AdminReports({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </section>
           ),
         )}
       </div>
-      <section className="panel admin-list">
+      <section className={`panel admin-list ${styles.tablePanel}`}>
         <h3>المبيعات والطلبات اليومية</h3>
-        <table>
+        <div className={styles.tableScroll}><table>
           <thead>
             <tr>
               <th>التاريخ (UTC)</th>
-              <th>Orders</th>
+              <th>الطلبات</th>
               <th>إجمالي المدفوع بالكامل</th>
             </tr>
           </thead>
@@ -122,15 +121,15 @@ export async function AdminReports({
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </section>
-      <section className="panel admin-list">
+      <section className={`panel admin-list ${styles.tablePanel}`}>
         <h3>استخدام الكوبونات · جميع الطلبات</h3>
-        <table>
+        <div className={styles.tableScroll}><table>
           <thead>
             <tr>
               <th>الكود</th>
-              <th>Orders</th>
+              <th>الطلبات</th>
               <th>الخصم</th>
             </tr>
           </thead>
@@ -143,15 +142,15 @@ export async function AdminReports({
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </section>
-      <section className="panel admin-list">
-        <h3>Orders</h3>
-        <table>
+      <section className={`panel admin-list ${styles.tablePanel}`}>
+        <h3>الطلبات</h3>
+        <div className={styles.tableScroll}><table>
           <thead>
             <tr>
-              <th>Order</th>
-              <th>Date</th>
+              <th>الطلب</th>
+              <th>التاريخ</th>
               <th>الحالة</th>
               <th>الدفع</th>
               <th>الإجمالي</th>
@@ -172,8 +171,8 @@ export async function AdminReports({
               </tr>
             ))}
           </tbody>
-        </table>
-        {!rows.length && <p>No real orders in this period.</p>}
+        </table></div>
+        {!rows.length && <p>لا توجد طلبات فعلية في هذه الفترة.</p>}
       </section>
     </div>
   );

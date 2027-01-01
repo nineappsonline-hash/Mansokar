@@ -165,7 +165,7 @@ export default async function Admin({
       </div>
     );
   } else if (module === "payments" || module === "inventory" || module === "audit") {
-    content = <AdminOperations view={module} search={q ?? ""} page={page ?? "1"} />;
+    content = <AdminOperations view={module} search={q ?? ""} page={page ?? "1"} status={status} />;
   } else if (module === "reports") {
     content = <AdminReports module={module} from={from} to={to} />;
   } else if (module === "seo") content = <AdminSeo view={view} />;
@@ -406,16 +406,16 @@ export default async function Admin({
       allRows<any>("site_media"),
     ]);
     const slots = [
-      { slot: "hero", label: "Hero fallback photo (when slideshow is empty)" },
-      { slot: "logo", label: "Store logo" },
+      { slot: "hero", label: "صورة الواجهة الافتراضية" },
+      { slot: "logo", label: "شعار المتجر" },
       ...brands.flatMap((b) => [
-        { slot: `brand-${b.slug}-photo`, label: b.name + " card photo" },
-        { slot: `brand-${b.slug}-logo`, label: b.name + " logo" },
+        { slot: `brand-${b.slug}-photo`, label: b.name + " · صورة" },
+        { slot: `brand-${b.slug}-logo`, label: b.name + " · شعار" },
       ]),
 
       ...campaigns.map((c) => ({
         slot: "campaign-" + c.id,
-        label: "Campaign · " + c.title.en,
+        label: "حملة · " + (c.title.ar || c.title.en),
       })),
     ];
     const initial = Object.fromEntries(
@@ -431,13 +431,9 @@ export default async function Admin({
     content = (
       <div className="stack">
         <Link className="button secondary" href="/admin?module=hero-slideshow">
-          Manage homepage slideshow
+          صور الصفحة الرئيسية
         </Link>
-        <p className="notice">
-          Manage car make and model pictures in{" "}
-          <Link href="/admin?module=vehicles">Vehicles</Link>. Use this page for
-          your store logo, homepage artwork and promotional images.
-        </p>
+        <Link className="button secondary" href="/admin?module=vehicles">صور السيارات والماركات</Link>
         <BrandingMedia slots={slots} initial={initial} />
       </div>
     );
@@ -467,7 +463,7 @@ export default async function Admin({
         </div>
         <MerchantForm
           key={id}
-          title="حملة تسويقية مجدولة للصفحة الرئيسية"
+          title="تعديل الحملة"
           action="admin-campaign"
           initial={
             campaigns.find((c) => c.id === id) ?? {
@@ -541,12 +537,8 @@ export default async function Admin({
     content = (
       <div className="two-col">
         <section className="panel stack">
-          <h2>Egyptian governorates · shipping rates</h2>
-          <p>
-            Set normal and express delivery rates for all 27 governorates.
-            Normal delivery takes 2–5 business days; express delivery is within
-            48 hours. Edit and enable each option below. All rates are in EGP.
-          </p>
+          <h2>المحافظات</h2>
+          <p>عادي: 2–5 أيام عمل · سريع: خلال 48 ساعة.</p>
           {governorates.map((g) => {
             const options = areas.filter(
               (a) => a.governorate === g.en && a.id.startsWith("eg-"),
@@ -557,19 +549,19 @@ export default async function Admin({
                 href={`/admin?module=shipping&id=eg-${g.code}-standard`}
                 aria-current={governorate === g.en ? "page" : undefined}
               >
-                {g.en} · {g.ar}
+                {g.ar}
                 <br />
                 {options
                   .map(
                     (a) =>
-                      `${a.service_type === "express" ? "Express" : "Normal"}: ${a.amount == null ? "not configured" : money(a.amount, "en")} (${a.enabled ? "enabled" : "disabled"})`,
+                      `${a.service_type === "express" ? "سريع" : "عادي"}: ${a.amount == null ? "غير محدد" : money(a.amount, "ar")} (${a.enabled ? "مفعّل" : "متوقف"})`,
                   )
                   .join(" / ")}
               </Link>
             );
           })}
           <details>
-            <summary>Existing local/custom delivery areas</summary>
+            <summary>مناطق توصيل مخصصة</summary>
             {areas
               .filter((a) => !a.id.startsWith("eg-"))
               .map((a) => (
@@ -590,8 +582,7 @@ export default async function Admin({
           ))}
           {!rates.length && (
             <p className="panel">
-              Apply the governorate shipping migration to initialize these
-              options.
+              لا توجد أسعار معدّة للمحافظة.
             </p>
           )}
         </div>
@@ -607,53 +598,47 @@ export default async function Admin({
       <div className="two-col">
         <div className="panel stack">
           <Link className="button secondary" href="/admin?module=cms">
-            Create a new page
+            إضافة صفحة
           </Link>
           {data?.map((p) => (
             <Link key={p.slug} href={`/admin?module=cms&id=${p.slug}`}>
-              {p.slug} · {p.published ? "Published" : "Draft"}
+              {p.title?.ar || p.slug} · {p.published ? "منشورة" : "مسودة"}
             </Link>
           ))}
-          <p>
-            Use policies/privacy, policies/terms, policies/shipping,
-            policies/returns, policies/warranty, about, contact, faq, guides.
-            Shipping, returns and warranty drafts need review of delivery
-            estimates, support contacts and supplier coverage before marking
-            them published.
-          </p>
+          <details><summary>قبل نشر السياسة</summary><p>راجع مدد التوصيل وبيانات التواصل وتغطية المورد قبل اعتماد الشحن أو الاسترجاع أو الضمان.</p></details>
         </div>
         <MerchantForm
           key={id}
-          title="Bilingual CMS page"
+          title="تعديل الصفحة"
           action="admin-cms"
           fields={[
             {
               path: "slug",
               label:
-                "Page path (about, faq, guides/article, policies/returns…)",
+                "مسار الصفحة (about / faq / guides/article / policies/returns)",
               required: true,
             },
             ...["ar", "en"].flatMap((lang) => [
               {
                 path: "title." + lang,
-                label: "Title · " + lang,
+                label: "العنوان · " + (lang === "ar" ? "عربي" : "English"),
                 required: true,
               },
               {
                 path: "body." + lang,
-                label: "Content · " + lang,
+                label: "المحتوى · " + (lang === "ar" ? "عربي" : "English"),
                 type: "textarea" as const,
               },
-              { path: "seo.title." + lang, label: "SEO title · " + lang },
+              { path: "seo.title." + lang, label: "عنوان البحث · " + lang },
               {
                 path: "seo.description." + lang,
-                label: "SEO description · " + lang,
+                label: "وصف البحث · " + lang,
                 type: "textarea" as const,
               },
             ]),
             {
               path: "published",
-              label: "Published (merchant approved)",
+              label: "منشورة (بعد الاعتماد)",
               type: "checkbox",
             },
           ]}
@@ -693,7 +678,8 @@ export default async function Admin({
         "id,order_number,customer,status,payment_status,payment_method,total,subtotal,discount,shipping_amount,shipping,carrier,tracking_number,staff_notes,demo,created_at,order_items(product_id,vehicle_config_id,snapshot,quantity)",
         { count: id ? undefined : "exact" },
       );
-    if (!id && status && allowedOrderStatuses.includes(status))
+    if (!id && status === "active") orderQuery = orderQuery.in("status",["confirmed","processing","shipped"]);
+    else if (!id && status && allowedOrderStatuses.includes(status))
       orderQuery = orderQuery.eq("status", status);
     const allowedPaymentStatuses = [
       "unpaid",
@@ -711,6 +697,7 @@ export default async function Admin({
         `order_number.ilike.%${term}%,customer->>name.ilike.%${term}%,customer->>phone.ilike.%${term}%`,
       );
     }
+    if (id) orderQuery = orderQuery.eq("id",id);
     // Invalid filter syntax must never silently return the entire order list.
     const {
       data,
@@ -721,7 +708,6 @@ export default async function Admin({
       : await orderQuery
           .order("created_at", { ascending: false })
           .order("id", { ascending: false })
-          .match(id ? { id } : {})
           .range(
             id ? 0 : (orderPage - 1) * orderPageSize,
             id ? 0 : orderPage * orderPageSize - 1,
@@ -852,7 +838,7 @@ export default async function Admin({
     const feedbackRows = !id ? await recentOrderFeedback(nativeEnv().DB) : undefined;
     content = (
       <div className="stack">
-        {feedbackRows && <section className="panel stack" dir="rtl" lang="ar"><h2>تقييمات العملاء بعد الاستلام</h2><p>تقييمات خاصة بالإدارة من الطلبات المسلّمة فقط.</p>{!feedbackRows.length ? <p className="muted">لا توجد تقييمات حتى الآن.</p> : <ul className="stack">{feedbackRows.map(row => <li key={row.order_id}><Link href={`/admin?module=orders&id=${encodeURIComponent(row.order_id)}`}>{row.order_number}</Link> · <strong>{row.rating}/5</strong>{row.comment && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{row.comment}</p>}</li>)}</ul>}</section>}
+
         {!data?.length && (
           <section className="panel admin-empty">
             <h2>
@@ -882,38 +868,9 @@ export default async function Admin({
           <section className="panel admin-orders-list" lang="ar" dir="rtl">
             <div className="admin-orders-list-head">
               <div>
-                <h2>مركز إدارة الطلبات</h2>
-                <p>
-                  تحكم في حالة الطلب ومراجعة المدفوعات مباشرة، من غير فتح كل
-                  طلب.
-                </p>
+                <h2>كل الطلبات</h2>
               </div>
               <strong>{orderCount ?? 0} طلب في النتائج</strong>
-            </div>
-            <div className="mopc-orders-kpis">
-              <div>
-                <small>الطلبات المعروضة</small>
-                <strong>{data?.length ?? 0}</strong>
-              </div>
-              <div>
-                <small>بانتظار التأكيد</small>
-                <strong>
-                  {data?.filter((o) => o.status === "pending_confirmation")
-                    .length ?? 0}
-                </strong>
-              </div>
-              <div>
-                <small>قيد التجهيز</small>
-                <strong>
-                  {data?.filter((o) => o.status === "processing").length ?? 0}
-                </strong>
-              </div>
-              <div>
-                <small>بانتظار الدفع</small>
-                <strong>
-                  {data?.filter((o) => o.payment_status !== "paid").length ?? 0}
-                </strong>
-              </div>
             </div>
             <form method="get" action="/admin" className="admin-orders-filters">
               <input type="hidden" name="module" value="orders" />
@@ -930,6 +887,7 @@ export default async function Admin({
                 حالة الطلب
                 <select name="status" defaultValue={status ?? ""}>
                   <option value="">كل الحالات</option>
+                  <option value="active">قيد التنفيذ</option>
                   {allowedOrderStatuses.map((v) => (
                     <option key={v} value={v}>
                       {humanStatus(v, orderStatusLabels)}
@@ -948,7 +906,7 @@ export default async function Admin({
                   ))}
                 </select>
               </label>
-              <button type="submit">تطبيق الفلاتر</button>
+              <button type="submit">بحث</button>
             </form>
             <AdminOrdersTable
               orders={(data ?? []) as any}
@@ -982,7 +940,7 @@ export default async function Admin({
                 {orderPage * orderPageSize < (orderCount ?? 0) && (
                   <Link
                     className="button secondary"
-                    href={`/admin?${new URLSearchParams({ module: "orders", ...(status ? { status } : {}), ...(q ? { q } : {}), page: String(orderPage + 1) })}`}
+                    href={`/admin?${new URLSearchParams({ module: "orders", ...(status ? { status } : {}), ...(q ? { q } : {}), page: String(orderPage + 1), ...(payment ? { payment } : {}) })}`}
                   >
                     الصفحة التالية
                   </Link>
@@ -991,6 +949,7 @@ export default async function Admin({
             )}
           </section>
         )}
+        {feedbackRows && <details className="panel admin-disclosure" dir="rtl" lang="ar"><summary>تقييمات العملاء · {feedbackRows.length}</summary>{!feedbackRows.length ? <p className="muted">لا توجد تقييمات حتى الآن.</p> : <ul className="stack">{feedbackRows.map(row => <li key={row.order_id}><Link href={`/admin?module=orders&id=${encodeURIComponent(row.order_id)}`}>{row.order_number}</Link> · <strong>{row.rating}/5</strong>{row.comment && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{row.comment}</p>}</li>)}</ul>}</details>}
         {id &&
           data?.map((o) => (
             <article
@@ -1193,7 +1152,7 @@ export default async function Admin({
                       .map((transfer) => (
                         <div key={transfer.id} className="notice stack">
                           <p>
-                            Transfer: {transfer.method} · {transfer.status} ·{" "}
+                            تحويل: {transfer.method} · {transfer.status} ·{" "}
                             {money(transfer.amount, "en")}
                             {transfer.reference
                               ? ` · ${transfer.reference}`
@@ -1205,7 +1164,7 @@ export default async function Admin({
                               target="_blank"
                               rel="noreferrer"
                             >
-                              View transfer receipt ↗
+                              عرض الإيصال ↗
                             </a>
                           )}
                           {transfer.status === "pending" && (
@@ -1213,20 +1172,20 @@ export default async function Admin({
                               <ApiForm
                                 action="admin-verify-transfer"
                                 extra={{ id: transfer.id, status: "verified" }}
-                                label="Approve payment"
+                                label="تأكيد الدفع"
                               />
                               <ApiForm
                                 action="admin-verify-transfer"
                                 extra={{ id: transfer.id, status: "rejected" }}
-                                label="Reject payment"
+                                label="رفض الدفع"
                               />
                             </div>
                           )}
                         </div>
                       ))}
                   </section>
-                  <section className="admin-order-detail-card">
-                    <h3>سجل حالات الطلب</h3>
+                  <details className="admin-order-detail-card admin-disclosure">
+                    <summary>سجل حالات الطلب</summary>
                     {statusHistory?.length ? (
                       <ol className="admin-order-timeline">
                         {statusHistory.map((event) => (
@@ -1248,20 +1207,16 @@ export default async function Admin({
                     ) : (
                       <p>لا توجد تغييرات مسجلة لحالة الطلب حتى الآن.</p>
                     )}
-                  </section>
+                  </details>
                   <section className="admin-order-detail-card">
                     <h3>تحديث الطلب والشحن</h3>
-                    <p className="admin-order-transition-hint">
-                      القائمة تعرض الحالة الحالية والانتقالات المسموح بها فقط.
-                      قاعدة البيانات تتحقق من صحة أي انتقال قبل حفظه.
-                    </p>
                     <ApiForm
                       action="admin-order"
                       extra={{ id: o.id }}
-                      label="Update order status"
+                      label="حفظ الطلب"
                     >
                       <label>
-                        Carrier
+                        شركة الشحن
                         <input
                           name="carrier"
                           maxLength={100}
@@ -1269,7 +1224,7 @@ export default async function Admin({
                         />
                       </label>
                       <label>
-                        Tracking number
+                        رقم التتبع
                         <input
                           name="tracking_number"
                           maxLength={150}
@@ -1277,7 +1232,7 @@ export default async function Admin({
                         />
                       </label>
                       <label>
-                        Private staff notes
+                        ملاحظات داخلية
                         <textarea
                           name="staff_notes"
                           maxLength={5000}
@@ -1285,7 +1240,7 @@ export default async function Admin({
                         />
                       </label>
                       <label>
-                        Status
+                        حالة الطلب
                         <select name="status" defaultValue={o.status}>
                           {[
                             o.status,
@@ -1305,7 +1260,7 @@ export default async function Admin({
                       <ApiForm
                         action="admin-collect-cod"
                         extra={{ id: o.id }}
-                        label="Confirm COD collection"
+                        label="تأكيد التحصيل"
                       />
                     )}
                 </div>
@@ -1324,10 +1279,10 @@ export default async function Admin({
       Number.isSafeInteger(requestedMessagePage) && requestedMessagePage > 0
         ? Math.min(requestedMessagePage, 10000)
         : 1;
-    const messageQuery = db
+    let messageQuery = db
       .from("contact_messages")
-      .select("*", { count: id ? undefined : "exact" })
-      .match(id ? { id } : {});
+      .select("*", { count: id ? undefined : "exact" });
+    if (id) messageQuery = messageQuery.eq("id",id);
     const {
       data,
       error,
@@ -1350,7 +1305,7 @@ export default async function Admin({
           <form className="panel filters" method="get">
             <input type="hidden" name="module" value="messages" />
             <label>
-              فلترة حسب الحالة
+              الحالة
               <select name="status" defaultValue={selectedMessageStatus}>
                 <option value="">كل الرسائل</option>
                 {messageStatuses.map((s) => (
@@ -1369,7 +1324,7 @@ export default async function Admin({
                 ))}
               </select>
             </label>
-            <button className="button">تطبيق الفلتر</button>
+            <button className="button">بحث</button>
           </form>
         )}
         {!data?.length && (
@@ -1392,7 +1347,9 @@ export default async function Admin({
             )}
           </section>
         )}
-        {data?.map((m) => (
+        {!id && !!data?.length && <div className="panel admin-inbox-list">{data.map(m=><Link key={m.id} href={`/admin?module=messages&id=${encodeURIComponent(m.id)}`} className="admin-inbox-row"><span><strong>{m.name}</strong><small>{m.phone || m.email}</small></span><span className="admin-inbox-snippet">{m.body}</span><span className="admin-state-pill">{({new:"جديدة",read:"مقروءة",replied:"تم الرد",closed:"مغلقة"} as Record<string,string>)[m.status]??m.status}</span><span>عرض ←</span></Link>)}</div>}
+        {id && <Link className="admin-back-link" href="/admin?module=messages">← كل الرسائل</Link>}
+        {id && data?.map((m) => (
           <article key={m.id} className="panel stack">
             <div>
               <h2>{m.name}</h2>
@@ -1486,10 +1443,10 @@ export default async function Admin({
       Number.isSafeInteger(requestedInquiryPage) && requestedInquiryPage > 0
         ? Math.min(requestedInquiryPage, 10000)
         : 1;
-    const inquiryQuery = db
+    let inquiryQuery = db
       .from("part_requests")
-      .select("*", { count: id ? undefined : "exact" })
-      .match(id ? { id } : {});
+      .select("*", { count: id ? undefined : "exact" });
+    if (id) inquiryQuery = inquiryQuery.eq("id",id);
     const {
       data,
       error,
@@ -1512,7 +1469,7 @@ export default async function Admin({
           <form className="panel filters" method="get">
             <input type="hidden" name="module" value="inquiries" />
             <label>
-              فلترة حسب الحالة
+              الحالة
               <select name="status" defaultValue={selectedInquiryStatus}>
                 <option value="">كل الطلبات</option>
                 {inquiryStatuses.map((s) => (
@@ -1531,7 +1488,7 @@ export default async function Admin({
                 ))}
               </select>
             </label>
-            <button className="button">تطبيق الفلتر</button>
+            <button className="button">بحث</button>
           </form>
         )}
         {!data?.length && (
@@ -1554,7 +1511,9 @@ export default async function Admin({
             )}
           </section>
         )}
-        {data?.map((r) => (
+        {!id && !!data?.length && <div className="panel admin-inbox-list">{data.map(r=><Link key={r.id} href={`/admin?module=inquiries&id=${encodeURIComponent(r.id)}`} className="admin-inbox-row"><span><strong>{r.contact}</strong><small>{r.vehicle_details?.request_type === "contact"?"طلب تواصل":"طلب قطعة"}</small></span><span className="admin-inbox-snippet">{r.description}</span><span className="admin-state-pill">{({pending:"قيد المراجعة",quoted:"تم عرض السعر",resolved:"تم الحل",closed:"مغلق"} as Record<string,string>)[r.status]??r.status}</span><span>عرض ←</span></Link>)}</div>}
+        {id && <Link className="admin-back-link" href="/admin?module=inquiries">← كل الاستفسارات</Link>}
+        {id && data?.map((r) => (
           <article key={r.id} className="panel">
             <h2>{r.contact}</h2>
             <p>
@@ -1696,19 +1655,16 @@ export default async function Admin({
     content = (
       <div className="two-col">
         <section className="panel stack">
-          <h2>Coupons</h2>
+          <h2>الكوبونات</h2>
           <Link className="button secondary" href="/admin?module=promotions">
-            New coupon
+            كوبون جديد
           </Link>
           {coupons.map((c) => (
             <Link key={c.code} href={"/admin?module=promotions&id=" + c.code}>
-              {c.code} · {c.redemptions} / {c.max_redemptions} uses
+              {c.code} · {c.redemptions} / {c.max_redemptions} استخدام
             </Link>
           ))}
-          <p>
-            One coupon per order. Edit sale prices on the product itself. New
-            coupons apply to all products.
-          </p>
+          <small>كوبون واحد لكل طلب. سعر التخفيض بيتعدل من المنتج.</small>
         </section>
         <AdminCoupon
           key={id ?? "new"}
@@ -1736,9 +1692,8 @@ export default async function Admin({
     if (settingsError) throw settingsError;
     content = (
       <div className="stack admin-settings-redesign" lang="ar" dir="rtl">
-        <AdminCheckoutReadiness />
         <MerchantForm
-          title="اسم المتجر والواجهة وبيانات التواصل الرسمية"
+          title="بيانات المتجر"
           action="admin-settings"
           initial={{
             heroImage: "/images/cyan/hero-blue.webp",
@@ -1757,14 +1712,14 @@ export default async function Admin({
             {
               path: "heroImage",
               label:
-                "مسار الصورة الافتراضية (صور البانر المرفوعة ليها الأولوية)",
+                "الصورة الافتراضية",
               required: true,
             },
-            { path: "support.phone", label: "رقم خدمة العملاء الدولي (اختياري، +20...)" },
-            { path: "support.whatsapp", label: "رقم واتساب الرسمي (اختياري، +20...)" },
-            { path: "support.email", label: "بريد خدمة العملاء الرسمي (اختياري)" },
-            { path: "support.facebook", label: "رابط صفحة Facebook الرسمية (اختياري)" },
-            { path: "support.instagram", label: "رابط Instagram الرسمي (اختياري)" },
+            { path: "support.phone", label: "خدمة العملاء (+20...)" },
+            { path: "support.whatsapp", label: "واتساب (+20...)" },
+            { path: "support.email", label: "بريد خدمة العملاء" },
+            { path: "support.facebook", label: "Facebook" },
+            { path: "support.instagram", label: "Instagram" },
             ...["ar", "en"].flatMap((lang) => [
               {
                 path: "storeName." + lang,
@@ -1776,7 +1731,7 @@ export default async function Admin({
                 label:
                   "عنوان الواجهة · " +
                   (lang === "ar" ? "عربي" : "إنجليزي") +
-                  " (السطر الجديد بيظهر بشكل مميز)",
+                  "",
                 type: "textarea" as const,
                 required: true,
               },
@@ -1813,13 +1768,14 @@ export default async function Admin({
           </p>
           <details>
             <summary>إعدادات التشغيل التقنية</summary>
+            <AdminCheckoutReadiness />
             <p>
               أرشفة محركات البحث:{" "}
               {process.env.STORE_LAUNCH_APPROVED === "true"
                 ? "مفعّلة"
                 : "متوقفة"}
               . التحليلات:{" "}
-              {process.env.ANALYTICS_ENABLED === "true" ? "مفعّلة" : "متوقفة"}.
+              {process.env.MOPC_ACTIVITY_ENABLED === "true" ? "مفعّلة" : "متوقفة"}.
             </p>
             <p>
               المنتجات التجريبية مستبعدة من إتمام الطلبات على الإنتاج. مفاتيح

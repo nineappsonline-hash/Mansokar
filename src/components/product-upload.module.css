@@ -34,3 +34,8 @@
   outline: 2px solid #c8974b;
   outline-offset: 3px;
 }
+
+.dropzone {border-color:var(--border);background:var(--elevated);color:var(--light);padding:20px 14px;}
+.dropzone.active {background:var(--elevated);border-color:var(--amber);}
+.dropzone input {background:var(--surface);color:var(--light);}
+.dropzone:focus-within {outline-color:var(--amber);}

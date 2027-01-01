@@ -1,3 +1,4 @@
+import styles from "./admin-operations.module.css";
 import Link from "next/link";
 import { seoHealthData } from "@/lib/seo-health-data";
 import { searchPages } from "@/lib/seo-pages";
@@ -27,8 +28,8 @@ async function AdminPeugeotCoverage() {
     });
     return (
       <section className="panel stack" dir="rtl" aria-labelledby="peugeot-seo-coverage">
-        <h2 id="peugeot-seo-coverage">تغطية بيجو في SEO — بيانات الكتالوج الفعلية</h2>
-        <p>التقرير ده بيقرأ قاعدة المنتجات مباشرة. المنتجات اللي اسمها فيه «بيجو» مش بتتحسب كتوافق مؤكد إلا لو ليها ربط مسجل بالموديل.</p>
+        <h2 id="peugeot-seo-coverage">تغطية بيجو في البحث</h2>
+        <p>التوافق المؤكد يتطلب ربطًا مسجلًا بالموديل، مش اسم المنتج فقط.</p>
         <div className="admin-nav">
           <strong>الماركة مسجلة: {audit.brandRegistered ? "نعم" : "لا"}</strong>
           <strong>موديلات مسجلة: {audit.modelCount}</strong>
@@ -45,7 +46,7 @@ async function AdminPeugeotCoverage() {
         {audit.brandRegistered && audit.modelCount > 0 && audit.modelPagesReady === 0 && (
           <p className="notice">الموديلات موجودة، لكن مفيش منتجات مؤهلة بتوافق مسجل. راجع العمود التالي والمنتجات المحتاجة مراجعة، وماتضيفش توافق افتراضي.</p>
         )}
-        <div style={{overflowX:"auto"}}>
+        <div className={styles.tableScroll}>
           <table>
             <thead><tr><th>موديل بيجو</th><th>منتجات مؤهلة متوافقة</th><th>صفحة موديل</th><th>الأقسام</th></tr></thead>
             <tbody>
@@ -63,7 +64,7 @@ async function AdminPeugeotCoverage() {
         <h3>منتجات بتذكر بيجو بدون ربط توافق مؤكد</h3>
         <p>إجمالي المنتجات المرشحة: {audit.unlinkedCandidateTotal} (منها {audit.unlinkedEligibleCount} مؤهلة SEO). ظاهر أول {audit.unlinkedCandidateCountSampled} منتج في الجدول، ويمكن تنزيل كل المرشحين CSV للمراجعة. الأسماء مش إثبات توافق.</p>
         {audit.unlinkedCandidates.length ? (
-          <div style={{overflowX:"auto"}}>
+          <div className={styles.tableScroll}>
             <table>
               <thead><tr><th>المنتج</th><th>SKU</th><th>مؤهل SEO</th><th>الإجراء</th></tr></thead>
               <tbody>
@@ -95,59 +96,36 @@ export async function AdminSeo({ view }: { view?: string } = {}) {
   if (view === "duplicates") return <AdminDuplicateProductReview />;
   const [rows, pages] = await Promise.all([seoHealthData(), searchPages()]);
   return (
-    <div className="stack">
+    <div className={`stack ${styles.workspace}`} dir="rtl" lang="ar">
       <section className="panel stack">
-        <h2>SEO & AI discovery readiness</h2>
-        <p>
-          Current canonical origin: {siteOrigin()} · Migration target:{" "}
-          {TARGET_ORIGIN}
-        </p>
-        <p>
-          Domain cutover:{" "}
-          {process.env.SEO_DOMAIN_MIGRATION === "true"
-            ? "enabled"
-            : "awaiting domain preflight and owner approval"}
-          . Indexing launch flag: {indexingApproved() ? "enabled" : "disabled"}.
-        </p>
-        <p>
-          {pages.length} eligible canonical page records. Sitemaps include only
-          available translations; empty model pages are excluded.
-        </p>
+        <div className={styles.heading}><h2>جاهزية البحث والذكاء الاصطناعي</h2><span className={styles.tag}>{pages.length} صفحة مؤهلة</span></div>
+        <div className={styles.metrics}>
+          <div className={styles.metric}><small>الفهرسة</small><strong>{indexingApproved() ? "مفعلة" : "معطلة"}</strong></div>
+          <div className={styles.metric}><small>Search Console</small><strong>{process.env.GOOGLE_SITE_VERIFICATION ? "الرمز مضبوط" : "غير مضبوط"}</strong></div>
+          <div className={styles.metric}><small>GA4</small><strong>{process.env.NEXT_PUBLIC_GA4_ID ? "المعرّف مضبوط" : "غير مضبوط"}</strong></div>
+          <div className={styles.metric}><small>Merchant feed</small><strong>{process.env.MERCHANT_FEED_ENABLED === "true" ? "مفعّل بالإعدادات" : "معطل"}</strong></div>
+        </div>
         <nav className="admin-nav">
-          <a href="/sitemap.xml">Sitemap index</a>
-          <a href="/sitemaps/products.xml">Products</a>
-          <a href="/sitemaps/vehicles.xml">Vehicles</a>
-          <a href="/sitemaps/guides.xml">Guides</a>
-          <Link href="/ar/site-map">HTML site map</Link>
-          <a href="/api/admin-seo-report">Download audit</a>
+          <a href="/sitemap.xml">خريطة الموقع</a>
+          <a href="/sitemaps/products.xml">المنتجات</a>
+          <a href="/sitemaps/vehicles.xml">السيارات</a>
+          <a href="/sitemaps/guides.xml">الأدلة</a>
+          <Link href="/ar/site-map">خريطة HTML</Link>
+          <a href="/api/admin-seo-report">تصدير التدقيق</a>
         </nav>
-        <p>
-          Search Console verification token:{" "}
-          {process.env.GOOGLE_SITE_VERIFICATION
-            ? "configured; ownership and data still require verification"
-            : "not configured"}
-          . GA4 ID:{" "}
-          {process.env.NEXT_PUBLIC_GA4_ID
-            ? "configured; collection requires consent"
-            : "not configured"}
-          .
-        </p>
-        <p>
-          Merchant feed:{" "}
-          {process.env.MERCHANT_FEED_ENABLED === "true"
-            ? "flag enabled; policy and verified data gates still apply"
-            : "disabled pending eligibility, shipping, policy and stock verification"}
-          . <a href="/api/admin/merchant-readiness">Merchant eligibility report</a>
-          {" · "}<a href="/api/merchant-feed?locale=ar">Arabic product feed</a>
-          {" · "}<a href="/api/merchant-feed?locale=en">English product feed</a>
-          {" · "}<Link href="/admin?module=settings">Review checkout readiness</Link>
-          .
-        </p>
-        <p>
-          Search ranks, impressions and AI citations are not measured by this
-          app without connected external accounts. No historical values are
-          fabricated.
-        </p>
+        <details className={styles.details}>
+          <summary>تفاصيل النشر والربط الخارجي</summary>
+          <p>النطاق الحالي: <bdi>{siteOrigin()}</bdi> · هدف النقل: <bdi>{TARGET_ORIGIN}</bdi></p>
+          <p>تفعيل نقل النطاق: {process.env.SEO_DOMAIN_MIGRATION === "true" ? "مفعّل" : "في انتظار فحص النطاق وموافقة المالك"}.</p>
+          <p>خريطة الموقع تتضمن الترجمات المتاحة وتستبعد الموديلات الفارغة. رمز Search Console لا يثبت الملكية أو توفر البيانات؛ جمع GA4 يحتاج الموافقة. أهلية Merchant تعتمد على السياسات والشحن والبيانات والمخزون المتحقق منه.</p>
+          <p>ترتيب البحث والانطباعات واقتباسات الذكاء الاصطناعي تحتاج حسابات خارجية متصلة؛ لا توجد أرقام تقديرية مختلقة.</p>
+          <nav className="admin-nav">
+            <a href="/api/admin/merchant-readiness">تقرير أهلية Merchant</a>
+            <a href="/api/merchant-feed?locale=ar">ملف المنتجات العربي</a>
+            <a href="/api/merchant-feed?locale=en">ملف المنتجات الإنجليزي</a>
+            <Link href="/admin?module=settings">جاهزية الدفع</Link>
+          </nav>
+        </details>
       </section>
       <AdminPeugeotCoverage />
       <AdminSeoDashboard rows={rows} />

@@ -47,3 +47,8 @@
 .range button {
   white-space: nowrap;
 }
+
+.makes button { background:var(--surface);border-color:var(--border);color:var(--light);min-height:40px; }
+.makes button[aria-pressed="true"] { background:var(--elevated);border-color:var(--amber);color:var(--light); }
+.years { background:var(--elevated);color:var(--light); }
+.models { border:1px solid var(--border);border-radius:8px; }
