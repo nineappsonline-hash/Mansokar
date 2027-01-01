@@ -5,7 +5,7 @@ import { firstProductImages } from "@/lib/db";
 import { availablePayments } from "@/lib/payments";
 import { type Locale, type Product, type Text, type Vehicle } from "@/lib/catalog";
 import { HomeVehicleFinder } from "./home-vehicle-finder";
-import { ArrowUpRight, CarFront, Headset, ShieldCheck, Truck, Wallet, ChevronLeft } from "lucide-react";
+import { ArrowUpRight, CarFront, Headset, ShieldCheck, Truck, Wallet, ChevronLeft, Banknote } from "lucide-react";
 import styles from "./shopcartpro-home.module.css";
 import { ShopCartProCatalogCard } from "./shopcartpro-catalog-card";
 import listingStyles from "./shopcartpro-catalog-card.module.css";
@@ -33,12 +33,23 @@ export function ShopCartProHome({
 }) {
   const ar = locale === "ar";
   const methods = availablePayments();
-  const paymentLabels = [
-    ...(methods.includes("card") ? ["Visa", "Mastercard", ar ? "التقسيط عبر EasyKash" : "EasyKash installments"] : []),
-    ...(methods.includes("instapay") ? ["InstaPay"] : []),
-    ...(methods.includes("wallet") ? ["Vodafone Cash"] : []),
-    ...(methods.includes("cod") ? [ar ? "الدفع عند الاستلام" : "Cash on delivery"] : []),
+  // Use locally hosted brand artwork rather than typographic placeholders.
+  const paymentLogos = [
+    ...(methods.includes("card") ? [
+      { name: "Visa", file: "visa.svg" },
+      { name: "Mastercard", file: "mastercard.svg" },
+    ] : []),
+    ...(methods.includes("instapay") ? [{ name: "InstaPay", file: "instapay.webp" }] : []),
+    ...(methods.includes("wallet") ? [{ name: "Vodafone Cash", file: "vodafone.webp" }] : []),
   ];
+  // These finance providers appeared in the previous store artwork or payment
+  // verification. The specific options/eligibility are determined by EasyKash.
+  const financeLogos = methods.includes("card") ? [
+    { name: "Valu", file: "valu.webp" },
+    { name: "Contact", file: "contact.webp" },
+    { name: "Souhoola", file: "souhoola.webp" },
+    { name: "Aman", file: "aman.webp" },
+  ] : [];
   const priority = ["chevrolet", "opel", "peugeot", "mg", "citroen"];
   const orderedBrands = [...brands].sort((a,b) =>
     (priority.includes(a.slug) ? priority.indexOf(a.slug) : 99) -
@@ -150,9 +161,16 @@ export function ShopCartProHome({
         <img className={styles.serviceBackdrop} src="/images/cinematic/payment-card-v1.webp" alt="" loading="lazy" decoding="async" width={840} height={560}/>
         <div className={styles.serviceContent}>
           <h2>{ar?"ادفع بالطريقة اللي تناسبك":"Payment, your way"}</h2>
-          <ul className={styles.paymentBadges} aria-label={ar?"طرق الدفع المتاحة":"Available payment methods"}>
-            {paymentLabels.map(label=><li key={label}><bdi>{label}</bdi></li>)}
+          <ul className={styles.paymentBadges} aria-label={ar?"طرق الدفع":"Payment methods"}>
+            {paymentLogos.map(logo=><li key={logo.name}><img src={`/images/payment-logos/${logo.file}`} alt={logo.name} width={64} height={32} loading="lazy" decoding="async"/></li>)}
+            {methods.includes("cod") && <li className={styles.cashBadge} aria-label={ar?"الدفع عند الاستلام":"Cash on delivery"} title={ar?"الدفع عند الاستلام":"Cash on delivery"}><Banknote size={29} strokeWidth={1.8}/></li>}
           </ul>
+          {financeLogos.length > 0 && <>
+            <ul className={styles.paymentBadges} aria-label={ar?"شركات التقسيط عبر EasyKash":"Installment providers via EasyKash"}>
+              {financeLogos.map(logo=><li key={logo.name}><img src={`/images/payment-logos/${logo.file}`} alt={logo.name} width={64} height={32} loading="lazy" decoding="async"/></li>)}
+            </ul>
+            <small className={styles.paymentNote}>{ar?"خيارات التقسيط حسب المتاح وقت الدفع":"Installment options subject to availability"}</small>
+          </>}
           <Link href={`/${locale}/installments`}>{ar?"طرق الدفع والتقسيط":"Payment options"}<ArrowUpRight size={18}/></Link>
         </div>
       </div>
