@@ -1126,3 +1126,13 @@ test("Egyptian terms, photo descriptions and related items preserve part and mod
   const candidates = [item,{...item,id:"other",specs:{"car_years:j":"2016"}},{...item,id:"match"}];
   assert.deepEqual(sameModelParts(item,candidates,"j","ar").map(x=>x.id),["match"]);
 });
+
+test("all-year models remain explicit and shipping wording is consistent", async () => {
+  const { productCardVehicles } = await import("../src/lib/product-card-vehicles");
+  const { deliveryWording } = await import("../src/lib/site-copy");
+  const catalog = {brands:[{slug:"opel",name:"Opel",ar:"أوبل"}],models:[{id:"astra",brand:"opel",slug:"astra",name:{ar:"أسترا",en:"Astra"}}]};
+  assert.deepEqual(productCardVehicles({specs:{"car_years:astra":""}},catalog,"ar"),[{id:"astra",name:"أوبل أسترا",years:""}]);
+  assert.equal(deliveryWording("الشحن والتوصيل داخل مصر","ar"),"توصيل لأي مكان في مصر");
+  assert.equal(deliveryWording("مواعيد التوصيل داخل مصر، وتكلفة الشحن حسب المحافظة","ar"),"مواعيد توصيل لأي مكان في مصر، وتكلفة الشحن حسب المحافظة");
+  assert.equal(deliveryWording("Delivery in Egypt","en"),"Delivery anywhere in Egypt");
+});

@@ -19,6 +19,7 @@ import {
   X,
   Copy,
   Package,
+  ZoomIn,
 } from "lucide-react";
 import type { Locale, Product, Vehicle } from "@/lib/catalog";
 import { CarContext } from "@/lib/public-product";
@@ -751,15 +752,8 @@ export function Gallery({
           fetchPriority="high"
           decoding="async"
         />
-        <span>
-          {media.length
-            ? locale === "ar"
-              ? "＋ تكبير"
-              : "＋ ZOOM"
-            : locale === "ar"
-              ? "رسم توضيحي تجريبي ＋"
-              : "DEMO / ILLUSTRATION　＋"}
-        </span>
+        <span className="product-zoom-icon" aria-hidden="true"><ZoomIn size={20} strokeWidth={1.8}/></span>
+        {!media.length && <span className="product-demo-image-label">{locale === "ar" ? "رسم توضيحي تجريبي" : "DEMO / ILLUSTRATION"}</span>}
       </button>
       {items.length > 1 && (
         <div className="gallery-thumbs">

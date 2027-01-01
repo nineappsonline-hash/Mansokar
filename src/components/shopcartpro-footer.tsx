@@ -33,7 +33,7 @@ export function ShopCartProFooter({locale,logo,contact,support}:{
   ] as const;
   return <footer className={styles.footer} lang={locale} dir={ar?"rtl":"ltr"}>
     <div className={styles.top}>
-      <div><Truck size={25}/><span>{ar?"شحن داخل مصر":"Delivery in Egypt"}</span></div>
+      <div><Truck size={25}/><span>{ar?"توصيل لأي مكان في مصر":"Delivery anywhere in Egypt"}</span></div>
       <div><ShieldCheck size={25}/><span>{ar?"اختيار واضح للقطعة":"Clear fitment details"}</span></div>
       <div><Headset size={25}/><span>{ar?"تواصل معنا لأي استفسار":"Help finding your parts"}</span></div>
     </div>

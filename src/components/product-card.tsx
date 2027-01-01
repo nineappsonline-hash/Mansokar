@@ -194,11 +194,9 @@ export async function ProductCard({
                       </div>
                       <div className={styles.vehicleModelRow}>
                         <strong>{model?.name[locale] ?? row.name}</strong>
-                        {row.years && (
-                          <bdi className={styles.vehicleYears} dir="ltr">
-                            {row.years}
-                          </bdi>
-                        )}
+                        <bdi className={styles.vehicleYears} dir={row.years ? "ltr" : "auto"}>
+                          {row.years || (locale === "ar" ? "كل السنوات" : "All years")}
+                        </bdi>
                       </div>
                     </div>
                     </div>

@@ -51,7 +51,7 @@ export function BenefitsBanner({
     {
       icon: Truck,
       title: ar ? "لحد بابك" : "To your doorstep",
-      detail: ar ? "شحن لكل محافظات مصر" : "Delivery across Egypt",
+      detail: ar ? "توصيل لأي مكان في مصر" : "Delivery anywhere in Egypt",
       motif: "delivery",
     },
     {

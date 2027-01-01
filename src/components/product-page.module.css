@@ -1020,3 +1020,40 @@
 /* Existing monochrome make SVGs are white for dark backgrounds. */
 .applicationMark img[src$=".svg"] {filter:brightness(.22);}
 .applicationDetails .applicationGrid {align-items:start;}
+
+/* Product detail alignment: fixed corner zoom; identical fitment row rhythm. */
+.page.page :global(.product-art.large > .product-zoom-icon) {
+  position:absolute;inset-block-start:12px;inset-block-end:auto;inset-inline-start:auto;inset-inline-end:12px;
+  width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #dfe3e5;border-radius:9px;
+  background:#fff;color:#17232c;letter-spacing:0;box-shadow:0 2px 8px #101c2610;z-index:2;
+}
+.page.page :global(.product-art.large:hover > .product-zoom-icon) {border-color:#aeb5b9;color:var(--mopc-brand-action)}
+.page.page :global(.product-art.large > .product-demo-image-label) {inset-inline:10px;inset-block-end:12px;inset-block-start:auto;width:max-content;max-width:calc(100% - 20px);margin:auto;letter-spacing:0}
+.page.page :global(.product-art.large:focus-visible) {outline:2px solid var(--mopc-brand-action);outline-offset:2px}
+:global(.mopc-cyan.mopc-cyan) .page.page .priceRow :global(.detail-price) {align-items:center;gap:10px}
+.page.page :global(.price-meta) {align-items:flex-start;justify-content:center;gap:5px;margin:0;line-height:1.2;}
+.page.page :global(.price-meta del) {font-variant-numeric:tabular-nums;white-space:nowrap}
+.page.page :global(.price-saving) {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;line-height:1.25}
+.priceRow .availability {align-self:center;line-height:1.45}
+.brandPart,.partNumber {align-items:center}
+.page.page .partNumber :global(.copy) {line-height:1.5;align-items:center}
+.page.page :global(.product-actions .quantity-row) {align-items:center;gap:8px}
+.page.page :global(.product-actions .quantity output) {font-variant-numeric:tabular-nums;display:grid;place-items:center;line-height:1}
+.purchaseTrust {align-items:stretch}
+.purchaseTrust a {justify-content:flex-start;align-items:center;min-height:64px;padding:8px 5px;gap:6px;}
+.purchaseTrust a svg {flex:none;width:19px;height:19px}
+.purchaseTrust a span {display:flex;align-items:center;justify-content:center;min-height:2.8em;text-align:center;line-height:1.4;overflow-wrap:anywhere}
+.applicationDetails .applicationGrid {align-items:stretch;grid-auto-rows:1fr}
+.applicationDetails .applicationGrid > .applicationRow {align-items:center;grid-template-columns:minmax(0,1fr) minmax(88px,auto);min-height:68px;}
+.applicationIdentity {justify-content:center;min-height:44px}
+.applicationIdentity small,.applicationIdentity strong {text-align:start}
+.applicationIdentity strong {line-height:1.35}
+.applicationYearStatic {justify-self:end;min-width:88px;max-width:150px;line-height:1.35;min-height:34px;}
+.applicationYearStatic bdi {font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+@media(max-width:760px){
+ .page.page :global(.product-art.large > .product-zoom-icon){inset-block-start:8px;inset-inline-end:8px;width:36px;height:36px}
+ .purchaseTrust a{min-height:64px}
+ .applicationDetails .applicationGrid > .applicationRow {min-height:62px;grid-template-columns:minmax(0,1fr) minmax(82px,auto)}
+ .applicationYearStatic {min-width:82px;max-width:118px}
+}
+@media(max-width:360px){.applicationYearStatic{min-width:76px;max-width:100px}.applicationDetails .applicationGrid > .applicationRow{grid-template-columns:minmax(0,1fr) minmax(76px,auto)}}
