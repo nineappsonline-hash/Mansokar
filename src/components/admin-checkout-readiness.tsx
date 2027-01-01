@@ -1,5 +1,6 @@
 import styles from "./admin-operations.module.css";
 import Link from "next/link";
+import { ShieldCheck, AlertCircle } from "lucide-react";
 import { service } from "@/lib/db";
 export async function AdminCheckoutReadiness() {
   const db = service();
@@ -19,12 +20,16 @@ export async function AdminCheckoutReadiness() {
   const missing = required.filter(
     (p) => !data.some((row) => row.slug === p.slug && row.published),
   );
+  if (!missing.length) return <details className={styles.policyReady}>
+    <summary><ShieldCheck size={20} strokeWidth={1.7}/><span>سياسات المتجر منشورة</span><small>3 / 3</small></summary>
+    <div>{required.map(p=><Link key={p.slug} href={`/admin?module=cms&id=${encodeURIComponent(p.slug)}`}>{p.name}</Link>)}</div>
+  </details>;
   return (
     <section
       className={`panel stack ${missing.length ? "checkout-readiness-warning" : "checkout-readiness-ready"}`}
       aria-label="جاهزية إتمام الطلب"
     >
-      <h2>
+      <h2><AlertCircle size={18} aria-hidden="true"/> 
         {missing.length
           ? "إتمام الطلب متوقف: سياسات غير منشورة"
           : "سياسات إتمام الطلب منشورة"}

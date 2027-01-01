@@ -939,3 +939,32 @@
 .mopc-admin .admin-form-group summary{padding:2px 0;font-weight:750}
 .mopc-admin .admin-form-group[open] summary{margin-bottom:12px}
 .mopc-admin .admin-form-group h3{margin-bottom:10px}
+
+/* Studio refinement: structured tabs, clean rows and restrained surface elevation. */
+.mopc-admin[data-admin-module] :where(.panel,.admin-order-detail-card,.admin-customer-inbox>article) {
+  border-radius:12px!important;box-shadow:var(--panel-shadow)!important;
+}
+.mopc-admin[data-admin-module] .admin-orders-list {padding:19px!important}
+.mopc-admin[data-admin-module] .admin-orders-list-head {margin-bottom:10px!important}
+.mopc-admin[data-admin-module] .admin-orders-list-head h2 {font-size:19px!important}
+.mopc-admin[data-admin-module] .admin-orders-list-head>strong {background:var(--elevated)!important;border:1px solid var(--border);border-radius:7px;padding:6px 10px}
+.admin-order-views {display:flex;align-items:center;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--border);margin-bottom:14px;}
+.admin-order-views a {padding:10px 12px;font-size:13px;font-weight:650;text-decoration:none;color:var(--muted)!important;box-shadow:inset 0 -2px transparent;}
+.admin-order-views a[aria-current=page] {color:var(--amber)!important;box-shadow:inset 0 -3px var(--amber);font-weight:800;}
+.mopc-admin[data-admin-module] .admin-orders-filters {padding:0!important;background:transparent!important;border:0!important}
+.mopc-admin[data-admin-module] .admin-simplified-orders th {padding:12px 10px!important;}
+.mopc-admin[data-admin-module] .admin-simplified-orders td {padding:14px 10px!important;vertical-align:middle;}
+.mopc-admin[data-admin-module] .admin-simplified-orders td:first-child {min-width:130px;}
+.mopc-admin[data-admin-module] .admin-simplified-orders td:nth-child(2) {max-width:270px;}
+.mopc-admin[data-admin-module] .admin-order-number {font-size:15px!important;font-weight:800;color:var(--light)!important}
+.mopc-admin[data-admin-module] .admin-simplified-orders .admin-order-total {font-size:15px!important;font-weight:800;white-space:nowrap}
+.mopc-admin[data-admin-module] .admin-order-thumb {border-radius:9px;}
+.mopc-admin[data-admin-module] .admin-order-open>a {padding:7px 9px;border:1px solid var(--border);border-radius:8px;}
+.mopc-admin[data-admin-module] .admin-state-pill {border-radius:6px;}
+@media(max-width:760px){
+  .mopc-admin[data-admin-module] .admin-orders-list {padding:12px!important;}
+  .mopc-admin[data-admin-module] .admin-simplified-orders td {padding:0!important;min-width:0!important;max-width:none!important;}
+  .admin-order-views {gap:0;}
+  .admin-order-views a {padding:9px 7px;font-size:12px;}
+  .mopc-admin[data-admin-module] .admin-simplified-orders td:nth-child(2) {max-width:none;}
+}

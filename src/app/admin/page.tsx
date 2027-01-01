@@ -299,13 +299,12 @@ export default async function Admin({
     content =
       id && !selected ? (
         <section className="panel admin-empty">
-          <h2>Product not found</h2>
+          <h2>المنتج غير موجود</h2>
           <p>
-            This product may have been deleted. Choose an existing product or
-            create a new one.
+            اختار منتج تاني من القائمة أو أضف منتج جديد.
           </p>
           <Link className="button secondary" href="/admin?module=products">
-            Back to products
+            رجوع للمنتجات
           </Link>
         </section>
       ) : (
@@ -321,9 +320,9 @@ export default async function Admin({
           categoryImages={categoryImages}
           selectedId={selected?.id}
           initialView={
-            view === "brands" || view === "categories" || view === "excel"
+            view === "brands" || view === "categories" || view === "excel" || view === "edit"
               ? view
-              : "products"
+              : selected ? "edit" : "products"
           }
           initialTab={tab === "photos" || tab === "vehicles" ? tab : "details"}
           editor={
@@ -868,10 +867,19 @@ export default async function Admin({
           <section className="panel admin-orders-list" lang="ar" dir="rtl">
             <div className="admin-orders-list-head">
               <div>
-                <h2>كل الطلبات</h2>
+                <h2>{status === "pending_confirmation" ? "بانتظار التأكيد" : status === "active" ? "قيد التنفيذ" : "كل الطلبات"}</h2>
               </div>
               <strong>{orderCount ?? 0} طلب في النتائج</strong>
             </div>
+            <nav className="admin-order-views" aria-label="عرض الطلبات">
+              {[["","الكل"],["pending_confirmation","بانتظار التأكيد"],["active","قيد التنفيذ"],["delivered","تم التسليم"],["cancelled","ملغي"]].map(([value,label]) => {
+                const params = new URLSearchParams({module:"orders"});
+                if(value) params.set("status",value);
+                if(q) params.set("q",q);
+                if(payment) params.set("payment",payment);
+                return <Link key={value} href={"/admin?"+params.toString()} aria-current={(status??"")===value?"page":undefined}>{label}</Link>;
+              })}
+            </nav>
             <form method="get" action="/admin" className="admin-orders-filters">
               <input type="hidden" name="module" value="orders" />
               <label>
