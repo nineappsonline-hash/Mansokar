@@ -255,27 +255,27 @@
 
 /* Atelier tiles: photobox inset into a clean white shell with warm details.
    No media crop, no extra badges or fabricated product claims. */
-.card {background:#fff;color:#263334;border:1px solid #e4dfd7;border-radius:22px;padding:6px;box-shadow:0 22px 45px -42px #292d2c55;}
-.media {background:#fff;border:1px solid #eeeae3;border-radius:16px;overflow:hidden;height:clamp(144px,79cqi,250px);}
+.card {background:#fff;color:#192533;border:1px solid #dce4ec;border-radius:22px;padding:6px;box-shadow:0 22px 45px -42px #292d2c55;}
+.media {background:#fff;border:1px solid #e7edf3;border-radius:16px;overflow:hidden;height:clamp(144px,79cqi,250px);}
 .imageLink {border-radius:15px;}
 .content {padding:12px 10px 10px;gap:8px;}
 .content .title {font-size:19px;line-height:1.45;font-weight:650;}
-.content .title a {color:#253031;}
-.identity {color:#555d56;font-weight:600;}
-.type {color:#87593d;}
-.origin,.partRef,.compatibility {color:#60675f;}
-.compatibilityMain > strong {color:#384541;}
-.moreModels {background:#f0ebe2;color:#76583f;border-radius:999px;}
-.price {border-color:#e7e2da;padding-block:13px;}
-.price strong {font-size:23px;font-weight:700;color:#202b2d;letter-spacing:-.025em;}
-.price del {color:#74786f;}
-.discount {border:0;border-radius:999px;background:#ede2d1;color:#78482d;padding:6px 9px;font-weight:700;}
-.favoriteCorner :global(.favorite-toggle) {background:#fffdf8!important;border-color:#e6e0d6!important;color:#293632!important;}
+.content .title a {color:#192533;}
+.identity {color:#4d6073;font-weight:600;}
+.type {color:#b13720;}
+.origin,.partRef,.compatibility {color:#586a7c;}
+.compatibilityMain > strong {color:#30475e;}
+.moreModels {background:#edf2f7;color:#3d536b;border-radius:999px;}
+.price {border-color:#e3e9ef;padding-block:13px;}
+.price strong {font-size:23px;font-weight:700;color:#17212e;letter-spacing:-.025em;}
+.price del {color:#6b7888;}
+.discount {border:0;border-radius:999px;background:#fff0eb;color:#a2381c;padding:6px 9px;font-weight:700;}
+.favoriteCorner :global(.favorite-toggle) {background:#fff!important;border-color:#e3ebf2!important;color:#293632!important;}
 .card .actions :global(.purchase-buttons .button) {border-radius:12px!important;}
-.card .actions :global(.purchase-buttons .button.purchase-add) {background:#f2ede5!important;border-color:#e1d8ca!important;color:#263334!important;}
-.card .actions :global(.purchase-buttons .button.purchase-buy) {background:#202b2d!important;color:#fff!important;border:1px solid #202b2d!important;}
-.card .actions :global(.reference-cart-counter) {background:#f2ede5;color:#263334;border-radius:12px;}
-.card :focus-visible {outline-color:#a16b49;}
+.card .actions :global(.purchase-buttons .button.purchase-add) {background:#ecf1f6!important;border-color:#dae3ec!important;color:#192533!important;}
+.card .actions :global(.purchase-buttons .button.purchase-buy) {background:#17212e!important;color:#fff!important;border:1px solid #17212e!important;}
+.card .actions :global(.reference-cart-counter) {background:#ecf1f6;color:#192533;border-radius:12px;}
+.card :focus-visible {outline-color:#b43b22;}
 @container(max-width:276px) {
  .card {border-radius:18px;padding:4px;}
  .media {border-radius:13px;height:clamp(136px,87cqi,190px);}
@@ -287,8 +287,8 @@
  .discount {padding:4px 7px;font-size:11px;}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
- .card:hover {border-color:#b8a68f;box-shadow:0 18px 36px -28px #222b2d44;transform:translateY(-2px);}
- .content .title a:hover {color:#795339;}
- .card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) {background:#e8dfd2!important;}
- .card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) {background:#394748!important;}
+ .card:hover {border-color:#aabed0;box-shadow:0 18px 36px -28px #222b2d44;transform:translateY(-2px);}
+ .content .title a:hover {color:#b83c22;}
+ .card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) {background:#dfe8f1!important;}
+ .card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) {background:#2a3a4c!important;}
 }

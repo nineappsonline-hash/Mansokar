@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { firstProductImages } from "@/lib/db";
 import { type Locale, type Product, type Text, type Vehicle } from "@/lib/catalog";
 import { HomeVehicleFinder } from "./home-vehicle-finder";
-import { ArrowUpRight, CarFront, Headset, ShieldCheck, ShoppingBag, Truck, Wallet, Zap } from "lucide-react";
+import { ArrowUpRight, CarFront, Headset, ShieldCheck, Truck, Wallet, ChevronLeft } from "lucide-react";
 import styles from "./shopcartpro-home.module.css";
 import { ShopCartProCatalogCard } from "./shopcartpro-catalog-card";
 import listingStyles from "./shopcartpro-catalog-card.module.css";
@@ -35,40 +35,45 @@ export function ShopCartProHome({
   const orderedBrands = [...brands].sort((a,b) =>
     (priority.includes(a.slug) ? priority.indexOf(a.slug) : 99) -
     (priority.includes(b.slug) ? priority.indexOf(b.slug) : 99));
+  const categoryList = categories.filter(c => !["parts","spare-parts"].includes(c.slug));
+  const leadSlugs = ["filters","brakes","oils-fluids"];
+  const leadCategories = leadSlugs.map(slug => categoryList.find(c=>c.slug===slug)).filter((c): c is Category => Boolean(c));
+  const otherCategories = categoryList.filter(c=>!leadCategories.some(lead=>lead.slug===c.slug));
   const headings = {
-    featured: ar ? "اختيارات من الكتالوج" : "Selected from the catalog",
-    featuredDetail: ar ? "اختيارات من قطع الغيار المتاحة لموديلات مختلفة" : "Explore selected parts from our catalog",
-    categories: ar ? "قطع الغيار حسب احتياجك" : "Explore by part",
-    categoriesDetail: ar ? "دور على القطع اللي محتاجها حسب نوعها" : "Find parts by product category",
-    brands: ar ? "اختار ماركة عربيتك" : "Your car, your make",
-    brandsDetail: ar ? "اختار ماركة عربيتك وشوف قطع الغيار المناسبة" : "Discover parts by vehicle make",
-    features: ar ? "ليه تختار MOPC؟" : "Why Choose MOPC?",
+    featured: ar ? "قطع غيار مختارة" : "Selected parts",
+    featuredDetail: ar ? "تصفح الماركات والمواصفات والأسعار" : "Compare brands, specifications and prices",
+    categories: ar ? "تسوق حسب القسم" : "Shop by category",
+    categoriesDetail: ar ? "كل احتياجات الصيانة وقطع الغيار في مكان واحد" : "Maintenance and replacement parts in one place",
+    brands: ar ? "تسوق حسب ماركة العربية" : "Shop by car make",
   };
 
   return <div className={styles.page+" reference-home-layout"} dir={ar ? "rtl" : "ltr"}>
-    {/* Atelier editorial hero: car imagery and clear shopping actions. */}
-    <section className={styles.banner+" mopc-new-hero"} aria-label={ar?"ابحث عن قطع غيار عربيتك":"Find car spare parts"}>
-      <div className={styles.bannerCopy}>
-        <span className={styles.heroKicker}><i aria-hidden="true"/>{ar?"MOPC — قطع غيار السيارات":"MOPC — AUTO PARTS SPECIALISTS"}</span>
-        <h1>{ar?"قطع غيار تليق":"Parts worthy of"}<br/><em>{ar?"بعربيتك.":"your car."}</em></h1>
-        <p className={styles.bannerDesc}>{ar?"ابدأ بماركة عربيتك وموديلها. اعرف تفاصيل كل قطعة، قارن الخيارات واختار وأنت مطمّن.":"Start with your make and model. See the details, compare options and choose with confidence."}</p>
-        <div className={styles.heroActions}>
-          <a className={styles.primary} href="#vehicle-finder">{ar?"اختار عربيتك":"Find my vehicle"}<span className={styles.ctaIcon}><ArrowUpRight size={17} strokeWidth={1.65}/></span></a>
-          <Link className={styles.secondary} href={`/${locale}/catalog`}>{ar?"كل قطع الغيار":"Browse all parts"}</Link>
+    {/* Precision: product discovery is the first task, not a second screen. */}
+    <div className={styles.precisionMasthead}>
+      <section className={styles.banner+" mopc-new-hero"} aria-label={ar?"قطع غيار عربيتك":"Parts for your vehicle"}>
+        <div className={styles.bannerVisual} aria-hidden="true">
+          <Image src="/images/vehicles/showcase/opel-astra-j.webp" alt="" width={1100} height={733} priority sizes="(max-width:820px) 100vw, 60vw" className={styles.heroImage}/>
         </div>
-      </div>
-      <div className={styles.bannerVisual} aria-hidden="true">
-        <Image src="/images/vehicles/showcase/opel-insginia-a.webp" alt="" width={1100} height={733} priority sizes="(max-width:820px) 100vw, 58vw" className={styles.heroImage}/>
-      </div>
-    </section>
-    <section id="vehicle-finder" className={styles.finderPanel+" reference-desktop-finder"} aria-label={ar ? "البحث حسب العربية" : "Find by vehicle"}>
-      <div className={styles.finderIntro}><span className={styles.finderSymbol}><CarFront size={23} strokeWidth={1.6} aria-hidden="true"/></span><span><strong>{ar ? "اختار عربيتك" : "Find your fit"}</strong><small>{ar?"ماركة، موديل، سنة":"Make, model, year"}</small></span></div>
-      <div className={styles.finder}>
-        <HomeVehicleFinder locale={locale}
-          brands={brands.map(b => ({slug:b.slug,label:ar?b.ar:b.name}))}
-          models={models.map(m=>({brand:m.brand,slug:m.slug,label:m.name[locale],years:m.years}))}/>
-      </div>
-    </section>
+        <div className={styles.bannerCopy}>
+          <span className={styles.heroKicker}><i aria-hidden="true"/>{ar?"MOPC · قطع غيار السيارات":"MOPC · AUTO PARTS"}</span>
+          <h1>{ar?"كل قطعة.":"The right part."}<br/><em>{ar?"فرق في الأداء.":"Every detail matters."}</em></h1>
+          <p className={styles.bannerDesc}>{ar?"قطع غيار لسيارتك، من الصيانة الدورية لأدق التفاصيل.":"From routine maintenance to the smallest details."}</p>
+          <Link className={styles.heroBrowse} href={`/${locale}/catalog`}>{ar?"تصفح المنتجات":"Explore all parts"}<ArrowUpRight size={17} strokeWidth={1.7}/></Link>
+        </div>
+      </section>
+      <section id="vehicle-finder" className={styles.finderPanel+" reference-desktop-finder"} aria-label={ar ? "البحث حسب العربية" : "Find by vehicle"}>
+        <div className={styles.finderIntro}>
+          <span className={styles.finderSymbol}><CarFront size={23} strokeWidth={1.65} aria-hidden="true"/></span>
+          <span><strong>{ar ? "قطع غيار عربيتك" : "Find your car parts"}</strong><small>{ar?"اختار الماركة والموديل والسنة":"Choose make, model and year"}</small></span>
+        </div>
+        <div className={styles.finder}>
+          <HomeVehicleFinder locale={locale}
+            brands={brands.map(b => ({slug:b.slug,label:ar?b.ar:b.name}))}
+            models={models.map(m=>({brand:m.brand,slug:m.slug,label:m.name[locale],years:m.years}))}/>
+        </div>
+        <Link className={styles.finderHelp} href={`/${locale}/request-part`}><Headset size={18} strokeWidth={1.65}/>{ar?"مش متأكد من القطعة؟ اسألنا":"Not sure which part? Ask us"}</Link>
+      </section>
+    </div>
 
     <div className={styles.trustRow} aria-label={ar?"خدمات MOPC":"MOPC services"}>
       <Link href={`/${locale}/request-part`}><CarFront size={21} strokeWidth={1.7}/><span>{ar?"مساعدة في اختيار القطعة":"Fitment assistance"}</span></Link>
@@ -76,9 +81,9 @@ export function ShopCartProHome({
       <Link href={`/${locale}/installments`}><Wallet size={21} strokeWidth={1.7}/><span>{ar?"دفع وتقسيط":"Payment & installments"}</span></Link>
       <Link href={`/${locale}/policies/returns`}><ShieldCheck size={21} strokeWidth={1.7}/><span>{ar?"سياسة إرجاع واضحة":"Clear returns policy"}</span></Link>
     </div>
-    <section className={styles.section} id="brands">
-      <SectionHeading title={headings.brands} description={headings.brandsDetail}/>
-      <div><div className={styles.brands}>
+    <section className={styles.makeSection} id="brands">
+      <h2>{headings.brands}</h2>
+      <div className={styles.brands}>
         {orderedBrands.map(b=><Link className={styles.brandCard} key={b.slug} href={`/${locale}/brands/${b.slug}`} prefetch={false}>
           {(["chevrolet","opel","peugeot","mg","citroen"].includes(b.slug)) ?
             <Image
@@ -90,61 +95,52 @@ export function ShopCartProHome({
             <span className={styles.brandLettermark} aria-label={b.name}>{b.name}</span>}
           <strong>{ar ? b.ar : b.name}</strong><ArrowUpRight size={15} strokeWidth={1.6} className={styles.brandArrow} aria-hidden="true"/>
         </Link>)}
-      </div></div>
+      </div>
     </section>
 
     <section className={styles.section+" reference-category-strip"} id="categories">
-      <SectionHeading title={headings.categories} description={headings.categoriesDetail}/>
-      <div className="reference-desktop-category-panel">
-        <div className={styles.categories+" reference-desktop-category-grid"}>
-          {categories.filter(c=>!["parts","spare-parts"].includes(c.slug)).map(cat=>
-            <Link className={styles.categoryCard+" reference-desktop-category-tile"} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
-              <span className={styles.categoryThumb+" reference-desktop-category-image"}>{cat.image
-                ? <img src={cat.image} alt="" loading="lazy" decoding="async"/>
-                : <CarFront aria-hidden="true" size={42}/>}</span>
-              <span className={styles.categoryLabel}><strong>{cat.name[locale]}</strong><ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true"/></span>
-            </Link>)}
-        </div>
+      <div className={styles.productHeading}>
+        <SectionHeading title={headings.categories} description={headings.categoriesDetail}/>
+        <Link href={`/${locale}/catalog`}>{ar?"كل المنتجات":"All parts"}<ArrowUpRight size={16}/></Link>
+      </div>
+      <div className={styles.leadCategories}>
+        {leadCategories.map(cat=><Link className={styles.leadCategory} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
+          {cat.image ? <img src={cat.image} alt="" loading="lazy" decoding="async"/> : <CarFront size={42} aria-hidden="true"/>}
+          <span className={styles.leadLabel}><strong>{cat.name[locale]}</strong><span><ArrowUpRight size={20} strokeWidth={1.7}/></span></span>
+        </Link>)}
+      </div>
+      <div className={styles.otherCategories} aria-label={ar?"باقي أقسام قطع الغيار":"More part categories"}>
+        {otherCategories.map(cat=><Link className={styles.compactCategory} href={`/${locale}/categories/${cat.slug}`} key={cat.slug} prefetch={false}>
+          <span className={styles.compactThumb}>{cat.image ? <img src={cat.image} alt="" loading="lazy" decoding="async"/> : <CarFront size={26} aria-hidden="true"/>}</span>
+          <strong>{cat.name[locale]}</strong><ChevronLeft size={17} strokeWidth={1.5} aria-hidden="true"/>
+        </Link>)}
       </div>
     </section>
 
     <Suspense fallback={<div className={styles.loading} aria-busy="true"/>}>
       <ProductSection locale={locale} title={headings.featured} description={headings.featuredDetail}
-        products={products.slice(0,8)} vehicle={vehicle} fitments={fitments} carCatalog={{brands,models}}/>
+        products={products.slice(0,4)} vehicle={vehicle} fitments={fitments} carCatalog={{brands,models}}/>
     </Suspense>
 
-    <div className={styles.referencePromos}>
-      <Link href={`/${locale}/offers`}><Zap size={24}/><strong>{ar?"عروض قطع الغيار":"Parts offers"}</strong><small>{ar?"شوف الخصومات":"Explore discounts"}</small></Link>
-      <Link href={`/${locale}/request-part`}><CarFront size={24}/><strong>{ar?"مش لاقي قطعة؟":"Find your part"}</strong><small>{ar?"اطلب مساعدة":"Ask for help"}</small></Link>
-    </div>
+    <section className={styles.serviceBand}>
+      <div className={styles.serviceFeature}>
+        <span className={styles.serviceIcon}><Headset size={28} strokeWidth={1.5}/></span>
+        <div><h2>{ar?"مش متأكد من القطعة؟":"Need help finding a part?"}</h2><p>{ar?"ابعت بيانات عربيتك ورقم القطعة، ونساعدك تختار.":"Share the car and part details so we can help."}</p></div>
+        <Link href={`/${locale}/request-part`}>{ar?"اطلب مساعدة":"Get help"}<ArrowUpRight size={18}/></Link>
+      </div>
+      <div className={styles.serviceFeature}>
+        <span className={styles.serviceIcon}><Wallet size={28} strokeWidth={1.5}/></span>
+        <div><h2>{ar?"ادفع بالطريقة اللي تناسبك":"Payment, your way"}</h2><p>{ar?"شوف طرق الدفع والتقسيط المتاحة قبل ما تطلب.":"Explore payment and installment options."}</p></div>
+        <Link href={`/${locale}/installments`}>{ar?"طرق الدفع":"Payment options"}<ArrowUpRight size={18}/></Link>
+      </div>
+    </section>
     <Suspense fallback={<div className={styles.loading} aria-busy="true"/>}>
       <ProductSection locale={locale} title={ar ? "عروض قطع الغيار" : "Special Offers"}
         description={ar ? "خصومات فعلية على قطع غيار مختارة" : "Real discounts on selected parts"}
-        products={offers.filter(p=>p.status==="published" && p.orderable && !p.demo && p.sale!==null && p.sale<p.price).slice(0,8)}
+        products={offers.filter(p=>p.status==="published" && p.orderable && !p.demo && p.sale!==null && p.sale<p.price).slice(0,4)}
         vehicle={vehicle} fitments={fitments} carCatalog={{brands,models}} offers/>
     </Suspense>
 
-    <section className={styles.section}>
-      <SectionHeading title={headings.features} description={ar ? "اختيار أوضح وشراء أسهل" : "A more confident way to shop"}/>
-      <div className={styles.features}>
-        {[
-          {icon:ShieldCheck,ar:"توافق القطع",en:"Clear Compatibility",arDesc:"ماركة وموديل وسنين العربية",enDesc:"Car make, model and model years"},
-          {icon:Truck,ar:"معلومات التوصيل",en:"Delivery Details",arDesc:"راجع خيارات الشحن عند الطلب",enDesc:"Review delivery at checkout"},
-          {icon:Wallet,ar:"طرق دفع متعددة",en:"Flexible Payments",arDesc:"اختار طريقة الدفع المتاحة ليك",enDesc:"Choose available payment methods"},
-          {icon:Headset,ar:"مساعدة في الاختيار",en:"Parts Assistance",arDesc:"اسألنا عن القطعة المناسبة",enDesc:"Ask for help choosing a part"},
-        ].map(({icon:Icon,...feature})=><div className={styles.featureCard} key={feature.en}>
-          <span className={styles.featureIcon}><Icon size={36} strokeWidth={1.7}/></span>
-          <h3>{ar?feature.ar:feature.en}</h3><p>{ar?feature.arDesc:feature.enDesc}</p>
-        </div>)}
-      </div>
-    </section>
-
-    <section className={styles.help}>
-      <div>
-      <h2>{ar ? "مش لاقي قطعة؟" : "Can't find the part you need?"}</h2>
-      <p>{ar ? "ابعت بيانات العربية والقطعة، ونساعدك تختار." : "Share your car and part details, and we'll help you find it."}</p></div>
-      <Link href={`/${locale}/request-part`} className={styles.primary}>{ar?"اطلب مساعدة":"Ask For Help"} <ArrowUpRight size={18}/></Link>
-    </section>
   </div>;
 }
 
