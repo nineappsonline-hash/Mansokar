@@ -54,7 +54,6 @@ export function ShopCartProHome({
           <Image src="/images/vehicles/showcase/opel-astra-j.webp" alt="" width={1100} height={733} priority sizes="(max-width:820px) 100vw, 60vw" className={styles.heroImage}/>
         </div>
         <div className={styles.bannerCopy}>
-          <span className={styles.heroKicker}><i aria-hidden="true"/>{ar?"MOPC · قطع غيار السيارات":"MOPC · AUTO PARTS"}</span>
           <h1>{ar?"كل قطعة.":"The right part."}<br/><em>{ar?"فرق في الأداء.":"Every detail matters."}</em></h1>
           <p className={styles.bannerDesc}>{ar?"قطع غيار لسيارتك، من الصيانة الدورية لأدق التفاصيل.":"From routine maintenance to the smallest details."}</p>
           <Link className={styles.heroBrowse} href={`/${locale}/catalog`}>{ar?"تصفح المنتجات":"Explore all parts"}<ArrowUpRight size={17} strokeWidth={1.7}/></Link>
