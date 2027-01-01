@@ -2,7 +2,10 @@
 import { useState, useRef, useEffect } from "react";
 import { emptyImportMessage, importFeedback } from "@/lib/import-feedback";
 import { ApiForm } from "./forms";
-import { prepareCatalogImage, catalogUploadResponse } from "@/lib/catalog-photo-client";
+import {
+  prepareCatalogImage,
+  catalogUploadResponse,
+} from "@/lib/catalog-photo-client";
 import uploadStyles from "./product-upload.module.css";
 import {
   moveProductPhoto,
@@ -59,7 +62,15 @@ export function Importer({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [validated, setValidated] = useState(false);
-  const [compatibilityPreview, setCompatibilityPreview] = useState<{sku:string;name:string;make:string;model:string;years:number[]}[]>([]);
+  const [compatibilityPreview, setCompatibilityPreview] = useState<
+    {
+      sku: string;
+      name: string;
+      make: string;
+      model: string;
+      years: number[];
+    }[]
+  >([]);
   const fileInput = useRef<HTMLInputElement>(null);
   const [interactive, setInteractive] = useState(false);
   useEffect(() => setInteractive(true), []);
@@ -105,11 +116,15 @@ export function Importer({
         ? "Importing checked products…"
         : "Reading and checking your file…",
     );
-    if (!commit) { setValidated(false); setCompatibilityPreview([]); }
+    if (!commit) {
+      setValidated(false);
+      setCompatibilityPreview([]);
+    }
     try {
       let checkedJson = json;
       if (!commit && selectedFile) {
-        if (selectedFile.size > 1_000_000) throw Error("Maximum file size is 1 MB");
+        if (selectedFile.size > 1_000_000)
+          throw Error("Maximum file size is 1 MB");
         const upload = new FormData();
         upload.append("file", selectedFile);
         const parsed = await fetch("/api/admin-file", {
@@ -143,201 +158,269 @@ export function Importer({
           ? "The product data could not be read. Select your Excel file again, or correct the advanced JSON data."
           : error instanceof Error
             ? error.message
-            : "Import failed",
+            : "تعذر الاستيراد",
       );
     } finally {
       setBusy(false);
     }
   }
   return (
-    <div className="panel stack">
-      <h2>Import and export products with Excel</h2>
-      <p className="muted">
-        Download the Excel template and follow its Examples and Instructions
-        sheets. Fill the Products worksheet; rows in Examples are not imported.
-        Leave both SKU and item_key blank for new products; both are automatic.
-        For multiple cars, repeat the same part names, item brand, part number,
-        type and item details on each car row. Enter start_year and end_year
-        (both included). Blank years with a specified make and model mean all saved years. Enter All for a make, model or year to match saved
-        options; preview the expanded matches before importing. Missing explicit
-        cars are created on confirmed import. Warranty is entered once in
-        months. Prices are in Egyptian pounds. SKU, URL, descriptions and SEO
-        are automatic. Exported SKUs update existing items. Photos may use
-        existing upload references or https image links; you can also drag and
-        drop new pictures after importing.
-      </p>
+    <div className="panel stack" dir="rtl" lang="ar">
+      <h2>استيراد وتصدير المنتجات</h2>
+      <details>
+        <summary>تعليمات إعداد ملف Excel</summary>
+        <p className="muted">
+          استخدم ورقة Products في القالب؛ الأمثلة ليست للاستيراد. سيب SKU
+          وitem_key فاضيين للمنتج الجديد. للقطعة المتوافقة مع أكتر من عربية، كرر
+          بيانات القطعة لكل عربية. السنين من start_year إلى end_year شاملة؛ لو
+          فاضية ومعاك ماركة وموديل معناها كل السنين. All يطابق الخيارات المسجلة.
+          راجع معاينة التوافق؛ العربيات المحددة غير الموجودة هتتضاف بعد تأكيد
+          الاستيراد. الضمان بالشهور والسعر بالجنيه. رقم SKU من ملف التصدير يحدّث
+          المنتج الموجود؛ الرابط والوصف وSEO تلقائي. الصور بروابط https أو مراجع
+          رفع موجودة.
+        </p>
+      </details>
       <a
         className="button secondary"
         href="/api/admin-export?format=xlsx&template=true"
       >
-        Download Excel import template ↗
+        تحميل قالب Excel
       </a>
-      <fieldset
-        className="stack"
-        style={{
-          border: "1px solid var(--border)",
-          borderRadius: 6,
-          gap: 12,
-          padding: 16,
-        }}
-      >
-        <legend>Export filters</legend>
-        <div
+      <details>
+        <summary>تصدير المنتجات</summary>
+        <fieldset
+          className="stack"
           style={{
-            display: "grid",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
             gap: 12,
-            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            padding: 16,
           }}
         >
-          <label>
-            Car make
-            <select
-              value={filters.make}
-              onChange={(e) => setFilter("make", e.target.value)}
-            >
-              <option value="">All makes</option>
-              {carBrands.map((brand) => (
-                <option key={brand.slug} value={brand.slug}>
-                  {brand.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Car model
-            <select
-              value={filters.model}
-              onChange={(e) => setFilter("model", e.target.value)}
-            >
-              <option value="">All models</option>
-              {modelOptions.map((model) => (
-                <option key={`${model.brand}-${model.slug}`} value={model.slug}>
-                  {filters.make
-                    ? model.name.en
-                    : `${brandName(model.brand)} ${model.name.en}`}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Year
-            <select
-              value={filters.year}
-              onChange={(e) => setFilter("year", e.target.value)}
-            >
-              <option value="">All years</option>
-              {years.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Photos
-            <select
-              value={filters.photo}
-              onChange={(e) => setFilter("photo", e.target.value)}
-            >
-              <option value="">All products</option>
-              <option value="yes">With photos</option>
-              <option value="no">Without photos</option>
-            </select>
-          </label>
-          <label>
-            Status
-            <select
-              value={filters.status}
-              onChange={(e) => setFilter("status", e.target.value)}
-            >
-              <option value="">All statuses</option>
-              <option value="published">Active (published)</option>
-              <option value="draft">Draft</option>
-            </select>
-          </label>
-          <label>
-            Item brand
-            <select
-              value={filters.brand}
-              onChange={(e) => setFilter("brand", e.target.value)}
-            >
-              <option value="">All brands</option>
-              {itemBrands.map((brand) => (
-                <option key={brand} value={brand}>
-                  {brand}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <p className="muted" style={{ margin: 0 }}>
-          Filters choose which products are exported. Every matching product
-          keeps all of its car applications, so importing the file back does not
-          remove fitments or create duplicate products.
-        </p>
-        <div className="admin-nav" style={{ margin: 0 }}>
-          <a className="button" href={`/api/admin-export?${exportParams}`}>
-            Export filtered XLSX ↗
-          </a>
-          <a className="text-link" href={`/api/admin-export?${csvParams}`}>
-            Legacy CSV export ↗
-          </a>
-          <button
-            className="button secondary"
-            type="button"
-            onClick={() =>
-              setFilters({
-                make: "",
-                model: "",
-                year: "",
-                photo: "",
-                status: "",
-                brand: "",
-              })
-            }
+          <legend>تصفية التصدير</legend>
+          <div
+            style={{
+              display: "grid",
+              gap: 12,
+              gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            }}
           >
-            Clear filters
-          </button>
-        </div>
-      </fieldset>
-      <div className="stack" style={{border:"2px dashed var(--border)",borderRadius:12,padding:24,textAlign:"center"}}
-        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }}
+            <label>
+              ماركة العربية
+              <select
+                value={filters.make}
+                onChange={(e) => setFilter("make", e.target.value)}
+              >
+                <option value="">كل الماركات</option>
+                {carBrands.map((brand) => (
+                  <option key={brand.slug} value={brand.slug}>
+                    {brand.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              الموديل
+              <select
+                value={filters.model}
+                onChange={(e) => setFilter("model", e.target.value)}
+              >
+                <option value="">كل الموديلات</option>
+                {modelOptions.map((model) => (
+                  <option
+                    key={`${model.brand}-${model.slug}`}
+                    value={model.slug}
+                  >
+                    {filters.make
+                      ? model.name.en
+                      : `${brandName(model.brand)} ${model.name.en}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              السنة
+              <select
+                value={filters.year}
+                onChange={(e) => setFilter("year", e.target.value)}
+              >
+                <option value="">كل السنين</option>
+                {years.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              الصور
+              <select
+                value={filters.photo}
+                onChange={(e) => setFilter("photo", e.target.value)}
+              >
+                <option value="">كل المنتجات</option>
+                <option value="yes">بصور</option>
+                <option value="no">بدون صور</option>
+              </select>
+            </label>
+            <label>
+              الحالة
+              <select
+                value={filters.status}
+                onChange={(e) => setFilter("status", e.target.value)}
+              >
+                <option value="">كل الحالات</option>
+                <option value="published">منشور</option>
+                <option value="draft">مسودة</option>
+              </select>
+            </label>
+            <label>
+              الشركة المصنعة
+              <select
+                value={filters.brand}
+                onChange={(e) => setFilter("brand", e.target.value)}
+              >
+                <option value="">كل الشركات</option>
+                {itemBrands.map((brand) => (
+                  <option key={brand} value={brand}>
+                    {brand}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="muted" style={{ margin: 0 }}>
+            التصدير بيحتفظ بكل توافقات العربيات للمنتج.
+          </p>
+          <div className="admin-nav" style={{ margin: 0 }}>
+            <a className="button" href={`/api/admin-export?${exportParams}`}>
+              تصدير XLSX
+            </a>
+            <a className="text-link" href={`/api/admin-export?${csvParams}`}>
+              تصدير CSV
+            </a>
+            <button
+              className="button secondary"
+              type="button"
+              onClick={() =>
+                setFilters({
+                  make: "",
+                  model: "",
+                  year: "",
+                  photo: "",
+                  status: "",
+                  brand: "",
+                })
+              }
+            >
+              مسح الفلاتر
+            </button>
+          </div>
+        </fieldset>
+      </details>
+      <div
+        className="stack"
+        style={{
+          border: "2px dashed var(--border)",
+          borderRadius: 12,
+          padding: 24,
+          textAlign: "center",
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+        }}
         onDrop={(e) => {
           e.preventDefault();
           if (busy) return;
           const selected = e.dataTransfer.files[0];
-          if (!selected) { setMessage("No file received from the operating system."); return; }
+          if (!selected) {
+            setMessage("لم يتم استلام الملف.");
+            return;
+          }
           setFile(selected);
           update("[]");
           void submit(false, selected);
-        }}>
-        <strong>Drag and drop your Excel file here</strong>
-        <span>اسحب ملف Excel من مدير الملفات وحطه هنا مباشرة</span>
+        }}
+      >
+        <strong>اسحب ملف Excel هنا</strong>
+
         <label>
-          Or choose CSV / XLSX (max 1 MB)
-          <input type="file" ref={fileInput} accept=".csv,.xlsx" disabled={busy}
+          أو اختار CSV / XLSX (حتى 1 ميجابايت)
+          <input
+            type="file"
+            ref={fileInput}
+            accept=".csv,.xlsx"
+            disabled={busy}
             onChange={(e) => {
               const selected = e.currentTarget.files?.[0];
-              if (!selected) { setMessage("No file received from the file picker. Try drag and drop."); return; }
+              if (!selected) {
+                setMessage(
+                  "لم يتم استلام الملف. جرّب السحب والإفلات.",
+                );
+                return;
+              }
               setFile(selected);
               update("[]");
               void submit(false, selected);
-            }} />
+            }}
+          />
         </label>
       </div>
-      {!interactive && <p role="alert">Loading import controls…</p>}
-      <p role="status" aria-live="polite" className="prose" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-        {file && <strong>{file.name} ({Math.ceil(file.size / 1024)} KB)<br /></strong>}
+      {!interactive && <p role="alert">جاري التحميل…</p>}
+      <p
+        role="status"
+        aria-live="polite"
+        className="prose"
+        style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+      >
+        {file && (
+          <strong>
+            {file.name} ({Math.ceil(file.size / 1024)} KB)
+            <br />
+          </strong>
+        )}
         {message}
       </p>
-      {validated && compatibilityPreview.length > 0 && <details open>
-        <summary>Compatibility preview — {compatibilityPreview.length} matches (review before importing)</summary>
-        <div style={{maxHeight:420,overflow:"auto"}}><table style={{width:"100%"}}><thead><tr><th>Product / SKU</th><th>Make</th><th>Model</th><th>Years</th></tr></thead><tbody>{compatibilityPreview.map((app,i) => <tr key={i}><td>{app.name}<br/><small>{app.sku}</small></td><td>{app.make}</td><td>{app.model}</td><td>{app.years.length ? app.years.join(", ") : "Model only / بدون سنوات"}</td></tr>)}</tbody></table></div>
-      </details>}
+      {validated && compatibilityPreview.length > 0 && (
+        <details open>
+          <summary>
+            معاينة التوافق · {compatibilityPreview.length} مطابقة
+          </summary>
+          <div style={{ maxHeight: 420, overflow: "auto" }}>
+            <table style={{ width: "100%" }}>
+              <thead>
+                <tr>
+                  <th>القطعة / SKU</th>
+                  <th>الماركة</th>
+                  <th>الموديل</th>
+                  <th>السنين</th>
+                </tr>
+              </thead>
+              <tbody>
+                {compatibilityPreview.map((app, i) => (
+                  <tr key={i}>
+                    <td>
+                      {app.name}
+                      <br />
+                      <small>{app.sku}</small>
+                    </td>
+                    <td>{app.make}</td>
+                    <td>{app.model}</td>
+                    <td>
+                      {app.years.length ? app.years.join(", ") : "بدون سنوات"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
       <details>
-        <summary>Advanced: review parsed spreadsheet data</summary>
+        <summary>متقدم: مراجعة البيانات المقروءة</summary>
         <label>
-          Imported product rows
+          صفوف المنتجات
           <textarea
             className="code-editor"
             rows={16}
@@ -346,7 +429,7 @@ export function Importer({
             onChange={(e) => {
               setFile(null);
               update(e.target.value);
-              setMessage("Product data changed. Click Check file again.");
+              setMessage("البيانات اتغيرت. افحص الملف تاني.");
             }}
           />
         </label>
@@ -357,17 +440,16 @@ export function Importer({
           disabled={busy || (!file && json.trim() === "[]")}
           onClick={() => submit(false, fileInput.current?.files?.[0] ?? file)}
         >
-          {busy && !validated ? "Checking…" : "Check file"}
+          {busy && !validated ? "جاري الفحص…" : "فحص الملف"}
         </button>
         <button
           className="button"
           disabled={busy || !validated}
           onClick={() => submit(true)}
         >
-          Import checked products
+          استيراد المنتجات بعد الفحص
         </button>
       </div>
-
     </div>
   );
 }
@@ -930,11 +1012,13 @@ export function MerchantForm({
   action,
   initial,
   fields,
+  groups,
 }: {
   title: string;
   action: string;
   initial: Record<string, any>;
   fields: MerchantField[];
+  groups?: {title:string;paths:string[];collapsed?:boolean}[];
 }) {
   const [value, setValue] = useState(initial);
   const get = (path: string) =>
@@ -952,11 +1036,11 @@ export function MerchantForm({
       <h2>{title}</h2>
       <ApiForm
         action={action}
-        label="Save"
+        label="حفظ التعديلات"
         extra={{ json: JSON.stringify(value) }}
       >
-        <div className="merchant-form-fields">
-          {fields.map((field) => {
+        {(() => {
+          const renderFields=(items:MerchantField[]) => <div className="merchant-form-fields">{items.map((field) => {
             const current = get(field.path);
             return (
               <label
@@ -1020,8 +1104,14 @@ export function MerchantForm({
                 )}
               </label>
             );
-          })}
-        </div>
+          })}</div>;
+          if(!groups?.length)return renderFields(fields);
+          const grouped=new Set(groups.flatMap(group=>group.paths));
+          return <div className="stack">{groups.map(group=>{
+            const items=fields.filter(field=>group.paths.includes(field.path));
+            return group.collapsed?<details className="admin-form-group" key={group.title}><summary>{group.title}</summary>{renderFields(items)}</details>:<section className="admin-form-group" key={group.title}><h3>{group.title}</h3>{renderFields(items)}</section>;
+          })}{renderFields(fields.filter(field=>!grouped.has(field.path)))}</div>;
+        })()}
       </ApiForm>
     </section>
   );
@@ -1186,10 +1276,7 @@ export function ImageManager({
           </select>
         </label>
       )}
-      <p>
-        أول صورة هي الصورة الأساسية اللي بتظهر للعميل. اكتب وصف الصورة بالعربي
-        والإنجليزي، وبعدها احفظ الترتيب.
-      </p>
+      <p>أول صورة هي الأساسية. أضف وصف عربي وإنجليزي قبل الحفظ.</p>
       <div
         className={
           uploadStyles.dropzone + " " + (dragging ? uploadStyles.active : "")
@@ -1209,10 +1296,7 @@ export function ImageManager({
         <strong>
           {busy ? "جاري رفع الصور…" : "اسحب صور المنتج هنا أو اختارها من جهازك"}
         </strong>
-        <p>
-          تقدر ترفع أكتر من صورة مرة واحدة. JPG أو PNG أو WebP، بحد أقصى 5
-          ميجابايت للصورة و10 صور للمنتج.
-        </p>
+        <p>JPG أو PNG أو WebP · 5 ميجابايت للصورة · حتى 10 صور.</p>
         <label>
           اختيار صور المنتج
           <input

@@ -116,3 +116,13 @@
     padding: 15px;
   }
 }
+
+.panel {background:var(--surface);border-color:var(--border);padding:12px;}
+.panel h3,.drop {color:var(--light);}
+.panel p,.panel .message,.preview>div {color:var(--muted);}
+.content {gap:12px;}
+.preview {background:var(--elevated);border-color:var(--border);}
+.drop {background:var(--elevated);border-color:var(--border);padding:12px;}
+.active {border-color:var(--amber);}
+.drop .browse {background:var(--light);color:var(--surface);}
+.remove {color:var(--danger);}

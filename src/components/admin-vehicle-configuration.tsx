@@ -67,7 +67,7 @@ export function VehicleConfigurationEditor({
         value={value[key] ?? ""}
         onChange={(e) => set(key, e.target.value || null)}
       >
-        <option value="">Not supplied / unknown</option>
+        <option value="">غير محدد</option>
         {options.map((o) => (
           <option key={o} value={o}>
             {o.replaceAll("_", " ")}
@@ -79,21 +79,18 @@ export function VehicleConfigurationEditor({
   const matchingModels = models.filter((m) => m.brand === brand);
   return (
     <section className="panel stack">
-      <h2>{initial.engine ? "Edit year & engine" : "Add year & engine"}</h2>
-      <p className="muted">
-        Enter one year and its engine. If the same year has a different engine,
-        add it separately. Extra details are optional.
-      </p>
+      <h2>{initial.engine ? "تعديل السنة والمحرك" : "إضافة سنة ومحرك"}</h2>
+
       <ApiForm
         action="admin-vehicle"
-        label="Save car"
+        label="حفظ المواصفة"
         extra={{ json: JSON.stringify(value) }}
       >
-        {!fixedModel && input("id", "Configuration identifier", false, true)}
+        {!fixedModel && input("id", "رقم المواصفة", false, true)}
         {!fixedModel && (
           <>
             <label>
-              Vehicle brand
+              ماركة العربية
               <select
                 value={brand}
                 onChange={(e) => {
@@ -114,7 +111,7 @@ export function VehicleConfigurationEditor({
               </select>
             </label>
             <label>
-              Vehicle model
+              الموديل
               <select
                 required
                 value={value.model_id ?? ""}
@@ -126,7 +123,7 @@ export function VehicleConfigurationEditor({
                   })
                 }
               >
-                <option value="">Choose a model</option>
+                <option value="">اختار موديل</option>
                 {matchingModels.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name.en}
@@ -134,47 +131,39 @@ export function VehicleConfigurationEditor({
                 ))}
               </select>
             </label>
-            {!matchingModels.length && (
-              <p>Create a model for this brand first.</p>
-            )}
+            {!matchingModels.length && <p>أضف موديل للماركة الأول.</p>}
           </>
         )}
-        {input("year", "Year", true, true)}
-        {input("engine", "Engine (for example: 1.4 petrol turbo)", false, true)}
+        <div className="two">
+          {input("year", "السنة", true, true)}
+          {input("engine", "المحرك (مثال: 1.4 T)", false, true)}
+        </div>
         <details>
-          <summary>More details (optional)</summary>
+          <summary>مواصفات إضافية (اختياري)</summary>
           <div className="stack">
             <label>
-              Generation / chassis code
+              الجيل / كود الشاسيه
               <select
                 value={value.generation_id ?? ""}
                 onChange={(e) => set("generation_id", e.target.value || null)}
               >
-                <option value="">Not supplied</option>
+                <option value="">غير محدد</option>
                 {generations
                   .filter((g) => g.model_id === value.model_id)
                   .map((g) => (
                     <option key={g.id} value={g.id}>
-                      {g.name} · {g.year_start}–{g.year_end ?? "ongoing"}
+                      {g.name} · {g.year_start}–{g.year_end ?? "الآن"}
                     </option>
                   ))}
               </select>
             </label>
-            {input(
-              "engine_capacity",
-              "Engine capacity · cc (1400 = 1.4 litres)",
-              true,
-            )}
-            {select("fuel_type", "Fuel / powertrain", fuelTypes)}
-            {select(
-              "forced_induction",
-              "Turbo / forced induction",
-              inductionTypes,
-            )}
-            {input("engine_code", "Engine code (optional)")}
-            {select("transmission", "Transmission", transmissionTypes)}
-            {input("body", "Body style (sedan, hatchback, SUV…)")}
-            {input("trim", "Trim / equipment version (when relevant)")}
+            {input("engine_capacity", "سعة المحرك (CC)", true)}
+            {select("fuel_type", "نوع الوقود", fuelTypes)}
+            {select("forced_induction", "نوع الشحن", inductionTypes)}
+            {input("engine_code", "كود المحرك")}
+            {select("transmission", "الفتيس", transmissionTypes)}
+            {input("body", "نوع الهيكل")}
+            {input("trim", "الفئة")}
           </div>
         </details>
       </ApiForm>

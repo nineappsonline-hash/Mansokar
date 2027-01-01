@@ -1,4 +1,5 @@
 "use client";
+import styles from "./admin-operations.module.css";
 import { useState } from "react";
 import Link from "next/link";
 import { SEO_PRIORITY_MAKES, filterSeoRemediationRows, type SeoHealthRow } from "@/lib/seo-health";
@@ -46,16 +47,16 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
   );
   const frequentIssues = issues.map((name) => ({ name, count: filtered.filter((r) => r.issues.includes(name)).length })).filter((i) => i.count).sort((a,b) => b.count - a.count);
   return (
-    <section className="panel stack">
+    <section className={`panel stack ${styles.workspace}`} dir="rtl" lang="ar">
       <h2>مراجعة جودة SEO للمنتجات</h2>
       <p>
-        بنركز على شيفروليه وأوبل وبيجو وMG. نسبة اكتمال البيانات مش ترتيب Google، والمنتجات بتتصنف حسب توافقاتها المسجلة فقط. مش بنفترض مخزون أو توافق.
+        شيفروليه وأوبل وبيجو وMG. اكتمال البيانات لا يعني ترتيب Google؛ التصنيف حسب التوافق والمخزون المسجل فقط.
       </p>
       <div className="admin-nav" dir="rtl">{SEO_PRIORITY_MAKES.map((brand) => <strong key={brand}>{brand.toUpperCase()}: {rows.filter((r) => r.priorityMakes.includes(brand)).length} منتج</strong>)}</div>
-      <div className="filters">
+      <div className={`filters ${styles.formGrid}`}>
         <label>الماركة<select value={make} onChange={(e) => { setMake(e.target.value); setPage(1); }}><option value="priority">الماركات الأربع</option>{SEO_PRIORITY_MAKES.map((brand) => <option key={brand} value={brand}>{brand.toUpperCase()}</option>)}<option value="all">كل المنتجات</option><option value="unassigned">بدون ربط بأربع ماركات</option></select></label>
         <label>
-          ابحث باسم المنتج أو SKU أو رقم القطعة أو الشركة المصنعة
+          بحث بالاسم أو SKU أو رقم القطعة أو الشركة
           <input
             value={q}
             onChange={(e) => {
@@ -65,7 +66,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
           />
         </label>
         <label>
-          Issue
+          المشكلة
           <select
             value={issue}
             onChange={(e) => {
@@ -73,7 +74,7 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
               setPage(1);
             }}
           >
-            <option value="">All products</option>
+            <option value="">كل المنتجات</option>
             {issues.map((v) => (
               <option key={v} value={v}>
                 {issueLabel(v)}
@@ -111,45 +112,45 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
           تصدير مقارنة المنتجات المتكررة من قاعدة البيانات CSV
         </a>
         <a className="button secondary" href="/api/admin/peugeot-seo-audit" target="_blank" rel="noopener noreferrer">
-          Peugeot model and product fitment audit
+          تدقيق موديلات وتوافقات بيجو
         </a>
       </div>
       <p>
-        {filtered.length} matching products ·{" "}
-        {filtered.filter((r) => r.eligibleAr).length} Arabic-eligible ·{" "}
-        {filtered.filter((r) => r.eligibleEn).length} English-eligible
+        {filtered.length} منتج مطابق ·{" "}
+        {filtered.filter((r) => r.eligibleAr).length} مؤهل بالعربي ·{" "}
+        {filtered.filter((r) => r.eligibleEn).length} مؤهل بالإنجليزي
       </p>
       <p dir="rtl" aria-live="polite">
         الأولويات في النتائج: P1 ({filtered.filter((r) => r.priority === "P1").length})
         {" · "}P2 ({filtered.filter((r) => r.priority === "P2").length})
         {" · "}P3 ({filtered.filter((r) => r.priority === "P3").length})
       </p>
-      <div className="admin-nav" dir="rtl" aria-label="ملخص مشاكل صور المنتجات">
+      <details className={styles.details}><summary>أهم مشاكل الصور والمحتوى</summary><div className="admin-nav" dir="rtl" aria-label="ملخص مشاكل صور المنتجات">
         <strong>أسماء عامة تحتاج تعديل: {filtered.filter((r) => r.issues.includes("generic_product_name")).length}</strong>
         <strong>بدون صورة صالحة: {filtered.filter((r) => r.issues.includes("missing_photos")).length}</strong>
         <strong>مسار صورة غير صالح: {filtered.filter((r) => r.issues.includes("invalid_image_reference")).length}</strong>
         <strong>نص بديل عربي ناقص: {filtered.filter((r) => r.issues.includes("missing_image_alt_ar")).length}</strong>
         <strong>نص بديل إنجليزي ناقص: {filtered.filter((r) => r.issues.includes("missing_image_alt_en")).length}</strong>
       </div>
-      <p dir="rtl">أكثر المشاكل: {frequentIssues.slice(0, 5).map(({name,count}) => `${issueLabel(name)} (${count})`).join(" · ") || "لا توجد"}</p>
+      <p dir="rtl">أكثر المشاكل: {frequentIssues.slice(0, 5).map(({name,count}) => `${issueLabel(name)} (${count})`).join(" · ") || "لا توجد"}</p></details>
       {ordered.slice((page - 1) * 25, page * 25).map((r) => (
-        <article key={r.id} className="panel stack">
-          <h3>
+        <article key={r.id} className={styles.seoRow}>
+          <h3 className={styles.rowTitle}>
             <Link href={`/admin?module=products&id=${r.id}`}>
-              {r.sku} · {r.name}
+              {r.name} <small><bdi>{r.sku}</bdi></small>
             </Link>
           </h3>
           <p dir="rtl">الماركات المرتبطة: {r.priorityMakes.join(" · ") || "غير مرتبطة بالماركات الأربع"}</p>
           <p>
-            {r.priority} · {r.score}/100 completeness · {r.status} · {r.photoCount} photos ·
-            Last content update: {r.updatedAt || "unknown for legacy records"}
+            {r.priority} · اكتمال {r.score}/100 · {r.status} · {r.photoCount} صورة ·
+            آخر تحديث: {r.updatedAt || "غير معروف"}
           </p>
           <p>
             {r.issues.map((v) => issueLabel(v)).join(" · ") ||
-              "No detected data gaps"}
+              "لا توجد مشاكل بيانات مكتشفة"}
           </p>
-          <details>
-            <summary>Canonical and search preview</summary>
+          <details className={styles.details}>
+            <summary>معاينة نتيجة البحث والتشخيص</summary>
             <p dir="rtl" lang="ar">
               {r.title}
             </p>
@@ -170,13 +171,13 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
           </details>
           <div className="admin-nav">
             <Link href={`/admin?module=products&id=${r.id}&tab=photos`}>
-              Photos
+              الصور
             </Link>
             <Link href={`/admin?module=products&id=${r.id}&tab=vehicles`}>
-              Cars & years
+              السيارات والسنوات
             </Link>
             <Link href={`/admin?module=products&id=${r.id}`}>
-              Details & optional SEO overrides
+              تفاصيل المنتج وSEO
             </Link>
           </div>
         </article>
@@ -187,17 +188,17 @@ export function AdminSeoDashboard({ rows }: { rows: SeoHealthRow[] }) {
           disabled={page <= 1}
           onClick={() => setPage(page - 1)}
         >
-          Previous
+          السابق
         </button>
         <span>
-          Page {page} / {Math.max(1, Math.ceil(filtered.length / 25))}
+          صفحة {page} / {Math.max(1, Math.ceil(filtered.length / 25))}
         </span>
         <button
           className="button secondary"
           disabled={page * 25 >= filtered.length}
           onClick={() => setPage(page + 1)}
         >
-          Next
+          التالي
         </button>
       </div>
     </section>

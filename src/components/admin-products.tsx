@@ -10,6 +10,8 @@ import {
   CarFront,
   Tags,
   FileSpreadsheet,
+  SlidersHorizontal,
+  ArrowRight, ArrowUpLeft,
 } from "lucide-react";
 import type { Vehicle } from "@/lib/catalog";
 import { readApplications } from "@/lib/product-applications";
@@ -41,6 +43,8 @@ export function AdminProducts({
     manufacturer: string;
     category: string;
     status: string;
+    price?: number;
+    sale?: number | null;
     specs?: Record<string, string>;
   }[];
   images: Record<string, { url: string; count: number }>;
@@ -77,8 +81,12 @@ export function AdminProducts({
     [itemBrand, setItemBrand] = useState(""),
     [categoryFilter, setCategoryFilter] = useState(""),
     [photoFilter, setPhotoFilter] = useState("all"),
-    [statusFilter, setStatusFilter] = useState("all");
-  useEffect(() => setView(initialView), [initialView]);
+    [statusFilter, setStatusFilter] = useState("all"),
+    [showFilters, setShowFilters] = useState(false),
+    [listPage, setListPage] = useState(1);
+  useEffect(() => {
+    setView(window.location.hash === "#product-editor" ? "edit" : initialView);
+  }, [initialView, selectedId]);
   useEffect(() => setTab(initialTab), [initialTab]);
   const selected = products.find((p) => p.id === selectedId);
   const router = useRouter();
@@ -86,14 +94,18 @@ export function AdminProducts({
     setView(nextView);
     setTab(nextTab);
     const params = new URLSearchParams({ module: "products" });
-    if (selectedId) params.set("id", selectedId);
+    if (selectedId && nextView === "edit") params.set("id", selectedId);
     if (nextView !== "products") params.set("view", nextView);
     if (nextTab !== "details") params.set("tab", nextTab);
     // Tab/view changes must not trigger a Next.js server navigation.
     // Re-fetching the server editor element remounts SimpleProductEditor and
     // discards unsaved names, prices, images and vehicle selections.
     // Keep the URL shareable without remounting the current form.
-    window.history.replaceState(window.history.state, "", "/admin?" + params.toString());
+    window.history.replaceState(
+      window.history.state,
+      "",
+      "/admin?" + params.toString(),
+    );
   }
 
   const vehicleById = useMemo(
@@ -227,11 +239,17 @@ export function AdminProducts({
         const modelYearFit = (applicationCarsByProduct.get(p.id) ?? []).some(
           matchesVehicle,
         );
-        const allYearsModelFit = (applicationsByProduct.get(p.id) ?? []).some((application) => {
-          if (application.years.length) return false;
-          const model = modelById.get(application.model_id);
-          return Boolean(model && (!carMake || model.brand === carMake) && (!carModel || model.slug === carModel));
-        });
+        const allYearsModelFit = (applicationsByProduct.get(p.id) ?? []).some(
+          (application) => {
+            if (application.years.length) return false;
+            const model = modelById.get(application.model_id);
+            return Boolean(
+              model &&
+              (!carMake || model.brand === carMake) &&
+              (!carModel || model.slug === carModel),
+            );
+          },
+        );
         if (!exactFit && !modelYearFit && !allYearsModelFit) return false;
       }
       return true;
@@ -252,6 +270,12 @@ export function AdminProducts({
     statusFilter,
     vehicleById,
   ]);
+  const pageSize=25;
+  const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));
+  const currentPage=Math.min(listPage,pageCount);
+  const visibleProducts=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize);
+  useEffect(()=>setListPage(1),[query,carMake,carModel,carYear,itemBrand,categoryFilter,photoFilter,statusFilter]);
+  const categoryNames=useMemo(()=>new Map(categories.map(c=>[c.slug,c.name.ar||c.name.en])),[categories]);
   const hasFilters = Boolean(
     carMake ||
     carModel ||
@@ -297,14 +321,14 @@ export function AdminProducts({
   }
   return (
     <div className="stack admin-products-redesign" lang="ar" dir="rtl">
-      <nav className={styles.tabs} aria-label="Product workspace">
+      <nav className={styles.tabs} aria-label="إدارة الكتالوج">
         <button
           type="button"
-          aria-current={view === "products" ? "page" : undefined}
+          aria-current={view === "products" || view === "edit" ? "page" : undefined}
           onClick={() => navigate("products")}
         >
           <Package size={17} />
-          المنتجات <span>{products.length}</span>
+          المنتجات <span>{products.length.toLocaleString("en-US")}</span>
         </button>
         <button
           type="button"
@@ -312,7 +336,7 @@ export function AdminProducts({
           onClick={() => navigate("brands")}
         >
           <Tags size={17} />
-          ماركات قطع الغيار
+          الشركات المصنعة
         </button>
         <button
           type="button"
@@ -320,7 +344,7 @@ export function AdminProducts({
           onClick={() => navigate("categories")}
         >
           <Tags size={17} />
-          فئات القطع
+          الأقسام
         </button>
         <button
           type="button"
@@ -328,12 +352,11 @@ export function AdminProducts({
           onClick={() => navigate("excel")}
         >
           <FileSpreadsheet size={17} />
-          استيراد وتصدير Excel
+          Excel
         </button>
       </nav>
       <div hidden={view !== "products"}>
-        <div className={styles.layout}>
-          <section className="panel stack">
+          <section className={`panel stack ${styles.catalogList}`}>
             <div className={styles.listHeading}>
               <h2>
                 قائمة المنتجات
@@ -342,13 +365,13 @@ export function AdminProducts({
                 </span>
               </h2>
               <Link
-                href="/admin?module=products#product-editor"
-                aria-label="إضافة منتج جديد"
+                className={styles.addProduct}
+                href="/admin?module=products&view=edit"
               >
-                <Plus size={19} />
+                <Plus size={16} aria-hidden="true" /> منتج جديد
               </Link>
             </div>
-            <label className={styles.search}>
+            <div className={styles.listToolbar}><label className={styles.search}>
               <Search size={16} />
               <input
                 aria-label="البحث عن المنتجات"
@@ -357,7 +380,21 @@ export function AdminProducts({
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
-            <div className={styles.filters}>
+            <button
+              type="button"
+              className={styles.filterToggle}
+              aria-expanded={showFilters}
+              aria-controls="catalog-advanced-filters"
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" /> الفلاتر{" "}
+              {hasFilters ? "· مفعلة" : ""}
+            </button></div>
+            <div
+              id="catalog-advanced-filters"
+              className={styles.filters}
+              hidden={!showFilters}
+            >
               <select
                 aria-label="تصفية حسب ماركة العربية"
                 value={carMake}
@@ -456,68 +493,51 @@ export function AdminProducts({
                 مسح الفلاتر
               </button>
             )}
-            <Link className="button secondary" href="/admin?module=products">
-              <Plus size={15} /> إضافة منتج
-            </Link>
-            <div className={styles.products}>
-              {filtered.map((p) => {
-                const picture = images[p.id];
-                return (
-                  <Link
-                    key={p.id}
-                    href={`/admin?module=products&id=${encodeURIComponent(p.id)}&tab=${tab}`}
-                    aria-current={selectedId === p.id ? "page" : undefined}
-                  >
-                    <span className={styles.thumb}>
-                      {picture?.url ? (
-                        <img src={picture.url} alt="" loading="lazy" />
-                      ) : (
-                        <Image size={20} aria-hidden="true" />
-                      )}
-                    </span>
-                    <span className={styles.productInfo}>
-                      <strong>{p.name.ar || p.name.en}</strong>
-                      <small lang="en" dir="ltr">
-                        {p.name.en}
-                      </small>
-                      <span className={styles.productMeta}>
-                        <span>{p.sku}</span>
-                        <span
-                          className={
-                            p.status === "published"
-                              ? styles.published
-                              : styles.draft
-                          }
-                        >
-                          {p.status === "published"
-                            ? "منشور"
-                            : p.status === "draft"
-                              ? "مسودة"
-                              : p.status}
-                        </span>
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })}
+
+            <div className={styles.catalogTable}>
+              <table>
+                <thead><tr><th>المنتج</th><th>SKU</th><th>الشركة</th><th>السعر</th><th>الحالة</th><th><span className="sr-only">التعديل</span></th></tr></thead>
+                <tbody>{visibleProducts.map((p) => {
+                  const picture = images[p.id];
+                  const href = `/admin?module=products&id=${encodeURIComponent(p.id)}&view=edit`;
+                  return <tr key={p.id}>
+                    <td><Link href={href} className={styles.catalogName}>
+                      <span className={styles.thumb}>{picture?.url ? <img src={picture.url} alt="" loading="lazy"/> : <Image size={20} aria-hidden="true"/>}</span>
+                      <span><strong>{p.name.ar || p.name.en}</strong><small>{categoryNames.get(p.category) || p.category}</small></span>
+                    </Link></td>
+                    <td data-label="SKU"><bdi>{p.sku}</bdi></td>
+                    <td data-label="الشركة"><bdi>{p.manufacturer}</bdi></td>
+                    <td data-label="السعر"><strong>{p.price == null ? "—" : `${(Number(p.sale ?? p.price)/100).toLocaleString("en-EG",{maximumFractionDigits:2})} ج.م`}</strong></td>
+                    <td data-label="الحالة"><span className={p.status==="published"?styles.published:styles.draft}>{p.status==="published"?"منشور":p.status==="draft"?"مسودة":p.status}</span></td>
+                    <td><Link href={href} className={styles.editLink} aria-label={`تعديل ${p.name.ar || p.name.en}`}>تعديل <ArrowUpLeft size={15}/></Link></td>
+                  </tr>;
+                })}</tbody>
+              </table>
             </div>
+            {filtered.length > pageSize && <nav className={styles.catalogPagination} aria-label="صفحات المنتجات">
+              <span>عرض {(currentPage-1)*pageSize+1}–{Math.min(currentPage*pageSize,filtered.length)} من {filtered.length}</span>
+              <div><button type="button" disabled={currentPage<=1} onClick={()=>setListPage(currentPage-1)}>السابق</button><strong>{currentPage} / {pageCount}</strong><button type="button" disabled={currentPage>=pageCount} onClick={()=>setListPage(currentPage+1)}>التالي</button></div>
+            </nav>}
             {!filtered.length && (
               <p>
                 {hasFilters || query
                   ? "مفيش منتجات مطابقة للفلاتر المحددة."
-                  : "No products yet. إضافة منتج جديد to get started."}
+                  : "مفيش منتجات لسه. أضف أول منتج."}
               </p>
             )}
           </section>
-          <div className="stack" id="product-editor">
+      </div>
+      <div hidden={view !== "edit"}>
+          <div className={`stack ${styles.editorPane}`} id="product-editor">
+            <Link href="/admin?module=products" className={styles.backLink}><ArrowRight size={17}/> رجوع لقائمة المنتجات</Link>
             <div className={styles.context}>
               <div>
-                <h2>{selected?.name.en || "إضافة منتج جديد"}</h2>
-                <p>
-                  {selected
-                    ? "عدّل بيانات القطعة والعربيات المتوافقة والصور من هنا."
-                    : "ابدأ ببيانات القطعة والعربيات المتوافقة، وبعد الحفظ أضف الصور."}
-                </p>
+                <h2>{selected?.name.ar || selected?.name.en || "منتج جديد"}</h2>
+                {selected && (
+                  <p dir="ltr">
+                    {selected.sku} · {selected.manufacturer}
+                  </p>
+                )}
               </div>
               {selected && (
                 <DeleteProduct
@@ -562,38 +582,31 @@ export function AdminProducts({
                 photos
               ) : (
                 <div className="panel stack">
-                  <h2>Add product photos</h2>
-                  <p>
-                    Save the product’s details first. Then you can upload photos
-                    here.
-                  </p>
+                  <h2>صور المنتج</h2>
+                  <p>احفظ بيانات المنتج الأول لرفع الصور.</p>
                   <button
                     type="button"
                     className="button"
                     onClick={() => navigate(view, "details")}
                   >
-                    Enter product details
+                    بيانات المنتج
                   </button>
                 </div>
               )}
             </div>
           </div>
-        </div>
       </div>
       <div hidden={view !== "brands"}>
         <div className={styles.brandLayout}>
           <section className="panel stack">
-            <h2>Your item brands</h2>
-            <p>
-              These are the brands of your spare parts, such as Bosch. Select
-              them when creating a product.
-            </p>
+            <h2>الشركات المصنعة</h2>
+
             <label>
-              Search item brands
+              بحث عن شركة
               <input
                 value={brandQuery}
                 onChange={(e) => setBrandQuery(e.target.value)}
-                placeholder="Find a brand…"
+                placeholder="اسم الشركة…"
               />
             </label>
             <div className={styles.brands}>
@@ -607,10 +620,10 @@ export function AdminProducts({
             </div>
           </section>
           <section className="panel stack">
-            <h2>Add an item brand</h2>
+            <h2>شركة جديدة</h2>
             <ApiForm
               action="admin-taxonomy"
-              label="Add item brand"
+              label="إضافة الشركة"
               extra={{
                 json: JSON.stringify({
                   kind: "manufacturer",
@@ -619,7 +632,7 @@ export function AdminProducts({
               }}
             >
               <label>
-                Item brand name
+                اسم الشركة
                 <input
                   required
                   maxLength={100}
@@ -628,7 +641,6 @@ export function AdminProducts({
                 />
               </label>
             </ApiForm>
-            <p>You can also add a new brand directly from the product form.</p>
           </section>
         </div>
       </div>
@@ -660,15 +672,15 @@ function DeleteProduct({ id, label }: { id: string; label: string }) {
             setError("");
           }}
         >
-          Delete product
+          حذف المنتج
         </button>
       ) : (
         <div
           className={styles.confirm}
           role="group"
-          aria-label={`Confirm deletion of ${label}`}
+          aria-label={`تأكيد حذف ${label}`}
         >
-          <p>Delete {label}? This cannot be undone.</p>
+          <p>حذف {label}؟ لا يمكن التراجع.</p>
           <div>
             <button
               type="button"
@@ -686,13 +698,13 @@ function DeleteProduct({ id, label }: { id: string; label: string }) {
                   router.push("/admin?module=products");
                   router.refresh();
                 } catch (e) {
-                  setError(e instanceof Error ? e.message : "Unable to delete");
+                  setError(e instanceof Error ? e.message : "تعذر الحذف");
                 } finally {
                   setBusy(false);
                 }
               }}
             >
-              {busy ? "Deleting…" : "Confirm delete"}
+              {busy ? "جاري الحذف…" : "تأكيد الحذف"}
             </button>
             <button
               type="button"
@@ -702,7 +714,7 @@ function DeleteProduct({ id, label }: { id: string; label: string }) {
                 setError("");
               }}
             >
-              Cancel
+              إلغاء
             </button>
           </div>
           {error && <p role="alert">{error}</p>}

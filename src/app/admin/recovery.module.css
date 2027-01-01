@@ -77,3 +77,9 @@
     width: 100%;
   }
 }
+.screen{background:#f5f5f3;color:#202020;font-family:var(--font-arabic,Almarai,Tahoma,sans-serif)}
+.card{border-color:#deded9;border-radius:10px;box-shadow:none}
+.card svg,.actions a{color:#b8401c}
+.actions button{background:#b8401c}
+.loading::after{background:#d94f27}
+@media(prefers-color-scheme:dark){.screen{background:#121211;color:#f2f2ef}.card{background:#1c1c1b;border-color:#393936}.card p{color:#adada8}.card svg,.actions a{color:#ff936c}.loading{background:#393936}}

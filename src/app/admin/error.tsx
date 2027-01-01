@@ -9,19 +9,18 @@ export default function AdminError({
   retry: () => void;
 }) {
   return (
-    <main className={styles.screen} lang="en" dir="ltr">
+    <main className={styles.screen} lang="ar" dir="rtl">
       <section className={styles.card} role="alert">
         <RefreshCw size={30} />
-        <h1>This section couldn’t be loaded</h1>
+        <h1>تعذر فتح القسم</h1>
         <p>
-          Please try again. If the problem continues, return to the overview and
-          open another section.
+          جرّب تاني أو ارجع للوحة التحكم.
         </p>
         <div className={styles.actions}>
           <button type="button" onClick={() => retry()}>
-            Try again
+            إعادة المحاولة
           </button>
-          <Link href="/admin">Back to overview</Link>
+          <Link href="/admin">لوحة التحكم</Link>
         </div>
       </section>
     </main>

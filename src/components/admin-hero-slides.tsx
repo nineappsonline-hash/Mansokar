@@ -1,4 +1,5 @@
 "use client";
+import styles from "./admin-operations.module.css";
 import { useState } from "react";
 import { ApiForm } from "./forms";
 import { HeroSlideshow } from "./hero-slideshow";
@@ -36,11 +37,11 @@ export function HeroSlidesEditor({
       return next;
     });
   return (
-    <div className="stack admin-hero-editor" lang="ar" dir="rtl">
+    <div className={`stack admin-hero-editor ${styles.workspace}`} lang="ar" dir="rtl">
       <section className="panel stack">
-        <h2>صور الواجهة الرئيسية</h2>
+        <div className={styles.heading}><h2>صور الواجهة الرئيسية</h2><span className={styles.tag}>{slides.length}/10 صور</span></div>
         <p>
-          ارفع حتى 10 صور أفقية. لتفعيل العرض المتحرك، فعّل صورتين على الأقل. أول صورة مفعّلة هتظهر في البداية. لو مفيش صور مفعّلة، الموقع هيستخدم الصورة الافتراضية. التعديلات مش هتظهر على الموقع إلا بعد الحفظ.
+          حتى 10 صور أفقية. صورتان مفعّلتان على الأقل للعرض المتحرك؛ الأولى تظهر أولًا. بدون صور مفعلة تظهر الافتراضية. لا تُنشر التغييرات قبل الحفظ.
         </p>
         <label htmlFor="hero-uploads">رفع صور البانر</label>
         <input
@@ -122,7 +123,7 @@ export function HeroSlidesEditor({
             تغيير الصور تلقائيًا
           </label>
           {slides.map((slide, index) => (
-            <article className="panel stack" key={slide.id}>
+            <article className={styles.slide} key={slide.id}>
               {slide.url && (
                 <img
                   src={slide.url}
@@ -132,7 +133,7 @@ export function HeroSlidesEditor({
                   style={{ objectFit: "cover", maxWidth: "100%" }}
                 />
               )}
-              <h3>الصورة {index + 1}</h3>
+              <h3>الصورة {index + 1} <span className={styles.tag}>{slide.enabled ? "مفعلة" : "معطّلة"}</span></h3>
               {(["ar", "en"] as const).map((lang) => (
                 <label key={lang}>
                   وصف الصورة {index + 1} · {lang === "ar" ? "عربي" : "إنجليزي"}
@@ -179,14 +180,14 @@ export function HeroSlidesEditor({
                   disabled={busy || index === 0}
                   onClick={() => move(index, -1)}
                 >
-                  تحريك الصورة {index + 1} للأمام
+                  للأعلى
                 </button>
                 <button
                   type="button"
                   disabled={busy || index === slides.length - 1}
                   onClick={() => move(index, 1)}
                 >
-                  تحريك الصورة {index + 1} للخلف
+                  للأسفل
                 </button>
                 <button
                   type="button"
@@ -197,7 +198,7 @@ export function HeroSlidesEditor({
                     )
                   }
                 >
-                  حذف الصورة {index + 1}
+                  حذف
                 </button>
               </div>
             </article>
@@ -208,8 +209,8 @@ export function HeroSlidesEditor({
         </ApiForm>
       </section>
       {preview.length > 0 && (
-        <section className="stack">
-          <h2>معاينة قبل الحفظ</h2>
+        <details className={styles.details}>
+          <summary>معاينة قبل الحفظ</summary>
           <div
             className="cinematic-intro hero-slideshow-preview admin-hero-desktop-preview"
             style={{ minHeight: 0 }}
@@ -245,7 +246,7 @@ export function HeroSlidesEditor({
           <p className="muted">
             عنوان الواجهة والبحث هيفضلوا ظاهرين فوق الصور. الحركة بتقف مؤقتًا عند التفاعل أو الانتقال لتبويب تاني، وبتراعي إعدادات تقليل الحركة.
           </p>
-        </section>
+        </details>
       )}
     </div>
   );

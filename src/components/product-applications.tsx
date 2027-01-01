@@ -55,12 +55,11 @@ export function ProductApplications({
   };
   return (
     <div className="stack admin-product-applications" lang="ar" dir="rtl">
-      <h2>العربيات والسنين المتوافقة مع القطعة</h2>
       <p>
-        اختار موديل واحد أو أكتر. لو سبت السنين فاضية، القطعة هتكون متوافقة مع كل سنين الموديل. ولو عاوز سنين محددة، اختارها من وإلى أو بشكل منفصل.
+        اختار الموديلات. لو السنين فاضية، القطعة متوافقة مع كل سنين الموديل.
       </p>
       <fieldset className="stack">
-        <legend>١. اختار الماركة والموديل</legend>
+        <legend>الماركة والموديل</legend>
         <div className={styles.makes}>
           {brands.map((b) => (
             <button
@@ -116,7 +115,7 @@ export function ProductApplications({
       </fieldset>
       <p>
         {applications.length} موديلات مختارة ·{" "}
-        {applications.reduce((n, a) => n + a.years.length, 0)} سنة محددة · {" "}
+        {applications.reduce((n, a) => n + a.years.length, 0)} سنة محددة ·{" "}
         {applications.filter((a) => !a.years.length).length} موديل لكل السنين
       </p>
       {applications.map((a) => {
@@ -140,16 +139,10 @@ export function ProductApplications({
           </fieldset>
         );
       })}
-      {!applications.length && (
-        <p>
-          اختار موديل من فوق علشان تحدد السنين المتوافقة مع القطعة.
-        </p>
-      )}
+      {!applications.length && <p>اختار موديل لتحديد السنين.</p>}
       <details>
         <summary>اختياري: تحديد نسخة المحرك بدقة</summary>
-        <p>
-          اختيار الموديل والسنة بيسجل التوافق العام. لو القطعة مخصصة لمحرك معين، اختار النسخة المتحقق منها تحت.
-        </p>
+        <p>اختار نسخة محرك متحقق منها لما القطعة تكون مخصصة لمحرك معين.</p>
         <div className={styles.models}>
           {vehicles
             .filter(
@@ -232,7 +225,8 @@ function YearPicker({
         </button>
       </div>
       <p>
-        الفترة بتشمل سنة البداية والنهاية، مثلًا من 2015 إلى 2020 تشمل كل السنين بينهم.
+        الفترة بتشمل سنة البداية والنهاية، مثلًا من 2015 إلى 2020 تشمل كل السنين
+        بينهم.
       </p>
       <label>
         ابحث عن سنة

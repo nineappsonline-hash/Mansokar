@@ -1,4 +1,5 @@
 "use client";
+import styles from "./admin-operations.module.css";
 import { useState } from "react";
 import { ApiForm } from "./forms";
 import { shippingWindow } from "@/lib/shipping";
@@ -14,25 +15,25 @@ export function ShippingRateEditor({
   const [name, setName] = useState(initial.name ?? "");
   const amount = rate.trim() === "" ? null : Math.round(Number(rate) * 100);
   return (
-    <section className="panel stack">
+    <section className={`panel stack ${styles.formPanel}`} dir="rtl" lang="ar">
       <h2>
         {initial.service_type === "express"
-          ? "Express shipping"
-          : "Normal shipping"}{" "}
+          ? "شحن سريع"
+          : "شحن عادي"}{" "}
         · {initial.governorate}
       </h2>
       <p>
-        {shippingWindow(initial as any, "en") ||
-          "Delivery time pending confirmation"}
+        {shippingWindow(initial as any, "ar") ||
+          "مدة الشحن غير مؤكدة"}
       </p>
       <ApiForm
         action="admin-shipping"
-        label="Save shipping rate"
+        label="حفظ سعر الشحن"
         extra={{ json: JSON.stringify({ ...initial, name, enabled, amount }) }}
         disabled={enabled && amount === null}
       >
         <label>
-          Delivery area name
+          منطقة التوصيل
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -40,7 +41,7 @@ export function ShippingRateEditor({
           />
         </label>
         <label>
-          Shipping rate · EGP (blank = not configured)
+          سعر الشحن بالجنيه (فارغ = غير محدد)
           <input
             type="number"
             min="0"
@@ -55,12 +56,10 @@ export function ShippingRateEditor({
             checked={enabled}
             onChange={(e) => setEnabled(e.target.checked)}
           />
-          Enable this shipping option
+          تفعيل طريقة الشحن
         </label>
         <p className="muted">
-          Enter the rate in Egyptian pounds. A rate of 0 means intentional free
-          delivery. Unconfigured or disabled options are unavailable at
-          checkout.
+          صفر = شحن مجاني. السعر غير المحدد أو الخيار المعطّل لا يظهر عند الدفع.
         </p>
       </ApiForm>
     </section>
@@ -71,11 +70,11 @@ export function FreeShippingEditor({ amount }: { amount: number | null }) {
     amount == null ? "" : String(amount / 100),
   );
   return (
-    <section className="panel stack">
-      <h2>Free shipping threshold</h2>
+    <section className={`panel stack ${styles.formPanel}`} dir="rtl" lang="ar">
+      <h2>الحد الأدنى للشحن المجاني</h2>
       <ApiForm
         action="admin-free-shipping"
-        label="Save free shipping threshold"
+        label="حفظ الحد الأدنى"
         extra={{
           json: JSON.stringify({
             free_shipping_threshold:
@@ -84,7 +83,7 @@ export function FreeShippingEditor({ amount }: { amount: number | null }) {
         }}
       >
         <label>
-          Order threshold · EGP (blank disables)
+          حد الطلب بالجنيه (فارغ = تعطيل)
           <input
             type="number"
             min="0"
@@ -94,8 +93,7 @@ export function FreeShippingEditor({ amount }: { amount: number | null }) {
           />
         </label>
         <p className="muted">
-          When enabled, the existing free-delivery rule applies to every
-          available shipping option, including express.
+          الشحن المجاني ينطبق على كل الطرق المتاحة، بما فيها الشحن السريع.
         </p>
       </ApiForm>
     </section>

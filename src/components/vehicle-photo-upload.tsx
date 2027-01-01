@@ -32,22 +32,21 @@ export function VehiclePhotoUpload({
       body: JSON.stringify({ slot, path, alt }),
     });
     const result = await response.json();
-    if (!response.ok)
-      throw Error(result.error || "Unable to save vehicle photo");
+    if (!response.ok) throw Error(result.error || "تعذر حفظ الصورة");
   }
   async function upload(files: File[]) {
     if (busy || !files.length) return;
     if (files.length !== 1) {
-      setMessage("Choose one vehicle photo at a time.");
+      setMessage("اختار صورة واحدة.");
       return;
     }
     const file = files[0];
     setBusy(true);
-    setMessage("Uploading and saving photo…");
+    setMessage("جاري الرفع والحفظ…");
     try {
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
-        throw Error("Choose a JPG, PNG or WebP photo.");
-      if (file.size > 5_000_000) throw Error("Maximum photo size is 5 MB.");
+        throw Error("اختار JPG أو PNG أو WebP.");
+      if (file.size > 5_000_000) throw Error("الحد الأقصى 5 ميجابايت.");
       const data = new FormData();
       data.append("image", file);
       const response = await fetch("/api/upload?kind=site", {
@@ -55,16 +54,14 @@ export function VehiclePhotoUpload({
         body: data,
       });
       const result = await response.json();
-      if (!response.ok) throw Error(result.error || "Photo upload failed");
+      if (!response.ok) throw Error(result.error || "تعذر رفع الصورة");
       await assign(result.path);
       setUrl(result.url);
       setAssigned(true);
-      setMessage("Photo saved. It is now used on the storefront.");
+      setMessage("تم الحفظ على المتجر.");
       router.refresh();
     } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Unable to upload photo",
-      );
+      setMessage(error instanceof Error ? error.message : "تعذر رفع الصورة");
     } finally {
       setBusy(false);
     }
@@ -73,10 +70,7 @@ export function VehiclePhotoUpload({
     <section className={styles.panel} aria-label={title}>
       <div>
         <h3>{title}</h3>
-        <p>
-          {name.en} · Upload one photo for this{" "}
-          {slot.startsWith("brand-") ? "make" : "model"}.
-        </p>
+        <p>{name.en}</p>
       </div>
       <div className={styles.content}>
         <div className={styles.preview}>
@@ -85,7 +79,7 @@ export function VehiclePhotoUpload({
           ) : (
             <div>
               <ImagePlus size={30} />
-              <span>No photo added</span>
+              <span>لا توجد صورة</span>
             </div>
           )}
         </div>
@@ -105,11 +99,9 @@ export function VehiclePhotoUpload({
             aria-busy={busy}
           >
             <Upload size={22} aria-hidden="true" />
-            <strong>
-              {busy ? "Saving photo…" : "Drag & drop a photo here"}
-            </strong>
+            <strong>{busy ? "جاري الحفظ…" : "اسحب الصورة هنا"}</strong>
             <label className={styles.browse}>
-              {busy ? "Please wait…" : "Browse photos"}
+              {busy ? "انتظر…" : "اختيار صورة"}
               <input
                 aria-label={`Upload ${name.en} photo`}
                 type="file"
@@ -122,7 +114,7 @@ export function VehiclePhotoUpload({
                 }}
               />
             </label>
-            <small>JPG, PNG or WebP · up to 5 MB · saves automatically</small>
+            <small>JPG / PNG / WebP · حتى 5 ميجابايت · حفظ تلقائي</small>
           </div>
           {assigned && (
             <button
@@ -131,25 +123,25 @@ export function VehiclePhotoUpload({
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                setMessage("Restoring default photo…");
+                setMessage("جاري استرجاع الصورة…");
                 try {
                   await assign(null);
                   setUrl(fallback);
                   setAssigned(false);
-                  setMessage("Default photo restored.");
+                  setMessage("تم استرجاع الصورة الافتراضية.");
                   router.refresh();
                 } catch (error) {
                   setMessage(
                     error instanceof Error
                       ? error.message
-                      : "Unable to remove photo",
+                      : "تعذر إزالة الصورة",
                   );
                 } finally {
                   setBusy(false);
                 }
               }}
             >
-              Remove uploaded photo / restore default
+              استرجاع الصورة الافتراضية
             </button>
           )}
         </div>
