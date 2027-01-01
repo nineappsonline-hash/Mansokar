@@ -107,6 +107,7 @@ import {
   categoryCatalog,
   categoryImageUrls,
   searchCatalog,
+  productContextSearch,
 } from "@/lib/db";
 import { t, statusLabel } from "@/lib/i18n";
 import { availablePayments } from "@/lib/payments";
@@ -163,7 +164,13 @@ export async function generateMetadata({
       : null;
   if (path[0] === "products" && path.length === 2 && !rawProductMeta)
     notFound();
-  const metadataVehicles = rawProductMeta ? await vehicleCatalog() : undefined;
+  // Both public reads depend only on the SKU, not each other or fitment.
+  const [metadataVehicles, productMedia] = rawProductMeta
+    ? await Promise.all([
+        vehicleCatalog(),
+        rawProductMeta.demo ? Promise.resolve([]) : productImages(rawProductMeta.id).catch(() => []),
+      ])
+    : [undefined, []];
   let productMeta = rawProductMeta
     ? publicProduct(rawProductMeta, undefined, false, metadataVehicles)
     : null;
@@ -177,13 +184,9 @@ export async function generateMetadata({
     );
     if (context) {
       const matching = configured()
-        ? await searchCatalog({
-            query: rawProductMeta.partNumber,
-            make: context.make,
-            model: context.model,
-            year: context.year,
-            size: 48,
-          })
+        ? await productContextSearch(
+            rawProductMeta.partNumber, context.make, context.model, context.year,
+          )
         : null;
       productMeta = publicProduct(
         rawProductMeta,
@@ -210,10 +213,6 @@ export async function generateMetadata({
   const productCopy = productMeta
     ? productSearchCopy(productMeta, locale === "ar" ? "ar" : "en")
     : null;
-  const productMedia =
-    productMeta && !productMeta.demo
-      ? await productImages(productMeta.id).catch(() => [])
-      : [];
   let catalogHasInventory = true;
   let validListingPage = true;
   let modelHasInventory = true;
@@ -731,7 +730,7 @@ export default async function Page({ params, searchParams }: Props) {
   // independently of vehicle/category catalog and layout requests. Preserve
   // request-bound selected-car fitments and never share private data in cache.
   const productDetailsPromise = path[0] === "products"
-    ? Promise.all([productLookupPromise, selectedIdPromise]).then(([found, selectedId]) => {
+    ? productLookupPromise.then((found) => {
         const raw = found[0];
         if (!raw) return null;
         return Promise.all([
@@ -742,8 +741,11 @@ export default async function Page({ params, searchParams }: Props) {
               ? raw.policy_refs
               : ["policies/shipping", "policies/returns", "policies/warranty"],
           ),
-          relatedProductGroups(raw.id, selectedId),
-        ]);
+          selectedIdPromise.then((selectedId) => relatedProductGroups(raw.id, selectedId)),
+          raw.orderable
+            ? currentMerchantShippingDetails().catch(() => [])
+            : Promise.resolve([]),
+        ] as const);
       })
     : null;
   const familyPromise = path[0] === "products"
@@ -1530,13 +1532,9 @@ export default async function Page({ params, searchParams }: Props) {
     }
     const matching =
       browsingContext && q.make && q.model && configured()
-        ? await searchCatalog({
-            query: raw.partNumber,
-            make: browsingContext.make,
-            model: browsingContext.model,
-            year: browsingContext.year,
-            size: 48,
-          })
+        ? await productContextSearch(
+            raw.partNumber, browsingContext.make, browsingContext.model, browsingContext.year,
+          )
         : null;
     const p = publicProduct(
       raw,
@@ -1653,9 +1651,8 @@ export default async function Page({ params, searchParams }: Props) {
 
     // Independent product sections can fetch concurrently. A missing image
     // must not block a product page, while policy/shipping data errors stay visible.
-    const [media, areas, policies, relationGroups] =
+    const [media, areas, policies, relationGroups, verifiedShipping] =
       (await productDetailsPromise)!;
-    const peers = chosenModel ? sameModelParts(raw, await sectionPromise, chosenModel.id, locale) : [];
     const { together, alternative: curatedAlternatives } = relationGroups;
     const alternatives = (
       curatedAlternatives.length ? curatedAlternatives : products
@@ -1667,12 +1664,13 @@ export default async function Page({ params, searchParams }: Props) {
     );
     // Fetch both related sections in one batch instead of one query per card.
     // If this optional query fails, cards retain their existing image fallback.
-    const relatedCovers = await firstProductImages(
-      [...new Set([...together, ...alternatives].map((item) => item.id))],
-    ).catch(() => null);
-    const verifiedShipping = p.orderable
-      ? await currentMerchantShippingDetails().catch(() => [])
-      : [];
+    const [relatedCovers, sectionProducts] = await Promise.all([
+      firstProductImages(
+        [...new Set([...together, ...alternatives].map((item) => item.id))],
+      ).catch(() => null),
+      sectionPromise,
+    ]);
+    const peers = chosenModel ? sameModelParts(raw, sectionProducts, chosenModel.id, locale) : [];
     const savings =
       p.sale !== null && p.sale < p.price
         ? Math.round(((p.price - p.sale) / p.price) * 100)
