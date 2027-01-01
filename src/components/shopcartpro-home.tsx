@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
 import { firstProductImages } from "@/lib/db";
+import { availablePayments } from "@/lib/payments";
 import { type Locale, type Product, type Text, type Vehicle } from "@/lib/catalog";
 import { HomeVehicleFinder } from "./home-vehicle-finder";
 import { ArrowUpRight, CarFront, Headset, ShieldCheck, Truck, Wallet, ChevronLeft } from "lucide-react";
@@ -31,6 +32,13 @@ export function ShopCartProHome({
   fitments: Record<string, boolean>;
 }) {
   const ar = locale === "ar";
+  const methods = availablePayments();
+  const paymentLabels = [
+    ...(methods.includes("card") ? ["Visa", "Mastercard", ar ? "التقسيط عبر EasyKash" : "EasyKash installments"] : []),
+    ...(methods.includes("instapay") ? ["InstaPay"] : []),
+    ...(methods.includes("wallet") ? ["Vodafone Cash"] : []),
+    ...(methods.includes("cod") ? [ar ? "الدفع عند الاستلام" : "Cash on delivery"] : []),
+  ];
   const priority = ["chevrolet", "opel", "peugeot", "mg", "citroen"];
   const orderedBrands = [...brands].sort((a,b) =>
     (priority.includes(a.slug) ? priority.indexOf(a.slug) : 99) -
@@ -130,15 +138,23 @@ export function ShopCartProHome({
     </Suspense>
 
     <section className={styles.serviceBand}>
-      <div className={styles.serviceFeature}>
-        <span className={styles.serviceIcon}><Headset size={28} strokeWidth={1.5}/></span>
-        <div><h2>{ar?"مش متأكد من القطعة؟":"Need help finding a part?"}</h2><p>{ar?"ابعت بيانات عربيتك ورقم القطعة، ونساعدك تختار.":"Share the car and part details so we can help."}</p></div>
-        <Link href={`/${locale}/request-part`}>{ar?"اطلب مساعدة":"Get help"}<ArrowUpRight size={18}/></Link>
+      <div className={`${styles.serviceFeature} ${styles.cinematicService} ${styles.helpBanner}`}>
+        <img className={styles.serviceBackdrop} src="/images/categories/mechanical-parts.webp" alt="" loading="lazy" decoding="async" width={1672} height={941}/>
+        <div className={styles.serviceContent}>
+          <h2>{ar?"مش متأكد من القطعة؟":"Need help finding a part?"}</h2>
+          <p>{ar?"ابعت بيانات عربيتك ورقم القطعة، ونساعدك تختار.":"Share the car and part details so we can help."}</p>
+          <Link href={`/${locale}/request-part`}>{ar?"اطلب مساعدة":"Get help"}<ArrowUpRight size={18}/></Link>
+        </div>
       </div>
-      <div className={styles.serviceFeature}>
-        <span className={styles.serviceIcon}><Wallet size={28} strokeWidth={1.5}/></span>
-        <div><h2>{ar?"ادفع بالطريقة اللي تناسبك":"Payment, your way"}</h2><p>{ar?"شوف طرق الدفع والتقسيط المتاحة قبل ما تطلب.":"Explore payment and installment options."}</p></div>
-        <Link href={`/${locale}/installments`}>{ar?"طرق الدفع":"Payment options"}<ArrowUpRight size={18}/></Link>
+      <div className={`${styles.serviceFeature} ${styles.cinematicService} ${styles.paymentBanner}`}>
+        <img className={styles.serviceBackdrop} src="/images/cinematic/payment-card-v1.webp" alt="" loading="lazy" decoding="async" width={840} height={560}/>
+        <div className={styles.serviceContent}>
+          <h2>{ar?"ادفع بالطريقة اللي تناسبك":"Payment, your way"}</h2>
+          <ul className={styles.paymentBadges} aria-label={ar?"طرق الدفع المتاحة":"Available payment methods"}>
+            {paymentLabels.map(label=><li key={label}><bdi>{label}</bdi></li>)}
+          </ul>
+          <Link href={`/${locale}/installments`}>{ar?"طرق الدفع والتقسيط":"Payment options"}<ArrowUpRight size={18}/></Link>
+        </div>
       </div>
     </section>
     <Suspense fallback={<div className={styles.loading} aria-busy="true"/>}>
