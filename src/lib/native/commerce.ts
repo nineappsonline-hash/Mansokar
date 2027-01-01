@@ -1,3 +1,4 @@
+import { markCartRecovered } from "./abandoned-carts";
 import { orderMailStatements } from "./order-email";
 import { activitySourceInput } from "../store-activity";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -291,6 +292,10 @@ async function calculate(db: D1Database, a: Row): Promise<Calculated> {
       stamp,
     );
     if (!coupon) throw Error("Invalid or expired coupon");
+    if (String(coupon.code).startsWith("BACK5-")) {
+      const recovery=await first(db,"SELECT id FROM abandoned_carts WHERE code=? AND status IN ('sending','sent') AND email=? COLLATE NOCASE AND expires_at>?",coupon.code,String(customer.email??"").trim(),stamp);
+      if(!recovery)throw Error("Invalid or expired coupon");
+    }
     const user = safe(a.p_user),
       phone = String(customer.phone);
     if (
@@ -464,6 +469,8 @@ export async function placeOrder(db: D1Database, a: Row) {
       cp.scope_category ?? null,
       cp.per_customer_limit ?? null,
     );
+    if(String(cp.code).startsWith("BACK5-"))
+      add("EXISTS(SELECT 1 FROM abandoned_carts WHERE code=? AND status IN ('sending','sent') AND email=? COLLATE NOCASE AND expires_at>?)",cp.code,String(customer.email??"").trim(),stamp);
     if (cp.code === "FIRST5")
       add(
         "NOT EXISTS(SELECT 1 FROM orders WHERE demo=0 AND ((? IS NOT NULL AND user_id=?) OR json_extract(customer,'$.phone')=?))",
@@ -528,6 +535,8 @@ export async function placeOrder(db: D1Database, a: Row) {
       stamp,
     ),
   );
+  if(!c.demo)
+    statements.push(markCartRecovered(db,safe(a.p_recovery_cart_id),user,customer.email?String(customer.email).trim().toLowerCase():null,id,stamp));
   if (!c.demo && a.p_order_email_enabled === true) {
     statements.push(...orderMailStatements(db,id,customer.email,a.p_order_email_admin,a.p_order_email_locale,a.p_order_email_method));
   }
@@ -614,3 +623,4 @@ export async function consumeRateLimit(db: D1Database, a: Row) {
   ).first<{ count: number }>();
   return Number(r?.count) <= Number(a.p_limit);
 }
+

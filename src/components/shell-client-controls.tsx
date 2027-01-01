@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { syncRecoveryCart } from "@/lib/cart-recovery-client";
 import type { Locale } from "@/lib/catalog";
 
 type CartLine = {
@@ -50,7 +51,10 @@ export function CartSync() {
   useEffect(() => {
     let active = true;
     let authenticated = false;
+    let recoveryTimer: number | undefined;
     const persist = () => {
+      window.clearTimeout(recoveryTimer);
+      recoveryTimer=window.setTimeout(()=>void syncRecoveryCart(location.pathname.startsWith("/en")?"en":"ar"),150);
       if (authenticated)
         fetch("/api/cart", {
           method: "POST",
@@ -74,8 +78,12 @@ export function CartSync() {
       })
       .catch(() => {});
     window.addEventListener("store-change", persist);
+    window.addEventListener("storage", persist);
+    if(read<CartLine[]>("cart",[]).length)persist();
     return () => {
       active = false;
+      window.clearTimeout(recoveryTimer);
+      window.removeEventListener("storage", persist);
       window.removeEventListener("store-change", persist);
     };
   }, []);
@@ -94,3 +102,4 @@ export function ClearVehicle({ locale }: { locale: Locale }) {
     </button>
   );
 }
+

@@ -18,7 +18,7 @@ import {
 function fixture() {
   const sql = new DatabaseSync(":memory:");
   sql.exec("PRAGMA foreign_keys=ON");
-  for (const f of ["0001_schema.sql", "0002_runtime.sql"])
+  for (const f of ["0001_schema.sql", "0002_runtime.sql", "0005_abandoned_carts.sql"])
     sql.exec(readFileSync("cloudflare-native/" + f, "utf8"));
   const makeStatement = (query: string, args: Value[] = []): D1Statement => {
     const run = () => {
@@ -739,4 +739,48 @@ test("MOPC order email: no customer address keeps admin notification; failure le
     assert.deepEqual(await placeOrder(db,{...args,p_order_email_enabled:true,p_order_email_admin:"owner@example.test",p_order_email_locale:"ar",p_order_email_method:"cod"}),order);
     assert.equal(sql.prepare("SELECT COUNT(*) n FROM orders").get()?.n,1);
   } finally{sql.close()}
+});
+
+
+test("abandoned carts: after two hours opt-in only, real single-use coupon, restore, checkout and unsubscribe", async()=>{
+  const {saveRecoveryCart,processAbandonedCarts,restoreCart,unsubscribeCart,listAbandonedCarts}=await import("../src/lib/native/abandoned-carts");
+  const {db,sql}=fixture();
+  const now=Date.now(), input={id:"11000000-0000-4000-8000-000000000001",items:[{id:"p1",qty:1}],locale:"ar" as const,email:"customer@example.com",optIn:true,allowAnonymous:false};
+  await saveRecoveryCart(db,input,now-2*3600000-1000);
+  await saveRecoveryCart(db,{...input,id:"2",email:"no@example.com",optIn:false,allowAnonymous:true},now-3*3600000);
+  await saveRecoveryCart(db,{...input,id:"3",email:"later@example.com"},now-1000);
+  let count=0;
+  const fake=async(_url:unknown,init?:RequestInit)=>{
+    count++;
+    const b=JSON.parse(String(init?.body));
+    assert.equal(b.to[0],input.email);
+    assert.match(b.html,/24 ساعة/);
+    assert.ok(b.headers["List-Unsubscribe"]);
+    return Response.json({id:"provider-1"});
+  };
+  const env={DB:db,RESEND_API_KEY:"test-key",CART_EMAIL_FROM:"MOPC <offers@example.com>"};
+  assert.equal((await processAbandonedCarts({DB:db},now,fake as typeof fetch)).configured,false);
+  assert.equal(count,0);
+  assert.deepEqual(await processAbandonedCarts(env,now,fake as typeof fetch),{configured:true,sent:1,failed:0});
+  await processAbandonedCarts(env,now,fake as typeof fetch);
+  assert.equal(count,1);
+  const row=sql.prepare("SELECT * FROM abandoned_carts WHERE id=?").get(input.id) as any;
+  assert.equal(row.status,"sent");
+  assert.equal(row.subtotal,70000);
+  assert.equal(row.expires_at,new Date(now+24*3600000).toISOString());
+  assert.ok((await restoreCart(db,row.recovery_token,now))?.code===row.code);
+  assert.equal(await restoreCart(db,row.recovery_token,now+25*3600000),null);
+  const coupon=sql.prepare("SELECT * FROM coupons WHERE code=?").get(row.code) as any;
+  assert.equal(coupon.amount,5);assert.equal(coupon.max_redemptions,1);
+  const a={...args,p_coupon:row.code,p_customer:{...args.p_customer,email:input.email},p_recovery_cart_id:input.id};
+  assert.equal((await checkoutQuote(db,a)).discount,3500);
+  await assert.rejects(()=>checkoutQuote(db,{...a,p_customer:{...a.p_customer,email:"other@example.com"}}),/Invalid or expired coupon/);
+  await placeOrder(db,a);
+  assert.equal((sql.prepare("SELECT status FROM abandoned_carts WHERE id=?").get(input.id) as any).status,"recovered");
+  assert.equal((await listAbandonedCarts(db,now)).summary.recovered,1);
+  await assert.rejects(()=>checkoutQuote(db,a),/Invalid or expired coupon/);
+  assert.equal(await unsubscribeCart(db,row.unsubscribe_token,now),true);
+  await saveRecoveryCart(db,{...input,id:"4"},now-3*3600000);
+  await processAbandonedCarts(env,now,fake as typeof fetch);
+  assert.equal(count,1);
 });

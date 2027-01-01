@@ -87,6 +87,7 @@ export const productInput = z
 export const checkoutInput = z.object({
   activity_source: activitySourceInput.optional(),
   key: z.uuid(),
+  recovery_cart_id: z.uuid().optional(),
   review_total: z.number().int().min(0).max(100000000000),
   notes: z.string().max(1000).optional(),
   items: z
@@ -129,3 +130,4 @@ export const importRows = z
       seen.add(r.sku);
     });
   });
+

@@ -447,6 +447,7 @@ export async function POST(
         .object({
           items: checkoutInput.shape.items,
           phone: checkoutInput.shape.phone,
+          email: checkoutInput.shape.email,
           area: checkoutInput.shape.area,
           coupon: checkoutInput.shape.coupon,
         })
@@ -455,7 +456,7 @@ export async function POST(
       const migratedItems = canonicalCartItems(input.items);
       const { data, error } = await db.rpc("checkout_quote", {
         p_items: migratedItems,
-        p_customer: { phone: input.phone },
+        p_customer: { phone: input.phone, email: input.email },
         p_area: input.area,
         p_coupon: input.coupon || null,
         p_user: user?.id ?? null,
@@ -564,6 +565,7 @@ export async function POST(
       const user = await currentUser();
       const mailEnv = nativeEnv() as OrderEmailEnv;
       const { data, error } = await db.rpc("place_order", {
+        p_recovery_cart_id: input.recovery_cart_id ?? null,
         p_order_email_enabled: mailEnv.ORDER_EMAIL_ENABLED === "true" && !!mailEnv.EMAIL,
         p_order_email_admin: mailEnv.ORDER_EMAIL_ADMIN,
         p_order_email_locale: input.locale,
@@ -1363,6 +1365,7 @@ export async function POST(
         details = { key: "storefront" };
       } else if (action === "admin-coupon") {
         const input = couponInput.parse(JSON.parse(b.json));
+        if(input.code.toUpperCase().startsWith("BACK5-"))throw Error("Reserved recovery coupon");
         const { error } = await commit(input);
         if (error) throw error;
         revalidatePath("/", "layout");
@@ -1839,3 +1842,4 @@ export async function POST(
     );
   }
 }
+

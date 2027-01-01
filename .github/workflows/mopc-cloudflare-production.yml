@@ -67,6 +67,10 @@ jobs:
         run: |
           set -euo pipefail
           jq -n --rawfile sql cloudflare-native/0004_store_activity.sql '{sql:$sql}' | curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data-binary @- "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/c0577a9c-a6e6-486a-a064-020540652938/query" | jq -e '.success and ([.result[].success] | all)'
+      - name: Ensure abandoned cart D1 tables exist
+        run: |
+          set -euo pipefail
+          jq -n --rawfile sql cloudflare-native/0005_abandoned_carts.sql '{sql:$sql}' | curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data-binary @- "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/c0577a9c-a6e6-486a-a064-020540652938/query" | jq -e '.success and ([.result[].success] | all)'
       - name: Deploy existing worker through Cloudflare API
         id: deploy
         run: npx cf deploy --force
@@ -136,3 +140,35 @@ jobs:
         run: |
           VERSION=$(cat "$RUNNER_TEMP/previous-worker-version")
           jq -n --arg v "$VERSION" '{strategy:"percentage",versions:[{version_id:$v,percentage:100}]}' | curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data-binary @- "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-production/deployments" | jq -e '.success'
+
+
+  cart-recovery:
+    needs: deploy
+    if: github.ref == 'refs/heads/cloudflare/production-cod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: "2fda69f448335e2fec6e419396108206"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Deploy private scheduled Worker
+        run: |
+          set -euo pipefail
+          npx --no-install esbuild workers/cart-recovery.ts --bundle --platform=node --format=esm --target=es2022 --external:node:crypto --outfile="$RUNNER_TEMP/cart-recovery.mjs"
+          endpoint="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mopc-cart-recovery"
+          cat > "$RUNNER_TEMP/cart-worker.json" <<'JSON'
+          {"main_module":"cart-recovery.mjs","compatibility_date":"2027-01-01","compatibility_flags":["nodejs_compat"],"keep_bindings":["secret_text"],"bindings":[{"type":"d1","name":"DB","id":"c0577a9c-a6e6-486a-a064-020540652938"}],"observability":{"enabled":true,"traces":{"enabled":true},"logs":{"enabled":true,"invocation_logs":true}}}
+          JSON
+          curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -F "metadata=@$RUNNER_TEMP/cart-worker.json;type=application/json" -F "cart-recovery.mjs=@$RUNNER_TEMP/cart-recovery.mjs;type=application/javascript+module" "$endpoint" | jq -e '.success'
+          curl -fsS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '{"enabled":false,"previews_enabled":false}' "$endpoint/subdomain" | jq -e '.success and .result.enabled==false'
+          curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '[{"cron":"*/5 * * * *"}]' "$endpoint/schedules" | jq -e '.success'
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$endpoint/schedules" | jq -e '.success and any(.result[]; .cron=="*/5 * * * *")'
