@@ -1,3 +1,5 @@
+import { StoreContactLinks } from "./store-contact-links";
+import type { StoreSupport } from "@/lib/store-contact";
 import Link from "next/link";
 import { BrandLogo } from "./brand-logo";
 import { Newsletter } from "./newsletter";
@@ -6,8 +8,8 @@ import type { Locale } from "@/lib/catalog";
 import styles from "./shopcartpro-footer.module.css";
 
 /** ShopCartPro FooterTop / Footer / newsletter layout, localized for MOPC. */
-export function ShopCartProFooter({locale,logo,contact}:{
-  locale:Locale;logo?:string;contact?:string;
+export function ShopCartProFooter({locale,logo,contact,support}:{
+  locale:Locale;logo?:string;contact?:string;support?:StoreSupport;
 }) {
   const ar=locale==="ar";
   const groups=[
@@ -24,6 +26,8 @@ export function ShopCartProFooter({locale,logo,contact}:{
       [ar?"أدلة شراء قطع الغيار":"Buying guides",`/${locale}/guides`],
       [ar?"الشحن والتوصيل":"Shipping",`/${locale}/policies/shipping`],
       [ar?"الإرجاع":"Returns",`/${locale}/policies/returns`],
+      [ar?"الضمان":"Warranty",`/${locale}/policies/warranty`],
+      [ar?"الشروط والأحكام":"Terms & conditions",`/${locale}/policies/terms`],
     ]},
   ] as const;
   return <footer className={styles.footer} lang={locale} dir={ar?"rtl":"ltr"}>
@@ -37,6 +41,7 @@ export function ShopCartProFooter({locale,logo,contact}:{
         <Link href={`/${locale}`} className={styles.logo}><BrandLogo src={logo||"/images/mopc/logo-dark.png"} alt="MOPC"/></Link>
         <p>{ar?"قطع غيار عربيتك بتفاصيل واضحة واختيار أسهل.":"Car parts with clear information and an easier shopping experience."}</p>
         {contact && <p>{contact}</p>}
+        <StoreContactLinks locale={locale} support={support} />
       </div>
       {groups.map(group=><nav className={styles.group} key={group.title} aria-label={group.title}>
         <h3>{group.title}</h3>

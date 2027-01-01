@@ -1,3 +1,5 @@
+import { recentOrderFeedback } from "@/lib/native/order-feedback";
+import { nativeEnv } from "@/lib/native/client";
 import "./admin-overrides.css";
 import { orderSearchTerm } from "@/lib/admin-order-search";
 import { AdminCheckoutReadiness } from "@/components/admin-checkout-readiness";
@@ -876,8 +878,10 @@ export default async function Admin({
           .limit(50)
       : { data: [], error: null };
     if (statusHistoryError) throw statusHistoryError;
+    const feedbackRows = !id ? await recentOrderFeedback(nativeEnv().DB) : undefined;
     content = (
       <div className="stack">
+        {feedbackRows && <section className="panel stack" dir="rtl" lang="ar"><h2>تقييمات العملاء بعد الاستلام</h2><p>تقييمات خاصة بالإدارة من الطلبات المسلّمة فقط.</p>{!feedbackRows.length ? <p className="muted">لا توجد تقييمات حتى الآن.</p> : <ul className="stack">{feedbackRows.map(row => <li key={row.order_id}><Link href={`/admin?module=orders&id=${encodeURIComponent(row.order_id)}`}>{row.order_number}</Link> · <strong>{row.rating}/5</strong>{row.comment && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{row.comment}</p>}</li>)}</ul>}</section>}
         {!data?.length && (
           <section className="panel admin-empty">
             <h2>
@@ -1763,7 +1767,7 @@ export default async function Admin({
       <div className="stack admin-settings-redesign" lang="ar" dir="rtl">
         <AdminCheckoutReadiness />
         <MerchantForm
-          title="اسم المتجر ومحتوى الصفحة الرئيسية"
+          title="اسم المتجر والواجهة وبيانات التواصل الرسمية"
           action="admin-settings"
           initial={{
             heroImage: "/images/cyan/hero-blue.webp",
@@ -1785,6 +1789,11 @@ export default async function Admin({
                 "مسار الصورة الافتراضية (صور البانر المرفوعة ليها الأولوية)",
               required: true,
             },
+            { path: "support.phone", label: "رقم خدمة العملاء الدولي (اختياري، +20...)" },
+            { path: "support.whatsapp", label: "رقم واتساب الرسمي (اختياري، +20...)" },
+            { path: "support.email", label: "بريد خدمة العملاء الرسمي (اختياري)" },
+            { path: "support.facebook", label: "رابط صفحة Facebook الرسمية (اختياري)" },
+            { path: "support.instagram", label: "رابط Instagram الرسمي (اختياري)" },
             ...["ar", "en"].flatMap((lang) => [
               {
                 path: "storeName." + lang,

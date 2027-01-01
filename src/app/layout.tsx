@@ -84,6 +84,7 @@ export default async function RootLayout({
                 siteOrigin(),
                 settings.storeName?.[locale] || siteCopy[locale].name,
                 locale,
+                settings.support,
               ),
             ).replace(/</g, "\\u003c"),
           }}

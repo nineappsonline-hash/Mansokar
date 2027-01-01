@@ -84,12 +84,15 @@ export async function proxy(request: NextRequest) {
   };
   protectPreview();
   const authPath =
-    /^\/(admin|api|ar\/(account|garage)|en\/(account|garage))/.test(
+    /^\/(admin|api|auth|(?:ar|en)\/(?:account|garage|order|track-order))(?:\/|$)/.test(
       request.nextUrl.pathname,
     );
   if (process.env.MOPC_NATIVE_PREVIEW === "true")
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
-  if (authPath) response.headers.set("Cache-Control", "private, no-store");
+  if (authPath) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
+  }
   return response;
 }
 export const config = {

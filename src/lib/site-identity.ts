@@ -1,3 +1,4 @@
+import { cleanStoreSupport, type StoreSupport } from "./store-contact";
 import { siteCopy } from "./site-copy";
 import type { Locale } from "./catalog";
 
@@ -5,9 +6,12 @@ export function siteIdentity(
   base: string,
   name: string,
   locale: Locale = name === "موبِك" ? "ar" : "en",
+  support?: StoreSupport,
 ) {
   const origin = new URL(base).origin;
   const copy = siteCopy[locale];
+  const verified = cleanStoreSupport(support);
+  const profiles = [verified.facebook, verified.instagram].filter(Boolean);
   const alternateName = locale === "ar" ? siteCopy.en.name : siteCopy.ar.name;
   return {
     "@context": "https://schema.org",
@@ -22,6 +26,9 @@ export function siteIdentity(
           merchantReturnDays: 14,
           merchantReturnLink: `${origin}/${locale}/policies/returns`,
         },
+        ...(profiles.length ? { sameAs: profiles } : {}),
+        ...(verified.phone ? { telephone: verified.phone } : {}),
+        ...(verified.email ? { email: verified.email } : {}),
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "customer service",
