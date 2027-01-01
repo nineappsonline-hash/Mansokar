@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { money, type Locale } from "@/lib/catalog";
 import type { OrderItemSnapshot } from "@/lib/order-item-details";
 import styles from "./order-confirmation.module.css";
+import { SaveOrderLink } from "./save-order-link";
 
 type Order = {
   order_number: string;
@@ -65,6 +66,7 @@ export function OrderConfirmation({
           <strong dir="ltr">{order.order_number}</strong>
         </div>
       </header>
+      <SaveOrderLink locale={locale} />
       {order.demo && <p className={styles.demo}>DEMO ORDER / طلب تجريبي</p>}
       <div className={styles.layout}>
         <div className={styles.main}>

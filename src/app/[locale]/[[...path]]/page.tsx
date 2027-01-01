@@ -7,6 +7,7 @@ import { StoreContactLinks } from "@/components/store-contact-links";
 import { OrderFeedback } from "@/components/order-feedback";
 import { storedOrderFeedback } from "@/lib/native/order-feedback";
 import { nativeEnv } from "@/lib/native/client";
+import { TrackPrivateOrder } from "@/components/track-private-order";
 import { OrderConfirmation } from "@/components/order-confirmation";
 import compactProduct from "@/components/product-page.module.css";
 import { productCardVehicles } from "@/lib/product-card-vehicles";
@@ -2354,11 +2355,16 @@ export default async function Page({ params, searchParams }: Props) {
     content = (
       <div className="shell section narrow">
         <h1>{locale === "ar" ? "تتبع الطلب" : "Track your order"}</h1>
-        <p>
-          {locale === "ar"
-            ? "استخدم رابط التأكيد الخاص الذي ظهر بعد الطلب. التتبع برقم الطلب غير متاح حتى تفعيل التحقق الآمن."
-            : "Use the private confirmation link shown after checkout. Order-number tracking is unavailable until secure contact verification is configured."}
-        </p>
+        <p className="lead">{locale === "ar" ? "تابع طلبك من غير حساب أو إيميل باستخدام الرابط الخاص بيك." : "Track your order without an account or email using your private link."}</p>
+        <TrackPrivateOrder locale={locale} />
+        <section className="panel stack">
+          <h2>{locale === "ar" ? "مش معاك الرابط؟" : "Don't have your link?"}</h2>
+          <p>{locale === "ar" ? "لو عملت الطلب بحسابك، افتح طلباتك. لو اشتريت كزائر وفقدت الرابط، ابعتلنا استفسار للمساعدة في التحقق من طلبك." : "If you ordered with an account, open your orders. If you checked out as a guest and lost the link, contact us for help verifying your order."}</p>
+          <nav className="admin-nav">
+            <Link href={`/${locale}/account`}>{locale === "ar" ? "حسابي" : "My account"}</Link>
+            <Link href={`/${locale}/contact`}>{locale === "ar" ? "تواصل معنا" : "Contact us"}</Link>
+          </nav>
+        </section>
       </div>
     );
   else if (route === "credits") {
@@ -2584,7 +2590,7 @@ export default async function Page({ params, searchParams }: Props) {
       );
   } else notFound();
   return (
-    <Shell locale={locale} vehicle={vehicle} home={!route} privatePage={path[0] === "order"} navBrands={brands} shellData={shellDataPromise}>
+    <Shell locale={locale} vehicle={vehicle} home={!route} privatePage={path[0] === "order" || route === "track-order"} navBrands={brands} shellData={shellDataPromise}>
       {content}
     </Shell>
   );

@@ -516,4 +516,50 @@ export const buyingGuides = [
       { heading: text("قارن السعر بعد التأكد من التوافق", "Compare price after confirming fitment"), body: text("قارن نفس رقم القطعة والماركة ومحتويات العبوة أولًا، وبعدها السعر الحالي بالجنيه وتكاليف التوصيل عند إتمام الطلب. احتفظ برقم القطعة والفاتورة للرجوع لها عند الاستلام.", "First compare matching references, item brands and package contents, then the current EGP price and delivery at checkout. Keep the part number and invoice to check the received item.") },
     ],
   },
+  {
+    slug: "opel-astra-h-parts-check",
+    title: text("قطع غيار أوبل أسترا H: دليل الفلاتر والزيوت والتبريد", "Opel Astra H parts: filters, fluids and cooling guide"),
+    description: text("لو بتدور على قطع غيار أسترا H في مصر، اعرف إزاي تفرق بين الزيوت والفلاتر وحساسات التبريد حسب مواصفة الموتور ورقم القطعة، وتشوف قطع الموديل المسجلة وأسعارها.", "Shopping for Astra H parts in Egypt? Identify the correct fluids, filters and cooling components by engine specification and part reference, then browse current model-linked listings."),
+    sections: [
+      {
+        heading: text("أسترا H ولا أسترا J: أبدأ البحث منين؟", "Astra H or Astra J: where should I start?"),
+        body: text("اختار أسترا H لو ده الجيل المسجل في بيانات عربيتك. لو عندك رقم القطعة القديمة، دور عليه في الكتالوج حتى لو مش عارف الاسم التجاري للقطعة. الاسم أسترا أو سنة التصنيع وحدها مش كفاية للتمييز بين الأجيال؛ حدّد الموتور ونسخة العربية برضه.", "Select Astra H if that is the generation confirmed by your vehicle documents. Search for the old part reference even if you do not know its retail name. The name Astra or a build year alone cannot distinguish every generation; verify the engine and vehicle configuration too."),
+      },
+      {
+        heading: text("زيت الموتور وزيت الفتيس وسائل الفرامل: إيه الفرق في الشراء؟", "Engine oil, transmission fluid and brake fluid: what differs when buying?"),
+        body: text("دي منتجات لوظائف مختلفة حتى لو العبوات متشابهة. في زيت الموتور طابق مواصفة واعتماد الزيت واللزوجة المطلوبة من دليل العربية؛ وفي زيت الفتيس لازم تعرف نوع ناقل الحركة ومواصفته. راجع مواصفة سائل الفرامل المطلوبة ولا تعتبر أي زيت بديلًا لمجرد تشابه اللون. احسب عدد اللترات المطلوبة قبل مقارنة أسعار العبوات.", "These fluids perform different functions even when the containers look similar. Match engine oil approval and viscosity to the manual, identify the exact transmission and its fluid specification, and confirm the required brake-fluid specification. Similar colour does not establish interchangeability. Calculate the required volume before comparing pack prices."),
+      },
+      {
+        heading: text("فلتر موتور أو حساس حرارة: إيه البيانات اللي أراجعها؟", "Engine filter or temperature sensor: which details should I check?"),
+        body: text("في الفلاتر حدد الوظيفة ورقم القطعة، وفي حساس حرارة التبريد اتأكد من الموضع ورقم المرجع وطريقة التوصيل. لو العربية بتفقد مياه أو حرارتها مش طبيعية، التشخيص عند فني مختص هو اللي يحدد هل محتاجة حساس أو قطعة تبريد تانية؛ ما تشتريش قطعة اعتمادًا على العَرَض وحده.", "Identify a filter by its function and part reference, and check the installation point, reference and connector for a coolant-temperature sensor. If a car loses coolant or runs at an abnormal temperature, a qualified technician should diagnose whether a sensor or another cooling component is needed; symptoms alone do not establish the replacement part."),
+      },
+      {
+        heading: text("إزاي تقارن أسعار قطع أسترا H في الكتالوج؟", "How do I compare Astra H catalog prices?"),
+        body: text("ابدأ بالقطع المسجلة للموديل من روابط الدليل. قارن سعر اللتر للزيوت اللي لها نفس المواصفة، أو سعر القطعة المطابقة برقمها وماركتها. لو محتاج أكثر من عبوة، احسب قيمة العبوات الكاملة، وراجع التوفر والشحن قبل الدفع. سعر الكتالوج مش تكلفة الصيانة أو التركيب.", "Start with model-linked listings below. Compare price per litre only between fluids with matching specifications, or compare individual components by exact reference and maker. Budget for full containers if more than one is required and confirm delivery and availability before paying. A catalog price is not a fitted-service quote."),
+      },
+    ],
+  },
+  {
+    slug: "chevrolet-malibu-parts-check",
+    title: text("قطع غيار شيفروليه ماليبو: دليل المساعدين والعفشة والتبريد", "Chevrolet Malibu parts: suspension and cooling buying guide"),
+    description: text("دليل شراء قطع ماليبو في مصر: اختار المساعد والشمعدان والمقص حسب جانب ومكان التركيب، وراجع الكومبريسور والسوائل حسب مواصفات النسخة قبل مقارنة الأسعار.", "Buy Chevrolet Malibu parts in Egypt: distinguish side-specific struts, steering knuckles and control arms, then check compressor and fluid specifications before comparing prices."),
+    sections: [
+      {
+        heading: text("إزاي أعرف مساعد ماليبو يمين ولا شمال؟", "How do I distinguish a right-hand and left-hand Malibu strut?"),
+        body: text("حدد موضع التركيب من اتجاه العربية وهي ماشية لقدام، مش من اتجاه الشخص الواقف قدامها. راجع أمامي أو خلفي، ويمين أو شمال، ورقم القطعة القديمة مع الفني. ممكن تلاقي مساعد وشمعدان ومقص لنفس الموديل لكن كل واحد وظيفة مختلفة، فلا تختار حسب اسم ماليبو فقط.", "Identify the fitting side from the vehicle’s forward-facing perspective, not from somebody standing in front of it. Confirm front or rear, left or right and the old reference with a technician. A strut, steering knuckle and control arm may all appear under Malibu but perform different functions; the model name alone is not enough."),
+      },
+      {
+        heading: text("هل سعر العفشة لقطعة واحدة ولا طقم؟", "Does a suspension price cover one part or a set?"),
+        body: text("اقرأ اسم المنتج ووصف محتويات العبوة. قطعة أمامية يمين مش بالضرورة تشمل القطعة الشمال، وقطعة عفشة منفردة مش طقم كامل. اطلب تحديد الرقم والكمية المطلوبة من الفني، واحسب إجمالي القطع قبل مقارنة سعر الإصلاح. أنظمة العفشة والفرامل محتاجة فحص وتركيب متخصص.", "Read the product name and pack contents. A right-front item does not necessarily include the left counterpart, and an individual suspension component is not a complete kit. Have a technician specify references and quantities, then calculate the parts subtotal before comparing repair estimates. Suspension and brakes require qualified inspection and installation."),
+      },
+      {
+        heading: text("كومبريسور التكييف أو زيت الفتيس: ليه المواصفة مهمة؟", "Why do compressor and transmission-fluid specifications matter?"),
+        body: text("في الكومبريسور راجع رقم القطعة وترتيب الوصلات والمواصفة الخاصة بتكييف نسختك، وخلي الفني يحدد سبب ضعف التبريد قبل الشراء. في زيت الفتيس تأكد من نوع ناقل الحركة واعتماد السائل المطلوب من دليل العربية. ما تعتبرش اسم ماليبو أو سعة الموتور وحدها تأكيد للتوافق.", "For an air-conditioning compressor, check its reference, connector arrangement and the specification of your vehicle’s system. Have a technician identify the cause of poor cooling before buying. For transmission fluid, confirm the gearbox and manufacturer-required fluid approval. Neither Malibu’s model name nor engine capacity alone confirms fitment."),
+      },
+      {
+        heading: text("فين تشوف سعر قطعة ماليبو المناسب؟", "Where can I check the price of the correct Malibu part?"),
+        body: text("الروابط تحت الدليل بتعرض موديل ماليبو المسجل وأمثلة لقطع مرتبطة بيه في الكتالوج، مش قائمة مؤكدة لكل نسخة من العربية. قارن السعر بالجنيه بعد مطابقة المرجع والماركة والكمية والتوفر. لو الرقم أو جانب التركيب مش واضح، اطلب مراجعة قبل ما تدفع، وخلّي المصنعية والشحن بندين منفصلين في ميزانيتك.", "The links below lead to the recorded Malibu model and examples of linked catalog items, not a universal fitment list for every configuration. Compare EGP prices after confirming reference, maker, quantity and availability. Request a review if the number or fitting side is unclear, and budget separately for labour and delivery."),
+      },
+    ],
+  },
 ];

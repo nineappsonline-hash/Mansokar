@@ -52,6 +52,7 @@ jobs:
       - run: npm test
       - run: node --import tsx tests/native-commerce.test.ts
       - run: node --import tsx --test tests/store-trust.test.ts
+      - run: node --import tsx --test tests/private-order-link.test.ts
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

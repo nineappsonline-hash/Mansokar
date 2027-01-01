@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
   if (
     process.env.MOPC_NATIVE_PREVIEW === "true" &&
     (/^\/(admin|auth)(\/|$)/.test(request.nextUrl.pathname) ||
-      /^\/(ar|en)\/(account|garage|track-order|order)(\/|$)/.test(
+      /^\/(ar|en)\/(account|garage|order)(\/|$)/.test(
         request.nextUrl.pathname,
       ) ||
       (/^\/api\//.test(request.nextUrl.pathname) &&
