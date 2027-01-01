@@ -751,3 +751,80 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .directoryTile:hover .directoryPhoto img[src*="/images/categories/studio-"] {transform:scale(1.015);}
 }
+
+/* Individually framed directory cards: a single material palette and more
+   breathing room, rather than color-coding the parts. */
+.directoryGrid {gap:18px;grid-auto-rows:1fr;}
+.directoryTile:not(.directoryExplore) {
+  background:#fff;
+  border:1px solid #a5a5a5;
+  padding:6px;
+  box-shadow:0 2px 0 #dedede,0 6px 14px -12px #15151555;
+}
+.directoryTile:not(.directoryExplore) .directoryPhoto {
+  background:#f1f1f1;
+}
+.directoryTile:not(.directoryExplore) .directoryPhoto img {filter:none;}
+.directoryTile:not(.directoryExplore) .directoryTileLabel {
+  padding:11px 3px 7px;
+  gap:4px;
+  color:#171717;
+  min-height:48px;
+}
+.directoryTile:not(.directoryExplore) .directoryTileLabel strong {color:#171717;}
+.directoryTile:not(.directoryExplore) .directoryTileLabel svg {
+  color:#fff;
+  background:#282828;
+  border-radius:50%;
+  width:20px;height:20px;
+  padding:2px;
+}
+.directoryTile:not(.directoryExplore):focus-visible {outline:3px solid #171717;outline-offset:3px;}
+@media(max-width:820px) {
+ .directoryGrid {gap:12px;padding-bottom:6px;}
+ .directoryTile:not(.directoryExplore) {padding:5px;}
+ .directoryTile:not(.directoryExplore) .directoryTileLabel {min-height:39px;padding:8px 4px 4px;}
+ .directoryTile:not(.directoryExplore) .directoryTileLabel svg {width:19px;height:19px;padding:2px;}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .directoryTile:not(.directoryExplore):hover {border-color:#353535;box-shadow:0 8px 18px -10px #17171755;}
+}
+
+/* Editorial section dividers: distinguish the main section headings, not the
+   labels of individual cards. One monochrome material palette throughout. */
+.directoryHeading,.productHeading {
+  border-block-start:1px solid #c8c8c8;
+  padding-block-start:17px;
+  margin-block-end:20px;
+}
+.directoryHeading>div,.productHeading>.heading {
+  position:relative;
+  min-width:0;
+  padding-inline-start:15px;
+}
+.directoryHeading>div::before,.productHeading>.heading::before {
+  content:"";
+  display:block;
+  position:absolute;
+  inset-inline-start:0;
+  inset-block-start:3px;
+  width:5px;
+  height:32px;
+  border-radius:3px;
+  background:#252525;
+}
+.directoryHeading h2,.productHeading .heading h2 {
+  font-size:clamp(25px,2.5vw,36px);
+  font-weight:700;
+  line-height:1.28;
+}
+.directoryHeading p,.productHeading .heading p {
+  margin-block-start:7px;
+}
+@media(max-width:820px) {
+ .directoryHeading,.productHeading {padding-block-start:12px;margin-block-end:13px;gap:9px;}
+ .directoryHeading>div,.productHeading>.heading {padding-inline-start:10px;}
+ .directoryHeading>div::before,.productHeading>.heading::before {width:4px;height:24px;inset-block-start:2px;}
+ .directoryHeading h2,.productHeading .heading h2 {font-size:22px;line-height:1.32;}
+ .directoryHeading p,.productHeading .heading p {margin-block-start:5px;}
+}
