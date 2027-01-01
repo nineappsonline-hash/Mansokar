@@ -533,3 +533,26 @@
 .mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile>span.reference-catalog-category-image>img[src*="/images/categories/studio-"] {object-fit:contain!important;filter:none!important;}
 .mopc-reference-app .category-hero-image:has(img[src*="/images/categories/studio-"]) {background:#f1f1f1;border:1px solid #e4e4e4;}
 .mopc-reference-app .category-hero-image img[src*="/images/categories/studio-"] {object-fit:contain!important;}
+
+/* Match the clearly separated home directory without introducing more colors. */
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links {
+ gap:12px!important;
+}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile {
+ background:#fff!important;
+ border-color:#a5a5a5!important;
+ box-shadow:0 2px 0 #dedede,0 6px 14px -12px #15151555!important;
+}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile .category-card-title {
+ color:#171717!important;
+ background:transparent!important;
+ font-weight:650!important;
+}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile.active {
+ border-color:#171717!important;
+ box-shadow:inset 0 0 0 1px #171717,0 2px 0 #dedede!important;
+}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile:focus-visible {
+ outline:3px solid #171717!important;
+ outline-offset:2px;
+}
