@@ -64,9 +64,6 @@ export async function Shell({
     >
       <VehicleSync id={vehicle?.id} />
       <CartSync />
-      {!privatePage && process.env.MOPC_ACTIVITY_ENABLED === "true" && (
-        <Analytics locale={locale} enabled />
-      )}
       <a href="#main" className="skip">
         {locale === "ar" ? "انتقل للمحتوى" : "Skip to content"}
       </a>
@@ -90,7 +87,7 @@ export async function Shell({
         </div>
       )}
       <main id="main">{children}</main>
-      <ShopCartProFooter locale={locale} logo={media.logo?.url} contact={settings.contact?.[locale]} support={settings.support}/>
+      <ShopCartProFooter locale={locale} logo={media.logo?.url} contact={settings.contact?.[locale]} support={settings.support} privacyControls={!privatePage && process.env.MOPC_ACTIVITY_ENABLED === "true" && <Analytics locale={locale} enabled />}/>
       <LazyChatWidget locale={locale} enabled={configured()} />
     </div>
   );

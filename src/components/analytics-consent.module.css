@@ -35,3 +35,8 @@
  .banner .description{font-size:16px;}
 }
 @media(max-height:550px) and (max-width:760px){.banner:global(.consent-banner){bottom:12px;max-height:75dvh;overflow:auto;}}
+
+/* Keep consent settings available without taking space above the storefront header. */
+.preferences {display:inline-flex;align-items:center;min-height:32px;background:transparent;border:0;padding:4px 2px;color:#d7d7d7;font:inherit;font-size:13px;line-height:1.5;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.preferences:hover {color:#fff;}
+.preferences:focus-visible {outline:2px solid #ff9b64;outline-offset:2px;border-radius:3px;}
