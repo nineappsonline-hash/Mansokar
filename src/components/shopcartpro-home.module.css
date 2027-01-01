@@ -662,3 +662,5 @@
  .compactCategory:hover,.productHeading>a:hover,.brandCard:hover {background:#f1f1f1;border-color:#bdbdbd;}
  .heroBrowse:active,.compactCategory:active,.leadCategory:active {transform:scale(.985);}
 }
+/* The two wide photo columns share a clean bottom edge on desktop. */
+@media(min-width:821px){.leadCategories{grid-auto-rows:clamp(184px,16.7vw,248px);}.leadCategory{aspect-ratio:auto;height:100%;}}

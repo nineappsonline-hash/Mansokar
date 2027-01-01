@@ -525,3 +525,4 @@
 .mopc-reference-app.mopc-cyan.mopc-cyan main .breadcrumbs a {color:#333;}
 .mopc-reference-app.mopc-cyan.mopc-cyan .original-badge {background:#222!important;border-color:#222!important;color:#fff!important;}
 .mopc-reference-app.mopc-cyan.mopc-cyan .original-badge svg {color:#fff!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan :is(#brands,#categories,.reference-product-section) h2 {color:#171717!important;}
