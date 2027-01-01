@@ -21,7 +21,7 @@ export async function saveRecoveryCart(db:D1Database,input:{id:string;items:{id:
     return;
   }
   const email=input.optIn&&validOrderEmail(input.email)?input.email.trim().toLowerCase():null;
-  if(!email&&!userId&&!input.allowAnonymous){
+  if(!email&&!userId&&!input.allowAnonymous&&!(existing?.consent_at&&input.optIn===undefined)){
     if(existing?.status==="active"&&!existing.consent_at)await query(db,"DELETE FROM abandoned_carts WHERE id=? AND status='active'",id).run();
     return;
   }
@@ -42,8 +42,8 @@ export async function saveRecoveryCart(db:D1Database,input:{id:string;items:{id:
     WHERE abandoned_carts.status IN ('active','cleared')`,id,userId??null,savedEmail,savedConsent,locale,JSON.stringify(items),subtotal,iso(now),Number(input.optIn===undefined),Number(input.optIn===undefined)).run();
 }
 export function markCartRecovered(db:D1Database,id:string|null,userId:string|null,email:string|null,orderId:string,stamp:string){
-  return query(db,`UPDATE abandoned_carts SET status='recovered',order_id=?,updated_at=? WHERE status IN ('active','sending','sent','failed')
-    AND ((? IS NOT NULL AND id=?) OR (? IS NOT NULL AND user_id=?) OR (? IS NOT NULL AND email=? COLLATE NOCASE))`,orderId,stamp,id,id,userId,userId,email,email);
+  return query(db,`UPDATE abandoned_carts SET status='recovered',order_id=? WHERE status IN ('active','sending','sent','failed')
+    AND ((? IS NOT NULL AND id=?) OR (? IS NOT NULL AND user_id=?) OR (? IS NOT NULL AND email=? COLLATE NOCASE))`,orderId,id,id,userId,userId,email,email);
 }
 export async function listAbandonedCarts(db:D1Database,now=Date.now(),page=1){
   const cutoff=iso(now-twoHours);
@@ -51,9 +51,9 @@ export async function listAbandonedCarts(db:D1Database,now=Date.now(),page=1){
     coalesce(sum(CASE WHEN status IN ('active','sending','sent','failed') THEN subtotal ELSE 0 END),0) value,
     coalesce(sum(CASE WHEN sent_at IS NOT NULL THEN 1 ELSE 0 END),0) sent,
     coalesce(sum(CASE WHEN status='recovered' AND sent_at IS NOT NULL THEN 1 ELSE 0 END),0) recovered
-    FROM abandoned_carts WHERE (updated_at<=? AND status='active') OR status IN ('sending','sent','failed','recovered','unsubscribed')`,cutoff).first<Row>();
+    FROM abandoned_carts WHERE (updated_at<=? AND status='active') OR status IN ('sending','sent','failed','unsubscribed') OR (status='recovered' AND (sent_at IS NOT NULL OR EXISTS(SELECT 1 FROM orders o WHERE o.id=abandoned_carts.order_id AND (julianday(o.created_at)-julianday(abandoned_carts.updated_at))*24>=2)))`,cutoff).first<Row>();
   const rows=(await query(db,`SELECT id,email,items,subtotal,updated_at,status,code,sent_at,expires_at,order_id,error_code,consent_at
-    FROM abandoned_carts WHERE (updated_at<=? AND status='active') OR status IN ('sending','sent','failed','recovered','unsubscribed')
+    FROM abandoned_carts WHERE (updated_at<=? AND status='active') OR status IN ('sending','sent','failed','unsubscribed') OR (status='recovered' AND (sent_at IS NOT NULL OR EXISTS(SELECT 1 FROM orders o WHERE o.id=abandoned_carts.order_id AND (julianday(o.created_at)-julianday(abandoned_carts.updated_at))*24>=2)))
     ORDER BY updated_at DESC LIMIT 50 OFFSET ?`,cutoff,(page-1)*50).all<Row>()).results;
   return {summary:summary??{},rows};
 }
@@ -74,6 +74,7 @@ export async function unsubscribeCart(db:D1Database,key:string,now=Date.now()){
 export async function processAbandonedCarts(env:RecoveryEnv,now=Date.now(),send=fetch){
   const db=env.DB;
   await query(db,"DELETE FROM abandoned_carts WHERE status IN ('active','cleared') AND code IS NULL AND updated_at<?",iso(now-30*day)).run();
+  await query(db,"UPDATE abandoned_carts SET items='[]',user_id=NULL,email=NULL WHERE updated_at<? AND code IS NULL AND status='recovered' AND email IS NOT NULL",iso(now-90*day)).run();
   // No marketing provider configured: never issue codes or call transactional Cloudflare Email.
   if(!env.RESEND_API_KEY||!env.CART_EMAIL_FROM)return {configured:false,sent:0,failed:0};
   const cutoff=iso(now-twoHours), oldest=iso(now-day), stamp=iso(now);
