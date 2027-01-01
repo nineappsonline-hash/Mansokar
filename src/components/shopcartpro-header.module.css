@@ -92,23 +92,37 @@
 @media(max-width:760px) { .header .inner {gap:6px;} .header .search :global(.hero-search) {border-radius:9px!important;} }
 
 /* A more restrained masthead with ink, true logo colours and quiet controls. */
-.header {background:#fff;box-shadow:none;border-color:#dae2ea;}
+.header {background:#fff;box-shadow:none;border-color:#e1e1e1;}
 .inner {width:min(1384px,calc(100% - 72px));min-height:80px;gap:24px;}
 .desktopNav {gap:26px;}
-.desktopNav>a,.menu>summary {color:#344b60!important;font-weight:600;font-size:15px;}
+.desktopNav>a,.menu>summary {color:#484848!important;font-weight:600;font-size:15px;}
 .desktopNav>a>svg,.menu>summary>svg {display:none;}
-.desktopNav>a::after,.menu>summary::after {height:2px;background:#c34024;bottom:4px;transition:inset .3s cubic-bezier(.22,.75,.2,1);}
-.header .search :global(.hero-search) {background:#f1f4f7!important;border-color:#dce4ec!important;border-radius:999px!important;}
-.header .search :global(.hero-search input) {color:#17212e!important;}
-.header .search :global(.hero-search button) {color:#192533!important;}
-.header .search :global(.hero-search input::placeholder) {color:#586a7d!important;}
-.header .search :global(.hero-search:focus-within) {border-color:#b83c22!important;box-shadow:0 0 0 3px #9d735716!important;}
-.action {color:#192533!important;transition:transform .25s cubic-bezier(.22,.75,.2,1),background-color .25s cubic-bezier(.22,.75,.2,1);border-radius:50%;}
-.action:hover {background:#edf2f7;color:#192533!important;transform:translateY(-1px);}
-.cartIcon :global(.cart-count) {background:#b63d22!important;}
-.language a {color:#192533!important;}
-.dropdown {border-color:#dce4ec;box-shadow:0 22px 50px -28px #272d2b66;}
-.dropdown a {color:#192533!important;}.dropdown a:hover {background:#edf2f7;}
-.header :focus-visible {outline-color:#b43b22;}
+.desktopNav>a::after,.menu>summary::after {height:2px;background:#5a5a5a;bottom:4px;transition:inset .3s cubic-bezier(.22,.75,.2,1);}
+.header .search :global(.hero-search) {background:#f4f4f4!important;border-color:#e3e3e3!important;border-radius:999px!important;}
+.header .search :global(.hero-search input) {color:#1a1a1a!important;}
+.header .search :global(.hero-search button) {color:#1d1d1d!important;}
+.header .search :global(.hero-search input::placeholder) {color:#686868!important;}
+.header .search :global(.hero-search:focus-within) {border-color:#545454!important;box-shadow:0 0 0 3px #7a7a7a16!important;}
+.action {color:#1d1d1d!important;transition:transform .25s cubic-bezier(.22,.75,.2,1),background-color .25s cubic-bezier(.22,.75,.2,1);border-radius:50%;}
+.action:hover {background:#f1f1f1;color:#1d1d1d!important;transform:translateY(-1px);}
+.cartIcon :global(.cart-count) {background:#555555!important;}
+.language a {color:#1d1d1d!important;}
+.dropdown {border-color:#e3e3e3;box-shadow:0 22px 50px -28px #20202066;}
+.dropdown a {color:#1d1d1d!important;}.dropdown a:hover {background:#f1f1f1;}
+.header :focus-visible {outline-color:#535353;}
 @media(max-width:1150px){.inner{width:calc(100% - 40px);gap:14px;min-height:68px;}}
 @media(max-width:760px){.inner {width:calc(100% - 18px);min-height:62px;gap:6px;} .header .search :global(.hero-search){border-radius:999px!important;}}
+
+.header {background:#fff;border-color:#e5e5e5;}
+.desktopNav>a,.menu>summary {color:#292929!important;}
+.desktopNav>a::after,.menu>summary::after {height:2px;background:#161616;}
+.header .search :global(.hero-search) {background:#f5f5f5!important;border-color:#e0e0e0!important;border-radius:7px!important;}
+.header .search :global(.hero-search input),.header .search :global(.hero-search button) {color:#222!important;}
+.header .search :global(.hero-search input::placeholder) {color:#646464!important;}
+.header .search :global(.hero-search:focus-within) {border-color:#161616!important;box-shadow:0 0 0 3px #17171712!important;}
+.action {color:#222!important;}.action:hover {background:#eee;color:#111!important;}
+.cartIcon :global(.cart-count) {background:#171717!important;}
+.dropdown {border-color:#e1e1e1;box-shadow:0 20px 45px -25px #15151535;}
+.dropdown a {color:#222!important;}.dropdown a:hover {background:#f1f1f1;}
+.header :focus-visible {outline-color:#161616;}
+@media(max-width:760px) {.header .search :global(.hero-search) {border-radius:7px!important;}}

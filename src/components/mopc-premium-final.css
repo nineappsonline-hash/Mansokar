@@ -499,14 +499,29 @@
 .mopc-reference-app main .panel.narrow .button {min-height:46px;border-radius:10px!important;}
 
 /* Atelier: the catalog and all guest-facing forms share the same material palette. */
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan {background:#f5f7fa!important;}
-.mopc-reference-app .mopc-catalog-listing.shell.section > h1 {color:#192533;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile {border-color:#dce4ec!important;border-radius:16px!important;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile.active {border-color:#b83c22!important;box-shadow:inset 0 0 0 1px #b83c22!important;}
-.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger {background:#fff!important;color:#192533!important;border-color:#dce4ec!important;}
-.mopc-reference-app .catalog-filter-trigger small {color:#50657a!important;}
-.mopc-reference-app .mopc-catalog-listing .results-heading {border-color:#dce4ec;}
-.mopc-reference-app .mopc-catalog-listing .results-heading p {color:#4b627a;}
-.mopc-reference-app main .panel.narrow {border-color:#dce4ec!important;box-shadow:0 26px 50px -44px #282d2b50!important;border-radius:22px!important;}
-.mopc-reference-app main .panel.narrow :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {background:#f6f8fb;border-color:#dce4ec!important;border-radius:12px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan {background:#f7f7f7!important;}
+.mopc-reference-app .mopc-catalog-listing.shell.section > h1 {color:#1d1d1d;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile {border-color:#e3e3e3!important;border-radius:16px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links > a.reference-catalog-category-tile.active {border-color:#545454!important;box-shadow:inset 0 0 0 1px #545454!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .mopc-catalog-listing .catalog-filter-trigger {background:#fff!important;color:#1d1d1d!important;border-color:#e3e3e3!important;}
+.mopc-reference-app .catalog-filter-trigger small {color:#626262!important;}
+.mopc-reference-app .mopc-catalog-listing .results-heading {border-color:#e3e3e3;}
+.mopc-reference-app .mopc-catalog-listing .results-heading p {color:#5f5f5f;}
+.mopc-reference-app main .panel.narrow {border-color:#e3e3e3!important;box-shadow:0 26px 50px -44px #20202050!important;border-radius:22px!important;}
+.mopc-reference-app main .panel.narrow :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {background:#f8f8f8;border-color:#e3e3e3!important;border-radius:12px!important;}
 .mopc-reference-app main .panel.narrow .button {border-radius:12px!important;}
+
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan {background:#f7f7f7!important;}
+.mopc-reference-app .mopc-catalog-listing.shell.section > h1 {color:#171717;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile {border-color:#dedede!important;border-radius:9px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile.active {border-color:#222!important;box-shadow:inset 0 0 0 1px #222!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan.mopc-cyan .catalog-category-carousel .category-image-links>a.reference-catalog-category-tile img {filter:saturate(.25);}
+.mopc-reference-app .catalog-filter-trigger small {color:#585858!important;}
+.mopc-reference-app .mopc-catalog-listing .results-heading p {color:#565656;}
+.mopc-reference-app main .panel.narrow {border-color:#dedede!important;box-shadow:none!important;border-radius:11px!important;}
+.mopc-reference-app main .panel.narrow :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {background:#fafafa;border-color:#d7d7d7!important;border-radius:7px!important;}
+.mopc-reference-app main .panel.narrow .button {border-radius:7px!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan main .breadcrumbs {color:#666;}
+.mopc-reference-app.mopc-cyan.mopc-cyan main .breadcrumbs a {color:#333;}
+.mopc-reference-app.mopc-cyan.mopc-cyan .original-badge {background:#222!important;border-color:#222!important;color:#fff!important;}
+.mopc-reference-app.mopc-cyan.mopc-cyan .original-badge svg {color:#fff!important;}

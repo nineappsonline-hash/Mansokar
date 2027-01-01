@@ -93,12 +93,17 @@ display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap
 }
 
 /* A quiet graphite finish, with the existing policy and help links prominent. */
-.footer.footer {background:#17212e!important;color:#f7f9fc!important;border-top:1px solid #334457;}
-.footer .top>div,.footer .top svg {color:#e1eaf3!important;}
+.footer.footer {background:#1a1a1a!important;color:#f9f9f9!important;border-top:1px solid #424242;}
+.footer .top>div,.footer .top svg {color:#e9e9e9!important;}
 .footer .top {border-color:#ffffff22;padding-block:24px;}
-.footer .brand p,.footer .newsletter p,.footer .group a,.footer .privacy,.footer .bottom span,.footer .bottom a {color:#d7e0eb!important;}
+.footer .brand p,.footer .newsletter p,.footer .group a,.footer .privacy,.footer .bottom span,.footer .bottom a {color:#dfdfdf!important;}
 .footer .group h3,.footer .newsletter h3 {color:#fff!important;}
 .footer .columns {padding-block:35px;}
-.footer .form :global(button) {background:#e2eaf2!important;color:#192533!important;border-color:#e2eaf2!important;}
-.footer .form :global(input) {border-color:#dce4ec!important;}
+.footer .form :global(button) {background:#e9e9e9!important;color:#1d1d1d!important;border-color:#e9e9e9!important;}
+.footer .form :global(input) {border-color:#e3e3e3!important;}
 @media(max-width:760px){.footer .top {padding-block:14px;}.footer .columns{padding-block:22px;}}
+
+.footer.footer {background:#171717!important;color:#f6f6f6!important;border-top-color:#303030;}
+.footer .top>div,.footer .top svg {color:#e6e6e6!important;}
+.footer .brand p,.footer .newsletter p,.footer .group a,.footer .privacy,.footer .bottom span,.footer .bottom a {color:#d7d7d7!important;}
+.footer .form :global(button) {background:#fff!important;color:#151515!important;border-color:#fff!important;border-radius:6px!important;}

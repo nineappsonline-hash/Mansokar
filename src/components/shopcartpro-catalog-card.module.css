@@ -255,27 +255,27 @@
 
 /* Atelier tiles: photobox inset into a clean white shell with warm details.
    No media crop, no extra badges or fabricated product claims. */
-.card {background:#fff;color:#192533;border:1px solid #dce4ec;border-radius:22px;padding:6px;box-shadow:0 22px 45px -42px #292d2c55;}
-.media {background:#fff;border:1px solid #e7edf3;border-radius:16px;overflow:hidden;height:clamp(144px,79cqi,250px);}
+.card {background:#fff;color:#1d1d1d;border:1px solid #e3e3e3;border-radius:22px;padding:6px;box-shadow:0 22px 45px -42px #20202055;}
+.media {background:#fff;border:1px solid #ececec;border-radius:16px;overflow:hidden;height:clamp(144px,79cqi,250px);}
 .imageLink {border-radius:15px;}
 .content {padding:12px 10px 10px;gap:8px;}
 .content .title {font-size:19px;line-height:1.45;font-weight:650;}
-.content .title a {color:#192533;}
-.identity {color:#4d6073;font-weight:600;}
-.type {color:#b13720;}
-.origin,.partRef,.compatibility {color:#586a7c;}
-.compatibilityMain > strong {color:#30475e;}
-.moreModels {background:#edf2f7;color:#3d536b;border-radius:999px;}
-.price {border-color:#e3e9ef;padding-block:13px;}
-.price strong {font-size:23px;font-weight:700;color:#17212e;letter-spacing:-.025em;}
-.price del {color:#6b7888;}
-.discount {border:0;border-radius:999px;background:#fff0eb;color:#a2381c;padding:6px 9px;font-weight:700;}
-.favoriteCorner :global(.favorite-toggle) {background:#fff!important;border-color:#e3ebf2!important;color:#293632!important;}
+.content .title a {color:#1d1d1d;}
+.identity {color:#5d5d5d;font-weight:600;}
+.type {color:#4f4f4f;}
+.origin,.partRef,.compatibility {color:#676767;}
+.compatibilityMain > strong {color:#444444;}
+.moreModels {background:#f1f1f1;color:#505050;border-radius:999px;}
+.price {border-color:#e8e8e8;padding-block:13px;}
+.price strong {font-size:23px;font-weight:700;color:#1a1a1a;letter-spacing:-.025em;}
+.price del {color:#767676;}
+.discount {border:0;border-radius:999px;background:#f3f3f3;color:#4d4d4d;padding:6px 9px;font-weight:700;}
+.favoriteCorner :global(.favorite-toggle) {background:#fff!important;border-color:#eaeaea!important;color:#333333!important;}
 .card .actions :global(.purchase-buttons .button) {border-radius:12px!important;}
-.card .actions :global(.purchase-buttons .button.purchase-add) {background:#ecf1f6!important;border-color:#dae3ec!important;color:#192533!important;}
-.card .actions :global(.purchase-buttons .button.purchase-buy) {background:#17212e!important;color:#fff!important;border:1px solid #17212e!important;}
-.card .actions :global(.reference-cart-counter) {background:#ecf1f6;color:#192533;border-radius:12px;}
-.card :focus-visible {outline-color:#b43b22;}
+.card .actions :global(.purchase-buttons .button.purchase-add) {background:#f0f0f0!important;border-color:#e2e2e2!important;color:#1d1d1d!important;}
+.card .actions :global(.purchase-buttons .button.purchase-buy) {background:#1a1a1a!important;color:#fff!important;border:1px solid #1a1a1a!important;}
+.card .actions :global(.reference-cart-counter) {background:#f0f0f0;color:#1d1d1d;border-radius:12px;}
+.card :focus-visible {outline-color:#535353;}
 @container(max-width:276px) {
  .card {border-radius:18px;padding:4px;}
  .media {border-radius:13px;height:clamp(136px,87cqi,190px);}
@@ -287,8 +287,42 @@
  .discount {padding:4px 7px;font-size:11px;}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
- .card:hover {border-color:#aabed0;box-shadow:0 18px 36px -28px #222b2d44;transform:translateY(-2px);}
- .content .title a:hover {color:#b83c22;}
- .card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) {background:#dfe8f1!important;}
- .card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) {background:#2a3a4c!important;}
+ .card:hover {border-color:#bbbbbb;box-shadow:0 18px 36px -28px #20202044;transform:translateY(-2px);}
+ .content .title a:hover {color:#545454;}
+ .card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) {background:#e7e7e7!important;}
+ .card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) {background:#383838!important;}
+}
+
+/* White product photography remains unchanged. A single material frame,
+   clear reference and price, precise black/white purchase controls. */
+.card {border-color:#dedede;border-radius:11px;padding:0;box-shadow:none;background:#fff;color:#222;}
+.media {border:none;border-radius:10px 10px 0 0;border-bottom:1px solid #ededed;height:clamp(145px,79cqi,248px);}
+.imageLink {border-radius:10px 10px 0 0;}
+.content {padding:15px 14px 14px;gap:8px;}
+.content .title,.content .title a {color:#171717;font-weight:650;}
+.identity,.compatibility,.partRef,.origin {color:#5d5d5d;}
+.compatibilityMain > strong {color:#303030;}
+.type {color:#262626;}
+.moreModels {background:#eeeeee;color:#383838;}
+.price {border-color:#e5e5e5;}.price strong {color:#151515;letter-spacing:-.02em;}
+.price del {color:#737373;}
+.discount {background:#ededed;color:#333;border-radius:5px;font-weight:700;}
+.favoriteCorner :global(.favorite-toggle) {background:#fff!important;border-color:#e7e7e7!important;color:#222!important;}
+.card .actions :global(.purchase-buttons .button) {border-radius:7px!important;min-height:45px!important;}
+.card .actions :global(.purchase-buttons .button.purchase-add) {background:#fff!important;border:1px solid #d4d4d4!important;color:#161616!important;}
+.card .actions :global(.purchase-buttons .button.purchase-buy) {background:#151515!important;color:#fff!important;border-color:#151515!important;}
+.card .actions :global(.reference-cart-counter) {background:#f3f3f3;color:#222;border-radius:7px;}
+.card :focus-visible {outline-color:#171717;}
+@container(max-width:276px) {
+ .card {border-radius:9px;padding:0;}
+ .media {border-radius:8px 8px 0 0;height:clamp(137px,86cqi,190px);}
+ .imageLink {border-radius:8px 8px 0 0;}
+ .content {padding:10px 9px 10px;gap:6px;}
+ .card .actions :global(.purchase-buttons .button) {border-radius:6px!important;font-size:13px!important;}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .card:hover {border-color:#bcbcbc;box-shadow:0 16px 35px -25px #18181822;transform:translateY(-2px);}
+ .content .title a:hover {color:#4a4a4a;}
+ .card .actions :global(.purchase-buttons .button.purchase-add:hover:not(:disabled)) {background:#f0f0f0!important;}
+ .card .actions :global(.purchase-buttons .button.purchase-buy:hover:not(:disabled)) {background:#333!important;}
 }
